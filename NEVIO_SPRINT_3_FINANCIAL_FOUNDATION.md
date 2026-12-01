@@ -1,7 +1,7 @@
 # NEVIO --- Sprint 3: Financial Foundation
 
 **Document:** `NEVIO_SPRINT_3_FINANCIAL_FOUNDATION.md`\
-**Status:** Draft brief. Not started. Three choices in section 4 need Benoit's confirmation.\
+**Status:** Approved on 2026-12-01. The three choices in section 4 are confirmed as recommended. Slice 3A is in progress.\
 **Previous milestone:** Sprint 2 validated on the development project on 2026-12-01.
 
 ## 1. Mission
@@ -24,7 +24,7 @@ Nothing in this sprint is a tax figure. A bank movement is not taxable income an
 - No amount, description, or file content in logs or error messages.
 - No fake rows and no sample data in the product.
 
-## 4. Choices to confirm
+## 4. Confirmed choices
 
 1. **Categorization starts with rules, not a model.** Keyword and counterparty rules, plus the user's own corrections remembered as rules. A model suggestion can come later, behind explicit consent, because it sends bank descriptions to a provider. Recommended: rules first.
 2. **A CSV parsing library.** Bank exports use semicolons, decimal commas, quoted fields, and Windows encodings. A tested parser is safer than a hand-written one. Recommended: add `papaparse`. It is the only new dependency.
