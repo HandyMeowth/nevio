@@ -50,7 +50,7 @@ Email verification and password reset use Supabase's own email delivery. If that
 
 ## What is only scaffolded
 
-Feature folders for finance, documents, taxes, social security, compliance, and the copilot export a planned status. They contain no workflows. No Supabase project is linked, so authentication has not been exercised against a live database. Row level security is specified in SQL and covered by `supabase/tests/rls_checks.sql`, which needs a local Supabase database.
+Feature folders for finance, documents, taxes, social security, compliance, and the copilot export a planned status. They contain no workflows. A development Supabase project is linked and the Sprint 2 migration is recorded as applied there. The sign-up and sign-in round trip has not yet been exercised against it. Row level security is specified in SQL and covered by `supabase/tests/rls_checks.sql`, which needs a local Supabase database and has not been run.
 
 ## Environment
 

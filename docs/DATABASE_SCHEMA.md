@@ -8,7 +8,7 @@ PostgreSQL on Supabase is the source of truth. Sprint 2 adds three user-owned ta
 | `employment_records` | `user_id = auth.uid()` | Optional salaried record. `gross_annual_income` is `numeric(14,2)` and may be null. |
 | `business_activities` | `user_id = auth.uid()` | Optional self-employment record. `vat_registered` null means the person is not sure. |
 
-Each table has `created_at`, `updated_at`, row level security, and policies for select, insert, update, and delete limited to `authenticated` and `auth.uid()`. Anonymous roles have no grants. The service role is not used for these writes. `supabase/tests/rls_checks.sql` is the local procedure that tries a cross-user read, update, and delete, plus an anonymous read. It rolls back. It needs a local Supabase database and has not been executed in this environment.
+Each table has `created_at`, `updated_at`, row level security, and policies for select, insert, update, and delete limited to `authenticated` and `auth.uid()`. Anonymous roles have no grants. The service role is not used for these writes and holds no grant on these tables (D17). `supabase/tests/rls_checks.sql` is the local procedure that tries a cross-user read, update, and delete, plus an anonymous read. It rolls back. It needs a local Supabase database and has not been executed in this environment.
 
 ## Modeling rules for the first migration
 

@@ -38,11 +38,23 @@ The blueprint names shadcn/ui. Sprint 0 built brand-tuned button, input, and car
 
 ### D2. Supabase Auth is the only identity provider
 
-Sign-up, sign-in, sign-out, email-link verification, and password reset use Supabase Auth. The application does not store passwords. No Supabase project is attached in this repository, so the flows are implemented and the live round trip has not been run. Do not add Clerk or a second identity system.
+Sign-up, sign-in, sign-out, email-link verification, and password reset use Supabase Auth. The application does not store passwords. A development project is linked (see D3). The flows are implemented and the live round trip has not been run yet. Do not add Clerk or a second identity system.
 
 ### D4. First profile is employment, self-employment, or both
 
 A signed-in person can save a country, a tax jurisdiction, an optional salaried record, and an optional self-employment record. Spain can be selected. No Spanish tax or social-security rule is active, and selecting another country does not make that country supported.
+
+### D3. One development Supabase project now, a separate production project before launch
+
+A development project is linked through the Supabase CLI. The CLI labels it "production" because it is the project's primary database. That label is not a launch decision: this project holds development data only. A separate production project must be created before real users or real financial data are stored.
+
+On 2026-12-01 the remote schema was compared with `20261201120000_user_foundation.sql` by a read-only check (tables, columns, constraints, indexes, triggers, row level security, and the twelve owner policies) and matched. The migration was then recorded as applied with `supabase migration repair`. Its SQL was not run again.
+
+### D17. Table privileges are least-privilege, and the service role has none
+
+On the development project, `authenticated` holds only select, insert, update, and delete on the three Sprint 2 tables. `anon` and `PUBLIC` hold nothing. Default privileges for future tables created by `postgres` in `public` were narrowed the same way. `service_role` has no grant on these tables on purpose: nothing in the app uses the admin client, and a server task that needs it must add an explicit grant in its own migration.
+
+The narrowing of the extra privileges (truncate, references, trigger, maintain) and of the default privileges was applied by hand on the development project. It is not in a migration yet, so a database built only from `supabase/migrations` would not have it. Capture it in a follow-up migration before any other project is created.
 
 ## Deferred
 
@@ -55,10 +67,6 @@ Open Banking is out of scope. CSV import is the first later path, and it is not 
 Stripe is not integrated. If billing is added, keep it separate from user tax payments and authority payments.
 
 ## Open
-
-### D3. Supabase project strategy
-
-No Supabase project is attached. Development and production need separate projects before real data is stored.
 
 ### D5. First tax calculations
 

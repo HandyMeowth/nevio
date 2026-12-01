@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# supabase CLI local state (project ref, pooler URL)
+supabase/.temp/
+
+# one-off SQL scratch scripts
+/tmp-*.sql

@@ -1,6 +1,6 @@
 # Supabase
 
-No project is linked. The Sprint 2 migration is in the repository and has not been applied to a remote database.
+A development project is linked with the Supabase CLI. The Sprint 2 migration is recorded as applied there (`supabase migration list` shows it on both sides). The CLI labels the project "production" because it is the primary database; it is the development environment. See D3 and D17 in `docs/DECISIONS.md`.
 
 Use separate development and production projects. Apply migrations to development only:
 
@@ -17,6 +17,6 @@ To check row level security locally, after `supabase start` and a database reset
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/rls_checks.sql
 ```
 
-The script inserts two fixture users, proves user B cannot read, update, or delete user A's rows, proves an anonymous read does not return rows, and rolls back. It has not been run here because the Supabase CLI is not installed and no database is configured.
+The script inserts two fixture users, proves user B cannot read, update, or delete user A's rows, proves an anonymous read does not return rows, and rolls back. It has not been run yet: it needs the local Supabase stack, and it must not be pointed at the linked remote project.
 
 `functions/` and `seed/` stay empty. Do not seed real personal data.
