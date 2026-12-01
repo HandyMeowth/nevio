@@ -1,13 +1,13 @@
 # Supabase
 
-A development project is linked with the Supabase CLI. The Sprint 2 migration is recorded as applied there (`supabase migration list` shows it on both sides). The CLI labels the project "production" because it is the primary database; it is the development environment. See D3 and D17 in `docs/DECISIONS.md`.
+A development project is linked with the Supabase CLI. The three Sprint 2 migrations are recorded as applied there (`supabase migration list` shows it on both sides). The CLI labels the project "production" because it is the primary database; it is the development environment. See D3 and D17 in `docs/DECISIONS.md`.
 
 Use separate development and production projects. Apply migrations to development only:
 
 1. Create a development project.
 2. Put `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`.
 3. Leave `SUPABASE_SERVICE_ROLE_KEY` unset unless a later server task needs it. Profile reads and writes use the signed-in user and row level security.
-4. Apply `supabase/migrations/20261201120000_user_foundation.sql` with the Supabase CLI or the development SQL editor. Do not run it against production from a laptop session.
+4. Apply the files in `supabase/migrations` with the Supabase CLI (`supabase db push`), not the SQL editor, so the migration history stays aligned. Do not run it against production from a laptop session.
 5. In Authentication, set the site URL to `http://localhost:3000` and allow `http://localhost:3000/auth/callback`.
 6. Configure the project's email delivery before expecting verification or password-reset messages.
 

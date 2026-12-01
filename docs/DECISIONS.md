@@ -52,9 +52,9 @@ On 2026-12-01 the remote schema was compared with `20261201120000_user_foundatio
 
 ### D17. Table privileges are least-privilege, and the service role has none
 
-On the development project, `authenticated` holds only select, insert, update, and delete on the three Sprint 2 tables. `anon` and `PUBLIC` hold nothing. Default privileges for future tables created by `postgres` in `public` were narrowed the same way. `service_role` has no grant on these tables on purpose: nothing in the app uses the admin client, and a server task that needs it must add an explicit grant in its own migration.
+On the development project, `authenticated` holds only select, insert, update, and delete on the three Sprint 2 tables. `anon` and `PUBLIC` hold nothing. Future tables created by `postgres` in `public` start with no access for `anon`, `authenticated`, or `service_role`: each migration grants what its table needs, next to its row level security policies, so a table that forgets its policies is unreachable instead of exposed. `service_role` has no grant on these tables on purpose: nothing in the app uses the admin client, and a server task that needs it must add an explicit grant in its own migration.
 
-The narrowing of the extra privileges (truncate, references, trigger, maintain) and of the default privileges was applied by hand on the development project. It is not in a migration yet, so a database built only from `supabase/migrations` would not have it. Capture it in a follow-up migration before any other project is created.
+This is `20261201190000_harden_table_privileges.sql` for `authenticated` and `anon`, and `20261201200000_revoke_service_role_table_privileges.sql` for `service_role`, which the project defaults had left with truncate, references, trigger, and maintain. An earlier version of the same narrowing was applied by hand on the development project; the migration now carries the final state and is recorded as applied there, so a database built from `supabase/migrations` matches it. Apply schema changes through migrations, not the SQL editor, so the history stays aligned.
 
 ## Deferred
 
