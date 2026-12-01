@@ -38,7 +38,7 @@ async function OnboardingContent() {
   const locale = effectiveLocale("/onboarding", snapshot?.profile.preferredLanguage ?? "en");
   return (
     <OnboardingFrame locale={locale}>
-      <OnboardingWizard initialDisplayName={snapshot?.profile.displayName || context.user.displayName} />
+      <OnboardingWizard userId={context.user.id} initialDisplayName={snapshot?.profile.displayName || context.user.displayName} />
     </OnboardingFrame>
   );
 }

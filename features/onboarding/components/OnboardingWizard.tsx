@@ -25,7 +25,13 @@ import {
 } from "@/features/profile/options";
 import { issueMap, onboardingSchema } from "@/features/profile/schema";
 
-const storageKey = "nevio.onboarding.draft.v1";
+// The draft is kept per account. A shared key would show one person's answers
+// to the next person who signs in from the same browser tab.
+const storageKeyPrefix = "nevio.onboarding.draft.v2";
+
+function storageKeyFor(userId: string) {
+  return `${storageKeyPrefix}.${userId}`;
+}
 
 const idle = { status: "idle" as const, message: "", fieldErrors: {} as Record<string, string> };
 
@@ -34,7 +40,7 @@ function subscribeToDraft(onStoreChange: () => void) {
   return () => window.removeEventListener("storage", onStoreChange);
 }
 
-function readStoredDraft() {
+function readStoredDraft(storageKey: string) {
   try {
     return sessionStorage.getItem(storageKey);
   } catch {
@@ -91,8 +97,9 @@ function Choice({
   );
 }
 
-export function OnboardingWizard({ initialDisplayName }: { initialDisplayName: string }) {
-  const storedRaw = useSyncExternalStore(subscribeToDraft, readStoredDraft, () => null);
+export function OnboardingWizard({ userId, initialDisplayName }: { userId: string; initialDisplayName: string }) {
+  const storageKey = storageKeyFor(userId);
+  const storedRaw = useSyncExternalStore(subscribeToDraft, () => readStoredDraft(storageKey), () => null);
   const [override, setOverride] = useState<OnboardingDraft | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -119,7 +126,7 @@ export function OnboardingWizard({ initialDisplayName }: { initialDisplayName: s
       return;
     }
     sessionStorage.setItem(storageKey, JSON.stringify(override));
-  }, [override]);
+  }, [override, storageKey]);
 
   function update<K extends keyof OnboardingDraft>(key: K, value: OnboardingDraft[K]) {
     setOverride((current) => ({ ...(current ?? baseDraft), [key]: value }));
