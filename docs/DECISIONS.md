@@ -26,17 +26,25 @@ Empty public variables mean "unconfigured". A partial or invalid pair is reporte
 
 ### D16. Brand tokens follow the approved guidelines
 
-`NEVIO_BRAND_GUIDELINES.md` arrived after the first shell. Colors, Inter, and the violet N symbol now follow it. Two contrast adjustments are recorded so small text still passes WCAG AA: button fills use `#6A4DFF` instead of `#7B5CFF`, and secondary text uses `#5C6B80` instead of `#64748B` on the cream background. The beaver files are not created. There is no approved reference render in the repository, and the guidelines say not to substitute another animal.
+`NEVIO_BRAND_GUIDELINES.md` is the color, type, and symbol source. Values live in `lib/brand/tokens.ts` and `app/globals.css`. Two contrast adjustments stay so small text passes WCAG AA: button fills use `#6A4DFF` instead of `#7B5CFF`, and secondary text on cream uses `#5C6B80` instead of `#64748B`.
 
-### D15. shadcn/ui waits for the first interactive form
+The N symbol is a clean geometric vector in `public/brand/logo/nevio-symbol.svg`. It is not a crop of a brand board. Wordmark lockup files set NEVIO in Inter as SVG text; outlined letter paths are still a production task. Favicon PNG files are rasterized from that vector.
 
-The blueprint names shadcn/ui. Sprint 0 needs buttons, cards, and navigation only, so those live in `components/ui` without the registry. Initialize shadcn/ui when a dialog, menu, or validated form is built.
+No beaver reference render is in the repository. `public/brand/mascot/` reserves the approved pose names. Those files are not created, and no substitute animal is drawn. The internal gallery is `/brand`.
+
+### D15. Forms use the existing brand controls
+
+The blueprint names shadcn/ui. Sprint 0 built brand-tuned button, input, and card components without the registry. Sprint 2 adds validated forms on those same controls. The shadcn registry was not initialized, because running it would replace the brand components. Add it only when a dialog or menu needs the registry behavior.
+
+### D2. Supabase Auth is the only identity provider
+
+Sign-up, sign-in, sign-out, email-link verification, and password reset use Supabase Auth. The application does not store passwords. No Supabase project is attached in this repository, so the flows are implemented and the live round trip has not been run. Do not add Clerk or a second identity system.
+
+### D4. First profile is employment, self-employment, or both
+
+A signed-in person can save a country, a tax jurisdiction, an optional salaried record, and an optional self-employment record. Spain can be selected. No Spanish tax or social-security rule is active, and selecting another country does not make that country supported.
 
 ## Deferred
-
-### D2. Authentication provider
-
-Supabase Auth is the intended provider. It is not wired. Do not add Clerk or a second identity system.
 
 ### D7. Banking
 
@@ -52,10 +60,6 @@ Stripe is not integrated. If billing is added, keep it separate from user tax pa
 
 No Supabase project is attached. Development and production need separate projects before real data is stored.
 
-### D4. First Spain taxpayer profile
-
-No profile is supported. Employed-plus-self-employed is the intended first journey, and it is not implemented.
-
 ### D5. First tax calculations
 
 None. A model must not fill this gap.
@@ -70,4 +74,4 @@ Not selected. No rule is active.
 
 ### D9. Retention and deletion
 
-Not decided. Do not store financial records until a policy exists.
+Not decided. Sprint 2 stores the account profile, an optional user-entered gross annual income, and a self-employment description. Those are profile facts, not a ledger, and there is still no retention policy. Do not store bank transactions, documents, or national ID images until that policy exists.

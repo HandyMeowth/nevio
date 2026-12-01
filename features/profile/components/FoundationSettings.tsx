@@ -17,14 +17,14 @@ export function FoundationSettings({ env }: { env: Record<string, string | undef
         <p className="text-sm font-medium text-muted">Settings</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Foundation</h1>
         <p className="mt-3 text-lg text-muted">
-          This page reports whether services are present. It does not show secret values or save a profile.
+          Profile and professional details are saved on your account. This section also reports whether services are present, without showing secret values.
         </p>
       </header>
 
       <dl className="grid gap-4 md:grid-cols-2">
         <Card className="p-5">
           <dt className="text-sm font-semibold text-muted">Account</dt>
-          <dd className="mt-2 text-lg font-semibold text-navy">Sign-in is not available</dd>
+          <dd className="mt-2 text-lg font-semibold text-navy">Supabase Auth</dd>
           <p className="mt-2 text-sm leading-6 text-muted">{authProvider.summary}</p>
         </Card>
         <Card className="p-5">

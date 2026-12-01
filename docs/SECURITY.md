@@ -1,6 +1,6 @@
 # Security
 
-NEVIO will hold financial, employment, and tax information. This foundation has no user records yet. The controls below are the baseline for the next sprints.
+NEVIO will hold financial, employment, and tax information. Sprint 2 can store a profile once a development database is configured. The controls below are the baseline.
 
 ## In place
 
@@ -10,13 +10,13 @@ NEVIO will hold financial, employment, and tax information. This foundation has 
 - Client factories throw when configuration is missing or invalid.
 - Status and health payloads contain booleans and states, not secret values.
 - The preview sends `noindex`.
-- The sign-in screen has no credential fields.
+- The sign-in screen asks for an account email and password. It does not ask for a bank password, a portal password, or a one-time code.
+- Profile, employment, and business activity tables enable row level security. Policies allow the authenticated owner only.
+- Protected pages check the session on the server. A proxy redirect is only a first filter.
 
 ## Required before user data
 
-- Row level security and cross-user tests on every user-owned table.
-- Server-side authorization on sensitive operations.
-- Private storage buckets and short-lived signed URLs.
+- Private storage buckets and short-lived signed URLs, when documents exist.
 - File type and size checks.
 - Audit logging for sensitive changes.
 - Rate limits on sensitive endpoints.

@@ -23,7 +23,7 @@ export async function createSupabaseServerClient(env: EnvSource = process.env) {
             cookieStore.set(name, value, options);
           }
         } catch {
-          // Server Components cannot always write cookies. Session refresh belongs with the auth sprint.
+          // Server Components cannot always write cookies. proxy.ts refreshes the session.
         }
       },
     },

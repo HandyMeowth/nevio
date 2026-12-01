@@ -1,27 +1,66 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Wordmark } from "@/components/brand/Wordmark";
-import { authProvider } from "@/lib/auth";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { AuthScreen } from "@/features/auth/components/AuthScreen";
+import { SignInForm } from "@/features/auth/components/AuthForms";
+import { readAccountSnapshot, ProfileStoreError } from "@/features/profile/services/store";
+import { resolvePostAuthPath, safeNextPath } from "@/lib/auth/paths";
+import { getSessionContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Sign in",
 };
 
-export default function SignInPage() {
+export default function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[]; notice?: string | string[] }>;
+}) {
   return (
-    <main id="main" className="mx-auto flex min-h-full w-full max-w-lg flex-col justify-center px-5 py-16">
-      <Wordmark />
-      <h1 className="mt-10 text-4xl font-semibold tracking-tight text-navy">Sign-in is not open.</h1>
-      <p className="mt-4 text-lg leading-8 text-muted">{authProvider.summary}</p>
-      <p className="mt-4 text-sm leading-6 text-muted">
-        There is no password field, because this screen cannot create a session. Do not type bank, tax portal, or one-time codes anywhere in NEVIO.
-      </p>
-      <Link
-        href="/"
-        className="mt-8 inline-flex h-11 w-fit items-center rounded-[10px] bg-navy px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-      >
-        Back to the introduction
-      </Link>
-    </main>
+    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading sign-in…</p>}>
+      <SignInContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function SignInContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[]; notice?: string | string[] }>;
+}) {
+  const query = await searchParams;
+  const requested = typeof query.next === "string" ? query.next : "/overview";
+  const notice = typeof query.notice === "string" ? query.notice : undefined;
+  const context = await getSessionContext();
+  if (context) {
+    let onboarded = false;
+    try {
+      const snapshot = await readAccountSnapshot(context.supabase, context.user.id);
+      onboarded = Boolean(snapshot?.profile.onboardingCompletedAt);
+    } catch (error) {
+      if (error instanceof ProfileStoreError) {
+        redirect("/onboarding");
+      }
+      throw error;
+    }
+    redirect(resolvePostAuthPath({ requested, onboarded }));
+  }
+
+  return (
+    <AuthScreen
+      title="Sign in"
+      lede="Use the email and password for your NEVIO account. Do not type a bank password, a tax-portal password, or a one-time code here."
+      footer={
+        <p>
+          New to NEVIO?{" "}
+          <Link href="/sign-up" className="font-semibold text-navy underline decoration-line underline-offset-4">
+            Create an account
+          </Link>
+        </p>
+      }
+    >
+      <SignInForm next={safeNextPath(requested)} notice={notice} />
+    </AuthScreen>
   );
 }

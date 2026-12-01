@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClassName } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -8,7 +9,7 @@ export default function NotFound() {
       <p className="mt-4 text-muted">Unbuilt modules stay out of the navigation on purpose. They do not have hidden pages.</p>
       <Link
         href="/"
-        className="mt-8 inline-flex h-11 w-fit items-center rounded-[10px] bg-brand-action px-5 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className={buttonClassName("primary", "mt-8 w-fit")}
       >
         Go to the introduction
       </Link>

@@ -1,0 +1,115 @@
+import type { RegistrationStatus } from "@/features/profile/options";
+
+export type AccountProfile = {
+  id: string;
+  displayName: string;
+  preferredLanguage: "en" | "es" | "fr";
+  countryOfResidence: string;
+  taxJurisdiction: string;
+  currency: string;
+  timezone: string;
+  onboardingCompletedAt: string | null;
+};
+
+export type AccountEmployment = {
+  id: string;
+  userId: string;
+  employerName: string | null;
+  startDate: string | null;
+  grossAnnualIncome: string | null;
+  currency: string;
+  isCurrent: boolean;
+};
+
+export type AccountBusiness = {
+  id: string;
+  userId: string;
+  jurisdictionCode: string;
+  businessName: string | null;
+  activityDescription: string;
+  registrationStatus: RegistrationStatus;
+  registrationStartDate: string | null;
+  vatRegistered: boolean | null;
+  currency: string;
+  isCurrent: boolean;
+};
+
+export type AccountSnapshot = {
+  profile: AccountProfile;
+  employment: AccountEmployment | null;
+  business: AccountBusiness | null;
+};
+
+export function situationLabel(input: { salaried: boolean; selfEmployed: boolean }): string {
+  if (input.salaried && input.selfEmployed) {
+    return "Salaried employee and self-employed";
+  }
+  if (input.salaried) {
+    return "Salaried employee";
+  }
+  if (input.selfEmployed) {
+    return "Self-employed";
+  }
+  return "Professional situation not configured yet";
+}
+
+export function jurisdictionNote(code: string): string {
+  if (code === "ES") {
+    return "Spain is recorded as your tax jurisdiction. No Spanish tax or social-security rule is active in this version.";
+  }
+  return "Tax rules are not active for this jurisdiction. Spain is the first jurisdiction under research, and it is not active yet either.";
+}
+
+export type ChecklistItem = {
+  id: string;
+  title: string;
+  detail: string;
+  state: "done" | "open" | "later";
+  href?: "/settings/profile" | "/settings/professional";
+};
+
+export function dashboardChecklist(input: { salaried: boolean; selfEmployed: boolean }): ChecklistItem[] {
+  const situationReady = input.salaried || input.selfEmployed;
+  return [
+    {
+      id: "profile",
+      title: "Profile saved",
+      detail: "Your name, country, and tax jurisdiction are stored on your account.",
+      state: "done",
+      href: "/settings/profile",
+    },
+    {
+      id: "professional",
+      title: "Professional situation",
+      detail: situationReady
+        ? "Employment and self-employment details can be edited in settings."
+        : "Tell NEVIO whether you are salaried, self-employed, or both.",
+      state: situationReady ? "done" : "open",
+      href: "/settings/professional",
+    },
+    {
+      id: "transactions",
+      title: "Transactions",
+      detail: "CSV import is not available yet.",
+      state: "later",
+    },
+    {
+      id: "documents",
+      title: "Documents",
+      detail: "Upload and extraction are not available yet.",
+      state: "later",
+    },
+    {
+      id: "taxes",
+      title: "Tax estimates",
+      detail: "No tax rule is active, so there is no estimate and no due date.",
+      state: "later",
+    },
+    {
+      id: "copilot",
+      title: "NEVIO AI",
+      detail: "The copilot is not connected.",
+      state: "later",
+    },
+  ];
+}

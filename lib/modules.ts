@@ -61,7 +61,7 @@ export const productModules = [
   {
     id: "settings",
     label: "Settings",
-    description: "Shows whether foundation services are configured. It does not edit a profile.",
+    description: "Profile, professional details, and configuration. Tax rules are not edited here.",
     status: "shell",
     href: "/settings",
   },

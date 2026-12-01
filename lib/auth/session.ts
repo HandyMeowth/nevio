@@ -1,0 +1,51 @@
+import "server-only";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { readSupabasePublicConfig } from "@/lib/env/parse";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { readAccountSnapshot } from "@/features/profile/services/store";
+
+export type SessionUser = {
+  id: string;
+  email: string;
+  displayName: string;
+};
+
+export type SessionContext = {
+  supabase: SupabaseClient;
+  user: SessionUser;
+};
+
+function displayNameFromMetadata(metadata: unknown): string {
+  if (!metadata || typeof metadata !== "object" || !("display_name" in metadata)) {
+    return "";
+  }
+  const value = metadata.display_name;
+  return typeof value === "string" ? value.trim().slice(0, 80) : "";
+}
+
+export async function getSessionContext(): Promise<SessionContext | null> {
+  if (!readSupabasePublicConfig(process.env)) {
+    return null;
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
+    return null;
+  }
+
+  return {
+    supabase,
+    user: {
+      id: data.user.id,
+      email: data.user.email ?? "",
+      displayName: displayNameFromMetadata(data.user.user_metadata),
+    },
+  };
+}
+
+export async function isOnboarded(context: SessionContext): Promise<boolean> {
+  const snapshot = await readAccountSnapshot(context.supabase, context.user.id);
+  return Boolean(snapshot?.profile.onboardingCompletedAt);
+}

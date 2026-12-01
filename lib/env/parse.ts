@@ -25,9 +25,15 @@ function trimmed(value: string | undefined): string {
   return value?.trim() ?? "";
 }
 
+function readPublicKey(env: EnvSource): string {
+  return (
+    trimmed(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) || trimmed(env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+  );
+}
+
 export function readIntegrationStatus(env: EnvSource): IntegrationStatus {
   const url = trimmed(env.NEXT_PUBLIC_SUPABASE_URL);
-  const anonKey = trimmed(env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const anonKey = readPublicKey(env);
   const issues: string[] = [];
   let supabasePublic: SupabasePublicState = "unconfigured";
 
@@ -35,7 +41,7 @@ export function readIntegrationStatus(env: EnvSource): IntegrationStatus {
     if (!url || !anonKey) {
       supabasePublic = "invalid";
       issues.push(
-        "Set both NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, or leave both empty.",
+        "Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY), or leave them empty.",
       );
     } else if (!publicPairSchema.safeParse({ url, anonKey }).success) {
       supabasePublic = "invalid";
@@ -61,7 +67,7 @@ export function readSupabasePublicConfig(env: EnvSource): SupabasePublicConfig |
 
   return {
     url: trimmed(env.NEXT_PUBLIC_SUPABASE_URL),
-    anonKey: trimmed(env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
+    anonKey: readPublicKey(env),
   };
 }
 

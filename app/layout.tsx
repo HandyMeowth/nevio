@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { brandPalette } from "@/lib/brand/tokens";
 import "./globals.css";
 
 const inter = Inter({
@@ -18,6 +19,20 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
   },
+  applicationName: "NEVIO",
+  manifest: "/brand/favicon/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/brand/favicon/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/favicon/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/favicon/favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/brand/favicon/apple-touch-icon.png", sizes: "180x180" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: brandPalette.brand500,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-navy"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-navy"
         >
           Skip to content
         </a>

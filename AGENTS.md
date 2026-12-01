@@ -42,4 +42,4 @@ Read `docs/ARCHITECTURE.md` before changing product behavior. If that document c
 
 ## Current stack
 
-Next.js App Router, React, TypeScript, Tailwind CSS, Zod, Supabase client libraries, Vitest. shadcn/ui is the intended component system and is not initialized yet. Add it with the first form or dialog that needs it.
+Next.js App Router, React, TypeScript, Tailwind CSS, Zod, Supabase client libraries, Vitest. shadcn/ui is the intended component system and is not initialized. Sprint 2 forms use the brand-tuned controls in `components/ui`. Add the registry when a dialog or menu needs it.

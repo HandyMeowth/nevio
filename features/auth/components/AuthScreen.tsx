@@ -1,0 +1,24 @@
+import type { ReactNode } from "react";
+import { Wordmark } from "@/components/brand/Wordmark";
+
+export function AuthScreen({
+  title,
+  lede,
+  children,
+  footer,
+}: {
+  title: string;
+  lede: string;
+  children: ReactNode;
+  footer: ReactNode;
+}) {
+  return (
+    <main id="main" className="mx-auto flex min-h-full w-full max-w-lg flex-col justify-center px-5 py-16">
+      <Wordmark />
+      <h1 className="mt-10 text-4xl font-semibold tracking-tight text-navy">{title}</h1>
+      <p className="mt-4 text-lg leading-8 text-muted">{lede}</p>
+      <div className="mt-8">{children}</div>
+      <div className="mt-6 text-sm leading-6 text-muted">{footer}</div>
+    </main>
+  );
+}

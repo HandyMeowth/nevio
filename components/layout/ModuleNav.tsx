@@ -1,28 +1,6 @@
-import {
-  ArrowLeftRight,
-  CalendarDays,
-  FileText,
-  Landmark,
-  LayoutDashboard,
-  Settings,
-  Shield,
-  Sparkles,
-  Activity,
-} from "lucide-react";
 import Link from "next/link";
+import { domainIcons } from "@/components/brand/domain-icons";
 import type { ProductModule } from "@/lib/modules";
-
-const icons = {
-  overview: LayoutDashboard,
-  activity: Activity,
-  transactions: ArrowLeftRight,
-  documents: FileText,
-  taxes: Landmark,
-  "social-security": Shield,
-  calendar: CalendarDays,
-  copilot: Sparkles,
-  settings: Settings,
-} as const;
 
 export function ModuleNav({
   modules,
@@ -36,7 +14,7 @@ export function ModuleNav({
   return (
     <ul className="flex flex-col gap-1">
       {modules.map((module) => {
-        const Icon = icons[module.id as keyof typeof icons];
+        const Icon = domainIcons[module.id as keyof typeof domainIcons];
         const currentItem = module.id === current;
         if (module.href) {
           return (
@@ -44,7 +22,9 @@ export function ModuleNav({
               <Link
                 href={module.href}
                 aria-current={currentItem ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4D8FF] ${
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  tone === "dark" ? "focus-visible:outline-focus-on-dark" : "focus-visible:outline-brand"
+                } ${
                   tone === "dark"
                     ? currentItem
                       ? "bg-white/10 text-white"
@@ -54,7 +34,7 @@ export function ModuleNav({
                       : "text-ink hover:bg-paper"
                 }`}
               >
-                <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <Icon aria-hidden="true" strokeWidth={2} className="h-4 w-4 shrink-0" />
                 {module.label}
               </Link>
             </li>
@@ -68,7 +48,7 @@ export function ModuleNav({
                 tone === "dark" ? "text-white/75" : "text-muted"
               }`}
             >
-              <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <Icon aria-hidden="true" strokeWidth={2} className="h-4 w-4 shrink-0" />
               <span>{module.label}</span>
               <span className="ml-auto text-xs font-medium">Later</span>
             </span>

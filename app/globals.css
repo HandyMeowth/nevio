@@ -1,25 +1,57 @@
 @import "tailwindcss";
 
+/*
+  Primitive values match lib/brand/tokens.ts.
+  Semantic names are what components should use.
+*/
 :root {
-  --cream: #f8f6f2;
-  --ink: #0b1220;
-  --navy: #0b1220;
-  --brand: #7b5cff;
-  --brand-action: #6a4dff;
-  --brand-soft: #e9e3ff;
-  --sage: #10b981;
-  --sage-ink: #047857;
-  --coral: #f97373;
-  --coral-ink: #9f2d2d;
-  --surface: #ffffff;
-  --muted: #5c6b80;
-  --line: #e7e5ef;
-  --paper: var(--cream);
+  --color-brand-500: #7b5cff;
+  --color-brand-100: #e9e3ff;
+  --color-brand-action: #6a4dff;
+  --color-brand-action-hover: #5840e0;
+  --color-navy-950: #0b1220;
+  --color-navy-hover: #1c2640;
+  --color-sage-500: #10b981;
+  --color-sage-ink: #047857;
+  --color-coral-500: #f97373;
+  --color-coral-ink: #9f2d2d;
+  --color-cream-50: #f8f6f2;
+  --color-white: #ffffff;
+  --color-slate-500: #64748b;
+  --color-text-muted: #5c6b80;
+  --color-border-subtle: #e7e5ef;
+  --color-focus-on-dark: #e4d8ff;
+  --sage-soft: color-mix(in srgb, var(--color-sage-500) 14%, white);
+  --coral-soft: color-mix(in srgb, var(--color-coral-500) 16%, white);
+
+  --cream: var(--color-cream-50);
+  --ink: var(--color-navy-950);
+  --navy: var(--color-navy-950);
+  --navy-hover: var(--color-navy-hover);
+  --brand: var(--color-brand-500);
+  --brand-action: var(--color-brand-action);
+  --brand-action-hover: var(--color-brand-action-hover);
+  --brand-soft: var(--color-brand-100);
   --violet: var(--brand-action);
   --violet-soft: var(--brand-soft);
+  --sage: var(--color-sage-500);
+  --sage-ink: var(--color-sage-ink);
+  --coral: var(--color-coral-500);
+  --coral-ink: var(--color-coral-ink);
   --danger: var(--coral-ink);
+  --surface: var(--color-white);
+  --muted: var(--color-text-muted);
+  --slate: var(--color-slate-500);
+  --line: var(--color-border-subtle);
+  --focus-on-dark: var(--color-focus-on-dark);
+  --paper: var(--cream);
   --background: var(--cream);
   --foreground: var(--ink);
+  --shape-card: 16px;
+  --shape-control: 10px;
+  --shape-pill: 999px;
+  --elevation-card: 0 8px 28px rgba(11, 18, 32, 0.06);
+  --elevation-popover: 0 12px 36px rgba(11, 18, 32, 0.12);
 }
 
 @theme inline {
@@ -27,27 +59,69 @@
   --color-cream: var(--cream);
   --color-ink: var(--ink);
   --color-navy: var(--navy);
+  --color-navy-hover: var(--navy-hover);
   --color-brand: var(--brand);
   --color-brand-action: var(--brand-action);
+  --color-brand-action-hover: var(--brand-action-hover);
   --color-brand-soft: var(--brand-soft);
   --color-violet: var(--violet);
   --color-violet-soft: var(--violet-soft);
   --color-sage: var(--sage);
   --color-sage-ink: var(--sage-ink);
+  --color-sage-soft: var(--sage-soft);
   --color-coral: var(--coral);
+  --color-coral-ink: var(--coral-ink);
+  --color-coral-soft: var(--coral-soft);
   --color-danger: var(--danger);
   --color-line: var(--line);
   --color-muted: var(--muted);
+  --color-slate: var(--slate);
   --color-surface: var(--surface);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --radius-card: 16px;
-  --radius-control: 10px;
+  --color-focus-on-dark: var(--focus-on-dark);
+  --font-sans: var(--font-inter), Inter, sans-serif;
 }
 
-body {
-  background: var(--cream);
-  color: var(--ink);
-  font-family: var(--font-inter), Inter, sans-serif;
+@layer utilities {
+  .rounded-card {
+    border-radius: var(--shape-card);
+  }
+
+  .rounded-control {
+    border-radius: var(--shape-control);
+  }
+
+  .rounded-pill {
+    border-radius: var(--shape-pill);
+  }
+
+  .shadow-card {
+    box-shadow: var(--elevation-card);
+  }
+
+  .shadow-popover {
+    box-shadow: var(--elevation-popover);
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-inter), Inter, sans-serif;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 }

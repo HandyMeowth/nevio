@@ -1,5 +1,5 @@
 export const profileModule = {
   id: "profile",
-  status: "planned" as const,
-  note: "Employment and self-employment records are not stored yet.",
+  status: "available" as const,
+  note: "Profile, employment, and self-employment records are stored for the signed-in user.",
 };

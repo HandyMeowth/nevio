@@ -41,6 +41,15 @@ describe("readIntegrationStatus", () => {
     expect(readSupabasePublicConfig({ NEXT_PUBLIC_SUPABASE_URL: validUrl })).toBeNull();
   });
 
+  it("accepts the publishable key name from Supabase Connect", () => {
+    expect(
+      readSupabasePublicConfig({
+        NEXT_PUBLIC_SUPABASE_URL: validUrl,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: validKey,
+      }),
+    ).toEqual({ url: validUrl, anonKey: validKey });
+  });
+
   it("returns the public config only when the pair is valid", () => {
     expect(
       readSupabasePublicConfig({

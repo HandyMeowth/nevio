@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
+import { buttonClassName } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: {
@@ -46,17 +47,11 @@ export default function HomePage() {
             This foundation does not calculate tax, read a document, or connect a bank.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/overview"
-              className="inline-flex h-12 items-center justify-center rounded-[10px] bg-brand-action px-6 text-sm font-semibold text-white hover:bg-[#5840e0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              View the empty overview
+            <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-6")}>
+              Create an account
             </Link>
-            <Link
-              href="/settings"
-              className="inline-flex h-12 items-center justify-center rounded-[10px] border border-line bg-surface px-6 text-sm font-semibold text-ink hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              Check configuration
+            <Link href="/sign-in" className={buttonClassName("secondary", "h-12 px-6")}>
+              Sign in
             </Link>
           </div>
         </section>
@@ -64,14 +59,14 @@ export default function HomePage() {
         <aside className="rounded-3xl bg-navy p-6 text-white">
           <h2 className="text-2xl font-semibold">In this build</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
-            <li>Application shell and navigation</li>
-            <li>Empty overview, with no invented figures</li>
+            <li>Account, onboarding, and a saved profile</li>
+            <li>Empty financial overview, with no invented figures</li>
             <li>Environment checks that never print secrets</li>
-            <li>Supabase clients prepared, and unused until configured</li>
+            <li>Spain can be selected as a jurisdiction. No tax rule is active</li>
           </ul>
           <h2 className="mt-8 text-2xl font-semibold">Not in this build</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
-            <li>Accounts, CSV import, and document upload</li>
+            <li>Tax calculations, CSV import, and document upload</li>
             <li>Spain tax or social-security calculations</li>
             <li>Open Banking, AEAT, TGSS, or filing</li>
             <li>An AI copilot</li>
@@ -97,6 +92,11 @@ export default function HomePage() {
 
       <footer className="mt-16 border-t border-line pt-6 text-sm leading-6 text-muted">
         <p>A Stackedge product. NEVIO does not provide legal, tax, or investment advice.</p>
+        <p className="mt-1">
+          <Link href="/brand" className="font-semibold text-navy underline decoration-line underline-offset-4">
+            Brand foundation
+          </Link>
+        </p>
         <p className="mt-1">Nothing in this preview is a calculation or a supported-country claim.</p>
       </footer>
     </div>
