@@ -354,6 +354,7 @@ export function OnboardingWizard({ initialDisplayName }: { initialDisplayName: s
         )}
         {step === "review" ? (
           <Button
+            key="save"
             type="submit"
             disabled={pending}
             onClick={(event) => {
@@ -365,7 +366,7 @@ export function OnboardingWizard({ initialDisplayName }: { initialDisplayName: s
             {pending ? "Saving profile…" : "Save and open overview"}
           </Button>
         ) : (
-          <Button type="button" onClick={() => { if (validateCurrent()) setStepIndex((index) => index + 1); }}>
+          <Button key="continue" type="button" onClick={() => { if (validateCurrent()) setStepIndex((index) => index + 1); }}>
             Continue
           </Button>
         )}

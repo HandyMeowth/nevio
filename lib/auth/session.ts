@@ -1,5 +1,6 @@
 import "server-only";
 
+import { connection } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readSupabasePublicConfig } from "@/lib/env/parse";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -29,6 +30,9 @@ export async function getSessionContext(): Promise<SessionContext | null> {
     return null;
   }
 
+  // The session is per request. Without this, a prefetch render reaches the auth
+  // client's clock read and Next.js reports Date.now() during prerendering.
+  await connection();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) {
