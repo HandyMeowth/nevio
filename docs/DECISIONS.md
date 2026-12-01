@@ -56,6 +56,24 @@ On the development project, `authenticated` holds only select, insert, update, a
 
 This is `20261201190000_harden_table_privileges.sql` for `authenticated` and `anon`, and `20261201200000_revoke_service_role_table_privileges.sql` for `service_role`, which the project defaults had left with truncate, references, trigger, and maintain. An earlier version of the same narrowing was applied by hand on the development project; the migration now carries the final state and is recorded as applied there, so a database built from `supabase/migrations` matches it. Apply schema changes through migrations, not the SQL editor, so the history stays aligned.
 
+### D9. Retention and deletion
+
+Accepted on 2026-12-01. The legal retention periods for tax and business records bind the user, not NEVIO. NEVIO holds a copy to help the user meet them, and must never stop the user from leaving with the data or erasing it. This is a product policy, not legal advice: the privacy notice and terms need professional review before a commercial launch.
+
+- Data is kept while the account is active. There is no automatic purge of an active account's financial records.
+- Export is self-service at any time, as CSV and JSON.
+- A user can delete a single transaction or a whole import. That is a real deletion, with no hidden trash.
+- Account deletion is self-service in settings. It has a 30-day grace period, then everything is erased. The whole request completes within the one-month GDPR response time.
+- Before deletion, the product reminds the user that Spanish law asks them to keep supporting records for four to six years, and offers the export first.
+- After 24 months without a sign-in, the user gets a warning email. Without a reaction, the account is deleted 60 days later. The 24 months and 60 days are product choices and can change.
+- Erased data leaves the database backups at their normal rotation. The privacy notice must say so.
+- Logs never contain amounts, bank descriptions, or document contents.
+- Every user-owned table deletes with its auth user (`on delete cascade`), as the Sprint 2 tables already do.
+
+Sending financial data to a model is a separate consent question. It is decided with the copilot, not here.
+
+Until export and account deletion are built, bank transactions may be stored on the development project only, for test accounts. National ID images are still not stored.
+
 ## Deferred
 
 ### D7. Banking
@@ -80,6 +98,3 @@ Not selected. No upload pipeline exists.
 
 Not selected. No rule is active.
 
-### D9. Retention and deletion
-
-Not decided. Sprint 2 stores the account profile, an optional user-entered gross annual income, and a self-employment description. Those are profile facts, not a ledger, and there is still no retention policy. Do not store bank transactions, documents, or national ID images until that policy exists.

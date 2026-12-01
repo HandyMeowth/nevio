@@ -20,7 +20,7 @@ NEVIO will hold financial, employment, and tax information. Sprint 2 can store a
 - File type and size checks.
 - Audit logging for sensitive changes.
 - Rate limits on sensitive endpoints.
-- A retention and deletion policy.
+- Export and account deletion, as decided in D9. The policy exists. The features do not yet.
 - Privacy notice, terms, subprocessors, and the rest of the GDPR workstream in `ARCHITECTURE.md`.
 
 ## Never store without a reviewed reason
