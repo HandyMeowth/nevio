@@ -5,7 +5,10 @@ import { AppShell } from "@/components/layout/AppShell";
 import { PersonalizedOverview } from "@/features/dashboard/components/PersonalizedOverview";
 import { resolvePeriod } from "@/features/finance/periods";
 import type { CurrencyTotals } from "@/features/finance/totals";
-import { FinanceStoreError, readTransactionTotals } from "@/features/finance/services/store";
+import { FinanceStoreError, readBusinessInvoiceRows, readTransactionTotals } from "@/features/finance/services/store";
+import { todayIso } from "@/features/taxes/calendar";
+import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
+import { estimateSetAside, setAsidePeriods, type SetAsideEstimate } from "@/features/taxes/set-aside";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 
@@ -74,9 +77,35 @@ async function OverviewContent({
     }
   }
 
+  // Spain only: a rough amount to keep aside, from the business movements with VAT details.
+  let setAside: SetAsideEstimate | null = null;
+  let setAsideMessage: string | null = null;
+  if (snapshot.profile.taxJurisdiction === "ES") {
+    const today = todayIso(new Date(), snapshot.profile.timezone);
+    const periods = setAsidePeriods(today);
+    if (periods) {
+      try {
+        const [quarterRows, yearRows] = await Promise.all([
+          readBusinessInvoiceRows(context.supabase, context.user.id, periods.quarterPeriod),
+          readBusinessInvoiceRows(context.supabase, context.user.id, periods.yearPeriod),
+        ]);
+        // Shown only once at least one business movement exists, so an empty account sees no zero.
+        if (yearRows.length > 0) {
+          setAside = estimateSetAside({ today, quarterRows, yearRows });
+        }
+      } catch (error) {
+        if (!(error instanceof FinanceStoreError)) {
+          throw error;
+        }
+        setAsideMessage = error.message;
+      }
+    }
+  }
+
   return (
     <AppShell current="overview" pathname="/overview" locale={snapshot.profile.preferredLanguage}>
       <PersonalizedOverview snapshot={snapshot} period={period} totals={totals} totalsMessage={totalsMessage} />
+      <SetAsideCard estimate={setAside} message={setAsideMessage} />
     </AppShell>
   );
 }

@@ -287,6 +287,7 @@ export function Modelo130Form({ suggestion }: { suggestion: Modelo130FormSuggest
             name="unusedNegativeResults"
             inputMode="decimal"
             autoComplete="off"
+            defaultValue="0,00"
             {...fieldProps(
               "unusedNegativeResults",
               "Enter this as zero or a positive amount. It is capped at box 14.",
