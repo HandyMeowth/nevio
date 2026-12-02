@@ -6,14 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Field, describedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { formatCalendarDate } from "@/features/finance/format";
-import { formatMinor } from "@/features/finance/money";
 import type { RetaEstimate } from "@/features/social-security/reta";
 import { estimateRetaAction, type RetaActionState } from "@/features/social-security/services/actions";
+import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
+import { socialText, type SocialText } from "@/lib/i18n/social";
 
 const idle: RetaActionState = { status: "idle", message: "", fieldErrors: {}, estimate: null };
-
-const amountHint = "European 1.234,56 or English 1,234.56. Use 0,00 or 0.00 if there is nothing to report.";
 
 function fieldProps(id: string, hint: string | undefined, error: string | undefined) {
   return {
@@ -22,77 +21,79 @@ function fieldProps(id: string, hint: string | undefined, error: string | undefi
   };
 }
 
-function formatRate(hundredthsOfPercent: number): string {
+function formatRate(hundredthsOfPercent: number, locale: UiLocale): string {
   const whole = Math.trunc(hundredthsOfPercent / 100);
   const fraction = String(hundredthsOfPercent % 100).padStart(2, "0");
-  return `${whole}.${fraction}%`;
+  return locale === "es" ? `${whole},${fraction} %` : `${whole}.${fraction}%`;
 }
 
-function tableLabel(table: RetaEstimate["steps"]["table"]): string {
-  return table === "reduced" ? "Reduced table" : "General table";
-}
+type RetaText = SocialText["reta"];
 
-function EstimateResult({ estimate }: { estimate: RetaEstimate }) {
+function EstimateResult({ estimate, t, locale }: { estimate: RetaEstimate; t: RetaText; locale: UiLocale }) {
   const steps = estimate.steps;
+  const money = (minor: number) => formatMoney(minor, estimate.currency, locale);
   return (
     <section id="reta-result" aria-labelledby="reta-result-heading" className="space-y-6">
       <div>
-        <Badge variant="brand">Estimate</Badge>
+        <Badge variant="brand">{t.estimate}</Badge>
         <h2 id="reta-result-heading" className="mt-3 text-4xl font-semibold tracking-tight text-navy">
-          {tableLabel(steps.table)}, bracket {steps.bracket}
+          {t.table(steps.table, steps.bracket)}
         </h2>
         <p className="mt-2 text-lg text-navy">
-          Monthly contribution from {formatMinor(steps.minimumContributionMinor, estimate.currency)} to{" "}
-          {formatMinor(steps.maximumContributionMinor, estimate.currency)}
+          {t.contribution(money(steps.minimumContributionMinor), money(steps.maximumContributionMinor))}
         </p>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Contribution base from {formatMinor(steps.minimumBaseMinor, estimate.currency)} to{" "}
-          {formatMinor(steps.maximumBaseMinor, estimate.currency)}. Total rate {formatRate(steps.totalRateHundredthsOfPercent)}.{" "}
-          {estimate.period.year}, calculated {formatCalendarDate(estimate.calculatedOn)}. {estimate.jurisdiction}. Nothing here is an
-          official assessment.
+          {t.detail(
+            money(steps.minimumBaseMinor),
+            money(steps.maximumBaseMinor),
+            formatRate(steps.totalRateHundredthsOfPercent, locale),
+            estimate.period.year,
+            formatDate(estimate.calculatedOn, locale),
+            estimate.jurisdiction,
+          )}
         </p>
       </div>
 
       <div>
-        <h3 className="text-2xl font-semibold text-navy">Income used for the bracket</h3>
+        <h3 className="text-2xl font-semibold text-navy">{t.incomeTitle}</h3>
         <dl className="mt-4 space-y-3 text-sm leading-6">
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">Net result entered</dt>
-            <dd className="font-semibold text-navy tabular-nums">{formatMinor(steps.netIncomeMinor, estimate.currency)}</dd>
+            <dt className="text-muted">{t.netEntered}</dt>
+            <dd className="font-semibold text-navy tabular-nums">{money(steps.netIncomeMinor)}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">Contributions added back</dt>
-            <dd className="font-semibold text-navy tabular-nums">{formatMinor(steps.contributionsMinor, estimate.currency)}</dd>
+            <dt className="text-muted">{t.contributionsAdded}</dt>
+            <dd className="font-semibold text-navy tabular-nums">{money(steps.contributionsMinor)}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">Sum</dt>
+            <dt className="text-muted">{t.sum}</dt>
             <dd className="font-semibold text-navy tabular-nums">
-              {formatMinor(steps.incomeAfterAddingContributionsMinor, estimate.currency)}
+              {money(steps.incomeAfterAddingContributionsMinor)}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">Generic-expense deduction ({steps.deductionPercent}%)</dt>
-            <dd className="font-semibold text-navy tabular-nums">{formatMinor(steps.deductionMinor, estimate.currency)}</dd>
+            <dt className="text-muted">{t.deduction(steps.deductionPercent)}</dt>
+            <dd className="font-semibold text-navy tabular-nums">{money(steps.deductionMinor)}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">Yearly income for the bracket</dt>
-            <dd className="font-semibold text-navy tabular-nums">{formatMinor(steps.yearlyIncomeMinor, estimate.currency)}</dd>
+            <dt className="text-muted">{t.yearly}</dt>
+            <dd className="font-semibold text-navy tabular-nums">{money(steps.yearlyIncomeMinor)}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">Monthly income for the bracket</dt>
-            <dd className="font-semibold text-navy tabular-nums">{formatMinor(steps.monthlyIncomeMinor, estimate.currency)}</dd>
+            <dt className="text-muted">{t.monthly}</dt>
+            <dd className="font-semibold text-navy tabular-nums">{money(steps.monthlyIncomeMinor)}</dd>
           </div>
         </dl>
       </div>
 
       <div>
-        <h3 className="text-2xl font-semibold text-navy">Rules</h3>
+        <h3 className="text-2xl font-semibold text-navy">{t.rules}</h3>
         <ul className="mt-4 space-y-4">
           {estimate.rules.map((rule) => (
             <li key={rule.id} className="rounded-card border border-line bg-surface p-5">
               <p className="font-semibold text-navy">{rule.id}</p>
               <p className="mt-1 text-sm text-muted">
-                Version {rule.version} · {rule.status}
+                {t.version} {rule.version} · {rule.status}
               </p>
               <ul className="mt-3 space-y-2">
                 {rule.sources.map((source) => (
@@ -106,7 +107,7 @@ function EstimateResult({ estimate }: { estimate: RetaEstimate }) {
                       {source.title}
                     </a>
                     <p className="text-muted">
-                      {source.publisher} · Consulted {formatCalendarDate(source.consultedOn)}
+                      {source.publisher} · {t.consulted} {formatDate(source.consultedOn, locale)}
                     </p>
                   </li>
                 ))}
@@ -119,7 +120,10 @@ function EstimateResult({ estimate }: { estimate: RetaEstimate }) {
   );
 }
 
-export function RetaForm() {
+export function RetaForm({ locale }: { locale: string }) {
+  const language = uiLocale(locale);
+  const t = socialText[language].reta;
+  const amountHint = t.amountHint;
   const [state, action, pending] = useActionState(estimateRetaAction, idle);
   const [, startTransition] = useTransition();
 
@@ -139,7 +143,7 @@ export function RetaForm() {
     startTransition(() => action(formData));
   }
 
-  const netHint = `${amountHint} A loss is allowed.`;
+  const netHint = `${amountHint} ${t.lossAllowed}`;
 
   return (
     <div className="space-y-8">
@@ -148,15 +152,15 @@ export function RetaForm() {
           {state.message}
         </p>
       ) : null}
-      {state.estimate ? <EstimateResult estimate={state.estimate} /> : null}
+      {state.estimate ? <EstimateResult estimate={state.estimate} t={t} locale={language} /> : null}
       <form id="reta-form" onSubmit={onSubmit} className="space-y-5" noValidate>
         <input type="hidden" name="year" value="2026" />
-        <Field id="netIncome" label="Expected annual net result of the activities" hint={netHint} error={state.fieldErrors.netIncome}>
+        <Field id="netIncome" label={t.netIncome} hint={netHint} error={state.fieldErrors.netIncome}>
           <Input id="netIncome" name="netIncome" inputMode="decimal" autoComplete="off" {...fieldProps("netIncome", netHint, state.fieldErrors.netIncome)} />
         </Field>
         <Field
           id="contributions"
-          label="Social contributions already included in the year's expenses"
+          label={t.contributions}
           hint={amountHint}
           error={state.fieldErrors.contributions}
         >
@@ -170,22 +174,22 @@ export function RetaForm() {
         </Field>
         <Field
           id="companyPartner"
-          label="Company partner"
-          hint="A company partner uses the 3% deduction. The 90-day registration condition is not checked."
+          label={t.partner}
+          hint={t.partnerHint}
           error={state.fieldErrors.companyPartner}
         >
           <Select
             id="companyPartner"
             name="companyPartner"
             defaultValue="no"
-            {...fieldProps("companyPartner", "A company partner uses the 3% deduction. The 90-day registration condition is not checked.", state.fieldErrors.companyPartner)}
+            {...fieldProps("companyPartner", t.partnerHint, state.fieldErrors.companyPartner)}
           >
-            <option value="no">No</option>
-            <option value="yes">Yes</option>
+            <option value="no">{t.no}</option>
+            <option value="yes">{t.yes}</option>
           </Select>
         </Field>
         <Button type="submit" disabled={pending}>
-          {pending ? "Estimating…" : "Estimate the contribution range"}
+          {pending ? t.estimating : t.submit}
         </Button>
       </form>
     </div>

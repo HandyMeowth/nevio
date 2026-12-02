@@ -6,6 +6,8 @@ import { FilingCalendar } from "@/features/taxes/components/FilingCalendar";
 import { filingSourceNotes, todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { uiLocale } from "@/lib/i18n/locale";
+import { socialText } from "@/lib/i18n/social";
 
 export const metadata: Metadata = {
   title: "Calendar",
@@ -33,13 +35,15 @@ async function CalendarContent() {
     redirect("/onboarding");
   }
 
+  const t = socialText[uiLocale(snapshot.profile.preferredLanguage)].calendar;
+
   if (snapshot.profile.taxJurisdiction !== "ES") {
     return (
       <AppShell current="calendar" pathname="/calendar" locale={snapshot.profile.preferredLanguage}>
         <header className="max-w-2xl">
-          <p className="text-sm font-medium text-muted">Calendar</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Filing dates</h1>
-          <p className="mt-3 text-lg leading-8 text-muted">Filing dates are not available for your jurisdiction.</p>
+          <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{t.title}</h1>
+          <p className="mt-3 text-lg leading-8 text-muted">{t.notAvailable}</p>
         </header>
       </AppShell>
     );
@@ -54,6 +58,7 @@ async function CalendarContent() {
         today={today}
         deadlines={upcomingDeadlines(today)}
         sources={filingSourceNotes()}
+        locale={snapshot.profile.preferredLanguage}
       />
     </AppShell>
   );

@@ -6,6 +6,8 @@ import { Card } from "@/components/ui/card";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { RetaForm } from "@/features/social-security/components/RetaForm";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { uiLocale } from "@/lib/i18n/locale";
+import { socialText } from "@/lib/i18n/social";
 
 export const metadata: Metadata = {
   title: "Social Security",
@@ -33,15 +35,17 @@ async function SocialSecurityContent() {
     redirect("/onboarding");
   }
 
-  const banner = "This RETA range is an estimate and is not saved. Documents and open banking are not live.";
+  const language = uiLocale(snapshot.profile.preferredLanguage);
+  const t = socialText[language].reta;
+  const banner = t.banner;
 
   if (snapshot.profile.taxJurisdiction !== "ES") {
     return (
       <AppShell current="social-security" pathname="/social-security" locale={snapshot.profile.preferredLanguage} banner={banner}>
         <header className="max-w-2xl">
-          <p className="text-sm font-medium text-muted">Social Security</p>
+          <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">RETA 2026</h1>
-          <p className="mt-3 text-lg leading-8 text-muted">This estimate is not available for your jurisdiction.</p>
+          <p className="mt-3 text-lg leading-8 text-muted">{t.notAvailable}</p>
         </header>
       </AppShell>
     );
@@ -51,23 +55,21 @@ async function SocialSecurityContent() {
     <AppShell current="social-security" pathname="/social-security" locale={snapshot.profile.preferredLanguage} banner={banner}>
       <div className="min-w-0 space-y-8">
         <header className="max-w-2xl">
-          <p className="text-sm font-medium text-muted">Social Security</p>
+          <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">RETA 2026</h1>
           <p className="mt-3 text-lg leading-8 text-muted">
-            A contribution range for 2026, from the net result you enter. Nothing is saved.
+            {t.intro}
           </p>
         </header>
         <Card className="p-5">
-          <h2 className="text-2xl font-semibold text-navy">Before you rely on this estimate</h2>
+          <h2 className="text-2xl font-semibold text-navy">{t.beforeTitle}</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
-            <li>You choose the contribution base inside the range. This page shows the minimum and the maximum.</li>
-            <li>Seguridad Social regularizes the contributions at the end of the year from the real income.</li>
-            <li>Reductions such as the cuota reducida are not included.</li>
-            <li>This is not advice.</li>
-            <li>NEVIO takes no administrative step. Nothing is registered and nothing is paid.</li>
+            {t.before.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
           </ul>
         </Card>
-        <RetaForm />
+        <RetaForm locale={language} />
       </div>
     </AppShell>
   );
