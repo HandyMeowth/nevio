@@ -104,8 +104,13 @@ async function OverviewContent({
 
   return (
     <AppShell current="overview" pathname="/overview" locale={snapshot.profile.preferredLanguage}>
-      <PersonalizedOverview snapshot={snapshot} period={period} totals={totals} totalsMessage={totalsMessage} />
-      <SetAsideCard estimate={setAside} message={setAsideMessage} />
+      <PersonalizedOverview
+        snapshot={snapshot}
+        period={period}
+        totals={totals}
+        totalsMessage={totalsMessage}
+        highlight={<SetAsideCard estimate={setAside} message={setAsideMessage} />}
+      />
     </AppShell>
   );
 }

@@ -9,7 +9,7 @@ export function SetAsideCard({ estimate, message }: { estimate: SetAsideEstimate
     return null;
   }
   return (
-    <Card className="mt-8 p-5">
+    <Card className="p-5">
       <p className="text-sm font-medium text-muted">Estimate</p>
       <h2 className="mt-1 text-2xl font-semibold text-navy">To set aside</h2>
       {message ? (

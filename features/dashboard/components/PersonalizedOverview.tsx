@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -58,11 +59,14 @@ export function PersonalizedOverview({
   period,
   totals,
   totalsMessage,
+  highlight,
 }: {
   snapshot: AccountSnapshot;
   period: ResolvedPeriod;
   totals: CurrencyTotals[];
   totalsMessage: string | null;
+  /** Shown right under the greeting, before the financial position. */
+  highlight?: ReactNode;
 }) {
   const salaried = Boolean(snapshot.employment);
   const selfEmployed = Boolean(snapshot.business);
@@ -78,6 +82,8 @@ export function PersonalizedOverview({
         </p>
         <p className="mt-3 text-sm leading-6 text-muted">{jurisdictionNote(snapshot.profile.taxJurisdiction)}</p>
       </header>
+
+      {highlight}
 
       <section aria-labelledby="position-heading">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
