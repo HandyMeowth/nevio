@@ -7,6 +7,8 @@ import { Field, describedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { forgotPasswordAction, resetPasswordAction, signInAction, signUpAction } from "@/features/auth/services/actions";
 import { idleAuthState, type AuthFormState } from "@/features/auth/schema";
+import { authText } from "@/lib/i18n/auth";
+import { uiLocale } from "@/lib/i18n/locale";
 
 function FormMessage({ state }: { state: AuthFormState }) {
   if (!state.message) {
@@ -20,23 +22,24 @@ function FormMessage({ state }: { state: AuthFormState }) {
   );
 }
 
-export function SignInForm({ next, notice }: { next: string; notice?: string }) {
+export function SignInForm({ next, notice, locale }: { next: string; notice?: string; locale: string }) {
+  const t = authText[uiLocale(locale)].form;
   const [state, action, pending] = useActionState(signInAction, idleAuthState);
   return (
     <form action={action} className="space-y-5" noValidate>
       <FormMessage state={state} />
       {notice === "unconfigured" ? (
         <p className="rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink" role="alert">
-          Supabase is not configured. Add the development URL and anon key before signing in.
+          {t.unconfigured}
         </p>
       ) : null}
       {notice === "callback" ? (
         <p className="rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink" role="alert">
-          That email link is invalid or has expired. Request a new one.
+          {t.badLink}
         </p>
       ) : null}
       <input type="hidden" name="next" value={next} />
-      <Field id="email" label="Email" error={state.fieldErrors?.email}>
+      <Field id="email" label={t.email} error={state.fieldErrors?.email}>
         <Input
           id="email"
           name="email"
@@ -47,7 +50,7 @@ export function SignInForm({ next, notice }: { next: string; notice?: string }) 
           aria-describedby={describedBy("email", undefined, state.fieldErrors?.email)}
         />
       </Field>
-      <Field id="password" label="Password" error={state.fieldErrors?.password}>
+      <Field id="password" label={t.password} error={state.fieldErrors?.password}>
         <Input
           id="password"
           name="password"
@@ -60,28 +63,29 @@ export function SignInForm({ next, notice }: { next: string; notice?: string }) 
       </Field>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Button type="submit" disabled={pending}>
-          {pending ? "Signing in…" : "Sign in"}
+          {pending ? t.signingIn : t.signIn}
         </Button>
         <Link href="/forgot-password" className="text-sm font-semibold text-navy underline decoration-line underline-offset-4">
-          Forgot password
+          {t.forgot}
         </Link>
       </div>
     </form>
   );
 }
 
-export function SignUpForm() {
+export function SignUpForm({ locale }: { locale: string }) {
+  const t = authText[uiLocale(locale)].form;
   const [state, action, pending] = useActionState(signUpAction, idleAuthState);
   return (
     <form action={action} className="space-y-5" noValidate>
       <FormMessage state={state} />
-      <Field id="displayName" label="Your name" error={state.fieldErrors?.displayName}>
+      <Field id="displayName" label={t.name} error={state.fieldErrors?.displayName}>
         <Input id="displayName" name="displayName" autoComplete="name" required aria-invalid={Boolean(state.fieldErrors?.displayName)} />
       </Field>
-      <Field id="email" label="Email" error={state.fieldErrors?.email}>
+      <Field id="email" label={t.email} error={state.fieldErrors?.email}>
         <Input id="email" name="email" type="email" autoComplete="email" required aria-invalid={Boolean(state.fieldErrors?.email)} />
       </Field>
-      <Field id="password" label="Password" hint="At least 8 characters, with one letter and one number." error={state.fieldErrors?.password}>
+      <Field id="password" label={t.password} hint={t.passwordHint} error={state.fieldErrors?.password}>
         <Input
           id="password"
           name="password"
@@ -89,47 +93,49 @@ export function SignUpForm() {
           autoComplete="new-password"
           required
           aria-invalid={Boolean(state.fieldErrors?.password)}
-          aria-describedby={describedBy("password", "At least 8 characters, with one letter and one number.", state.fieldErrors?.password)}
+          aria-describedby={describedBy("password", t.passwordHint, state.fieldErrors?.password)}
         />
       </Field>
-      <Field id="confirmPassword" label="Confirm password" error={state.fieldErrors?.confirmPassword}>
+      <Field id="confirmPassword" label={t.confirm} error={state.fieldErrors?.confirmPassword}>
         <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required aria-invalid={Boolean(state.fieldErrors?.confirmPassword)} />
       </Field>
       <Button type="submit" disabled={pending}>
-        {pending ? "Creating account…" : "Create account"}
+        {pending ? t.creating : t.create}
       </Button>
     </form>
   );
 }
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ locale }: { locale: string }) {
+  const t = authText[uiLocale(locale)].form;
   const [state, action, pending] = useActionState(forgotPasswordAction, idleAuthState);
   return (
     <form action={action} className="space-y-5" noValidate>
       <FormMessage state={state} />
-      <Field id="email" label="Email" error={state.fieldErrors?.email}>
+      <Field id="email" label={t.email} error={state.fieldErrors?.email}>
         <Input id="email" name="email" type="email" autoComplete="email" required aria-invalid={Boolean(state.fieldErrors?.email)} />
       </Field>
       <Button type="submit" disabled={pending || state.status === "success"}>
-        {pending ? "Requesting link…" : "Send reset link"}
+        {pending ? t.requesting : t.sendLink}
       </Button>
     </form>
   );
 }
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm({ locale }: { locale: string }) {
+  const t = authText[uiLocale(locale)].form;
   const [state, action, pending] = useActionState(resetPasswordAction, idleAuthState);
   return (
     <form action={action} className="space-y-5" noValidate>
       <FormMessage state={state} />
-      <Field id="password" label="New password" hint="At least 8 characters, with one letter and one number." error={state.fieldErrors?.password}>
+      <Field id="password" label={t.newPassword} hint={t.passwordHint} error={state.fieldErrors?.password}>
         <Input id="password" name="password" type="password" autoComplete="new-password" required aria-invalid={Boolean(state.fieldErrors?.password)} />
       </Field>
-      <Field id="confirmPassword" label="Confirm new password" error={state.fieldErrors?.confirmPassword}>
+      <Field id="confirmPassword" label={t.confirmNew} error={state.fieldErrors?.confirmPassword}>
         <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required aria-invalid={Boolean(state.fieldErrors?.confirmPassword)} />
       </Field>
       <Button type="submit" disabled={pending}>
-        {pending ? "Updating…" : "Update password"}
+        {pending ? t.updating : t.update}
       </Button>
     </form>
   );
