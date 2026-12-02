@@ -17,6 +17,7 @@ import {
 } from "@/features/profile/options";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateState } from "@/lib/i18n/messages";
+import { currencyLabel, timezoneLabel } from "@/lib/i18n/names";
 import { onboardingText } from "@/lib/i18n/onboarding";
 import { settingsText } from "@/lib/i18n/settings";
 
@@ -74,14 +75,14 @@ export function ProfileSettingsForm({ snapshot, email, locale }: { snapshot: Acc
       <Field id="currency" label={o.place.currency} error={state.fieldErrors.currency}>
         <Select id="currency" name="currency" defaultValue={profile.currency} aria-invalid={Boolean(state.fieldErrors.currency)}>
           {currencyOptions.map((currency) => (
-            <option key={currency.code} value={currency.code}>{currency.name}</option>
+            <option key={currency.code} value={currency.code}>{currencyLabel(currency.code, language)}</option>
           ))}
         </Select>
       </Field>
       <Field id="timezone" label={o.place.timezone} error={state.fieldErrors.timezone}>
         <Select id="timezone" name="timezone" defaultValue={profile.timezone} aria-invalid={Boolean(state.fieldErrors.timezone)}>
           {timezoneOptions.map((timezone) => (
-            <option key={timezone.id} value={timezone.id}>{timezone.name}</option>
+            <option key={timezone.id} value={timezone.id}>{timezoneLabel(timezone.id, language)}</option>
           ))}
         </Select>
       </Field>
@@ -176,7 +177,7 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
             <Select id="employmentCurrency" value={employmentCurrency} aria-invalid={Boolean(state.fieldErrors["employment.currency"])} onChange={(event) => setEmploymentCurrency(event.target.value)}>
               <option value="">{o.place.selectCurrency}</option>
               {currencyOptions.map((currency) => (
-                <option key={currency.code} value={currency.code}>{currency.name}</option>
+                <option key={currency.code} value={currency.code}>{currencyLabel(currency.code, language)}</option>
               ))}
             </Select>
           </Field>
@@ -215,7 +216,7 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
             <Select id="businessCurrency" value={businessCurrency} onChange={(event) => setBusinessCurrency(event.target.value)}>
               <option value="">{o.place.selectCurrency}</option>
               {currencyOptions.map((currency) => (
-                <option key={currency.code} value={currency.code}>{currency.name}</option>
+                <option key={currency.code} value={currency.code}>{currencyLabel(currency.code, language)}</option>
               ))}
             </Select>
           </Field>

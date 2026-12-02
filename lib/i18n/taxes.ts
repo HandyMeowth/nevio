@@ -54,7 +54,6 @@ export type TaxesText = {
     recheck: (date: string) => string;
     consulted: string;
     assumptions: string;
-    englishOnly: string | null;
     missing: string;
     quarter: (quarter: number) => string;
     notFiled: string;
@@ -95,7 +94,6 @@ export type TaxesText = {
     box: string;
     boxLabels: Record<string, string>;
     assumptions: string;
-    englishOnly: string | null;
     rules: string;
     version: string;
     consulted: string;
@@ -176,7 +174,6 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       recheck: (date) => `Re-check on ${date}.`,
       consulted: "Consulted",
       assumptions: "Assumptions",
-      englishOnly: null,
       missing: "Missing information",
       quarter: (quarter) => `Quarter ${quarter}`,
       notFiled: "Not filed",
@@ -245,7 +242,6 @@ export const taxesText: Record<UiLocale, TaxesText> = {
         "71": "Result of the return",
       },
       assumptions: "What this estimate assumes",
-      englishOnly: null,
       rules: "Rules and sources",
       version: "version",
       consulted: "consulted",
@@ -324,7 +320,6 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       recheck: (date) => `Volver a comprobar el ${date}.`,
       consulted: "Consultado el",
       assumptions: "Hipótesis",
-      englishOnly: "Las hipótesis del cálculo y los mensajes de error aún están en inglés.",
       missing: "Información que falta",
       quarter: (quarter) => `Trimestre ${quarter}`,
       notFiled: "No presentado",
@@ -393,7 +388,6 @@ export const taxesText: Record<UiLocale, TaxesText> = {
         "71": "Resultado de la liquidación",
       },
       assumptions: "Qué supone esta estimación",
-      englishOnly: "Las hipótesis del cálculo aún están en inglés.",
       rules: "Reglas y fuentes",
       version: "versión",
       consulted: "consultado el",

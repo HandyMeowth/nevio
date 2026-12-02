@@ -9,10 +9,10 @@ import { overviewMetrics } from "@/features/dashboard/metrics";
 import { periodPresets, type ResolvedPeriod } from "@/features/finance/periods";
 import type { CurrencyTotals } from "@/features/finance/totals";
 import type { AccountSnapshot } from "@/features/profile/account";
-import { currencyName, timezoneName } from "@/features/profile/options";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
+import { currencyLabel, timezoneLabel } from "@/lib/i18n/names";
 import { overviewText } from "@/lib/i18n/overview";
 
 function amountClass(minor: number): string {
@@ -243,7 +243,7 @@ export function PersonalizedOverview({
             <div>
               <dt className="font-semibold text-muted">{t.currencyAndZone}</dt>
               <dd className="text-navy">
-                {currencyName(snapshot.profile.currency)} · {timezoneName(snapshot.profile.timezone)}
+                {currencyLabel(snapshot.profile.currency, locale)} · {timezoneLabel(snapshot.profile.timezone, locale)}
               </dd>
             </div>
             <div>

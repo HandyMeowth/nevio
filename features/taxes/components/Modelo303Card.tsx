@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { modelo303BoxOrder, modelo303Quarters, type Modelo303Estimate } from "@/features/taxes/modelo303";
+import { translateLine } from "@/lib/i18n/assumptions";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { taxesText } from "@/lib/i18n/taxes";
@@ -80,10 +81,9 @@ export function Modelo303Card({
             ))}
           </ul>
           <h3 className="mt-5 text-lg font-semibold text-navy">{t.assumptions}</h3>
-          {t.englishOnly ? <p className="mt-1 text-sm text-muted">{t.englishOnly}</p> : null}
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-ink">
             {estimate.assumptions.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>{translateLine(line, language)}</li>
             ))}
           </ul>
           <h3 className="mt-5 text-lg font-semibold text-navy">{t.rules}</h3>

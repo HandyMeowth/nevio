@@ -13,17 +13,16 @@ import { completeOnboardingAction } from "@/features/onboarding/services/actions
 import { draftToPayload, errorsForStep, resumeDraft, stepsFor, type OnboardingDraft } from "@/features/onboarding/flow";
 import {
   countryOptions,
-  currencyName,
   currencyOptions,
   languageName,
   languageOptions,
   registrationStatuses,
-  timezoneName,
   timezoneOptions,
 } from "@/features/profile/options";
 import { issueMap, onboardingSchema } from "@/features/profile/schema";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateErrors, translateMessage } from "@/lib/i18n/messages";
+import { currencyLabel, timezoneLabel } from "@/lib/i18n/names";
 import { onboardingText } from "@/lib/i18n/onboarding";
 
 // The draft is kept per account. A shared key would show one person's answers
@@ -231,7 +230,7 @@ export function OnboardingWizard({
               <Select id="currency" value={draft.currency} aria-invalid={Boolean(errors.currency)} onChange={(event) => update("currency", event.target.value)}>
                 <option value="">{t.place.selectCurrency}</option>
                 {currencyOptions.map((currency) => (
-                  <option key={currency.code} value={currency.code}>{currency.name}</option>
+                  <option key={currency.code} value={currency.code}>{currencyLabel(currency.code, language)}</option>
                 ))}
               </Select>
             </Field>
@@ -239,7 +238,7 @@ export function OnboardingWizard({
               <Select id="timezone" value={draft.timezone} aria-invalid={Boolean(errors.timezone)} onChange={(event) => update("timezone", event.target.value)}>
                 <option value="">{t.place.selectTimezone}</option>
                 {timezoneOptions.map((timezone) => (
-                  <option key={timezone.id} value={timezone.id}>{timezone.name}</option>
+                  <option key={timezone.id} value={timezone.id}>{timezoneLabel(timezone.id, language)}</option>
                 ))}
               </Select>
             </Field>
@@ -279,7 +278,7 @@ export function OnboardingWizard({
               <Select id="employmentCurrency" value={draft.employmentCurrency} aria-invalid={Boolean(errors["employment.currency"])} onChange={(event) => update("employmentCurrency", event.target.value)}>
                 <option value="">{t.place.selectCurrency}</option>
                 {currencyOptions.map((currency) => (
-                  <option key={currency.code} value={currency.code}>{currency.name}</option>
+                  <option key={currency.code} value={currency.code}>{currencyLabel(currency.code, language)}</option>
                 ))}
               </Select>
             </Field>
@@ -321,7 +320,7 @@ export function OnboardingWizard({
               <Select id="businessCurrency" value={draft.businessCurrency} aria-invalid={Boolean(errors["business.currency"])} onChange={(event) => update("businessCurrency", event.target.value)}>
                 <option value="">{t.place.selectCurrency}</option>
                 {currencyOptions.map((currency) => (
-                  <option key={currency.code} value={currency.code}>{currency.name}</option>
+                  <option key={currency.code} value={currency.code}>{currencyLabel(currency.code, language)}</option>
                 ))}
               </Select>
             </Field>
@@ -339,8 +338,8 @@ export function OnboardingWizard({
               <ReviewRow editLabel={t.review.edit} label={t.review.language} value={languageName(draft.preferredLanguage)} onEdit={() => setStepIndex(steps.indexOf("welcome"))} />
               <ReviewRow editLabel={t.review.edit} label={t.review.country} value={t.country(draft.countryOfResidence)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
               <ReviewRow editLabel={t.review.edit} label={t.review.jurisdiction} value={t.country(draft.taxJurisdiction)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
-              <ReviewRow editLabel={t.review.edit} label={t.review.currency} value={currencyName(draft.currency)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
-              <ReviewRow editLabel={t.review.edit} label={t.review.timezone} value={timezoneName(draft.timezone)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.currency} value={currencyLabel(draft.currency, language)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.timezone} value={timezoneLabel(draft.timezone, language)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
               <ReviewRow editLabel={t.review.edit} label={t.review.salaried} value={draft.salaried ? t.yes : t.no} onEdit={() => setStepIndex(steps.indexOf("situation"))} />
               <ReviewRow editLabel={t.review.edit} label={t.review.selfEmployed} value={draft.selfEmployed ? t.yes : t.no} onEdit={() => setStepIndex(steps.indexOf("situation"))} />
               {draft.salaried ? (

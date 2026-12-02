@@ -16,10 +16,11 @@ import {
   type ImportState,
   type PreviewState,
 } from "@/features/finance/services/actions";
-import { currencyName, currencyOptions } from "@/features/profile/options";
+import { currencyOptions } from "@/features/profile/options";
 import { importerText, type ImporterText } from "@/lib/i18n/importer";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
 import { translateMessage, translateState } from "@/lib/i18n/messages";
+import { currencyLabel } from "@/lib/i18n/names";
 
 type ImportAccount = {
   id: string;
@@ -253,7 +254,7 @@ export function ImportWizard({ accounts, defaultCurrency, locale }: { accounts: 
         )}
         {selected ? (
           <p className="text-sm leading-6 text-ink">
-            {t.storedIn(currencyName(selected.currency), selected.currency)}
+            {t.storedIn(currencyLabel(selected.currency, uiLocale(locale)), selected.currency)}
           </p>
         ) : null}
       </Card>
@@ -269,7 +270,7 @@ export function ImportWizard({ accounts, defaultCurrency, locale }: { accounts: 
             <Select id="currency" name="currency" defaultValue={defaultCurrency} aria-invalid={Boolean(created.fieldErrors.currency)}>
               {currencyOptions.map((currency) => (
                 <option key={currency.code} value={currency.code}>
-                  {currency.name}
+                  {currencyLabel(currency.code, uiLocale(locale))}
                 </option>
               ))}
             </Select>

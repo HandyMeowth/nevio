@@ -1,0 +1,74 @@
+import type { UiLocale } from "@/lib/i18n/locale";
+import { translateMessage } from "@/lib/i18n/messages";
+
+/**
+ * Spanish text for the assumption lines that the tax rules and the calculations return in English.
+ * The English line is the key. A line without an entry is shown in English, never dropped.
+ */
+const spanish: Record<string, string> = {
+  // Modelo 130
+  "Box 04 is 20% of box 03 when box 03 is positive, and zero when box 03 is not positive.":
+    "La casilla 04 es el 20 % de la casilla 03 cuando esta es positiva, y cero cuando no lo es.",
+  "Percentages are rounded to the cent, half up.": "Los porcentajes se redondean al céntimo, con el medio céntimo hacia arriba.",
+  "No higher voluntary percentage is applied.": "No se aplica ningún porcentaje voluntario superior.",
+  "The reduction is 100 EUR at or below 9,000 EUR of previous-year net activity income, 75 EUR at or below 10,000 EUR, 50 EUR at or below 11,000 EUR, and 25 EUR at or below 12,000 EUR.":
+    "La reducción es de 100 EUR con un rendimiento neto de la actividad del año anterior de hasta 9.000 EUR, de 75 EUR hasta 10.000 EUR, de 50 EUR hasta 11.000 EUR y de 25 EUR hasta 12.000 EUR.",
+  "Previous-year net activity income above 12,000 EUR gives a reduction of zero.":
+    "Con un rendimiento neto de la actividad del año anterior superior a 12.000 EUR, la reducción es cero.",
+  "With no activity in the previous year, the previous-year net income counts as zero, so the reduction is 100 EUR. The official instructions say so for box 13.":
+    "Sin actividad el año anterior, el rendimiento neto de ese año cuenta como cero, así que la reducción es de 100 EUR. Lo indican las instrucciones oficiales de la casilla 13.",
+  "A previous-year loss is at or below 9,000 EUR, so the reduction is 100 EUR.":
+    "Una pérdida el año anterior queda por debajo de 9.000 EUR, así que la reducción es de 100 EUR.",
+  "The flat item is 10% of positive net income before the item, with a yearly cap of 3,000 EUR.":
+    "La partida a tanto alzado es el 10 % del rendimiento neto positivo previo, con un límite anual de 3.000 EUR.",
+  "The flat item is 5% of positive net income before the item, with a yearly cap of 2,000 EUR.":
+    "La partida a tanto alzado es el 5 % del rendimiento neto positivo previo, con un límite anual de 2.000 EUR.",
+  "The yearly cap applies to the cumulative amount.": "El límite anual se aplica al importe acumulado.",
+  "The flat item is not combined with the reduction for economically dependent self-employed workers. This estimate does not apply that reduction.":
+    "La partida a tanto alzado no se combina con la reducción para autónomos económicamente dependientes. Esta estimación no aplica esa reducción.",
+  "The simplified-modality flat item is not applied.": "No se aplica la partida a tanto alzado de la estimación directa simplificada.",
+  "Boxes 11, 16, and 18 are zero. Farming, the home-loan deduction, and a complementary return are out of scope.":
+    "Las casillas 11, 16 y 18 son cero. Quedan fuera las actividades agrícolas, la deducción por préstamo de vivienda y la declaración complementaria.",
+  "Box 05 is the sum of positive box 07 amounts from quarters 1 to 3. Negative box 07 amounts are ignored. A quarter marked not filed adds nothing. Earlier box 16 amounts are treated as zero.":
+    "La casilla 05 es la suma de los importes positivos de la casilla 07 de los trimestres 1 a 3. Los importes negativos de la casilla 07 se ignoran. Un trimestre marcado como no presentado no suma nada. Los importes anteriores de la casilla 16 se consideran cero.",
+  "Box 15 applies only when box 14 is positive, and it never exceeds box 14. When box 14 is negative, box 17 equals box 14.":
+    "La casilla 15 solo se aplica cuando la casilla 14 es positiva, y nunca la supera. Cuando la casilla 14 es negativa, la casilla 17 es igual a la casilla 14.",
+  "No income is covered by the reduction of article 32.1 of the income-tax law. There is no farming, livestock, forestry, or fishing activity. The activity is not in Ceuta, Melilla, or La Palma. The Basque Country and Navarre are out of scope.":
+    "Ningún ingreso tiene la reducción del artículo 32.1 de la Ley del IRPF. No hay actividad agrícola, ganadera, forestal ni pesquera. La actividad no está en Ceuta, Melilla ni La Palma. El País Vasco y Navarra quedan fuera.",
+  "The figures are cumulative from 1 January to 31 December 2026, for all activities together.":
+    "Las cifras son acumuladas del 1 de enero al 31 de diciembre de 2026, para todas las actividades en conjunto.",
+  "This estimate uses the figures you entered. NEVIO does not decide which expenses are deductible.":
+    "Esta estimación usa las cifras que has indicado. NEVIO no decide qué gastos son deducibles.",
+  "Real Decreto-ley 43/2026 has to be validated by Congress within thirty days of 25 November 2026.":
+    "El Real Decreto-ley 43/2026 debe ser convalidado por el Congreso en los treinta días siguientes al 25 de noviembre de 2026.",
+
+  // Modelo 303
+  "The figures come from bank movements you marked as business, split with the VAT and the withholding you stated. A movement without those details, or not in EUR, is left out.":
+    "Las cifras salen de los movimientos bancarios que marcaste como actividad, separados con el IVA y la retención que indicaste. Un movimiento sin esos datos, o que no esté en EUR, queda fuera.",
+  "A movement is placed in the quarter of its bank date. The return follows the invoice date, so a movement can belong to another quarter.":
+    "Cada movimiento se sitúa en el trimestre de su fecha bancaria. La declaración sigue la fecha de la factura, así que un movimiento puede corresponder a otro trimestre.",
+  "All the VAT paid on business movements is treated as deductible, as current purchases. NEVIO does not know whether an expense is deductible, or in what share.":
+    "Todo el IVA soportado en los movimientos de actividad se trata como deducible, como operaciones corrientes. NEVIO no sabe si un gasto es deducible ni en qué proporción.",
+  "Receipts stated as \"No VAT\" are in no box here. Exempt and non-Spanish operations have their own boxes, which are not modeled.":
+    "Los cobros indicados como «Sin IVA» no están en ninguna casilla. Las operaciones exentas y las no sujetas en España tienen sus propias casillas, que no se han modelado.",
+  "Official text: boxes 01 to 03 are for 4%, 04 to 06 for 10%, 07 to 09 for 21%. 64 adds the general regime result (46). 66 equals 64 without joint taxation. 78 cannot exceed 66. 87 = 110 - 78. 69 = 66 + 77 - 78 + 68 + 108. 71 = 69 - 70 + 109.":
+    "Texto oficial: las casillas 01 a 03 son para el 4 %, 04 a 06 para el 10 % y 07 a 09 para el 21 %. La 64 suma el resultado del régimen general (46). La 66 es igual a la 64 sin tributación conjunta. La 78 no puede superar la 66. 87 = 110 - 78. 69 = 66 + 77 - 78 + 68 + 108. 71 = 69 - 70 + 109.",
+  "From the printed form, not from the instruction text: in each group the first box is the base and the last the amount; 28 and 29 are current domestic purchases; 27 is the total charged; 45 the total deductible; 46 = 27 - 45.":
+    "Según el formulario impreso, no el texto de las instrucciones: en cada grupo la primera casilla es la base y la última la cuota; 28 y 29 son operaciones interiores corrientes; 27 es el total devengado; 45 el total a deducir; 46 = 27 - 45.",
+  "Boxes 77, 68, 108, 70 and 109 are zero here: no import VAT, no Basque or Navarre regularization, no corrective return.":
+    "Las casillas 77, 68, 108, 70 y 109 son cero aquí: sin IVA a la importación, sin regularización del País Vasco o Navarra, sin autoliquidación rectificativa.",
+  "Not modeled: the 0% rate, intra-community and reverse-charge operations, investment goods, the equivalence surcharge, the simplified regime, the cash-accounting scheme, the pro rata, and the annual boxes of the last period.":
+    "No modelado: el tipo del 0 %, las operaciones intracomunitarias y con inversión del sujeto pasivo, los bienes de inversión, el recargo de equivalencia, el régimen simplificado, el criterio de caja, la prorrata y las casillas anuales del último periodo.",
+  "This is an estimate. NEVIO files nothing.": "Es una estimación. NEVIO no presenta nada.",
+};
+
+/** An assumption or a pending-basis reason in the reader's language. Unknown lines come back unchanged. */
+export function translateLine(line: string, locale: UiLocale): string {
+  if (locale === "en") {
+    return line;
+  }
+  return spanish[line] ?? translateMessage(line, locale);
+}
+
+/** English assumption lines that have a Spanish text. Used by the test that checks coverage. */
+export const translatedLines: readonly string[] = Object.keys(spanish);

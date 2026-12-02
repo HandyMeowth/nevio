@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { Table, Td, Th } from "@/components/ui/table";
 import { modelo130BoxOrder, type Modelo130Estimate } from "@/features/taxes/modelo130";
 import { estimateModelo130Action, type Modelo130ActionState } from "@/features/taxes/services/actions";
+import { translateLine } from "@/lib/i18n/assumptions";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { translateState } from "@/lib/i18n/messages";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
@@ -92,7 +93,7 @@ function EstimateResult({ estimate, t, locale }: { estimate: Modelo130Estimate; 
                 <p className="mt-3 text-sm font-semibold text-navy">
                   {t.legalPending}
                   <span className="mt-1 block font-normal leading-6 text-ink">
-                    {rule.pendingLegalBasis.reason} {t.recheck(formatDate(rule.pendingLegalBasis.recheckOn, locale))}
+                    {translateLine(rule.pendingLegalBasis.reason, locale)} {t.recheck(formatDate(rule.pendingLegalBasis.recheckOn, locale))}
                   </span>
                 </p>
               ) : null}
@@ -120,10 +121,10 @@ function EstimateResult({ estimate, t, locale }: { estimate: Modelo130Estimate; 
 
       <div>
         <h3 className="text-2xl font-semibold text-navy">{t.assumptions}</h3>
-        {t.englishOnly ? <p className="mt-2 text-sm text-muted">{t.englishOnly}</p> : null}
+
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
           {estimate.assumptions.map((assumption) => (
-            <li key={assumption}>{assumption}</li>
+            <li key={assumption}>{translateLine(assumption, locale)}</li>
           ))}
         </ul>
       </div>
@@ -133,7 +134,7 @@ function EstimateResult({ estimate, t, locale }: { estimate: Modelo130Estimate; 
           <h3 className="text-2xl font-semibold text-navy">{t.missing}</h3>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
             {estimate.missing.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item}>{translateLine(item, locale)}</li>
             ))}
           </ul>
         </div>
