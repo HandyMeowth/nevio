@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
+  href?: "/overview" | "/activity" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
 };
 
 export const productModules = [
@@ -19,8 +19,9 @@ export const productModules = [
   {
     id: "activity",
     label: "Activity",
-    description: "Income and expense activity is not available yet.",
-    status: "planned",
+    description: "Income and expenses month by month, from your bank movements. Bank labels, not tax figures.",
+    status: "shell",
+    href: "/activity",
   },
   {
     id: "transactions",

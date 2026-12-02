@@ -4,7 +4,7 @@ import { productModules } from "@/lib/modules";
 describe("productModules", () => {
   it("keeps unimplemented domains from looking live", () => {
     const planned = productModules.filter((item) => item.status === "planned");
-    expect(planned.map((item) => item.id)).toEqual(["activity", "documents", "copilot"]);
+    expect(planned.map((item) => item.id)).toEqual(["documents", "copilot"]);
     const calendar = productModules.find((item) => item.id === "calendar");
     expect(calendar?.status).toBe("shell");
     expect(calendar?.href).toBe("/calendar");

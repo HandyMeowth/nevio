@@ -6,6 +6,7 @@ import type { AcceptedCsvRow, RejectedCsvRow } from "@/features/finance/csv/rows
 import type { ColumnMapping } from "@/features/finance/csv/mapping";
 import { isAssignableCategory } from "@/features/finance/categories";
 import { decimalToMinor, minorToDecimal } from "@/features/finance/money";
+import type { ActivityRow } from "@/features/activity/monthly";
 import { categorize, containsLikeFilter, rulePatternFromDescription, type UserCategorizationRule } from "@/features/finance/rules";
 import { summarizeBusinessTotals, type BusinessPeriodSummary } from "@/features/finance/business-totals";
 import { transactionImportUpsert } from "@/features/finance/import-scope";
@@ -611,6 +612,56 @@ const businessInvoiceRowSchema = z.object({
 });
 
 const businessInvoicePageSize = 1000;
+
+const yearMovementRowSchema = z.object({
+  booking_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  amount: z.string(),
+  currency: z.string(),
+  category: z.string(),
+  activity_scope: z.enum(["unreviewed", "business", "personal"]),
+});
+
+/** Every movement of one calendar year, for the Activity page. Read page by page: PostgREST returns at most 1000 rows. */
+export async function readYearMovements(supabase: SupabaseClient, userId: string, year: number): Promise<ActivityRow[]> {
+  const failure = "The transactions could not be read.";
+  if (!Number.isSafeInteger(year) || year < 2000 || year > 2100) {
+    throw new FinanceStoreError(failure);
+  }
+  const pageSize = 1000;
+  const rows: ActivityRow[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const page = await supabase
+      .from("transactions")
+      .select("booking_date, amount::text, currency, category, activity_scope")
+      .eq("user_id", userId)
+      .gte("booking_date", `${year}-01-01`)
+      .lte("booking_date", `${year}-12-31`)
+      .order("id", { ascending: true })
+      .range(from, from + pageSize - 1);
+    raise(page.error, failure);
+    const parsed = z.array(yearMovementRowSchema).safeParse(page.data ?? []);
+    if (!parsed.success) {
+      throw new FinanceStoreError(failure);
+    }
+    for (const row of parsed.data) {
+      const amountMinor = decimalToMinor(row.amount);
+      if (amountMinor === null) {
+        throw new FinanceStoreError(failure);
+      }
+      rows.push({
+        bookingDate: row.booking_date,
+        amountMinor,
+        currency: row.currency,
+        category: row.category,
+        activityScope: row.activity_scope,
+      });
+    }
+    if (parsed.data.length < pageSize) {
+      break;
+    }
+  }
+  return rows;
+}
 
 /** Business movements booked between two dates, with the VAT details the user stated. */
 export async function readBusinessInvoiceRows(
