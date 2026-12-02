@@ -610,8 +610,12 @@ const businessInvoiceRowSchema = z.object({
 
 const businessInvoicePageSize = 1000;
 
-/** Base, VAT and withholding of the 2026 business movements, from the details the user stated. */
-export async function readBusinessInvoiceSummary(supabase: SupabaseClient, userId: string): Promise<BusinessInvoiceSummary> {
+/** Business movements booked between two dates, with the VAT details the user stated. */
+export async function readBusinessInvoiceRows(
+  supabase: SupabaseClient,
+  userId: string,
+  period: { from: string; to: string },
+): Promise<BusinessInvoiceRow[]> {
   const failure = "The VAT totals could not be read.";
   const rows: BusinessInvoiceRow[] = [];
   // PostgREST returns at most 1000 rows per request, so the rows are read page by page.
@@ -621,8 +625,8 @@ export async function readBusinessInvoiceSummary(supabase: SupabaseClient, userI
       .select("amount::text, currency, vat_treatment, withholding_percent")
       .eq("user_id", userId)
       .eq("activity_scope", "business")
-      .gte("booking_date", "2026-01-01")
-      .lte("booking_date", "2026-12-31")
+      .gte("booking_date", period.from)
+      .lte("booking_date", period.to)
       .order("id", { ascending: true })
       .range(from, from + businessInvoicePageSize - 1);
     raise(page.error, failure);
@@ -646,9 +650,15 @@ export async function readBusinessInvoiceSummary(supabase: SupabaseClient, userI
       break;
     }
   }
+  return rows;
+}
+
+/** Base, VAT and withholding of the 2026 business movements, from the details the user stated. */
+export async function readBusinessInvoiceSummary(supabase: SupabaseClient, userId: string): Promise<BusinessInvoiceSummary> {
+  const rows = await readBusinessInvoiceRows(supabase, userId, { from: "2026-01-01", to: "2026-12-31" });
   const summary = summarizeBusinessInvoices(rows);
   if (!summary) {
-    throw new FinanceStoreError(failure);
+    throw new FinanceStoreError("The VAT totals could not be read.");
   }
   return summary;
 }

@@ -7,9 +7,12 @@ import { Card } from "@/components/ui/card";
 import { BusinessTotalsCard } from "@/features/finance/components/BusinessTotalsCard";
 import type { BusinessPeriodSummary } from "@/features/finance/business-totals";
 import type { BusinessInvoiceSummary } from "@/features/finance/invoice-amounts";
-import { FinanceStoreError, readBusinessInvoiceSummary, readBusinessPeriodTotals } from "@/features/finance/services/store";
+import { parseAmount } from "@/features/finance/csv/amount";
+import { FinanceStoreError, readBusinessInvoiceRows, readBusinessInvoiceSummary, readBusinessPeriodTotals } from "@/features/finance/services/store";
+import { Modelo303Card } from "@/features/taxes/components/Modelo303Card";
+import { estimateModelo303, isModelo303Quarter, modelo303Period, type Modelo303Estimate } from "@/features/taxes/modelo303";
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
-import { deadlinesForYear, formatCalendarDate } from "@/features/taxes/calendar";
+import { deadlinesForYear, formatCalendarDate, todayIso } from "@/features/taxes/calendar";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 
@@ -17,15 +20,21 @@ export const metadata: Metadata = {
   title: "Taxes",
 };
 
-export default function TaxesPage() {
+type TaxesSearchParams = Promise<{ vatQuarter?: string | string[]; vatCredits?: string | string[] }>;
+
+function one(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value) ?? "";
+}
+
+export default function TaxesPage({ searchParams }: { searchParams: TaxesSearchParams }) {
   return (
     <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading taxes…</p>}>
-      <TaxesContent />
+      <TaxesContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function TaxesContent() {
+async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams }) {
   const context = await requireSession("/taxes");
   const snapshot = await loadSnapshot(context);
   if (isStoreError(snapshot)) {
@@ -39,7 +48,7 @@ async function TaxesContent() {
     redirect("/onboarding");
   }
 
-  const banner = "This Modelo 130 figure is an estimate and is not saved. Documents and open banking are not live.";
+  const banner = "The figures on this page are estimates and are not saved. Documents and open banking are not live.";
 
   if (snapshot.profile.taxJurisdiction !== "ES") {
     return (
@@ -69,6 +78,46 @@ async function TaxesContent() {
     businessTotalsMessage = error.message;
   }
 
+  // Modelo 303: a plain GET form. The estimate is calculated only when a quarter is asked for.
+  const params = await searchParams;
+  const quarterText = one(params.vatQuarter).trim();
+  const creditsText = one(params.vatCredits).trim();
+  let vatQuarter: number | null = null;
+  let vatEstimate: Modelo303Estimate | null = null;
+  let vatMessage: string | null = null;
+  if (quarterText !== "") {
+    const quarter = /^[1-4]$/.test(quarterText) ? Number(quarterText) : 0;
+    const credits = parseAmount(creditsText === "" ? "0" : creditsText);
+    if (!isModelo303Quarter(quarter)) {
+      vatMessage = "Choose a quarter of 2026.";
+    } else if (!credits.ok || credits.minor < 0) {
+      vatQuarter = quarter;
+      vatMessage = "Enter the credits as zero or a positive amount, such as 0,00 or 150,00.";
+    } else {
+      vatQuarter = quarter;
+      try {
+        const rows = await readBusinessInvoiceRows(context.supabase, context.user.id, modelo303Period(quarter));
+        const result = estimateModelo303({
+          year: 2026,
+          quarter,
+          rows,
+          earlierCreditsMinor: credits.minor,
+          calculatedOn: todayIso(new Date(), snapshot.profile.timezone),
+        });
+        if (result.ok) {
+          vatEstimate = result.estimate;
+        } else {
+          vatMessage = result.message;
+        }
+      } catch (error) {
+        if (!(error instanceof FinanceStoreError)) {
+          throw error;
+        }
+        vatMessage = error.message;
+      }
+    }
+  }
+
   return (
     <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
       <div className="min-w-0 space-y-8">
@@ -93,6 +142,7 @@ async function TaxesContent() {
         </Card>
         <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage} />
         <Modelo130Form />
+        <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage} />
       </div>
     </AppShell>
   );
