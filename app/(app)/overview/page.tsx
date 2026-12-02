@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
+import { summarizeYear, type YearActivity } from "@/features/activity/monthly";
 import { PersonalizedOverview } from "@/features/dashboard/components/PersonalizedOverview";
+import { YearGlance } from "@/features/dashboard/components/YearGlance";
 import { resolvePeriod } from "@/features/finance/periods";
 import type { CurrencyTotals } from "@/features/finance/totals";
-import { FinanceStoreError, readBusinessInvoiceRows, readTransactionTotals } from "@/features/finance/services/store";
-import { todayIso } from "@/features/taxes/calendar";
+import { FinanceStoreError, readBusinessInvoiceRows, readTransactionTotals, readYearMovements } from "@/features/finance/services/store";
+import { todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
 import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
 import { estimateSetAside, setAsidePeriods, type SetAsideEstimate } from "@/features/taxes/set-aside";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
@@ -103,6 +105,22 @@ async function OverviewContent({
     }
   }
 
+  // The year at a glance. A failed read hides the block: the totals below still say what went wrong.
+  const todayDate = todayIso(new Date(), snapshot.profile.timezone);
+  const glanceYear = Number(todayDate.slice(0, 4));
+  let yearActivity: YearActivity | null = null;
+  let glanceReady = true;
+  try {
+    const summary = summarizeYear(await readYearMovements(context.supabase, context.user.id, glanceYear), glanceYear);
+    yearActivity = summary?.find((item) => item.currency === "EUR") ?? null;
+  } catch (error) {
+    if (!(error instanceof FinanceStoreError)) {
+      throw error;
+    }
+    glanceReady = false;
+  }
+  const deadlines = snapshot.profile.taxJurisdiction === "ES" ? upcomingDeadlines(todayDate) : [];
+
   return (
     <AppShell current="overview" pathname="/overview" locale={snapshot.profile.preferredLanguage}>
       <PersonalizedOverview
@@ -110,7 +128,14 @@ async function OverviewContent({
         period={period}
         totals={totals}
         totalsMessage={totalsMessage}
-        highlight={<SetAsideCard estimate={setAside} message={setAsideMessage} locale={snapshot.profile.preferredLanguage} />}
+        highlight={
+          <>
+            {glanceReady ? (
+              <YearGlance locale={snapshot.profile.preferredLanguage} year={glanceYear} today={todayDate} activity={yearActivity} deadlines={deadlines} />
+            ) : null}
+            <SetAsideCard estimate={setAside} message={setAsideMessage} locale={snapshot.profile.preferredLanguage} />
+          </>
+        }
       />
     </AppShell>
   );
