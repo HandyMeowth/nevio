@@ -15,6 +15,9 @@ import {
   registrationStatuses,
   timezoneOptions,
 } from "@/features/profile/options";
+import { uiLocale } from "@/lib/i18n/locale";
+import { onboardingText } from "@/lib/i18n/onboarding";
+import { settingsText } from "@/lib/i18n/settings";
 
 const idle = { status: "idle" as const, message: "", fieldErrors: {} as Record<string, string> };
 
@@ -30,59 +33,66 @@ function ActionMessage({ status, message }: { status: "idle" | "error" | "succes
   );
 }
 
-export function ProfileSettingsForm({ snapshot, email }: { snapshot: AccountSnapshot; email: string }) {
+export function ProfileSettingsForm({ snapshot, email, locale }: { snapshot: AccountSnapshot; email: string; locale: string }) {
+  const language = uiLocale(locale);
+  const t = settingsText[language].profile;
+  const o = onboardingText[language];
   const [state, action, pending] = useActionState(saveProfileAction, idle);
   const profile = snapshot.profile;
   return (
     <form action={action} className="space-y-5" noValidate>
       <ActionMessage status={state.status} message={state.message} />
       <p className="text-sm leading-6 text-muted">
-        Sign-in email: <span className="break-all font-semibold text-navy">{email || "Not available"}</span>. Email changes are not available here.
+        {t.email(email || t.emailMissing)}
       </p>
-      <Field id="displayName" label="Name" error={state.fieldErrors.displayName}>
+      <Field id="displayName" label={t.name} error={state.fieldErrors.displayName}>
         <Input id="displayName" name="displayName" defaultValue={profile.displayName} autoComplete="name" required aria-invalid={Boolean(state.fieldErrors.displayName)} />
       </Field>
-      <Field id="preferredLanguage" label="Language" hint="The public introduction stays in English." error={state.fieldErrors.preferredLanguage}>
-        <Select id="preferredLanguage" name="preferredLanguage" defaultValue={profile.preferredLanguage} aria-invalid={Boolean(state.fieldErrors.preferredLanguage)} aria-describedby={describedBy("preferredLanguage", "The public introduction stays in English.", state.fieldErrors.preferredLanguage)}>
+      <Field id="preferredLanguage" label={o.welcome.language} hint={o.welcome.languageHint} error={state.fieldErrors.preferredLanguage}>
+        <Select id="preferredLanguage" name="preferredLanguage" defaultValue={profile.preferredLanguage} aria-invalid={Boolean(state.fieldErrors.preferredLanguage)} aria-describedby={describedBy("preferredLanguage", o.welcome.languageHint, state.fieldErrors.preferredLanguage)}>
           {languageOptions.map((language) => (
             <option key={language.code} value={language.code}>{language.name}</option>
           ))}
         </Select>
       </Field>
-      <Field id="countryOfResidence" label="Country of residence" error={state.fieldErrors.countryOfResidence}>
+      <Field id="countryOfResidence" label={o.place.country} error={state.fieldErrors.countryOfResidence}>
         <Select id="countryOfResidence" name="countryOfResidence" defaultValue={profile.countryOfResidence} aria-invalid={Boolean(state.fieldErrors.countryOfResidence)}>
           {countryOptions.map((country) => (
-            <option key={country.code} value={country.code}>{country.name}</option>
+            <option key={country.code} value={country.code}>{o.country(country.code)}</option>
           ))}
         </Select>
       </Field>
-      <Field id="taxJurisdiction" label="Tax jurisdiction" hint="Changing this does not turn tax rules on." error={state.fieldErrors.taxJurisdiction}>
+      <Field id="taxJurisdiction" label={o.place.jurisdiction} hint={t.jurisdictionHint} error={state.fieldErrors.taxJurisdiction}>
         <Select id="taxJurisdiction" name="taxJurisdiction" defaultValue={profile.taxJurisdiction} aria-invalid={Boolean(state.fieldErrors.taxJurisdiction)}>
           {countryOptions.map((country) => (
-            <option key={country.code} value={country.code}>{country.name}</option>
+            <option key={country.code} value={country.code}>{o.country(country.code)}</option>
           ))}
         </Select>
       </Field>
-      <Field id="currency" label="Currency" error={state.fieldErrors.currency}>
+      <Field id="currency" label={o.place.currency} error={state.fieldErrors.currency}>
         <Select id="currency" name="currency" defaultValue={profile.currency} aria-invalid={Boolean(state.fieldErrors.currency)}>
           {currencyOptions.map((currency) => (
             <option key={currency.code} value={currency.code}>{currency.name}</option>
           ))}
         </Select>
       </Field>
-      <Field id="timezone" label="Time zone" error={state.fieldErrors.timezone}>
+      <Field id="timezone" label={o.place.timezone} error={state.fieldErrors.timezone}>
         <Select id="timezone" name="timezone" defaultValue={profile.timezone} aria-invalid={Boolean(state.fieldErrors.timezone)}>
           {timezoneOptions.map((timezone) => (
             <option key={timezone.id} value={timezone.id}>{timezone.name}</option>
           ))}
         </Select>
       </Field>
-      <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save profile"}</Button>
+      <Button type="submit" disabled={pending}>{pending ? t.saving : t.save}</Button>
     </form>
   );
 }
 
-export function ProfessionalSettingsForm({ snapshot }: { snapshot: AccountSnapshot }) {
+export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: AccountSnapshot; locale: string }) {
+  const language = uiLocale(locale);
+  const t = settingsText[language].professional;
+  const saving = settingsText[language].profile.saving;
+  const o = onboardingText[language];
   const [state, action, pending] = useActionState(saveProfessionalAction, idle);
   const [salaried, setSalaried] = useState(Boolean(snapshot.employment));
   const [selfEmployed, setSelfEmployed] = useState(Boolean(snapshot.business));
@@ -124,44 +134,44 @@ export function ProfessionalSettingsForm({ snapshot }: { snapshot: AccountSnapsh
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
       <ActionMessage status={state.status} message={state.message} />
       <p className="text-sm leading-6 text-muted">
-        Self-employment is stored under the tax jurisdiction on your profile ({snapshot.profile.taxJurisdiction}). Business owner remains unavailable.
+        {t.stored(snapshot.profile.taxJurisdiction)}
       </p>
       <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-navy">Situation</legend>
+        <legend className="text-sm font-semibold text-navy">{t.situation}</legend>
         <label className="flex gap-3 text-sm text-ink" htmlFor="salaried">
           <input id="salaried" type="checkbox" className="mt-1 h-4 w-4 accent-[#6A4DFF]" checked={salaried} onChange={(event) => setSalaried(event.target.checked)} />
-          Salaried employee
+          {o.situation.salaried}
         </label>
         <label className="flex gap-3 text-sm text-ink" htmlFor="selfEmployed">
           <input id="selfEmployed" type="checkbox" className="mt-1 h-4 w-4 accent-[#6A4DFF]" checked={selfEmployed} onChange={(event) => setSelfEmployed(event.target.checked)} />
-          Self-employed or freelancer
+          {o.situation.selfEmployed}
         </label>
         <label className="flex gap-3 text-sm text-muted" htmlFor="businessOwner">
           <input id="businessOwner" type="checkbox" className="mt-1 h-4 w-4" disabled />
-          Business owner · Later
+          {t.ownerLater}
         </label>
         <label className="flex gap-3 text-sm text-ink" htmlFor="configureLater">
           <input id="configureLater" type="checkbox" className="mt-1 h-4 w-4 accent-[#6A4DFF]" checked={configureLater} onChange={(event) => setConfigureLater(event.target.checked)} />
-          Configure the rest later
+          {o.situation.configureLater}
         </label>
         {state.fieldErrors.configureLater ? <p className="text-sm text-danger" role="alert">{state.fieldErrors.configureLater}</p> : null}
       </fieldset>
 
       {salaried ? (
         <fieldset className="space-y-5">
-          <legend className="text-2xl font-semibold text-navy">Employment</legend>
-          <Field id="employerName" label="Employer" hint="Optional" error={state.fieldErrors["employment.employerName"]}>
+          <legend className="text-2xl font-semibold text-navy">{o.employment.title}</legend>
+          <Field id="employerName" label={o.employment.employer} hint={o.optional} error={state.fieldErrors["employment.employerName"]}>
             <Input id="employerName" value={employerName} onChange={(event) => setEmployerName(event.target.value)} />
           </Field>
-          <Field id="startDate" label="Start date" hint="Optional. YYYY-MM-DD." error={state.fieldErrors["employment.startDate"]}>
+          <Field id="startDate" label={o.employment.startDate} hint={o.optionalDate} error={state.fieldErrors["employment.startDate"]}>
             <Input id="startDate" value={startDate} inputMode="numeric" onChange={(event) => setStartDate(event.target.value)} />
           </Field>
-          <Field id="income" label="Gross annual income" hint="Optional. This stays the amount you type." error={state.fieldErrors["employment.grossAnnualIncome"]}>
+          <Field id="income" label={o.employment.income} hint={t.incomeHint} error={state.fieldErrors["employment.grossAnnualIncome"]}>
             <Input id="income" value={income} inputMode="decimal" onChange={(event) => setIncome(event.target.value)} />
           </Field>
-          <Field id="employmentCurrency" label="Income currency" error={state.fieldErrors["employment.currency"]}>
+          <Field id="employmentCurrency" label={o.employment.incomeCurrency} error={state.fieldErrors["employment.currency"]}>
             <Select id="employmentCurrency" value={employmentCurrency} aria-invalid={Boolean(state.fieldErrors["employment.currency"])} onChange={(event) => setEmploymentCurrency(event.target.value)}>
-              <option value="">Select a currency</option>
+              <option value="">{o.place.selectCurrency}</option>
               {currencyOptions.map((currency) => (
                 <option key={currency.code} value={currency.code}>{currency.name}</option>
               ))}
@@ -172,35 +182,35 @@ export function ProfessionalSettingsForm({ snapshot }: { snapshot: AccountSnapsh
 
       {selfEmployed ? (
         <fieldset className="space-y-5">
-          <legend className="text-2xl font-semibold text-navy">Self-employment</legend>
-          <Field id="activityDescription" label="Activity" error={state.fieldErrors["business.activityDescription"]}>
+          <legend className="text-2xl font-semibold text-navy">{o.business.title}</legend>
+          <Field id="activityDescription" label={o.business.activity} error={state.fieldErrors["business.activityDescription"]}>
             <Textarea id="activityDescription" value={description} onChange={(event) => setDescription(event.target.value)} />
           </Field>
-          <Field id="businessName" label="Business name" hint="Optional" error={state.fieldErrors["business.businessName"]}>
+          <Field id="businessName" label={o.business.name} hint={o.optional} error={state.fieldErrors["business.businessName"]}>
             <Input id="businessName" value={businessName} onChange={(event) => setBusinessName(event.target.value)} />
           </Field>
-          <Field id="registrationStatus" label="Registration status" error={state.fieldErrors["business.registrationStatus"]}>
+          <Field id="registrationStatus" label={o.business.status} error={state.fieldErrors["business.registrationStatus"]}>
             <Select id="registrationStatus" value={registrationStatus} onChange={(event) => setRegistrationStatus(event.target.value)}>
-              <option value="">Select a status</option>
+              <option value="">{o.business.selectStatus}</option>
               {registrationStatuses.map((status) => (
-                <option key={status.value} value={status.value}>{status.label}</option>
+                <option key={status.value} value={status.value}>{o.registration(status.value)}</option>
               ))}
             </Select>
           </Field>
-          <Field id="registrationStartDate" label="Registration start date" hint="Optional. YYYY-MM-DD." error={state.fieldErrors["business.registrationStartDate"]}>
+          <Field id="registrationStartDate" label={o.business.startDate} hint={o.optionalDate} error={state.fieldErrors["business.registrationStartDate"]}>
             <Input id="registrationStartDate" value={registrationStartDate} onChange={(event) => setRegistrationStartDate(event.target.value)} />
           </Field>
-          <Field id="vatRegistered" label="VAT registered" error={state.fieldErrors["business.vatRegistered"]}>
+          <Field id="vatRegistered" label={o.business.vat} error={state.fieldErrors["business.vatRegistered"]}>
             <Select id="vatRegistered" value={vatRegistered} onChange={(event) => setVatRegistered(event.target.value)}>
-              <option value="">Select an answer</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-              <option value="unknown">Not sure</option>
+              <option value="">{o.business.selectAnswer}</option>
+              <option value="yes">{o.yes}</option>
+              <option value="no">{o.no}</option>
+              <option value="unknown">{o.notSure}</option>
             </Select>
           </Field>
-          <Field id="businessCurrency" label="Activity currency" error={state.fieldErrors["business.currency"]}>
+          <Field id="businessCurrency" label={o.business.currency} error={state.fieldErrors["business.currency"]}>
             <Select id="businessCurrency" value={businessCurrency} onChange={(event) => setBusinessCurrency(event.target.value)}>
-              <option value="">Select a currency</option>
+              <option value="">{o.place.selectCurrency}</option>
               {currencyOptions.map((currency) => (
                 <option key={currency.code} value={currency.code}>{currency.name}</option>
               ))}
@@ -209,7 +219,7 @@ export function ProfessionalSettingsForm({ snapshot }: { snapshot: AccountSnapsh
         </fieldset>
       ) : null}
 
-      <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save professional details"}</Button>
+      <Button type="submit" disabled={pending}>{pending ? saving : t.save}</Button>
     </form>
   );
 }

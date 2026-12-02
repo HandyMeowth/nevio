@@ -6,6 +6,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { ProfileSettingsForm } from "@/features/profile/components/SettingsForms";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { uiLocale } from "@/lib/i18n/locale";
+import { settingsText } from "@/lib/i18n/settings";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -33,19 +35,22 @@ async function ProfileSettingsContent() {
     redirect("/onboarding");
   }
 
+  const language = uiLocale(snapshot.profile.preferredLanguage);
+  const text = settingsText[language];
+
   return (
     <AppShell current="settings" pathname="/settings/profile" locale={snapshot.profile.preferredLanguage}>
       <header className="max-w-2xl">
-        <p className="text-sm font-medium text-muted">Settings</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Profile</h1>
-        <p className="mt-3 text-lg text-muted">Name, language, country, and tax jurisdiction. Country and jurisdiction stay explicit choices.</p>
+        <p className="text-sm font-medium text-muted">{text.eyebrow}</p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{text.profile.title}</h1>
+        <p className="mt-3 text-lg text-muted">{text.profile.lede}</p>
       </header>
       <div className="mt-8 max-w-xl">
-        <ProfileSettingsForm snapshot={snapshot} email={context.user.email} />
+        <ProfileSettingsForm snapshot={snapshot} email={context.user.email} locale={language} />
       </div>
       <p className="mt-8 text-sm">
         <Link href="/settings/professional" className="font-semibold text-navy underline decoration-line underline-offset-4">
-          Edit professional details
+          {text.profile.editProfessional}
         </Link>
       </p>
     </AppShell>

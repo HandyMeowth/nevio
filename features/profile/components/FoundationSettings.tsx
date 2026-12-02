@@ -1,57 +1,54 @@
 import { Card } from "@/components/ui/card";
-import { authProvider } from "@/lib/auth";
-import { readIntegrationStatus, type IntegrationStatus } from "@/lib/env/parse";
+import { readIntegrationStatus } from "@/lib/env/parse";
+import { uiLocale } from "@/lib/i18n/locale";
+import { settingsText } from "@/lib/i18n/settings";
 
-const labels: Record<IntegrationStatus["supabasePublic"], string> = {
-  unconfigured: "Not configured",
-  configured: "Configured",
-  invalid: "Invalid",
-};
-
-export function FoundationSettings({ env }: { env: Record<string, string | undefined> }) {
+export function FoundationSettings({ env, locale }: { env: Record<string, string | undefined>; locale: string }) {
+  const text = settingsText[uiLocale(locale)];
+  const t = text.foundation;
   const status = readIntegrationStatus(env);
 
   return (
     <div className="space-y-8">
       <header className="max-w-2xl">
-        <p className="text-sm font-medium text-muted">Settings</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Foundation</h1>
+        <p className="text-sm font-medium text-muted">{text.eyebrow}</p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{t.title}</h1>
         <p className="mt-3 text-lg text-muted">
-          Profile and professional details are saved on your account. This section also reports whether services are present, without showing secret values.
+          {t.lede}
         </p>
       </header>
 
       <dl className="grid gap-4 md:grid-cols-2">
         <Card className="p-5">
-          <dt className="text-sm font-semibold text-muted">Account</dt>
+          <dt className="text-sm font-semibold text-muted">{t.account}</dt>
           <dd className="mt-2 text-lg font-semibold text-navy">Supabase Auth</dd>
-          <p className="mt-2 text-sm leading-6 text-muted">{authProvider.summary}</p>
+          <p className="mt-2 text-sm leading-6 text-muted">{t.accountSummary}</p>
         </Card>
         <Card className="p-5">
-          <dt className="text-sm font-semibold text-muted">Jurisdiction</dt>
-          <dd className="mt-2 text-lg font-semibold text-navy">Spain is not active</dd>
+          <dt className="text-sm font-semibold text-muted">{t.jurisdiction}</dt>
+          <dd className="mt-2 text-lg font-semibold text-navy">{t.jurisdictionTitle}</dd>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Spain is the first pack to research. No rule applies to a user, and no other country is supported.
+            {t.jurisdictionBody}
           </p>
         </Card>
         <Card className="p-5">
-          <dt className="text-sm font-semibold text-muted">Supabase public settings</dt>
-          <dd className="mt-2 text-lg font-semibold text-navy">{labels[status.supabasePublic]}</dd>
+          <dt className="text-sm font-semibold text-muted">{t.publicSettings}</dt>
+          <dd className="mt-2 text-lg font-semibold text-navy">{t.status[status.supabasePublic]}</dd>
           {status.supabasePublicIssues.length > 0 ? (
             <p className="mt-2 text-sm text-danger" role="alert">
               {status.supabasePublicIssues.join(" ")}
             </p>
           ) : (
-            <p className="mt-2 text-sm leading-6 text-muted">URL and anon key only. The service role key is never shown.</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{t.publicNote}</p>
           )}
         </Card>
         <Card className="p-5">
-          <dt className="text-sm font-semibold text-muted">Server secrets</dt>
+          <dt className="text-sm font-semibold text-muted">{t.secrets}</dt>
           <dd className="mt-2 text-lg font-semibold text-navy">
-            Service role {status.serviceRoleConfigured ? "is set" : "is not set"}
+            {t.serviceRole(status.serviceRoleConfigured)}
           </dd>
           <p className="mt-2 text-sm leading-6 text-muted">
-            OpenAI key {status.openAiConfigured ? "is set" : "is not set"}. Cron secret {status.cronSecretConfigured ? "is set" : "is not set"}. None of these values is displayed. The copilot does not call a model.
+            {t.secretsNote(status.openAiConfigured, status.cronSecretConfigured)}
           </p>
         </Card>
       </dl>
