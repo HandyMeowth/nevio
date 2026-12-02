@@ -1,7 +1,7 @@
 # NEVIO --- Sprint 3: Financial Foundation
 
 **Document:** `NEVIO_SPRINT_3_FINANCIAL_FOUNDATION.md`\
-**Status:** Approved on 2026-12-01. The three choices in section 4 are confirmed as recommended. Slice 3A is in progress.\
+**Status:** Done on 2026-12-02. Slices 3A, 3B and 3C are built, verified in a browser on the development project, and deployed. Open follow-ups are in section 9.\
 **Previous milestone:** Sprint 2 validated on the development project on 2026-12-01.
 
 ## 1. Mission
@@ -71,3 +71,13 @@ Open Banking, document upload, invoices, tax or contribution estimates, forecast
 ## 8. Definition of done
 
 Each slice: lint, types, unit tests and build pass in CI; migrations applied to the development project and listed on both sides; the journey verified in a browser on a real account; `docs/DATABASE_SCHEMA.md`, `docs/ROADMAP.md` and `README.md` updated to say what exists and what does not.
+
+## 9. Follow-ups after the sprint
+
+- The scheduled erase has been checked for refusal without the secret. A real erase of a due account has not been exercised end to end.
+- A rule created from a correction uses the whole description. Let the user shorten the rule text.
+- A deleted transaction comes back if the same file is imported again. Decide whether to offer "ignore for good".
+- Mark each movement as business or personal. Needed before any tax figure.
+- Read `dd/mm/yy` and header detection are in place. Bank presets still wait for real exports.
+- Deletion after 24 months of inactivity, with its warning email, is deferred to launch preparation (D9).
+- The export does not include the account email, which lives in the auth system.
