@@ -7,6 +7,7 @@ import type { ColumnMapping } from "@/features/finance/csv/mapping";
 import { isAssignableCategory } from "@/features/finance/categories";
 import { decimalToMinor, minorToDecimal } from "@/features/finance/money";
 import { categorize, containsLikeFilter, rulePatternFromDescription, type UserCategorizationRule } from "@/features/finance/rules";
+import { totalsByCurrency, type CurrencyTotals, type TotalSourceLine } from "@/features/finance/totals";
 import {
   bankAccountRowSchema,
   batchCounters,
@@ -88,6 +89,11 @@ function publicError(error: unknown, fallback: string): FinanceStoreError {
   }
   if (code === "42501" || code === "PGRST301") {
     return new FinanceStoreError("You do not have permission to change this record.");
+  }
+  if (code === "42883" || code === "PGRST202") {
+    return new FinanceStoreError(
+      "The development database is missing the totals function. Apply the Sprint 3 migration to the development Supabase project.",
+    );
   }
   return new FinanceStoreError(fallback);
 }
@@ -251,6 +257,52 @@ export async function listCategorizationRules(supabase: SupabaseClient, userId: 
     category: row.category,
     createdAt: row.created_at,
   }));
+}
+
+const totalLineSchema = z.object({
+  category: z.string(),
+  currency: z.string(),
+  total: z.string(),
+  movements: z.union([z.number(), z.string()]),
+});
+
+function movementCount(value: number | string): number | null {
+  if (typeof value === "number") {
+    return Number.isSafeInteger(value) && value >= 0 ? value : null;
+  }
+  if (!/^\d+$/.test(value)) {
+    return null;
+  }
+  let count = 0;
+  for (const char of value) {
+    count = count * 10 + (char.charCodeAt(0) - 48);
+    if (!Number.isSafeInteger(count)) {
+      return null;
+    }
+  }
+  return count;
+}
+
+export async function readTransactionTotals(supabase: SupabaseClient, from: string, to: string): Promise<CurrencyTotals[]> {
+  const result = await supabase.rpc("transaction_totals", { p_from: from, p_to: to });
+  raise(result.error, "The totals could not be read.");
+  const rows = z.array(totalLineSchema).safeParse(result.data ?? []);
+  if (!rows.success) {
+    throw new FinanceStoreError("The totals could not be read.");
+  }
+  const lines: TotalSourceLine[] = [];
+  for (const row of rows.data) {
+    const movements = movementCount(row.movements);
+    if (movements === null) {
+      throw new FinanceStoreError("The totals could not be read.");
+    }
+    lines.push({ category: row.category, currency: row.currency, total: row.total, movements });
+  }
+  const totals = totalsByCurrency(lines);
+  if (!totals) {
+    throw new FinanceStoreError("The totals could not be read.");
+  }
+  return totals;
 }
 
 async function userRulesForImport(supabase: SupabaseClient, userId: string): Promise<UserCategorizationRule[]> {

@@ -2,7 +2,7 @@
 
 Financial, tax and administrative copilot for independent professionals and people with more than one source of income. A Stackedge product. The first jurisdiction to research is Spain. It is not active in this repository yet.
 
-This repository has the product shell, the Sprint 2 account journey, bank accounts with CSV import, and category corrections. It does not calculate tax, show cash-flow totals, read documents, or call a model.
+This repository has the product shell, the Sprint 2 account journey, bank accounts with CSV import, category corrections, overview cash-flow totals, and a data export. It does not calculate tax, delete an account, read documents, or call a model.
 
 ## Requirements
 
@@ -43,15 +43,16 @@ Email verification and password reset use Supabase's own email delivery. If that
 - Email and password sign-up, sign-in, sign-out, email-link verification, and password reset
 - Onboarding for a person who may be salaried, self-employed, or both
 - Profile, employment, and business activity records, with row level security in the migration
-- Overview and settings that show the saved profile and empty financial figures
-- Bank accounts, CSV import, categories, and corrections at `/transactions` (no cash-flow totals)
+- Overview with income, expenses, and net cash flow for a chosen period, plus empty tax and social-security cards
+- Settings with a JSON and CSV download of the signed-in user's records
+- Bank accounts, CSV import, categories, and corrections at `/transactions`
 - Health check at `/api/health`
 - Env parsing, Supabase browser, server, and admin client factories
 - GitHub Actions checks for lint, types, tests, and build
 
 ## What is only scaffolded
 
-Finance can store bank accounts, import batches, transactions, and the signed-in user's categorization rules. Cash-flow totals, export, and account deletion are not built. Documents, taxes, social security, compliance, and the copilot still export a planned status. A development Supabase project is linked. The Sprint 2, Sprint 3A, and Sprint 3B migrations are recorded as applied there. Row level security is specified in SQL and covered for the Sprint 2 tables by `supabase/tests/rls_checks.sql`, which needs a local Supabase database and has not been run.
+Finance can store bank accounts, import batches, transactions, and the signed-in user's categorization rules, and can total them for a period. Account deletion is not built. Documents, taxes, social security, compliance, and the copilot still export a planned status. A development Supabase project is linked. The Sprint 2, Sprint 3A, Sprint 3B, and Sprint 3C totals migrations are recorded as applied there. Row level security is specified in SQL and covered for the Sprint 2 tables by `supabase/tests/rls_checks.sql`, which needs a local Supabase database and has not been run.
 
 ## Environment
 

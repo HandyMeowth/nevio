@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { PersonalizedOverview } from "@/features/dashboard/components/PersonalizedOverview";
+import { resolvePeriod } from "@/features/finance/periods";
+import type { CurrencyTotals } from "@/features/finance/totals";
+import { FinanceStoreError, readTransactionTotals } from "@/features/finance/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 
@@ -10,15 +13,33 @@ export const metadata: Metadata = {
   title: "Overview",
 };
 
-export default function OverviewPage() {
+function one(value: string | string[] | undefined): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (Array.isArray(value) && typeof value[0] === "string") {
+    return value[0];
+  }
+  return "";
+}
+
+export default function OverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string | string[]; from?: string | string[]; to?: string | string[] }>;
+}) {
   return (
     <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading your overview…</p>}>
-      <OverviewContent />
+      <OverviewContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function OverviewContent() {
+async function OverviewContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string | string[]; from?: string | string[]; to?: string | string[] }>;
+}) {
   const context = await requireSession("/overview");
   const snapshot = await loadSnapshot(context);
   if (isStoreError(snapshot)) {
@@ -32,9 +53,30 @@ async function OverviewContent() {
     redirect("/onboarding");
   }
 
+  const params = await searchParams;
+  const period = resolvePeriod({
+    preset: one(params.period),
+    from: one(params.from),
+    to: one(params.to),
+    timeZone: snapshot.profile.timezone,
+    now: new Date(),
+  });
+  let totals: CurrencyTotals[] = [];
+  let totalsMessage: string | null = null;
+  if (period.from && period.to) {
+    try {
+      totals = await readTransactionTotals(context.supabase, period.from, period.to);
+    } catch (error) {
+      if (!(error instanceof FinanceStoreError)) {
+        throw error;
+      }
+      totalsMessage = error.message;
+    }
+  }
+
   return (
     <AppShell current="overview" pathname="/overview" locale={snapshot.profile.preferredLanguage}>
-      <PersonalizedOverview snapshot={snapshot} />
+      <PersonalizedOverview snapshot={snapshot} period={period} totals={totals} totalsMessage={totalsMessage} />
     </AppShell>
   );
 }

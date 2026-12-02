@@ -32,6 +32,10 @@ Each of these tables has row level security, four owner policies, and grants for
 
 This table has row level security, four owner policies, and grants for select, insert, update, and delete to `authenticated` only. `anon` and `service_role` have no grant. `supabase/tests/rls_checks.sql` does not cover it and has not been run.
 
+## Sprint 3C totals
+
+`supabase/migrations/20261202110000_transaction_totals.sql` adds `public.transaction_totals(date, date)`. It returns, for the signed-in user and an inclusive booking-date range, one row per category and currency: the signed `numeric` sum as text and the movement count. It stores nothing. The function is `security invoker`, so row level security on `transactions` still applies. `execute` is granted to `authenticated` only. The app turns those text sums into integer minor units per currency. Own-account transfers are left out of net cash flow in the app, not inside the function.
+
 ## Modeling rules for the first migration
 
 - UUID primary keys.

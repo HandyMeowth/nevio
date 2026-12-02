@@ -72,13 +72,13 @@ Accepted on 2026-12-01. The legal retention periods for tax and business records
 
 Sending financial data to a model is a separate consent question. It is decided with the copilot, not here.
 
-Until export and account deletion are built, bank transactions may be stored on the development project only, for test accounts. National ID images are still not stored.
+Export is available. Account deletion is not built yet. Until account deletion is built, bank transactions may be stored on the development project only, for test accounts. National ID images are still not stored.
 
 ## Deferred
 
 ### D7. Banking
 
-Open Banking is out of scope. CSV import stores accounts, import batches, and transactions. Category rules and corrections are in the app. Cash-flow totals are not built.
+Open Banking is out of scope. CSV import stores accounts, import batches, and transactions. Category rules, corrections, and cash-flow totals are in the app. Account deletion is not built.
 
 ### D10. Subscription billing
 
