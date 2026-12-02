@@ -5,6 +5,7 @@ import { AuthScreen } from "@/features/auth/components/AuthScreen";
 import { ResetPasswordForm } from "@/features/auth/components/AuthForms";
 import { authText } from "@/lib/i18n/auth";
 import { requestLocale } from "@/lib/i18n/request";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Choose a new password",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading password update…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <ResetPasswordContent />
     </Suspense>
   );
@@ -26,6 +27,7 @@ async function ResetPasswordContent() {
     <AuthScreen
       title={t.title}
       lede={t.lede}
+      locale={locale}
       footer={
         <p>
           {t.needLink}{" "}

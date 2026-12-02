@@ -44,9 +44,16 @@ Sign-up, sign-in, sign-out, email-link verification, and password reset use Supa
 
 A signed-in person can save a country, a tax jurisdiction, an optional salaried record, and an optional self-employment record. Spain can be selected. No Spanish tax or social-security rule is active, and selecting another country does not make that country supported.
 
-### D3. One development Supabase project now, a separate production project before launch
+### D3. One Supabase project
 
-A development project is linked through the Supabase CLI. The CLI labels it "production" because it is the project's primary database. That label is not a launch decision: this project holds development data only. A separate production project must be created before real users or real financial data are stored.
+Changed on 2026-12-02. NEVIO keeps a single Supabase project. The earlier plan, a separate production project before launch, is dropped: the owner decided against creating a second project. The Supabase CLI labels this project "production" because it is the project's primary database.
+
+What this means before the first real user stores data:
+
+- The test accounts and their data are deleted from this project.
+- The project moves to a paid plan, so that it is not paused for inactivity and has daily backups. On the free plan there is no backup, so real financial data must not be stored on it.
+- Every migration is applied once, to this project, through `supabase db push`.
+- Local development and the deployed site read the same database. A destructive test is never run against it.
 
 On 2026-12-01 the remote schema was compared with `20261201120000_user_foundation.sql` by a read-only check (tables, columns, constraints, indexes, triggers, row level security, and the twelve owner policies) and matched. The migration was then recorded as applied with `supabase migration repair`. Its SQL was not run again.
 

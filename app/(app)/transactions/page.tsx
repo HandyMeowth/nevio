@@ -24,6 +24,7 @@ import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 import { transactionsText } from "@/lib/i18n/transactions";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Transactions",
@@ -44,7 +45,7 @@ export default function TransactionsPage({
   }>;
 }) {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading transactions…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <TransactionsContent searchParams={searchParams} />
     </Suspense>
   );

@@ -19,7 +19,7 @@ npm run dev
 
 Open http://localhost:3000. With the Supabase variables empty, the public pages load and protected pages redirect to sign-in. Do not put real financial documents or credentials in this preview.
 
-To exercise accounts, create a development Supabase project (separate from production), put its URL and anon key in `.env.local`, and apply `supabase/migrations` to that development project only. The service role key is not required for sign-in or profile edits. In the Supabase Auth settings, allow:
+NEVIO uses one Supabase project (see D3 in `docs/DECISIONS.md`). To exercise accounts, put its URL and anon key in `.env.local`. Migrations in `supabase/migrations` are applied to it with `supabase db push`, never through the SQL editor. The service role key is not required for sign-in or profile edits. In the Supabase Auth settings, allow:
 
 - Site URL: `http://localhost:3000`
 - Redirect URL: `http://localhost:3000/auth/callback`

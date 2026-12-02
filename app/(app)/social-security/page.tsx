@@ -8,6 +8,7 @@ import { RetaForm } from "@/features/social-security/components/RetaForm";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { uiLocale } from "@/lib/i18n/locale";
 import { socialText } from "@/lib/i18n/social";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Social Security",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function SocialSecurityPage() {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading social security…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <SocialSecurityContent />
     </Suspense>
   );

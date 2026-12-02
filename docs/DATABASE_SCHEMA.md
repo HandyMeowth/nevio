@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL on Supabase is the source of truth. Sprint 2 adds three user-owned tables in `supabase/migrations/20261201120000_user_foundation.sql`. Apply that file to a development project only.
+PostgreSQL on Supabase is the source of truth. Sprint 2 adds three user-owned tables in `supabase/migrations/20261201120000_user_foundation.sql`. It is applied to the single Supabase project (D3) through `supabase db push`.
 
 | Table | Owner | Notes |
 | --- | --- | --- |

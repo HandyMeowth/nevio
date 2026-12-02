@@ -8,6 +8,7 @@ import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { uiLocale } from "@/lib/i18n/locale";
 import { socialText } from "@/lib/i18n/social";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Calendar",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function CalendarPage() {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading your calendar…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <CalendarContent />
     </Suspense>
   );

@@ -11,6 +11,7 @@ import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
 import { estimateSetAside, setAsidePeriods, type SetAsideEstimate } from "@/features/taxes/set-aside";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Overview",
@@ -32,7 +33,7 @@ export default function OverviewPage({
   searchParams: Promise<{ period?: string | string[]; from?: string | string[]; to?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading your overview…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <OverviewContent searchParams={searchParams} />
     </Suspense>
   );

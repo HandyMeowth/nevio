@@ -11,6 +11,7 @@ import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { uiLocale } from "@/lib/i18n/locale";
 import { settingsText } from "@/lib/i18n/settings";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function SettingsPage() {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading settings…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <SettingsContent />
     </Suspense>
   );

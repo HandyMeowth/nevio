@@ -9,6 +9,7 @@ import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { requestLocale } from "@/lib/i18n/request";
 import { effectiveLocale } from "@/lib/locale";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Onboarding",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading onboarding…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <OnboardingContent />
     </Suspense>
   );

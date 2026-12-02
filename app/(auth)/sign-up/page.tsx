@@ -9,6 +9,7 @@ import { resolvePostAuthPath } from "@/lib/auth/paths";
 import { getSessionContext } from "@/lib/auth/session";
 import { authText } from "@/lib/i18n/auth";
 import { requestLocale } from "@/lib/i18n/request";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Create account",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function SignUpPage() {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading account creation…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <SignUpContent />
     </Suspense>
   );
@@ -45,6 +46,7 @@ async function SignUpContent() {
     <AuthScreen
       title={t.title}
       lede={t.lede}
+      locale={locale}
       footer={
         <p>
           {t.already}{" "}

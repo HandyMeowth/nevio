@@ -21,6 +21,7 @@ import { formatDate } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 import { taxesText } from "@/lib/i18n/taxes";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Taxes",
@@ -34,7 +35,7 @@ function one(value: string | string[] | undefined): string {
 
 export default function TaxesPage({ searchParams }: { searchParams: TaxesSearchParams }) {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading taxes…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <TaxesContent searchParams={searchParams} />
     </Suspense>
   );

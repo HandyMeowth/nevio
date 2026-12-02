@@ -11,6 +11,7 @@ import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { importerText } from "@/lib/i18n/importer";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
+import { PageLoading } from "@/components/layout/PageLoading";
 
 export const metadata: Metadata = {
   title: "Import transactions",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function ImportTransactionsPage() {
   return (
-    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading import…</p>}>
+    <Suspense fallback={<PageLoading />}>
       <ImportContent />
     </Suspense>
   );
