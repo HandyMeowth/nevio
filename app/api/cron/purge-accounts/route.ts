@@ -12,6 +12,27 @@ const dueAccountSchema = z.object({
   deletion_requested_at: z.string(),
 });
 
+type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
+
+/** Removes every file in the user's folder of the documents bucket. False when something is left. */
+async function eraseDocuments(admin: AdminClient, userId: string): Promise<boolean> {
+  const files = admin.storage.from("documents");
+  for (let round = 0; round < 20; round += 1) {
+    const listed = await files.list(userId, { limit: 1000 });
+    if (listed.error) {
+      return false;
+    }
+    if (listed.data.length === 0) {
+      return true;
+    }
+    const removed = await files.remove(listed.data.map((file) => `${userId}/${file.name}`));
+    if (removed.error) {
+      return false;
+    }
+  }
+  return false;
+}
+
 function counters(found: number, deleted: number, failed: number, status = 200) {
   const body = { found, deleted, failed };
   console.info(JSON.stringify(body));
@@ -67,6 +88,11 @@ export async function GET(request: Request) {
         continue;
       }
       if (!still.data) {
+        continue;
+      }
+      // Stored files are not rows: they are erased first, or they would outlive the account.
+      if (!(await eraseDocuments(admin, account.id))) {
+        failed += 1;
         continue;
       }
       const removed = await admin.auth.admin.deleteUser(account.id);

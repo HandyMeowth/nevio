@@ -103,6 +103,16 @@ const ruleSchema = z.object({
   updated_at: z.string(),
 });
 
+const documentSchema = z.object({
+  id: z.string().uuid(),
+  transaction_id: z.string().uuid().nullable(),
+  file_name: z.string(),
+  mime_type: z.string(),
+  size_bytes: z.number(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
 export type DataExport = {
   profile: z.infer<typeof profileSchema> | null;
   employment: z.infer<typeof employmentSchema>[];
@@ -111,6 +121,8 @@ export type DataExport = {
   imports: z.infer<typeof importSchema>[];
   transactions: z.infer<typeof transactionSchema>[];
   rules: z.infer<typeof ruleSchema>[];
+  /** The list of stored files. The files themselves are downloaded from the Documents page. */
+  documents: z.infer<typeof documentSchema>[];
 };
 
 function failed(error: { message: string } | null) {
@@ -141,7 +153,7 @@ async function readAllPages(page: (from: number, to: number) => PromiseLike<Page
 }
 
 export async function readDataExport(supabase: SupabaseClient, userId: string): Promise<DataExport> {
-  const [profile, employment, activity, accounts, imports, transactions, rules] = await Promise.all([
+  const [profile, employment, activity, accounts, imports, transactions, rules, documents] = await Promise.all([
     supabase.from("profiles").select("id, display_name, preferred_language, country_of_residence, tax_jurisdiction, currency, timezone, onboarding_completed_at, deletion_requested_at, created_at, updated_at").eq("id", userId).maybeSingle(),
     supabase
       .from("employment_records")
@@ -187,6 +199,15 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
         .order("id", { ascending: true })
         .range(from, to),
     ),
+    readAllPages((from, to) =>
+      supabase
+        .from("documents")
+        .select("id, transaction_id, file_name, mime_type, size_bytes, created_at, updated_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
   ]);
   failed(profile.error);
   failed(employment.error);
@@ -195,6 +216,7 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
   failed(imports.error);
   failed(transactions.error);
   failed(rules.error);
+  failed(documents.error);
 
   const parsed = {
     profile: profile.data === null ? { success: true as const, data: null } : profileSchema.safeParse(profile.data),
@@ -204,6 +226,7 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
     imports: z.array(importSchema).safeParse(imports.data ?? []),
     transactions: z.array(transactionSchema).safeParse(transactions.data ?? []),
     rules: z.array(ruleSchema).safeParse(rules.data ?? []),
+    documents: z.array(documentSchema).safeParse(documents.data ?? []),
   };
   if (
     !parsed.profile.success ||
@@ -212,7 +235,8 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
     !parsed.accounts.success ||
     !parsed.imports.success ||
     !parsed.transactions.success ||
-    !parsed.rules.success
+    !parsed.rules.success ||
+    !parsed.documents.success
   ) {
     throw new FinanceStoreError("The export could not be prepared.");
   }
@@ -224,6 +248,7 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
     imports: parsed.imports.data,
     transactions: parsed.transactions.data,
     rules: parsed.rules.data,
+    documents: parsed.documents.data,
   };
 }
 

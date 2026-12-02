@@ -1,0 +1,216 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import { decimalToMinor } from "@/features/finance/money";
+import { documentTypes, type DocumentType } from "@/features/documents/files";
+
+const bucket = "documents";
+
+export type DocumentFailure = "read" | "save" | "transaction" | "delete" | "missing";
+
+export class DocumentStoreError extends Error {
+  constructor(public readonly reason: DocumentFailure) {
+    super(`Document store: ${reason}`);
+    this.name = "DocumentStoreError";
+  }
+}
+
+export type TransactionLabel = { id: string; bookingDate: string; description: string; amountMinor: number; currency: string };
+
+export type DocumentRecord = {
+  id: string;
+  fileName: string;
+  mimeType: DocumentType;
+  sizeBytes: number;
+  createdAt: string;
+  transaction: TransactionLabel | null;
+};
+
+const documentRow = z.object({
+  id: z.string().uuid(),
+  file_name: z.string(),
+  mime_type: z.enum(documentTypes),
+  size_bytes: z.number().int().positive(),
+  created_at: z.string(),
+  transaction_id: z.string().uuid().nullable(),
+});
+
+const labelRow = z.object({
+  id: z.string().uuid(),
+  booking_date: z.string(),
+  amount: z.string(),
+  currency: z.string(),
+  original_description: z.string(),
+});
+
+const labelColumns = "id, booking_date, amount::text, currency, original_description";
+
+function toLabels(data: unknown): TransactionLabel[] {
+  const rows = z.array(labelRow).safeParse(data ?? []);
+  if (!rows.success) {
+    throw new DocumentStoreError("read");
+  }
+  return rows.data.map((row) => {
+    const amountMinor = decimalToMinor(row.amount);
+    if (amountMinor === null) {
+      throw new DocumentStoreError("read");
+    }
+    return { id: row.id, bookingDate: row.booking_date, description: row.original_description, amountMinor, currency: row.currency };
+  });
+}
+
+function storagePath(userId: string, documentId: string): string {
+  return `${userId}/${documentId}`;
+}
+
+export async function listDocuments(supabase: SupabaseClient, userId: string): Promise<DocumentRecord[]> {
+  const result = await supabase
+    .from("documents")
+    .select("id, file_name, mime_type, size_bytes, created_at, transaction_id")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(500);
+  const rows = z.array(documentRow).safeParse(result.data ?? []);
+  if (result.error || !rows.success) {
+    throw new DocumentStoreError("read");
+  }
+  const ids = [...new Set(rows.data.flatMap((row) => (row.transaction_id ? [row.transaction_id] : [])))];
+  const labels = new Map<string, TransactionLabel>();
+  for (let index = 0; index < ids.length; index += 100) {
+    const chunk = await supabase.from("transactions").select(labelColumns).eq("user_id", userId).in("id", ids.slice(index, index + 100));
+    if (chunk.error) {
+      throw new DocumentStoreError("read");
+    }
+    for (const label of toLabels(chunk.data)) {
+      labels.set(label.id, label);
+    }
+  }
+  return rows.data.map((row) => ({
+    id: row.id,
+    fileName: row.file_name,
+    mimeType: row.mime_type,
+    sizeBytes: row.size_bytes,
+    createdAt: row.created_at,
+    transaction: row.transaction_id ? (labels.get(row.transaction_id) ?? null) : null,
+  }));
+}
+
+export async function readTransactionLabel(supabase: SupabaseClient, userId: string, transactionId: string): Promise<TransactionLabel | null> {
+  const result = await supabase.from("transactions").select(labelColumns).eq("user_id", userId).eq("id", transactionId).limit(1);
+  if (result.error) {
+    throw new DocumentStoreError("read");
+  }
+  return toLabels(result.data)[0] ?? null;
+}
+
+/** The latest transactions, to choose one for a document. */
+export async function listRecentTransactionLabels(supabase: SupabaseClient, userId: string): Promise<TransactionLabel[]> {
+  const result = await supabase
+    .from("transactions")
+    .select(labelColumns)
+    .eq("user_id", userId)
+    .order("booking_date", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(100);
+  if (result.error) {
+    throw new DocumentStoreError("read");
+  }
+  return toLabels(result.data);
+}
+
+/** How many documents each of these transactions has. */
+export async function countDocumentsByTransaction(supabase: SupabaseClient, userId: string, transactionIds: readonly string[]): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (transactionIds.length === 0) {
+    return counts;
+  }
+  const result = await supabase.from("documents").select("transaction_id").eq("user_id", userId).in("transaction_id", [...transactionIds]);
+  const rows = z.array(z.object({ transaction_id: z.string().uuid() })).safeParse(result.data ?? []);
+  if (result.error || !rows.success) {
+    throw new DocumentStoreError("read");
+  }
+  for (const row of rows.data) {
+    counts.set(row.transaction_id, (counts.get(row.transaction_id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** Saves the row, then the file. If the file cannot be stored, the row is removed again. */
+export async function createDocument(
+  supabase: SupabaseClient,
+  userId: string,
+  input: { fileName: string; mimeType: DocumentType; bytes: Uint8Array; transactionId: string | null },
+): Promise<string> {
+  const id = crypto.randomUUID();
+  const path = storagePath(userId, id);
+  const inserted = await supabase
+    .from("documents")
+    .insert({
+      id,
+      user_id: userId,
+      transaction_id: input.transactionId,
+      file_name: input.fileName,
+      mime_type: input.mimeType,
+      size_bytes: input.bytes.length,
+      storage_path: path,
+    })
+    .select("id");
+  if (inserted.error) {
+    // 23503: the transaction does not exist or belongs to someone else.
+    throw new DocumentStoreError(inserted.error.code === "23503" ? "transaction" : "save");
+  }
+  const uploaded = await supabase.storage.from(bucket).upload(path, input.bytes, { contentType: input.mimeType, upsert: false });
+  if (uploaded.error) {
+    await supabase.from("documents").delete().eq("id", id).eq("user_id", userId);
+    throw new DocumentStoreError("save");
+  }
+  return id;
+}
+
+async function readOwnDocument(supabase: SupabaseClient, userId: string, documentId: string) {
+  const result = await supabase.from("documents").select("id, file_name, mime_type").eq("user_id", userId).eq("id", documentId).maybeSingle();
+  if (result.error) {
+    throw new DocumentStoreError("read");
+  }
+  const row = z.object({ id: z.string().uuid(), file_name: z.string(), mime_type: z.enum(documentTypes) }).safeParse(result.data);
+  if (!row.success) {
+    throw new DocumentStoreError("missing");
+  }
+  return row.data;
+}
+
+/** The file first, then the row: a row never points at nothing by accident. */
+export async function deleteDocument(supabase: SupabaseClient, userId: string, documentId: string): Promise<void> {
+  const row = await readOwnDocument(supabase, userId, documentId);
+  const removed = await supabase.storage.from(bucket).remove([storagePath(userId, row.id)]);
+  if (removed.error) {
+    throw new DocumentStoreError("delete");
+  }
+  const deleted = await supabase.from("documents").delete().eq("id", row.id).eq("user_id", userId).select("id");
+  if (deleted.error || (deleted.data ?? []).length !== 1) {
+    throw new DocumentStoreError("delete");
+  }
+}
+
+export async function setDocumentTransaction(supabase: SupabaseClient, userId: string, documentId: string, transactionId: string | null): Promise<void> {
+  const updated = await supabase.from("documents").update({ transaction_id: transactionId }).eq("id", documentId).eq("user_id", userId).select("id");
+  if (updated.error) {
+    throw new DocumentStoreError(updated.error.code === "23503" ? "transaction" : "save");
+  }
+  if ((updated.data ?? []).length !== 1) {
+    throw new DocumentStoreError("missing");
+  }
+}
+
+export async function downloadDocument(
+  supabase: SupabaseClient,
+  userId: string,
+  documentId: string,
+): Promise<{ fileName: string; mimeType: DocumentType; file: Blob }> {
+  const row = await readOwnDocument(supabase, userId, documentId);
+  const file = await supabase.storage.from(bucket).download(storagePath(userId, row.id));
+  if (file.error || !file.data) {
+    throw new DocumentStoreError("missing");
+  }
+  return { fileName: row.file_name, mimeType: row.mime_type, file: file.data };
+}

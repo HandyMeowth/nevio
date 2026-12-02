@@ -18,8 +18,10 @@ import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
 import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions } from "@/features/finance/services/store";
 import { activityScopes, parseTransactionQuery, transactionPageHref, transactionPageSize } from "@/features/finance/schema";
+import { countDocumentsByTransaction, DocumentStoreError } from "@/features/documents/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { documentsText } from "@/lib/i18n/documents";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
@@ -111,6 +113,21 @@ async function TransactionsContent({
         </Card>
       </AppShell>
     );
+  }
+
+  // A failed count does not hide the transactions: the link then reads "Add document".
+  const docText = documentsText[locale];
+  let documentCounts = new Map<string, number>();
+  try {
+    documentCounts = await countDocumentsByTransaction(
+      context.supabase,
+      context.user.id,
+      transactions.items.map((item) => item.id),
+    );
+  } catch (error) {
+    if (!(error instanceof DocumentStoreError)) {
+      throw error;
+    }
   }
 
   const accountNames = new Map(accounts.map((account) => [account.id, account.name]));
@@ -250,6 +267,9 @@ async function TransactionsContent({
                         <Td>{formatDate(item.bookingDate, locale)}</Td>
                         <Td>
                           <span className="block max-w-md break-words">{item.description}</span>
+                          <Link href={`/documents?transaction=${item.id}`} className="mt-1 inline-block text-sm font-medium text-sage-ink underline underline-offset-2">
+                            {(documentCounts.get(item.id) ?? 0) > 0 ? docText.countForTransaction(documentCounts.get(item.id) ?? 0) : docText.addForTransaction}
+                          </Link>
                         </Td>
                         <Td>{accountNames.get(item.accountId) ?? t.accountFallback}</Td>
                         <Td>

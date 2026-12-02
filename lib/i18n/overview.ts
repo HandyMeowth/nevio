@@ -124,7 +124,11 @@ const spanishChecklist: Record<string, { title: string; detail: (ready: boolean)
     detail: () => "Importa un CSV del banco y corrige las categorías. Los totales de caja están en Resumen.",
     linkLabel: "Abrir movimientos",
   },
-  documents: { title: "Documentos", detail: () => "La subida y la lectura de documentos aún no están disponibles." },
+  documents: {
+    title: "Documentos",
+    detail: () => "Guarda facturas y tickets y asócialos a tus movimientos. NEVIO no los lee.",
+    linkLabel: "Abrir documentos",
+  },
   taxes: {
     title: "Estimaciones de impuestos",
     detail: () => "Las estimaciones del Modelo 130 y del Modelo 303 están en Impuestos. Las fechas de presentación están en Calendario.",

@@ -66,7 +66,7 @@ export type ChecklistItem = {
   title: string;
   detail: string;
   state: "done" | "open" | "later";
-  href?: "/settings/profile" | "/settings/professional" | "/transactions" | "/taxes" | "/copilot";
+  href?: "/settings/profile" | "/settings/professional" | "/transactions" | "/taxes" | "/copilot" | "/documents";
   linkLabel?: string;
 };
 
@@ -100,8 +100,10 @@ export function dashboardChecklist(input: { salaried: boolean; selfEmployed: boo
     {
       id: "documents",
       title: "Documents",
-      detail: "Upload and extraction are not available yet.",
-      state: "later",
+      detail: "Store invoices and receipts and attach them to your movements. NEVIO does not read them.",
+      state: "open",
+      href: "/documents",
+      linkLabel: "Open documents",
     },
     {
       id: "taxes",

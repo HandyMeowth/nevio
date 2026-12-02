@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/activity" | "/copilot" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
+  href?: "/overview" | "/activity" | "/copilot" | "/documents" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
 };
 
 export const productModules = [
@@ -33,8 +33,9 @@ export const productModules = [
   {
     id: "documents",
     label: "Documents",
-    description: "Upload and extraction are not available yet.",
-    status: "planned",
+    description: "Store invoices and receipts and attach them to transactions. NEVIO does not read their content.",
+    status: "shell",
+    href: "/documents",
   },
   {
     id: "taxes",

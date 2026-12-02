@@ -271,7 +271,7 @@ describe("dashboard honesty", () => {
   it("marks unfinished modules as later and does not invent amounts", () => {
     const items = dashboardChecklist({ salaried: true, selfEmployed: true });
     const later = items.filter((item) => item.state === "later");
-    expect(later.map((item) => item.id)).toEqual(["documents"]);
+    expect(later.map((item) => item.id)).toEqual([]);
     expect(later.every((item) => item.href === undefined)).toBe(true);
     const transactions = items.find((item) => item.id === "transactions");
     expect(transactions?.state).toBe("open");

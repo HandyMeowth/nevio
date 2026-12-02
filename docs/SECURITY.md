@@ -18,7 +18,7 @@ NEVIO will hold financial, employment, and tax information. Sprint 2 can store a
 
 ## Required before user data
 
-- Private storage buckets and short-lived signed URLs, when documents exist.
+- Documents are in a private storage bucket, one folder per user, enforced by storage policies. Files are served through the server after a session check, never by a public or signed link. Invoices and receipts are personal data: they are kept until the user deletes them or the account is erased.
 - File type and size checks.
 - Audit logging for sensitive changes.
 - Rate limits on sensitive endpoints.

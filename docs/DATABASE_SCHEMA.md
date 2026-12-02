@@ -44,6 +44,10 @@ This table has row level security, four owner policies, and grants for select, i
 
 `20261202160000_copilot.sql` adds `profiles.ai_consent_at` (null means no consent) and `ai_usage_daily` (user, day, question count). The user can read their own usage rows and cannot write them: only `record_ai_question()` (security definer, `authenticated` only) changes them, and it refuses above 20 questions per user and day or 500 per day in total. No question or answer is stored.
 
+## Sprint 7A documents
+
+`20261202170000_documents.sql` adds `documents` (file name, type, size, optional transaction, storage path) with the four owner policies, and the private storage bucket `documents` (4 MB, PDF, JPG, PNG). A file lives at `<user id>/<document id>`; storage policies let a signed-in user read, add and delete only inside their own folder. A document can point only at a transaction of the same user (`transactions_id_user_key`), and deleting the transaction detaches the document. Nothing reads the content of a file.
+
 ## Modeling rules for the first migration
 
 - UUID primary keys.

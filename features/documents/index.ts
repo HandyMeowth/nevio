@@ -1,5 +1,5 @@
 export const documentsModule = {
   id: "documents",
-  status: "planned" as const,
-  note: "Upload, extraction, and review are not implemented. Extracted data must stay unverified until a later review flow exists.",
+  status: "shell" as const,
+  note: "Files are stored and attached to transactions. Nothing reads their content: extraction and review are not implemented.",
 };
