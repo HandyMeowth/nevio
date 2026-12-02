@@ -16,9 +16,11 @@ import {
   deleteTransaction,
   FinanceStoreError,
   importAccountCsv,
+  markUnreviewedAccountScope,
+  updateTransactionActivityScope,
   updateTransactionCategory,
 } from "@/features/finance/services/store";
-import { createAccountSchema, importFileName, issueMap } from "@/features/finance/schema";
+import { createAccountSchema, importFileName, isActivityScope, issueMap } from "@/features/finance/schema";
 import { getSessionContext } from "@/lib/auth/session";
 import { signInPath } from "@/lib/auth/paths";
 
@@ -129,6 +131,7 @@ async function readUpload(formData: FormData): Promise<ArrayBuffer | { message: 
 function refreshFinance() {
   revalidatePath("/transactions");
   revalidatePath("/transactions/import");
+  revalidatePath("/taxes");
 }
 
 export async function createAccountAction(_state: CreateAccountState, formData: FormData): Promise<CreateAccountState> {
@@ -257,6 +260,48 @@ export async function updateCategoryAction(_state: CategoryState, formData: Form
     return { status: "success", message: "Category saved." };
   } catch (error) {
     return { status: "error", message: storeFailure(error, "The category could not be saved.") };
+  }
+}
+
+export async function updateActivityScopeAction(_state: CategoryState, formData: FormData): Promise<CategoryState> {
+  const session = await requireFinance("/transactions");
+  if (!session.ok) {
+    return { status: "error", message: session.message };
+  }
+  const transactionId = fieldText(formData, "transactionId");
+  const activityScope = fieldText(formData, "activityScope");
+  if (!z.string().uuid().safeParse(transactionId).success || !isActivityScope(activityScope)) {
+    return { status: "error", message: "The activity could not be saved." };
+  }
+  try {
+    await updateTransactionActivityScope(session.supabase, session.userId, { transactionId, activityScope });
+    refreshFinance();
+    return { status: "success", message: "Activity saved." };
+  } catch (error) {
+    return { status: "error", message: storeFailure(error, "The activity could not be saved.") };
+  }
+}
+
+export async function markAccountScopeAction(_state: CategoryState, formData: FormData): Promise<CategoryState> {
+  const session = await requireFinance("/transactions");
+  if (!session.ok) {
+    return { status: "error", message: session.message };
+  }
+  const accountId = fieldText(formData, "accountId");
+  const activityScope = fieldText(formData, "activityScope");
+  if (!z.string().uuid().safeParse(accountId).success || (activityScope !== "business" && activityScope !== "personal")) {
+    return { status: "error", message: "The activity could not be saved." };
+  }
+  try {
+    const updated = await markUnreviewedAccountScope(session.supabase, session.userId, { accountId, activityScope });
+    refreshFinance();
+    const label = activityScope === "business" ? "business" : "personal";
+    return {
+      status: "success",
+      message: updated === 0 ? "No unreviewed movements on this account." : `Marked ${updated} unreviewed movements as ${label}.`,
+    };
+  } catch (error) {
+    return { status: "error", message: storeFailure(error, "The activity could not be saved.") };
   }
 }
 

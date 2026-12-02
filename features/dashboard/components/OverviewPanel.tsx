@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { overviewMetrics, overviewPeriod } from "@/features/dashboard/metrics";
 
@@ -25,8 +27,13 @@ export function OverviewPanel() {
                 <span className="sr-only">No amount</span>
               </dd>
               <p className="mt-3 text-sm text-ink">{metric.detail}</p>
+              {metric.href ? (
+                <Link href={metric.href} className={buttonClassName("primary", "mt-3")}>
+                  {metric.href === "/taxes" ? "Open Taxes" : "Open Social Security"}
+                </Link>
+              ) : null}
               <p className="mt-2 text-xs font-medium text-muted">
-                {metric.kind === "estimate" ? "Estimate · unavailable" : "Actual · empty"}
+                {metric.kind === "estimate" ? "Estimate · no amount on this page" : "Actual · empty"}
               </p>
             </Card>
           ))}

@@ -7,11 +7,16 @@ describe("overview metrics", () => {
     expect(overviewMetrics.every((metric) => metric.amount === null && metric.state === "empty")).toBe(true);
   });
 
-  it("keeps tax and social figures labeled as estimates that do not exist yet", () => {
+  it("points tax and social cards at the estimate pages and shows no amount", () => {
     const estimates = overviewMetrics.filter((metric) => metric.kind === "estimate");
-    expect(estimates.map((metric) => metric.id)).toEqual(["tax-reserve", "social"]);
+    expect(estimates.map((metric) => [metric.id, metric.href])).toEqual([
+      ["tax-reserve", "/taxes"],
+      ["social", "/social-security"],
+    ]);
     for (const metric of estimates) {
-      expect(metric.detail.toLowerCase()).toContain("no estimate");
+      expect(metric.amount).toBeNull();
+      expect(metric.detail.toLowerCase()).toContain("no amount");
+      expect(metric.detail).not.toMatch(/\d+[.,]\d{2}/);
     }
   });
 });

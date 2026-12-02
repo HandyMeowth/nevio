@@ -43,11 +43,11 @@ Email verification and password reset use Supabase's own email delivery. If that
 - Email and password sign-up, sign-in, sign-out, email-link verification, and password reset
 - Onboarding for a person who may be salaried, self-employed, or both
 - Profile, employment, and business activity records, with row level security in the migration
-- Overview with income, expenses, and net cash flow for a chosen period, plus empty tax and social-security cards
+- Overview with income, expenses, and net cash flow for a chosen period. The tax and social-security cards link to the estimates and show no amount
 - Settings with a JSON and CSV download, and a password-confirmed account deletion request with a 30-day grace period
-- Bank accounts, CSV import, categories, and corrections at `/transactions`
+- Bank accounts, CSV import, categories, and a business or personal marker at `/transactions`. A reimport keeps a marker you already set
 - Calendar at `/calendar`: reviewed Spain filing dates for Modelo 130 and Modelo 303. Other jurisdictions see that the calendar is not available.
-- Taxes at `/taxes`: an estimate of Modelo 130 for the fourth quarter of 2026, from figures you enter. It is not stored. Other jurisdictions see that the estimate is not available. Nothing is filed.
+- Taxes at `/taxes`: an estimate of Modelo 130 for the fourth quarter of 2026, from figures you enter. For Spain, business bank totals for 2026 are shown beside the form and are not copied into it. The estimate is not stored. Other jurisdictions see that the estimate is not available. Nothing is filed.
 - Social security at `/social-security`: a RETA contribution range for 2026, from a net result you enter. It is not stored. Other jurisdictions see that the estimate is not available. Nothing is registered or paid.
 - Health check at `/api/health`
 - Env parsing, Supabase browser, server, and admin client factories
@@ -55,7 +55,7 @@ Email verification and password reset use Supabase's own email delivery. If that
 
 ## What is only scaffolded
 
-Finance can store bank accounts, import batches, transactions, and the signed-in user's categorization rules, and can total them for a period. A deletion request is stored on the profile and erased after 30 days by the daily purge route. Inactivity deletion after 24 months is deferred until launch preparation. The calendar lists reviewed Spain filing dates and does not send reminders. The Modelo 130 fourth-quarter 2026 estimate and the RETA 2026 contribution range are calculated and not stored. Documents and the copilot still export a planned status. A development Supabase project is linked. The Sprint 2 and Sprint 3 migrations through `20261202120000` are recorded as applied there. Row level security is specified in SQL and covered for the Sprint 2 tables by `supabase/tests/rls_checks.sql`, which needs a local Supabase database and has not been run. `CRON_SECRET` stays empty in `.env.example` and is set on the host, not in this repository.
+Finance can store bank accounts, import batches, transactions, and the signed-in user's categorization rules, and can total them for a period. A deletion request is stored on the profile and erased after 30 days by the daily purge route. Inactivity deletion after 24 months is deferred until launch preparation. The calendar lists reviewed Spain filing dates and does not send reminders. The Modelo 130 fourth-quarter 2026 estimate and the RETA 2026 contribution range are calculated and not stored. Transactions can be marked business or personal. The 2026 business totals on the taxes page are read from those marks and are not saved as a return. Documents and the copilot still export a planned status. A development Supabase project is linked. The Sprint 2 and Sprint 3 migrations through `20261202120000` are recorded as applied there. Row level security is specified in SQL and covered for the Sprint 2 tables by `supabase/tests/rls_checks.sql`, which needs a local Supabase database and has not been run. `CRON_SECRET` stays empty in `.env.example` and is set on the host, not in this repository.
 
 ## Environment
 

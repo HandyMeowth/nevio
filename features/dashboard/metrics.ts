@@ -5,6 +5,7 @@ export type OverviewMetric = {
   kind: "actual" | "estimate";
   state: "empty";
   detail: string;
+  href?: "/taxes" | "/social-security";
 };
 
 export const overviewPeriod = {
@@ -43,7 +44,8 @@ export const overviewMetrics: readonly OverviewMetric[] = [
     amount: null,
     kind: "estimate",
     state: "empty",
-    detail: "No estimate. Tax rules are not active.",
+    detail: "Open the Modelo 130 estimate on the Taxes page. No amount is shown here.",
+    href: "/taxes",
   },
   {
     id: "social",
@@ -51,6 +53,7 @@ export const overviewMetrics: readonly OverviewMetric[] = [
     amount: null,
     kind: "estimate",
     state: "empty",
-    detail: "No estimate. Contribution rules are not active.",
+    detail: "Open the RETA estimate on the Social Security page. No amount is shown here.",
+    href: "/social-security",
   },
 ];

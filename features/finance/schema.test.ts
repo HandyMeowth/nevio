@@ -47,5 +47,9 @@ describe("finance schema", () => {
     expect(categorized.uncategorizedOnly).toBe(true);
     expect(transactionPageHref(categorized, 1)).toBe("/transactions?category=rent&uncategorized=1");
     expect(parseTransactionQuery({ category: "not-real" }).category).toBeNull();
+    const scoped = parseTransactionQuery({ scope: "business", page: "1" });
+    expect(scoped.scope).toBe("business");
+    expect(transactionPageHref(scoped, 1)).toBe("/transactions?scope=business");
+    expect(parseTransactionQuery({ scope: "office" }).scope).toBeNull();
   });
 });

@@ -11,7 +11,7 @@ export async function AppShell({
   current,
   pathname,
   locale = "en",
-  banner = "Your profile is stored on your account. Tax, social security, documents, and open banking are not live.",
+  banner = "Your profile is stored on your account. Tax and social security figures are estimates you run yourself. Documents and open banking are not live.",
   children,
 }: {
   current: ProductModuleId;

@@ -7,6 +7,8 @@ import type { ColumnMapping } from "@/features/finance/csv/mapping";
 import { isAssignableCategory } from "@/features/finance/categories";
 import { decimalToMinor, minorToDecimal } from "@/features/finance/money";
 import { categorize, containsLikeFilter, rulePatternFromDescription, type UserCategorizationRule } from "@/features/finance/rules";
+import { summarizeBusinessTotals, type BusinessPeriodSummary } from "@/features/finance/business-totals";
+import { transactionImportUpsert } from "@/features/finance/import-scope";
 import { totalsByCurrency, type CurrencyTotals, type TotalSourceLine } from "@/features/finance/totals";
 import {
   bankAccountRowSchema,
@@ -16,6 +18,7 @@ import {
   transactionInsertSchema,
   transactionPageSize,
   transactionRowSchema,
+  type ActivityScope,
   type CreateAccountInput,
   type TransactionQuery,
 } from "@/features/finance/schema";
@@ -56,6 +59,7 @@ export type TransactionRecord = {
   description: string;
   category: string;
   categoryStatus: "uncategorized" | "suggested" | "confirmed";
+  activityScope: ActivityScope;
 };
 
 export type CategorizationRuleRecord = {
@@ -186,7 +190,7 @@ export async function listTransactions(
     .from("transactions")
     // numeric is cast to text: PostgREST otherwise returns a JSON number, and money must not pass through a float.
     .select(
-      "id, account_id, import_batch_id, booking_date, amount::text, currency, original_description, category, category_status",
+      "id, account_id, import_batch_id, booking_date, amount::text, currency, original_description, category, category_status, activity_scope",
       { count: "exact" },
     )
     .eq("user_id", userId)
@@ -209,6 +213,9 @@ export async function listTransactions(
   if (query.search) {
     const pattern = `"%${query.search}%"`;
     request = request.or(`original_description.ilike.${pattern},normalized_description.ilike.${pattern}`);
+  }
+  if (query.scope) {
+    request = request.eq("activity_scope", query.scope);
   }
   const result = await request.range(from, from + transactionPageSize - 1);
   raise(result.error, "The transactions could not be read.");
@@ -235,6 +242,7 @@ export async function listTransactions(
         description: row.original_description,
         category: row.category,
         categoryStatus: row.category_status,
+        activityScope: row.activity_scope,
       };
     }),
   };
@@ -303,6 +311,44 @@ export async function readTransactionTotals(supabase: SupabaseClient, from: stri
     throw new FinanceStoreError("The totals could not be read.");
   }
   return totals;
+}
+
+export async function readBusinessPeriodTotals(supabase: SupabaseClient, userId: string): Promise<BusinessPeriodSummary> {
+  const period = { from: "2026-01-01", to: "2026-12-31" } as const;
+  const [totals, unreviewed] = await Promise.all([
+    supabase.rpc("business_transaction_totals", { p_from: period.from, p_to: period.to }),
+    supabase
+      .from("transactions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("activity_scope", "unreviewed")
+      .gte("booking_date", period.from)
+      .lte("booking_date", period.to),
+  ]);
+  if (totals.error && (totals.error.code === "42883" || totals.error.code === "PGRST202")) {
+    throw new FinanceStoreError(
+      "The development database is missing the business totals function. Apply the Sprint 5D migration to the development Supabase project.",
+    );
+  }
+  raise(totals.error, "The business totals could not be read.");
+  raise(unreviewed.error, "The business totals could not be read.");
+  const rows = z.array(totalLineSchema).safeParse(totals.data ?? []);
+  if (!rows.success || typeof unreviewed.count !== "number") {
+    throw new FinanceStoreError("The business totals could not be read.");
+  }
+  const lines: TotalSourceLine[] = [];
+  for (const row of rows.data) {
+    const movements = movementCount(row.movements);
+    if (movements === null) {
+      throw new FinanceStoreError("The business totals could not be read.");
+    }
+    lines.push({ category: row.category, currency: row.currency, total: row.total, movements });
+  }
+  const summary = summarizeBusinessTotals(lines, unreviewed.count);
+  if (!summary) {
+    throw new FinanceStoreError("The business totals could not be read.");
+  }
+  return summary;
 }
 
 async function userRulesForImport(supabase: SupabaseClient, userId: string): Promise<UserCategorizationRule[]> {
@@ -383,11 +429,7 @@ export async function importAccountCsv(
 
     for (let index = 0; index < rows.length; index += insertChunkSize) {
       const chunk = rows.slice(index, index + insertChunkSize);
-      const inserted = await supabase.from("transactions").upsert(chunk, {
-        onConflict: "account_id,fingerprint",
-        ignoreDuplicates: true,
-        defaultToNull: false,
-      });
+      const inserted = await supabase.from("transactions").upsert(chunk, transactionImportUpsert);
       raise(inserted.error, "The import could not be saved.");
     }
 
@@ -504,6 +546,55 @@ export async function deleteCategorizationRule(supabase: SupabaseClient, userId:
   if (!rows.success || rows.data.length === 0) {
     throw new FinanceStoreError("The rule could not be deleted.");
   }
+}
+
+export async function updateTransactionActivityScope(
+  supabase: SupabaseClient,
+  userId: string,
+  input: { transactionId: string; activityScope: ActivityScope },
+) {
+  const updated = await supabase
+    .from("transactions")
+    .update({ activity_scope: input.activityScope })
+    .eq("id", input.transactionId)
+    .eq("user_id", userId)
+    .select("id");
+  raise(updated.error, "The activity could not be saved.");
+  const rows = z.array(z.object({ id: z.string().uuid() })).safeParse(updated.data ?? []);
+  if (!rows.success || rows.data.length === 0) {
+    throw new FinanceStoreError("The activity could not be saved.");
+  }
+}
+
+export async function markUnreviewedAccountScope(
+  supabase: SupabaseClient,
+  userId: string,
+  input: { accountId: string; activityScope: "business" | "personal" },
+): Promise<number> {
+  const account = await supabase
+    .from("bank_accounts")
+    .select("id")
+    .eq("id", input.accountId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  raise(account.error, "The activity could not be saved.");
+  const accountRow = z.object({ id: z.string().uuid() }).safeParse(account.data);
+  if (!accountRow.success) {
+    throw new FinanceStoreError("The activity could not be saved.");
+  }
+  const updated = await supabase
+    .from("transactions")
+    .update({ activity_scope: input.activityScope })
+    .eq("user_id", userId)
+    .eq("account_id", accountRow.data.id)
+    .eq("activity_scope", "unreviewed")
+    .select("id");
+  raise(updated.error, "The activity could not be saved.");
+  const rows = z.array(z.object({ id: z.string().uuid() })).safeParse(updated.data ?? []);
+  if (!rows.success) {
+    throw new FinanceStoreError("The activity could not be saved.");
+  }
+  return rows.data.length;
 }
 
 export async function deleteTransaction(supabase: SupabaseClient, userId: string, transactionId: string) {

@@ -26,6 +26,7 @@ export type CsvTransaction = {
   balance_after: string | null;
   category: string;
   category_status: string;
+  activity_scope: string;
   fingerprint: string;
 };
 
@@ -40,6 +41,7 @@ const columns: { key: keyof CsvTransaction; amount: boolean }[] = [
   { key: "balance_after", amount: false },
   { key: "category", amount: false },
   { key: "category_status", amount: false },
+  { key: "activity_scope", amount: false },
   { key: "fingerprint", amount: false },
 ];
 

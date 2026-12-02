@@ -73,10 +73,29 @@ function calendarDay(value: string): string | null {
   return parseBookingDate(text);
 }
 
+export const activityScopes = ["unreviewed", "business", "personal"] as const;
+
+export type ActivityScope = (typeof activityScopes)[number];
+
+export function isActivityScope(value: string): value is ActivityScope {
+  return (activityScopes as readonly string[]).includes(value);
+}
+
+export function activityScopeLabel(scope: ActivityScope): string {
+  if (scope === "business") {
+    return "Business";
+  }
+  if (scope === "personal") {
+    return "Personal";
+  }
+  return "Not reviewed";
+}
+
 export type TransactionQuery = {
   accountId: string | null;
   category: string | null;
   uncategorizedOnly: boolean;
+  scope: ActivityScope | null;
   from: string | null;
   to: string | null;
   search: string | null;
@@ -90,6 +109,7 @@ export function parseTransactionQuery(input: {
   account?: string | string[];
   category?: string | string[];
   uncategorized?: string | string[];
+  scope?: string | string[];
   from?: string | string[];
   to?: string | string[];
   q?: string | string[];
@@ -100,6 +120,8 @@ export function parseTransactionQuery(input: {
   const categoryText = one(input.category).trim();
   const category = isCategoryId(categoryText) ? categoryText : null;
   const uncategorizedOnly = one(input.uncategorized).trim() === "1";
+  const scopeText = one(input.scope).trim();
+  const scope = isActivityScope(scopeText) ? scopeText : null;
   const fromText = one(input.from).trim();
   const toText = one(input.to).trim();
   const from = fromText === "" ? null : calendarDay(fromText);
@@ -116,6 +138,7 @@ export function parseTransactionQuery(input: {
     accountId,
     category,
     uncategorizedOnly,
+    scope,
     from: message ? null : from,
     to: message ? null : to,
     search: cleanTransactionSearch(one(input.q)),
@@ -125,7 +148,7 @@ export function parseTransactionQuery(input: {
 }
 
 export function transactionPageHref(
-  query: Pick<TransactionQuery, "accountId" | "category" | "uncategorizedOnly" | "from" | "to" | "search">,
+  query: Pick<TransactionQuery, "accountId" | "category" | "uncategorizedOnly" | "scope" | "from" | "to" | "search">,
   page: number,
 ): string {
   const params = new URLSearchParams();
@@ -137,6 +160,9 @@ export function transactionPageHref(
   }
   if (query.uncategorizedOnly) {
     params.set("uncategorized", "1");
+  }
+  if (query.scope) {
+    params.set("scope", query.scope);
   }
   if (query.from) {
     params.set("from", query.from);
@@ -207,6 +233,7 @@ export const transactionRowSchema = z
     original_description: z.string(),
     category: z.string().regex(/^[a-z_]{1,40}$/),
     category_status: z.enum(["uncategorized", "suggested", "confirmed"]),
+    activity_scope: z.enum(activityScopes),
   })
   .refine((row) => (row.category === "uncategorized") === (row.category_status === "uncategorized"), {
     message: "The transactions could not be read.",

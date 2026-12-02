@@ -87,6 +87,7 @@ const transactionSchema = z.object({
   fingerprint: z.string(),
   category: z.string(),
   category_status: z.string(),
+  activity_scope: z.enum(["unreviewed", "business", "personal"]),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -168,7 +169,7 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
       supabase
         .from("transactions")
         .select(
-          "id, account_id, import_batch_id, booking_date, value_date, amount::text, currency, original_description, normalized_description, balance_after::text, original_row, fingerprint, category, category_status, created_at, updated_at",
+          "id, account_id, import_batch_id, booking_date, value_date, amount::text, currency, original_description, normalized_description, balance_after::text, original_row, fingerprint, category, category_status, activity_scope, created_at, updated_at",
         )
         .eq("user_id", userId)
         .order("booking_date", { ascending: true })
@@ -236,6 +237,7 @@ export function exportTransactions(data: DataExport): CsvTransaction[] {
     balance_after: row.balance_after,
     category: row.category,
     category_status: row.category_status,
+    activity_scope: row.activity_scope,
     fingerprint: row.fingerprint,
   }));
 }

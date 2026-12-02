@@ -180,7 +180,12 @@ export function PersonalizedOverview({
                 <dt className="text-sm font-semibold text-muted">{metric.label}</dt>
                 <EmptyAmount />
                 <p className="mt-3 text-sm text-ink">{metric.detail}</p>
-                <p className="mt-2 text-xs font-medium text-muted">Estimate · unavailable</p>
+                {metric.href ? (
+                  <Link href={metric.href} className={buttonClassName("primary", "mt-3")}>
+                    {metric.href === "/taxes" ? "Open Taxes" : "Open Social Security"}
+                  </Link>
+                ) : null}
+                <p className="mt-2 text-xs font-medium text-muted">Estimate · no amount on this page</p>
               </Card>
             ))}
         </dl>

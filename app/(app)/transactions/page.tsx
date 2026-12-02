@@ -11,12 +11,14 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table, Td, Th } from "@/components/ui/table";
 import { categories, categoryLabel } from "@/features/finance/categories";
+import { AccountScopeActions } from "@/features/finance/components/AccountScopeActions";
+import { ActivityScopeEditor } from "@/features/finance/components/ActivityScopeEditor";
 import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
 import { formatCalendarDate } from "@/features/finance/format";
 import { formatMinor } from "@/features/finance/money";
 import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions } from "@/features/finance/services/store";
-import { parseTransactionQuery, transactionPageHref, transactionPageSize } from "@/features/finance/schema";
+import { activityScopeLabel, activityScopes, parseTransactionQuery, transactionPageHref, transactionPageSize } from "@/features/finance/schema";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 
@@ -31,6 +33,7 @@ export default function TransactionsPage({
     account?: string | string[];
     category?: string | string[];
     uncategorized?: string | string[];
+    scope?: string | string[];
     from?: string | string[];
     to?: string | string[];
     q?: string | string[];
@@ -51,6 +54,7 @@ async function TransactionsContent({
     account?: string | string[];
     category?: string | string[];
     uncategorized?: string | string[];
+    scope?: string | string[];
     from?: string | string[];
     to?: string | string[];
     q?: string | string[];
@@ -103,7 +107,7 @@ async function TransactionsContent({
   }
 
   const accountNames = new Map(accounts.map((account) => [account.id, account.name]));
-  const filtered = Boolean(query.accountId || query.category || query.uncategorizedOnly || query.from || query.to || query.search);
+  const filtered = Boolean(query.accountId || query.category || query.uncategorizedOnly || query.scope || query.from || query.to || query.search);
     const pageCount = Math.max(1, Math.ceil(transactions.total / transactionPageSize));
     const first = transactions.total === 0 ? 0 : (transactions.page - 1) * transactionPageSize + 1;
     const last = Math.min(transactions.page * transactionPageSize, transactions.total);
@@ -144,6 +148,16 @@ async function TransactionsContent({
               ))}
             </Select>
           </Field>
+          <Field id="scope" label="Activity">
+            <Select id="scope" name="scope" defaultValue={query.scope ?? ""}>
+              <option value="">All activities</option>
+              {activityScopes.map((scope) => (
+                <option key={scope} value={scope}>
+                  {activityScopeLabel(scope)}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <Field id="from" label="From">
             <Input id="from" name="from" type="date" defaultValue={query.from ?? ""} />
           </Field>
@@ -171,6 +185,22 @@ async function TransactionsContent({
             </p>
           ) : null}
         </form>
+
+        {accounts.length > 0 ? (
+          <section className="mt-8 space-y-4" aria-labelledby="activity-scope-heading">
+            <div className="max-w-2xl">
+              <h2 id="activity-scope-heading" className="text-2xl font-semibold text-navy">
+                Business or personal
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                These actions change only the movements on that account that are still not reviewed.
+              </p>
+            </div>
+            {accounts.map((account) => (
+              <AccountScopeActions key={account.id} accountId={account.id} accountName={account.name} />
+            ))}
+          </section>
+        ) : null}
 
         <section className="mt-8" aria-labelledby="transaction-list-heading">
           <h2 id="transaction-list-heading" className="text-2xl font-semibold text-navy">
@@ -202,6 +232,7 @@ async function TransactionsContent({
                       <Th>Description</Th>
                       <Th>Account</Th>
                       <Th>Category</Th>
+                      <Th>Activity</Th>
                       <Th numeric>Amount</Th>
                       <Th>Action</Th>
                     </tr>
@@ -220,6 +251,13 @@ async function TransactionsContent({
                             transactionId={item.id}
                             category={item.category}
                             status={item.categoryStatus}
+                          />
+                        </Td>
+                        <Td>
+                          <ActivityScopeEditor
+                            key={`${item.id}:${item.activityScope}`}
+                            transactionId={item.id}
+                            activityScope={item.activityScope}
                           />
                         </Td>
                         <Td numeric>

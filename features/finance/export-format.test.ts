@@ -27,14 +27,16 @@ describe("csv export cells", () => {
         balance_after: "-100.00",
         category: "uncategorized",
         category_status: "uncategorized",
+        activity_scope: "business",
         fingerprint: "ab".repeat(32),
       },
     ]);
     expect(csv.split("\n")[0]).toBe(
-      "account_id,booking_date,value_date,amount,currency,original_description,normalized_description,balance_after,category,category_status,fingerprint",
+      "account_id,booking_date,value_date,amount,currency,original_description,normalized_description,balance_after,category,category_status,activity_scope,fingerprint",
     );
     expect(csv).toContain(",-12.50,EUR,");
     expect(csv).toContain(`"'=cmd, ""now"""`);
     expect(csv).toContain(",'-100.00,");
+    expect(csv).toContain(",business,");
   });
 });

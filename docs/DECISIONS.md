@@ -88,6 +88,8 @@ Accepted for Sprint 5B on 2026-12-02. The first calculation is an estimate of Mo
 
 Accepted for Sprint 5C on 2026-12-02. The RETA estimate is a 2026 contribution range only. The person enters the expected annual net result, the contributions already in the expenses, and whether they are a company partner. The result is not stored, there is no migration, and bank transactions are not read. The 15 brackets, the five rates, and the 7% or 3% deduction are reviewed. There is no 2027 bracket table. The page shows the minimum and maximum contribution. The person chooses the base, and NEVIO does not register or pay anything.
 
+Accepted for Sprint 5D on 2026-12-02. Each transaction has an activity scope: unreviewed, business, or personal. Existing rows and new imports start as unreviewed. A reimport does not change a scope the person already set. The Spain taxes page shows 2026 totals of movements marked business, from the bank dates, beside the Modelo 130 form. Those totals include VAT. They are not written into the form, and the Modelo 130 calculation still uses only the figures the person enters. The overview cards link to the Taxes and Social Security estimates and show no amount.
+
 ## Deferred
 
 ### D7. Banking
