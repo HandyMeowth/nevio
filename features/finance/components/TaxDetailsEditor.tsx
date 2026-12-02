@@ -5,19 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import {
   deriveInvoiceAmounts,
-  vatTreatmentLabel,
   vatTreatments,
   withholdingPercents,
   type VatTreatment,
 } from "@/features/finance/invoice-amounts";
-import { formatMinor } from "@/features/finance/money";
 import { updateTaxDetailsAction, type CategoryState } from "@/features/finance/services/actions";
+import { formatMoney } from "@/lib/i18n/format";
+import { uiLocale } from "@/lib/i18n/locale";
+import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle: CategoryState = { status: "idle", message: "" };
-
-function withholdingLabel(percent: number): string {
-  return percent === 0 ? "No withholding" : `Withholding ${percent}%`;
-}
 
 /** VAT and client withholding of one business movement. The user states both. Nothing is guessed. */
 export function TaxDetailsEditor({
@@ -26,13 +23,19 @@ export function TaxDetailsEditor({
   currency,
   vatTreatment,
   withholdingPercent,
+  locale,
 }: {
   transactionId: string;
   amountMinor: number;
   currency: string;
   vatTreatment: VatTreatment | null;
   withholdingPercent: number | null;
+  locale: string;
 }) {
+  const language = uiLocale(locale);
+  const text = transactionsText[language];
+  const t = text.editors;
+  const money = (minor: number) => formatMoney(minor, currency, language);
   const [state, action, pending] = useActionState(updateTaxDetailsAction, idle);
   const [, startTransition] = useTransition();
   const inflow = amountMinor > 0;
@@ -48,11 +51,11 @@ export function TaxDetailsEditor({
   return (
     <form onSubmit={onSubmit} className="mt-3 min-w-44 space-y-2 border-t border-line pt-3">
       <input type="hidden" name="transactionId" value={transactionId} />
-      <Select id={`vat-${transactionId}`} name="vatTreatment" aria-label="VAT of this movement" defaultValue={vatTreatment ?? ""}>
-        <option value="">Choose the VAT</option>
+      <Select id={`vat-${transactionId}`} name="vatTreatment" aria-label={t.vatAria} defaultValue={vatTreatment ?? ""}>
+        <option value="">{t.chooseVat}</option>
         {vatTreatments.map((treatment) => (
           <option key={treatment} value={treatment}>
-            {vatTreatmentLabel(treatment)}
+            {text.vat[treatment]}
           </option>
         ))}
       </Select>
@@ -60,24 +63,23 @@ export function TaxDetailsEditor({
         <Select
           id={`withholding-${transactionId}`}
           name="withholdingPercent"
-          aria-label="Income tax withheld by the client"
+          aria-label={t.withholdingAria}
           defaultValue={withholdingPercent === null ? "" : String(withholdingPercent)}
         >
-          <option value="">Choose the withholding</option>
+          <option value="">{t.chooseWithholding}</option>
           {withholdingPercents.map((percent) => (
             <option key={percent} value={percent}>
-              {withholdingLabel(percent)}
+              {t.withholding(percent)}
             </option>
           ))}
         </Select>
       ) : null}
       {amounts ? (
         <p className="text-xs leading-5 text-ink">
-          Base {formatMinor(amounts.baseMinor, currency)} · VAT {formatMinor(amounts.vatMinor, currency)}
-          {inflow ? ` · Withheld ${formatMinor(amounts.withholdingMinor, currency)}` : ""}
+          {t.split(money(amounts.baseMinor), money(amounts.vatMinor), inflow ? money(amounts.withholdingMinor) : null)}
         </p>
       ) : (
-        <p className="text-xs leading-5 text-muted">Not stated yet. This movement counts for no VAT total.</p>
+        <p className="text-xs leading-5 text-muted">{t.notStated}</p>
       )}
       {state.message ? (
         <p className={`text-xs leading-5 ${state.status === "error" ? "text-danger" : "text-sage-ink"}`} role={state.status === "error" ? "alert" : "status"}>
@@ -85,7 +87,7 @@ export function TaxDetailsEditor({
         </p>
       ) : null}
       <Button type="submit" className="w-full bg-sage text-white hover:bg-sage-ink" disabled={pending}>
-        {pending ? "Saving…" : "Save VAT details"}
+        {pending ? t.saving : t.saveVat}
       </Button>
     </form>
   );

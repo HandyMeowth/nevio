@@ -10,18 +10,19 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table, Td, Th } from "@/components/ui/table";
-import { categories, categoryLabel } from "@/features/finance/categories";
+import { categories } from "@/features/finance/categories";
 import { AccountScopeActions } from "@/features/finance/components/AccountScopeActions";
 import { ActivityScopeEditor } from "@/features/finance/components/ActivityScopeEditor";
 import { TaxDetailsEditor } from "@/features/finance/components/TaxDetailsEditor";
 import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
-import { formatCalendarDate } from "@/features/finance/format";
-import { formatMinor } from "@/features/finance/money";
 import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions } from "@/features/finance/services/store";
-import { activityScopeLabel, activityScopes, parseTransactionQuery, transactionPageHref, transactionPageSize } from "@/features/finance/schema";
+import { activityScopes, parseTransactionQuery, transactionPageHref, transactionPageSize } from "@/features/finance/schema";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { uiLocale } from "@/lib/i18n/locale";
+import { transactionsText } from "@/lib/i18n/transactions";
 
 export const metadata: Metadata = {
   title: "Transactions",
@@ -75,6 +76,9 @@ async function TransactionsContent({
     redirect("/onboarding");
   }
 
+  const locale = uiLocale(snapshot.profile.preferredLanguage);
+  const text = transactionsText[locale];
+  const t = text.page;
   const query = parseTransactionQuery(await searchParams);
   let accounts;
   let transactions;
@@ -98,9 +102,9 @@ async function TransactionsContent({
     return (
       <AppShell current="transactions" pathname="/transactions" locale={snapshot.profile.preferredLanguage}>
         <Card className="p-5">
-          <h1 className="text-2xl font-semibold text-navy">Transactions could not be loaded</h1>
+          <h1 className="text-2xl font-semibold text-navy">{t.loadFailedTitle}</h1>
           <p className="mt-3 text-sm leading-6 text-danger" role="alert">
-            {failure ?? "The transactions could not be read."}
+            {failure ?? t.loadFailed}
           </p>
         </Card>
       </AppShell>
@@ -117,21 +121,21 @@ async function TransactionsContent({
       <AppShell current="transactions" pathname="/transactions" locale={snapshot.profile.preferredLanguage}>
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-sm font-medium text-muted">Transactions</p>
-            <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Bank transactions</h1>
+            <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{t.title}</h1>
             <p className="mt-3 text-lg text-muted">
-              Imported bank movements. A category is a bank label, not a tax classification. Totals are not shown here.
+              {t.intro}
             </p>
           </div>
           <Link href="/transactions/import" className={buttonClassName("primary", "w-full sm:w-auto")}>
-            Import CSV
+            {t.importCsv}
           </Link>
         </header>
 
         <form method="get" action="/transactions" className="mt-8 grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-5">
-          <Field id="account" label="Account">
+          <Field id="account" label={t.account}>
             <Select id="account" name="account" defaultValue={query.accountId ?? ""}>
-              <option value="">All accounts</option>
+              <option value="">{t.allAccounts}</option>
               {accounts.map((account) => (
                 <option key={account.id} value={account.id}>
                   {account.name}
@@ -139,44 +143,44 @@ async function TransactionsContent({
               ))}
             </Select>
           </Field>
-          <Field id="category" label="Category">
+          <Field id="category" label={t.category}>
             <Select id="category" name="category" defaultValue={query.category ?? ""}>
-              <option value="">All categories</option>
+              <option value="">{t.allCategories}</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
-                  {category.label}
+                  {text.categories[category.id] ?? category.label}
                 </option>
               ))}
             </Select>
           </Field>
-          <Field id="scope" label="Activity">
+          <Field id="scope" label={t.activity}>
             <Select id="scope" name="scope" defaultValue={query.scope ?? ""}>
-              <option value="">All activities</option>
+              <option value="">{t.allActivities}</option>
               {activityScopes.map((scope) => (
                 <option key={scope} value={scope}>
-                  {activityScopeLabel(scope)}
+                  {text.scopes[scope]}
                 </option>
               ))}
             </Select>
           </Field>
-          <Field id="from" label="From">
+          <Field id="from" label={t.from}>
             <Input id="from" name="from" type="date" defaultValue={query.from ?? ""} />
           </Field>
-          <Field id="to" label="To">
+          <Field id="to" label={t.to}>
             <Input id="to" name="to" type="date" defaultValue={query.to ?? ""} />
           </Field>
-          <Field id="q" label="Search">
+          <Field id="q" label={t.search}>
             <Input id="q" name="q" type="search" defaultValue={query.search ?? ""} maxLength={80} />
           </Field>
           <label className="flex min-h-11 items-center gap-2 text-sm text-ink sm:col-span-2 lg:col-span-5">
             <input type="checkbox" name="uncategorized" value="1" defaultChecked={query.uncategorizedOnly} />
-            Uncategorized only
+            {t.uncategorizedOnly}
           </label>
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-5">
-            <Button type="submit">Apply filters</Button>
+            <Button type="submit">{t.applyFilters}</Button>
             {filtered ? (
               <Link href="/transactions" className={buttonClassName("secondary")}>
-                Clear
+                {t.clear}
               </Link>
             ) : null}
           </div>
@@ -191,67 +195,68 @@ async function TransactionsContent({
           <section className="mt-8 space-y-4" aria-labelledby="activity-scope-heading">
             <div className="max-w-2xl">
               <h2 id="activity-scope-heading" className="text-2xl font-semibold text-navy">
-                Business or personal
+                {t.scopeTitle}
               </h2>
               <p className="mt-3 text-sm leading-6 text-muted">
-                These actions change only the movements on that account that are still not reviewed.
+                {t.scopeNote}
               </p>
             </div>
             {accounts.map((account) => (
-              <AccountScopeActions key={account.id} accountId={account.id} accountName={account.name} />
+              <AccountScopeActions key={account.id} accountId={account.id} accountName={account.name} locale={locale} />
             ))}
           </section>
         ) : null}
 
         <section className="mt-8" aria-labelledby="transaction-list-heading">
           <h2 id="transaction-list-heading" className="text-2xl font-semibold text-navy">
-            Transactions
+            {t.listTitle}
           </h2>
           {transactions.total === 0 ? (
             <Card className="mt-4 p-5">
               <p className="text-sm leading-6 text-ink">
-                {filtered ? "No transactions match these filters." : "No transactions yet. Import a CSV export from your bank."}
+                {filtered ? t.noneFiltered : t.noneYet}
               </p>
             </Card>
           ) : transactions.items.length === 0 ? (
             <Card className="mt-4 space-y-3 p-5">
-              <p className="text-sm leading-6 text-ink">This page is empty.</p>
+              <p className="text-sm leading-6 text-ink">{t.emptyPage}</p>
               <Link href={transactionPageHref(query, 1)} className={buttonClassName("primary", "w-full sm:w-auto")}>
-                Back to the first page
+                {t.backFirst}
               </Link>
             </Card>
           ) : (
             <>
               <p className="mt-3 text-sm text-muted">
-                Showing {first}–{last} of {transactions.total}.
+                {t.showing(first, last, transactions.total)}
               </p>
               <div className="mt-4">
                 <Table>
                   <thead>
                     <tr>
-                      <Th>Date</Th>
-                      <Th>Description</Th>
-                      <Th>Account</Th>
-                      <Th>Category</Th>
-                      <Th>Activity</Th>
-                      <Th numeric>Amount</Th>
-                      <Th>Action</Th>
+                      <Th>{t.thDate}</Th>
+                      <Th>{t.thDescription}</Th>
+                      <Th>{t.account}</Th>
+                      <Th>{t.category}</Th>
+                      <Th>{t.activity}</Th>
+                      <Th numeric>{t.thAmount}</Th>
+                      <Th>{t.thAction}</Th>
                     </tr>
                   </thead>
                   <tbody>
                     {transactions.items.map((item) => (
                       <tr key={item.id}>
-                        <Td>{formatCalendarDate(item.bookingDate)}</Td>
+                        <Td>{formatDate(item.bookingDate, locale)}</Td>
                         <Td>
                           <span className="block max-w-md break-words">{item.description}</span>
                         </Td>
-                        <Td>{accountNames.get(item.accountId) ?? "Account"}</Td>
+                        <Td>{accountNames.get(item.accountId) ?? t.accountFallback}</Td>
                         <Td>
                           <CategoryEditor
                             key={`${item.id}:${item.category}:${item.categoryStatus}`}
                             transactionId={item.id}
                             category={item.category}
                             status={item.categoryStatus}
+                            locale={locale}
                           />
                         </Td>
                         <Td>
@@ -259,6 +264,7 @@ async function TransactionsContent({
                             key={`${item.id}:${item.activityScope}`}
                             transactionId={item.id}
                             activityScope={item.activityScope}
+                            locale={locale}
                           />
                           {item.activityScope === "business" ? (
                             <TaxDetailsEditor
@@ -268,20 +274,22 @@ async function TransactionsContent({
                               currency={item.currency}
                               vatTreatment={item.vatTreatment}
                               withholdingPercent={item.withholdingPercent}
+                              locale={locale}
                             />
                           ) : null}
                         </Td>
                         <Td numeric>
                           <span className={item.amountMinor < 0 ? "text-coral-ink" : "text-sage-ink"}>
-                            {formatMinor(item.amountMinor, item.currency)}
+                            {formatMoney(item.amountMinor, item.currency, locale)}
                           </span>
                         </Td>
                         <Td>
                           <DeleteControl
                             kind="transaction"
                             id={item.id}
-                            label="Delete"
-                            confirm="Delete this transaction? This cannot be undone."
+                            label={t.delete}
+                            confirm={t.deleteConfirm}
+                            locale={locale}
                           />
                         </Td>
                       </tr>
@@ -293,15 +301,15 @@ async function TransactionsContent({
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   {transactions.page > 1 ? (
                     <Link href={transactionPageHref(query, transactions.page - 1)} className={buttonClassName("secondary")}>
-                      Previous
+                      {t.previous}
                     </Link>
                   ) : null}
                   <p className="text-sm text-muted">
-                    Page {transactions.page} of {pageCount}
+                    {t.pageOf(transactions.page, pageCount)}
                   </p>
                   {transactions.page < pageCount ? (
                     <Link href={transactionPageHref(query, transactions.page + 1)} className={buttonClassName("primary")}>
-                      Next
+                      {t.next}
                     </Link>
                   ) : null}
                 </div>
@@ -312,23 +320,23 @@ async function TransactionsContent({
 
         <section className="mt-10" aria-labelledby="rule-list-heading">
           <h2 id="rule-list-heading" className="text-2xl font-semibold text-navy">
-            Your rules
+            {t.rulesTitle}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-            A rule matches when the normalized description contains its text. It is used on future imports and on transactions you have not confirmed. Deleting a rule leaves saved transactions as they are.
+            {t.rulesNote}
           </p>
           {rules.length === 0 ? (
             <Card className="mt-4 p-5">
-              <p className="text-sm leading-6 text-ink">No rules yet. Save a category and apply it to similar transactions to create one.</p>
+              <p className="text-sm leading-6 text-ink">{t.noRules}</p>
             </Card>
           ) : (
             <div className="mt-4">
               <Table>
                 <thead>
                   <tr>
-                    <Th>Text</Th>
-                    <Th>Category</Th>
-                    <Th>Action</Th>
+                    <Th>{t.thText}</Th>
+                    <Th>{t.category}</Th>
+                    <Th>{t.thAction}</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -337,13 +345,14 @@ async function TransactionsContent({
                       <Td>
                         <span className="block max-w-md break-words">{rule.pattern}</span>
                       </Td>
-                      <Td>{categoryLabel(rule.category)}</Td>
+                      <Td>{text.categories[rule.category] ?? rule.category}</Td>
                       <Td>
                         <DeleteControl
                           kind="rule"
                           id={rule.id}
-                          label="Delete rule"
-                          confirm="Delete this rule? Transactions already saved stay as they are."
+                          label={t.deleteRule}
+                          confirm={t.deleteRuleConfirm}
+                          locale={locale}
                         />
                       </Td>
                     </tr>
@@ -356,24 +365,24 @@ async function TransactionsContent({
 
         <section className="mt-10" aria-labelledby="import-list-heading">
           <h2 id="import-list-heading" className="text-2xl font-semibold text-navy">
-            Imports
+            {t.importsTitle}
           </h2>
-          <p className="mt-3 text-sm leading-6 text-muted">Deleting an import removes the transactions it added. The file itself was never stored.</p>
+          <p className="mt-3 text-sm leading-6 text-muted">{t.importsNote}</p>
           {imports.length === 0 ? (
             <Card className="mt-4 p-5">
-              <p className="text-sm leading-6 text-ink">No imports yet.</p>
+              <p className="text-sm leading-6 text-ink">{t.noImports}</p>
             </Card>
           ) : (
             <div className="mt-4">
               <Table>
                 <thead>
                   <tr>
-                    <Th>File</Th>
-                    <Th>Account</Th>
-                    <Th>Imported</Th>
-                    <Th>Duplicates</Th>
-                    <Th>Rejected</Th>
-                    <Th>Action</Th>
+                    <Th>{t.thFile}</Th>
+                    <Th>{t.account}</Th>
+                    <Th>{t.thImported}</Th>
+                    <Th>{t.thDuplicates}</Th>
+                    <Th>{t.thRejected}</Th>
+                    <Th>{t.thAction}</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -381,9 +390,9 @@ async function TransactionsContent({
                     <tr key={batch.id}>
                       <Td>
                         <span className="block max-w-xs break-words">{batch.fileName}</span>
-                        <span className="mt-1 block text-xs text-muted">{formatCalendarDate(batch.createdAt)}</span>
+                        <span className="mt-1 block text-xs text-muted">{formatDate(batch.createdAt, locale)}</span>
                       </Td>
-                      <Td>{accountNames.get(batch.accountId) ?? "Account"}</Td>
+                      <Td>{accountNames.get(batch.accountId) ?? t.accountFallback}</Td>
                       <Td>{batch.importedCount}</Td>
                       <Td>{batch.duplicateCount}</Td>
                       <Td>{batch.rejectedCount}</Td>
@@ -391,8 +400,9 @@ async function TransactionsContent({
                         <DeleteControl
                           kind="import"
                           id={batch.id}
-                          label="Delete import"
-                          confirm="Delete this import and the transactions it added? This cannot be undone."
+                          label={t.deleteImport}
+                          confirm={t.deleteImportConfirm}
+                          locale={locale}
                         />
                       </Td>
                     </tr>

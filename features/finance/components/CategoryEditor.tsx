@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { categoryGroups, isAssignableCategory } from "@/features/finance/categories";
 import { updateCategoryAction, type CategoryState } from "@/features/finance/services/actions";
+import { uiLocale } from "@/lib/i18n/locale";
+import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle: CategoryState = { status: "idle", message: "" };
 
@@ -13,11 +15,15 @@ export function CategoryEditor({
   transactionId,
   category,
   status,
+  locale,
 }: {
   transactionId: string;
   category: string;
   status: "uncategorized" | "suggested" | "confirmed";
+  locale: string;
 }) {
+  const text = transactionsText[uiLocale(locale)];
+  const t = text.editors;
   const [state, action, pending] = useActionState(updateCategoryAction, idle);
   const [, startTransition] = useTransition();
   const current = isAssignableCategory(category) ? category : "";
@@ -32,16 +38,16 @@ export function CategoryEditor({
 
   return (
     <form onSubmit={onSubmit} className="min-w-56 space-y-2">
-      {status === "suggested" ? <Badge variant="attention">Suggested</Badge> : null}
-      {status === "confirmed" ? <Badge variant="positive">Confirmed</Badge> : null}
+      {status === "suggested" ? <Badge variant="attention">{t.suggested}</Badge> : null}
+      {status === "confirmed" ? <Badge variant="positive">{t.confirmed}</Badge> : null}
       <input type="hidden" name="transactionId" value={transactionId} />
-      <Select id={`category-${transactionId}`} name="category" aria-label="Transaction category" defaultValue={current} required>
-        <option value="">Choose a category</option>
+      <Select id={`category-${transactionId}`} name="category" aria-label={t.categoryAria} defaultValue={current} required>
+        <option value="">{t.chooseCategory}</option>
         {categoryGroups().map((group) => (
-          <optgroup key={group.kind} label={group.label}>
+          <optgroup key={group.kind} label={text.kinds[group.kind] ?? group.label}>
             {group.categories.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.label}
+                {text.categories[item.id] ?? item.label}
               </option>
             ))}
           </optgroup>
@@ -49,7 +55,7 @@ export function CategoryEditor({
       </Select>
       <label className="flex items-start gap-2 text-xs leading-5 text-ink">
         <input type="checkbox" name="applySimilar" value="yes" className="mt-1" />
-        Apply to similar transactions and future imports
+        {t.applySimilar}
       </label>
       {state.message ? (
         <p className={`text-xs leading-5 ${state.status === "error" ? "text-danger" : "text-sage-ink"}`} role={state.status === "error" ? "alert" : "status"}>
@@ -57,7 +63,7 @@ export function CategoryEditor({
         </p>
       ) : null}
       <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Saving…" : "Save category"}
+        {pending ? t.saving : t.saveCategory}
       </Button>
     </form>
   );

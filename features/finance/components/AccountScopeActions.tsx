@@ -3,6 +3,8 @@
 import { useActionState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { markAccountScopeAction, type CategoryState } from "@/features/finance/services/actions";
+import { uiLocale } from "@/lib/i18n/locale";
+import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle: CategoryState = { status: "idle", message: "" };
 
@@ -10,10 +12,12 @@ function ScopeForm({
   accountId,
   scope,
   label,
+  savingLabel,
 }: {
   accountId: string;
   scope: "business" | "personal";
   label: string;
+  savingLabel: string;
 }) {
   const [state, action, pending] = useActionState(markAccountScopeAction, idle);
   const [, startTransition] = useTransition();
@@ -29,7 +33,7 @@ function ScopeForm({
       <input type="hidden" name="accountId" value={accountId} />
       <input type="hidden" name="activityScope" value={scope} />
       <Button type="submit" className="w-full bg-sage text-white hover:bg-sage-ink sm:w-auto" disabled={pending}>
-        {pending ? "Saving…" : label}
+        {pending ? savingLabel : label}
       </Button>
       {state.message ? (
         <p className={`text-sm leading-6 ${state.status === "error" ? "text-danger" : "text-sage-ink"}`} role={state.status === "error" ? "alert" : "status"}>
@@ -40,12 +44,13 @@ function ScopeForm({
   );
 }
 
-export function AccountScopeActions({ accountId, accountName }: { accountId: string; accountName: string }) {
+export function AccountScopeActions({ accountId, accountName, locale }: { accountId: string; accountName: string; locale: string }) {
+  const t = transactionsText[uiLocale(locale)].editors;
   return (
     <div className="space-y-3 rounded-card border border-line bg-surface p-5">
       <h3 className="text-lg font-semibold text-navy">{accountName}</h3>
-      <ScopeForm accountId={accountId} scope="business" label="Mark all unreviewed movements of this account as business" />
-      <ScopeForm accountId={accountId} scope="personal" label="Mark all unreviewed movements of this account as personal" />
+      <ScopeForm accountId={accountId} scope="business" label={t.markBusiness} savingLabel={t.saving} />
+      <ScopeForm accountId={accountId} scope="personal" label={t.markPersonal} savingLabel={t.saving} />
     </div>
   );
 }

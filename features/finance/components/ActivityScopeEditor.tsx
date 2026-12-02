@@ -4,8 +4,10 @@ import { useActionState, useTransition, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
-import { activityScopeLabel, activityScopes, type ActivityScope } from "@/features/finance/schema";
+import { activityScopes, type ActivityScope } from "@/features/finance/schema";
 import { updateActivityScopeAction, type CategoryState } from "@/features/finance/services/actions";
+import { uiLocale } from "@/lib/i18n/locale";
+import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle: CategoryState = { status: "idle", message: "" };
 
@@ -19,7 +21,17 @@ function badgeVariant(scope: ActivityScope): "attention" | "positive" | "brand" 
   return "attention";
 }
 
-export function ActivityScopeEditor({ transactionId, activityScope }: { transactionId: string; activityScope: ActivityScope }) {
+export function ActivityScopeEditor({
+  transactionId,
+  activityScope,
+  locale,
+}: {
+  transactionId: string;
+  activityScope: ActivityScope;
+  locale: string;
+}) {
+  const text = transactionsText[uiLocale(locale)];
+  const t = text.editors;
   const [state, action, pending] = useActionState(updateActivityScopeAction, idle);
   const [, startTransition] = useTransition();
 
@@ -32,17 +44,17 @@ export function ActivityScopeEditor({ transactionId, activityScope }: { transact
 
   return (
     <form onSubmit={onSubmit} className="min-w-44 space-y-2">
-      <Badge variant={badgeVariant(activityScope)}>{activityScopeLabel(activityScope)}</Badge>
+      <Badge variant={badgeVariant(activityScope)}>{text.scopes[activityScope]}</Badge>
       <input type="hidden" name="transactionId" value={transactionId} />
       <Select
         id={`activity-${transactionId}`}
         name="activityScope"
-        aria-label="Business or personal"
+        aria-label={t.scopeAria}
         defaultValue={activityScope}
       >
         {activityScopes.map((scope) => (
           <option key={scope} value={scope}>
-            {activityScopeLabel(scope)}
+            {text.scopes[scope]}
           </option>
         ))}
       </Select>
@@ -52,7 +64,7 @@ export function ActivityScopeEditor({ transactionId, activityScope }: { transact
         </p>
       ) : null}
       <Button type="submit" className="w-full bg-sage text-white hover:bg-sage-ink" disabled={pending}>
-        {pending ? "Saving…" : "Save activity"}
+        {pending ? t.saving : t.saveActivity}
       </Button>
     </form>
   );
