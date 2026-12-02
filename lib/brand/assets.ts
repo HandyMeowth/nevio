@@ -102,11 +102,17 @@ export const mascotPoses = [
 export type MascotPoseId = (typeof mascotPoses)[number]["id"];
 
 export const mascotAssets: BrandAsset[] = mascotPoses.map((pose) =>
-  asset(
-    `mascot/${pose.file}`,
-    "missing",
-    `${pose.label}. ${pose.placement} No reference render is in the repository, so this file is not invented.`,
-  ),
+  pose.id === "confident"
+    ? asset(
+        `mascot/${pose.file}`,
+        "interim",
+        `${pose.label}. ${pose.placement} Cut out of the approved hero render in docs/brand-reference. A dedicated transparent render should replace it.`,
+      )
+    : asset(
+        `mascot/${pose.file}`,
+        "missing",
+        `${pose.label}. ${pose.placement} No separate render exists yet, so this file is not invented.`,
+      ),
 );
 
 export const brandAssets: readonly BrandAsset[] = [...logoAssets, ...faviconAssets, ...mascotAssets];

@@ -32,8 +32,8 @@ export function ModuleNav({
                 } ${
                   tone === "dark"
                     ? currentItem
-                      ? "bg-white/10 text-white"
-                      : "text-white hover:bg-white/10"
+                      ? "bg-brand-action text-white shadow-[0_6px_16px_rgba(105,56,232,0.4)]"
+                      : "text-white/80 hover:bg-white/10 hover:text-white"
                     : currentItem
                       ? "bg-brand-soft text-navy"
                       : "text-ink hover:bg-paper"

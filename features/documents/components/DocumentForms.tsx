@@ -9,7 +9,6 @@ import { documentsText } from "@/lib/i18n/documents";
 import { uiLocale } from "@/lib/i18n/locale";
 
 const idle: DocumentState = { status: "idle" };
-const green = "bg-sage text-white hover:bg-sage-ink";
 
 function ErrorLine({ state, locale }: { state: DocumentState; locale: string }) {
   if (state.status !== "error") {
@@ -50,7 +49,7 @@ export function UploadForm({ locale, transactionId, transactionLabel }: { locale
           {t.uploaded}
         </p>
       ) : null}
-      <Button type="submit" disabled={pending} className={green}>
+      <Button type="submit" disabled={pending}>
         {pending ? t.uploading : t.upload}
       </Button>
     </form>
@@ -99,7 +98,7 @@ export function AttachForm({
         ))}
       </Select>
       <ErrorLine state={state} locale={locale} />
-      <Button type="submit" disabled={pending} className={green}>
+      <Button type="submit" disabled={pending}>
         {pending ? t.saving : t.attach}
       </Button>
     </form>
@@ -113,7 +112,7 @@ export function DocumentActions({ locale, documentId }: { locale: string; docume
   if (!open) {
     return (
       <div className="flex flex-wrap gap-2">
-        <a href={`/documents/${documentId}/download`} className={buttonClassName("primary", green)}>
+        <a href={`/documents/${documentId}/download`} className={buttonClassName("primary")}>
           {t.download}
         </a>
         <Button type="button" variant="secondary" onClick={() => setOpen(true)}>

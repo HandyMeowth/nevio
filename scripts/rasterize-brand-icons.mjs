@@ -1,8 +1,9 @@
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
-const MARK_PATH = "M4 27.08V4.92h4.98L22.46 21.17V4.92H28v22.16h-4.98L8.98 10.83V27.08H4Z";
-const VIOLET = [0x7b, 0x5c, 0xff];
+const MARK_PATH = "M6.25 19.9L13.2 12.1L18.8 19.9L25.75 12.1";
+const MARK_STROKE = 6.5;
+const VIOLET = [0x69, 0x38, 0xe8];
 const WHITE = [255, 255, 255];
 
 function parsePath(d) {
@@ -41,15 +42,21 @@ function parsePath(d) {
 
 const mark = parsePath(MARK_PATH);
 
-function insidePolygon(px, py, points) {
-  let inside = false;
-  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const [xi, yi] = points[i];
-    const [xj, yj] = points[j];
-    const crosses = yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi;
-    if (crosses) inside = !inside;
+// The mark is a stroked line with round caps: a point is inside when it is within half the
+// stroke width of one of the segments.
+function insideStroke(px, py, points, width) {
+  const limit = (width / 2) * (width / 2);
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const [ax, ay] = points[i];
+    const [bx, by] = points[i + 1];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+    const cx = ax + t * dx - px;
+    const cy = ay + t * dy - py;
+    if (cx * cx + cy * cy <= limit) return true;
   }
-  return inside;
+  return false;
 }
 
 function insideRoundRect(px, py, size, radius) {
@@ -109,7 +116,7 @@ function png(width, height, rgba) {
 
 function raster(size) {
   const samples = 4;
-  const radius = size * (7 / 32);
+  const radius = size * (8 / 32);
   const pixels = Buffer.alloc(size * size * 4);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
@@ -123,7 +130,7 @@ function raster(size) {
           if (!insideRoundRect(px, py, size, radius)) continue;
           const markX = (px / size) * 32;
           const markY = (py / size) * 32;
-          if (insidePolygon(markX, markY, mark)) white += 1;
+          if (insideStroke(markX, markY, mark, MARK_STROKE)) white += 1;
           else violet += 1;
         }
       }

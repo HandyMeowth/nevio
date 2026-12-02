@@ -4,8 +4,8 @@
   "description": "Your financial life, under control. A Stackedge product.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F8F6F2",
-  "theme_color": "#7B5CFF",
+  "background_color": "#F8F6FE",
+  "theme_color": "#6938E8",
   "icons": [
     {
       "src": "/brand/favicon/favicon.svg",

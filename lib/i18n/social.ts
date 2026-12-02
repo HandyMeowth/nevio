@@ -62,7 +62,7 @@ export const socialText: Record<UiLocale, SocialText> = {
   en: {
     reta: {
       eyebrow: "Social Security",
-      banner: "This RETA range is an estimate and is not saved. Documents and open banking are not live.",
+      banner: "This RETA range is an estimate and is not saved. NEVIO files nothing.",
       notAvailable: "This estimate is not available for your jurisdiction.",
       intro: "A contribution range for 2026, from the net result you enter. Nothing is saved.",
       beforeTitle: "Before you rely on this estimate",
@@ -126,7 +126,7 @@ export const socialText: Record<UiLocale, SocialText> = {
   es: {
     reta: {
       eyebrow: "Seguridad Social",
-      banner: "Este tramo del RETA es una estimación y no se guarda. Los documentos y la conexión bancaria aún no están disponibles.",
+      banner: "Este tramo del RETA es una estimación y no se guarda. NEVIO no presenta nada.",
       notAvailable: "Esta estimación no está disponible para tu jurisdicción.",
       intro: "Un tramo de cotización para 2026, a partir del rendimiento neto que indiques. No se guarda nada.",
       beforeTitle: "Antes de fiarte de esta estimación",

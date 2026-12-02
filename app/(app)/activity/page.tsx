@@ -95,7 +95,7 @@ async function ActivityContent({ searchParams }: { searchParams: ActivitySearchP
               ))}
             </Select>
           </label>
-          <Button type="submit" className="bg-sage text-white hover:bg-sage-ink">
+          <Button type="submit">
             {t.show}
           </Button>
         </form>

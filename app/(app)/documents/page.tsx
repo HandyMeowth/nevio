@@ -125,7 +125,7 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
                 {coverage.withDocument < coverage.business ? (
                   <Link
                     href={`/transactions?scope=business&from=${coverage.year}-01-01&to=${coverage.year}-12-31`}
-                    className={buttonClassName("primary", "bg-sage hover:bg-sage-ink")}
+                    className={buttonClassName("primary")}
                   >
                     {t.coverageLink}
                   </Link>

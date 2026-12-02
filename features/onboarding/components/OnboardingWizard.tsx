@@ -81,7 +81,7 @@ function Choice({
       <input
         id={id}
         type="checkbox"
-        className="mt-1 h-4 w-4 shrink-0 accent-[#6A4DFF]"
+        className="mt-1 h-4 w-4 shrink-0 accent-brand-action"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange?.(event.target.checked)}
@@ -197,7 +197,7 @@ export function OnboardingWizard({
               </Select>
             </Field>
             <label className="flex gap-3 text-sm leading-6 text-ink" htmlFor="acknowledged">
-              <input id="acknowledged" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#6A4DFF]" checked={draft.acknowledged} onChange={(event) => update("acknowledged", event.target.checked)} />
+              <input id="acknowledged" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-brand-action" checked={draft.acknowledged} onChange={(event) => update("acknowledged", event.target.checked)} />
               <span>{t.welcome.acknowledge}</span>
             </label>
             {errors.acknowledged ? <p className="text-sm text-danger" role="alert">{errors.acknowledged}</p> : null}
@@ -353,7 +353,7 @@ export function OnboardingWizard({
               ) : null}
             </dl>
             <label className="flex gap-3 text-sm leading-6 text-ink" htmlFor="confirmed">
-              <input id="confirmed" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#6A4DFF]" checked={draft.confirmed} onChange={(event) => update("confirmed", event.target.checked)} />
+              <input id="confirmed" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-brand-action" checked={draft.confirmed} onChange={(event) => update("confirmed", event.target.checked)} />
               <span>{t.review.confirm}</span>
             </label>
             {errors.confirmed ? <p className="text-sm text-danger" role="alert">{errors.confirmed}</p> : null}

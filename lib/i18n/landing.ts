@@ -6,6 +6,9 @@ export type LandingText = {
   createAnAccount: string;
   signIn: string;
   eyebrow: string;
+  product: string;
+  mascotAlt: string;
+  tiles: readonly [string, string, string, string];
   title: string;
   lede: string;
   todayTitle: string;
@@ -27,6 +30,9 @@ export const landingText: Record<UiLocale, LandingText> = {
     createAnAccount: "Create an account",
     signIn: "Sign in",
     eyebrow: "Spain first. Test version.",
+    product: "A Stackedge product",
+    mascotAlt: "The NEVIO beaver, arms crossed, in a violet hoodie",
+    tiles: ["Track your activity", "Taxes and contributions", "Invoices and receipts", "Clear explanations"],
     title: "Your financial life, under control.",
     lede: "NEVIO is a financial, tax and administrative copilot for self-employed people in Spain. Import your bank movements, see what to set aside, and prepare your quarterly returns. Every tax figure is an estimate from versioned rules. NEVIO files nothing.",
     todayTitle: "Available today",
@@ -65,6 +71,9 @@ export const landingText: Record<UiLocale, LandingText> = {
     createAnAccount: "Crear una cuenta",
     signIn: "Iniciar sesión",
     eyebrow: "España primero. Versión de prueba.",
+    product: "Un producto de Stackedge",
+    mascotAlt: "El castor de NEVIO, con los brazos cruzados y una sudadera violeta",
+    tiles: ["Sigue tu actividad", "Impuestos y cuotas", "Facturas y tickets", "Explicaciones claras"],
     title: "Tu vida financiera, bajo control.",
     lede: "NEVIO es un copiloto financiero, fiscal y administrativo para autónomos en España. Importa tus movimientos bancarios, mira cuánto reservar y prepara tus declaraciones trimestrales. Cada cifra fiscal es una estimación a partir de reglas versionadas. NEVIO no presenta nada.",
     todayTitle: "Disponible hoy",

@@ -143,11 +143,11 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-navy">{t.situation}</legend>
         <label className="flex gap-3 text-sm text-ink" htmlFor="salaried">
-          <input id="salaried" type="checkbox" className="mt-1 h-4 w-4 accent-[#6A4DFF]" checked={salaried} onChange={(event) => setSalaried(event.target.checked)} />
+          <input id="salaried" type="checkbox" className="mt-1 h-4 w-4 accent-brand-action" checked={salaried} onChange={(event) => setSalaried(event.target.checked)} />
           {o.situation.salaried}
         </label>
         <label className="flex gap-3 text-sm text-ink" htmlFor="selfEmployed">
-          <input id="selfEmployed" type="checkbox" className="mt-1 h-4 w-4 accent-[#6A4DFF]" checked={selfEmployed} onChange={(event) => setSelfEmployed(event.target.checked)} />
+          <input id="selfEmployed" type="checkbox" className="mt-1 h-4 w-4 accent-brand-action" checked={selfEmployed} onChange={(event) => setSelfEmployed(event.target.checked)} />
           {o.situation.selfEmployed}
         </label>
         <label className="flex gap-3 text-sm text-muted" htmlFor="businessOwner">
@@ -155,7 +155,7 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
           {t.ownerLater}
         </label>
         <label className="flex gap-3 text-sm text-ink" htmlFor="configureLater">
-          <input id="configureLater" type="checkbox" className="mt-1 h-4 w-4 accent-[#6A4DFF]" checked={configureLater} onChange={(event) => setConfigureLater(event.target.checked)} />
+          <input id="configureLater" type="checkbox" className="mt-1 h-4 w-4 accent-brand-action" checked={configureLater} onChange={(event) => setConfigureLater(event.target.checked)} />
           {o.situation.configureLater}
         </label>
         {state.fieldErrors.configureLater ? <p className="text-sm text-danger" role="alert">{state.fieldErrors.configureLater}</p> : null}

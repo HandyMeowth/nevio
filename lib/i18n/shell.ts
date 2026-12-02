@@ -27,7 +27,7 @@ export const shellText: Record<UiLocale, ShellText> = {
     later: "Later",
     signOut: "Sign out",
     banner:
-      "Your profile is stored on your account. Tax and social security figures are estimates you run yourself. Documents and open banking are not live.",
+      "Your profile is stored on your account. Tax and social security figures are estimates, not official returns. NEVIO files nothing and does not connect to your bank.",
     deletion: (date) => `Your account will be deleted on ${date}. You can keep using NEVIO until then.`,
     keepAccount: "Keep my account",
     saving: "Saving…",
@@ -47,7 +47,7 @@ export const shellText: Record<UiLocale, ShellText> = {
     later: "Más adelante",
     signOut: "Cerrar sesión",
     banner:
-      "Tu perfil está guardado en tu cuenta. Las cifras de impuestos y de Seguridad Social son estimaciones que lanzas tú. Los documentos y la conexión bancaria aún no están disponibles.",
+      "Tu perfil está guardado en tu cuenta. Las cifras de impuestos y de Seguridad Social son estimaciones, no declaraciones oficiales. NEVIO no presenta nada y no se conecta a tu banco.",
     deletion: (date) => `Tu cuenta se eliminará el ${date}. Puedes seguir usando NEVIO hasta entonces.`,
     keepAccount: "Conservar mi cuenta",
     saving: "Guardando…",

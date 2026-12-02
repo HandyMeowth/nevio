@@ -47,7 +47,7 @@ export function Modelo303Card({
           {t.credits}
           <Input id="vatCredits" name="vatCredits" inputMode="decimal" defaultValue={credits === "" ? "0,00" : credits} className="mt-2" />
         </label>
-        <Button type="submit" className="bg-sage text-white hover:bg-sage-ink">
+        <Button type="submit">
           {t.submit}
         </Button>
       </form>

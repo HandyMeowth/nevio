@@ -9,7 +9,6 @@ import { askCopilotAction, setAiConsentAction, type AskState, type ConsentState 
 import { copilotText } from "@/lib/i18n/copilot";
 import { uiLocale } from "@/lib/i18n/locale";
 
-const green = "bg-sage text-white hover:bg-sage-ink";
 const askIdle: AskState = { status: "idle" };
 const consentIdle: ConsentState = { status: "idle" };
 
@@ -45,7 +44,7 @@ export function ConsentCard({ locale }: { locale: string }) {
             {t.consentFailed}
           </p>
         ) : null}
-        <Button type="submit" disabled={pending} className={green}>
+        <Button type="submit" disabled={pending}>
           {pending ? t.saving : t.agree}
         </Button>
       </form>
@@ -97,7 +96,7 @@ export function AskCard({ locale, usedToday }: { locale: string; usedToday: numb
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={pending || remaining === 0} className={green}>
+            <Button type="submit" disabled={pending || remaining === 0}>
               {pending ? t.asking : t.ask}
             </Button>
             <p className="text-sm text-muted">{t.remaining(remaining, copilotDailyLimit)}</p>

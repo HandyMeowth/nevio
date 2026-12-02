@@ -46,11 +46,12 @@ describe("brand mark files", () => {
 });
 
 describe("brand asset slots", () => {
-  it("leaves every beaver file unproduced", () => {
+  it("has the confident beaver, cut from the approved render, and invents no other pose", () => {
     expect(mascotAssets.length).toBe(7);
     for (const asset of mascotAssets) {
-      expect(asset.readiness).toBe("missing");
-      expect(existsSync(new URL(asset.file, root))).toBe(false);
+      const confident = asset.file.endsWith("nevio-beaver-confident.png");
+      expect(asset.readiness).toBe(confident ? "interim" : "missing");
+      expect(existsSync(new URL(asset.file, root))).toBe(confident);
     }
   });
 

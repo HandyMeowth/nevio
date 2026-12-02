@@ -36,7 +36,7 @@ function ScopeForm({
     <form onSubmit={onSubmit} className="space-y-2">
       <input type="hidden" name="accountId" value={accountId} />
       <input type="hidden" name="activityScope" value={scope} />
-      <Button type="submit" className="w-full bg-sage text-white hover:bg-sage-ink sm:w-auto" disabled={pending}>
+      <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
         {pending ? savingLabel : label}
       </Button>
       {state.message ? (

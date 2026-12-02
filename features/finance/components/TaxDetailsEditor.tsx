@@ -88,7 +88,7 @@ export function TaxDetailsEditor({
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" className="w-full bg-sage text-white hover:bg-sage-ink" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         {pending ? t.saving : t.saveVat}
       </Button>
     </form>

@@ -15,7 +15,7 @@ export function Mascot({
 
   const dimension = size ?? 144;
 
-  if (record?.readiness === "ready") {
+  if (record && record.readiness !== "missing") {
     return (
       <Image
         src={record.publicPath}

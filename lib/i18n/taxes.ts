@@ -104,7 +104,7 @@ export const taxesText: Record<UiLocale, TaxesText> = {
   en: {
     page: {
       eyebrow: "Taxes",
-      banner: "The figures on this page are estimates and are not saved. Documents and open banking are not live.",
+      banner: "The figures on this page are estimates and are not saved. NEVIO files nothing.",
       notAvailable: "This estimate is not available for your jurisdiction.",
       intro: "An estimate for the fourth quarter of 2026. Enter cumulative figures from 1 January to 31 December 2026. Nothing is saved.",
       beforeTitle: "Before you rely on this estimate",
@@ -250,7 +250,7 @@ export const taxesText: Record<UiLocale, TaxesText> = {
   es: {
     page: {
       eyebrow: "Impuestos",
-      banner: "Las cifras de esta página son estimaciones y no se guardan. Los documentos y la conexión bancaria aún no están disponibles.",
+      banner: "Las cifras de esta página son estimaciones y no se guardan. NEVIO no presenta nada.",
       notAvailable: "Esta estimación no está disponible para tu jurisdicción.",
       intro: "Una estimación del cuarto trimestre de 2026. Indica cifras acumuladas del 1 de enero al 31 de diciembre de 2026. No se guarda nada.",
       beforeTitle: "Antes de fiarte de esta estimación",

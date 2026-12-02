@@ -7,20 +7,23 @@
 :root {
   --color-brand-500: #7b5cff;
   --color-brand-100: #e9e3ff;
-  --color-brand-action: #6a4dff;
-  --color-brand-action-hover: #5840e0;
-  --color-navy-950: #0b1220;
-  --color-navy-hover: #1c2640;
+  --color-brand-action: #6938e8;
+  --color-brand-action-hover: #4d22c7;
+  --color-navy-950: #17152f;
+  --color-navy-hover: #2a2752;
   --color-sage-500: #10b981;
   --color-sage-ink: #047857;
   --color-coral-500: #f97373;
   --color-coral-ink: #9f2d2d;
-  --color-cream-50: #f8f6f2;
+  --color-cream-50: #fff9f2;
   --color-white: #ffffff;
   --color-slate-500: #64748b;
-  --color-text-muted: #5c6b80;
+  --color-text-muted: #655f80;
   --color-border-subtle: #e7e5ef;
   --color-focus-on-dark: #e4d8ff;
+  --color-lavender-50: #f8f6fe;
+  --color-lavender-200: #f1ecff;
+  --color-indigo-900: #1e1c3d;
   --sage-soft: color-mix(in srgb, var(--color-sage-500) 14%, white);
   --coral-soft: color-mix(in srgb, var(--color-coral-500) 16%, white);
 
@@ -44,18 +47,22 @@
   --slate: var(--color-slate-500);
   --line: var(--color-border-subtle);
   --focus-on-dark: var(--color-focus-on-dark);
-  --paper: var(--cream);
-  --background: var(--cream);
+  --paper: var(--color-lavender-50);
+  --lavender: var(--color-lavender-200);
+  --sidebar: var(--color-indigo-900);
+  --background: var(--color-lavender-50);
   --foreground: var(--ink);
   --shape-card: 16px;
   --shape-control: 10px;
   --shape-pill: 999px;
-  --elevation-card: 0 8px 28px rgba(11, 18, 32, 0.06);
-  --elevation-popover: 0 12px 36px rgba(11, 18, 32, 0.12);
+  --elevation-card: 0 10px 30px rgba(77, 34, 199, 0.08);
+  --elevation-popover: 0 14px 40px rgba(77, 34, 199, 0.16);
 }
 
 @theme inline {
   --color-paper: var(--paper);
+  --color-lavender: var(--lavender);
+  --color-sidebar: var(--sidebar);
   --color-cream: var(--cream);
   --color-ink: var(--ink);
   --color-navy: var(--navy);
@@ -111,7 +118,11 @@
   }
 
   body {
-    background: var(--background);
+    background:
+      radial-gradient(900px 480px at 92% -8%, var(--lavender) 0%, transparent 62%),
+      radial-gradient(700px 420px at -6% 0%, var(--lavender) 0%, transparent 58%),
+      var(--background);
+    background-attachment: fixed;
     color: var(--foreground);
     font-family: inherit;
     font-size: 1rem;
