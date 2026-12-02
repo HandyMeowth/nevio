@@ -91,6 +91,36 @@ VAT needs invoices, not bank lines: a bank movement does not say the rate, the t
 
 The full 2026 table is in Orden PJC/297/2026. It must be copied from the BOE text into a versioned rule file, not from this summary.
 
+### 4.1 Official 2026 table, rates and income definition
+
+Read on the Seguridad Social "bases and rates" page and on the Importass guide on 2026-12-02. Amounts in EUR per month.
+
+| Table | Bracket | Monthly net income | Minimum base | Maximum base |
+| --- | --- | --- | --- | --- |
+| Reduced | 1 | up to 670 | 653.59 | 718.94 |
+| Reduced | 2 | over 670, up to 900 | 718.95 | 900.00 |
+| Reduced | 3 | over 900, under 1,166.70 | 849.67 | 1,166.70 |
+| General | 1 | from 1,166.70, up to 1,300 | 950.98 | 1,300.00 |
+| General | 2 | over 1,300, up to 1,500 | 960.78 | 1,500.00 |
+| General | 3 | over 1,500, up to 1,700 | 960.78 | 1,700.00 |
+| General | 4 | over 1,700, up to 1,850 | 1,143.79 | 1,850.00 |
+| General | 5 | over 1,850, up to 2,030 | 1,209.15 | 2,030.00 |
+| General | 6 | over 2,030, up to 2,330 | 1,274.51 | 2,330.00 |
+| General | 7 | over 2,330, up to 2,760 | 1,356.21 | 2,760.00 |
+| General | 8 | over 2,760, up to 3,190 | 1,437.91 | 3,190.00 |
+| General | 9 | over 3,190, up to 3,620 | 1,519.61 | 3,620.00 |
+| General | 10 | over 3,620, up to 4,050 | 1,601.31 | 4,050.00 |
+| General | 11 | over 4,050, up to 6,000 | 1,732.03 | 5,101.20 |
+| General | 12 | over 6,000 | 1,928.10 | 5,101.20 |
+
+Rates applied to the chosen base in 2026: common contingencies 28.30%, professional contingencies 1.30%, cessation of activity 0.90%, vocational training 0.10%, intergenerational equity mechanism 0.90%. The page gives no total. Their sum is 31.50%.
+
+Net income for this purpose is not the tax figure as is. Official description: take the net income of all the self-employed activities for the year, add back the Social Security contributions paid, then subtract a flat 7% for generic expenses (3% for company partners; the person must have been registered for 90 days). The monthly average of that yearly figure selects the bracket.
+
+Not found on an official page: the 2026 amount of the reduced flat rate for new self-employed workers. NEVIO does not show it.
+
+Assumptions to confirm with an adviser: the monthly contribution is the chosen base times the summed rate, rounded to the cent; the 7% is applied to the income after adding back the contributions.
+
 ## 5. Other dates
 
 - Existing invoicing software must meet the new requirements before 6 October 2028. Official.

@@ -64,11 +64,12 @@ export default function HomePage() {
             <li>Empty financial overview, with no invented figures</li>
             <li>Environment checks that never print secrets</li>
             <li>Spain can be selected as a jurisdiction. No tax rule is active</li>
+            <li>Unsaved Modelo 130 and RETA 2026 estimates, from figures you enter</li>
           </ul>
           <h2 className="mt-8 text-2xl font-semibold">Not in this build</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
-            <li>Tax calculations, inactivity deletion, and document upload</li>
-            <li>Spain tax or social-security calculations</li>
+            <li>Inactivity deletion and document upload</li>
+            <li>Filing, the 2027 contribution tables, and pluriactividad</li>
             <li>Open Banking, AEAT, TGSS, or filing</li>
             <li>An AI copilot</li>
           </ul>

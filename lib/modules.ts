@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/settings" | "/transactions" | "/calendar" | "/taxes";
+  href?: "/overview" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
 };
 
 export const productModules = [
@@ -45,8 +45,9 @@ export const productModules = [
   {
     id: "social-security",
     label: "Social Security",
-    description: "RETA and contribution tracking are not available yet.",
-    status: "planned",
+    description: "RETA contribution range for 2026, from a net income you enter. This is an estimate. No rule is active. Nothing is filed.",
+    status: "shell",
+    href: "/social-security",
   },
   {
     id: "calendar",

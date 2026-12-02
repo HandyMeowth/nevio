@@ -1,6 +1,6 @@
 # Tax engine
 
-One estimate exists: Modelo 130 for the fourth quarter of 2026. It is not stored. It does not read bank data. There is no migration. Modelo 100, Modelo 390, any other Modelo 130 quarter, annual IRPF, IVA, and social-security contributions are not calculated.
+Two estimates exist. Modelo 130 for the fourth quarter of 2026, and a RETA contribution range for 2026. Neither is stored. Neither reads bank data. There is no migration. Modelo 100, Modelo 390, any other Modelo 130 quarter, annual IRPF, IVA, pluriactividad, and the 2027 RETA tables are not calculated.
 
 ## What exists
 
@@ -26,6 +26,20 @@ The 2026 payment-on-account percentage is 20%, reviewed. A 2027 percentage (19% 
 
 The page `/taxes` shows this estimate when the tax jurisdiction is Spain. It files nothing.
 
+## RETA contribution range, 2026
+
+`features/social-security/reta.ts` estimates the monthly RETA contribution range for calendar year 2026 only. Any other year is refused with the message that the 2027 contribution tables are not published yet. Amounts are integer cents. A percentage and a division by 12 are rounded to the cent, half up. The result kind is always `estimate`.
+
+Inputs are the expected annual net result of the activities, the annual social contributions already included in the expenses, and whether the person is a company partner.
+
+The income for the bracket is that net result plus the contributions, minus a generic-expense deduction of 7%, or 3% for a stated company partner. The 90-day registration condition for the 3% is not checked. A zero or negative sum has no deduction. The yearly figure is divided by 12. The matching 2026 bracket supplies the minimum and maximum contribution base. Each monthly contribution is that base times the sum of the five 2026 rates, rounded to the cent, half up. The five rates are stored separately. Their total is calculated.
+
+The 15 brackets and the rates are reviewed, valid from 2026-01-01 to 2026-12-31. There is no 2027 rule. The person chooses a base inside the range. This estimate shows the minimum and the maximum, not a chosen payment. Seguridad Social regularizes after the year from the real income. Reductions such as the cuota reducida are not applied. The reduced flat rate for new self-employed workers is not shown.
+
+The page `/social-security` shows this estimate when the tax jurisdiction is Spain. It registers nothing and pays nothing.
+
+A RETA result exposes the monthly contribution range (minimum and maximum) in place of a single amount, because the base is chosen inside the bracket. It also exposes currency, period, jurisdiction, calculation date, each income step, the rules used (identifier, version, status, pending legal basis), inputs, assumptions, missing information, source references, and kind `estimate`.
+
 ## Rule
 
 Calculations are deterministic code with tests. The copilot may explain a result, ask for missing facts, or call a calculation tool. It must not invent or change the calculation.
@@ -38,8 +52,8 @@ Amount, currency, period, jurisdiction, calculation date, every box, the rules u
 
 ## Jurisdiction boundary
 
-A Spain pack can grow from the first real use case. Do not build a large adapter framework before that use case exists. Do not put RETA or pluriactividad on a universal European model.
+A Spain pack can grow from the first real use case. Do not build a large adapter framework before that use case exists. RETA stays a Spain calculation in `features/social-security`. Do not put RETA or pluriactividad on a universal European model.
 
 ## Official sources
 
-Agencia Tributaria, Seguridad Social, and the BOE are the official publishers (decision D8). A rule is not marked reviewed until the source, consultation date, and tests are recorded. Reviewed is not active. The Modelo 130 estimate uses reviewed rules and does not mark any rule active. Adviser and software sites are not rule sources.
+Agencia Tributaria, Seguridad Social, and the BOE are the official publishers (decision D8). A rule is not marked reviewed until the source, consultation date, and tests are recorded. Reviewed is not active. The Modelo 130 estimate and the RETA 2026 range use reviewed rules and do not mark any rule active. Adviser and software sites are not rule sources.

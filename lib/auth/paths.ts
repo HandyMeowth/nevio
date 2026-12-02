@@ -1,6 +1,6 @@
-const ALLOWED_PATHS = ["/overview", "/onboarding", "/settings", "/transactions", "/calendar", "/taxes", "/reset-password"] as const;
+const ALLOWED_PATHS = ["/overview", "/onboarding", "/settings", "/transactions", "/calendar", "/taxes", "/social-security", "/reset-password"] as const;
 
-const PROTECTED_PREFIXES = ["/overview", "/onboarding", "/settings", "/transactions", "/calendar", "/taxes"] as const;
+const PROTECTED_PREFIXES = ["/overview", "/onboarding", "/settings", "/transactions", "/calendar", "/taxes", "/social-security"] as const;
 
 const GUEST_AUTH_PATHS = ["/sign-in", "/sign-up", "/forgot-password"] as const;
 

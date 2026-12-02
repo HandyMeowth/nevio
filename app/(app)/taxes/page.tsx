@@ -35,7 +35,7 @@ async function TaxesContent() {
     redirect("/onboarding");
   }
 
-  const banner = "This Modelo 130 figure is an estimate and is not saved. Social security, documents, and open banking are not live.";
+  const banner = "This Modelo 130 figure is an estimate and is not saved. Documents and open banking are not live.";
 
   if (snapshot.profile.taxJurisdiction !== "ES") {
     return (

@@ -2,7 +2,7 @@
 
 Financial, tax and administrative copilot for independent professionals and people with more than one source of income. A Stackedge product. The first jurisdiction under research is Spain. Filing dates for Modelo 130 and Modelo 303 are reviewed and listed. No Spanish tax rule is active.
 
-This repository has the product shell, the Sprint 2 account journey, bank accounts with CSV import, category corrections, overview cash-flow totals, a data export, a 30-day account deletion request, a Spain filing calendar, and an unsaved Modelo 130 estimate for the fourth quarter of 2026. It does not delete inactive accounts, read documents, or call a model.
+This repository has the product shell, the Sprint 2 account journey, bank accounts with CSV import, category corrections, overview cash-flow totals, a data export, a 30-day account deletion request, a Spain filing calendar, an unsaved Modelo 130 estimate for the fourth quarter of 2026, and an unsaved RETA contribution range for 2026. It does not delete inactive accounts, read documents, or call a model.
 
 ## Requirements
 
@@ -48,13 +48,14 @@ Email verification and password reset use Supabase's own email delivery. If that
 - Bank accounts, CSV import, categories, and corrections at `/transactions`
 - Calendar at `/calendar`: reviewed Spain filing dates for Modelo 130 and Modelo 303. Other jurisdictions see that the calendar is not available.
 - Taxes at `/taxes`: an estimate of Modelo 130 for the fourth quarter of 2026, from figures you enter. It is not stored. Other jurisdictions see that the estimate is not available. Nothing is filed.
+- Social security at `/social-security`: a RETA contribution range for 2026, from a net result you enter. It is not stored. Other jurisdictions see that the estimate is not available. Nothing is registered or paid.
 - Health check at `/api/health`
 - Env parsing, Supabase browser, server, and admin client factories
 - GitHub Actions checks for lint, types, tests, and build
 
 ## What is only scaffolded
 
-Finance can store bank accounts, import batches, transactions, and the signed-in user's categorization rules, and can total them for a period. A deletion request is stored on the profile and erased after 30 days by the daily purge route. Inactivity deletion after 24 months is deferred until launch preparation. The calendar lists reviewed Spain filing dates and does not send reminders. The Modelo 130 fourth-quarter 2026 estimate is calculated and not stored. Documents, social security, and the copilot still export a planned status. A development Supabase project is linked. The Sprint 2 and Sprint 3 migrations through `20261202120000` are recorded as applied there. Row level security is specified in SQL and covered for the Sprint 2 tables by `supabase/tests/rls_checks.sql`, which needs a local Supabase database and has not been run. `CRON_SECRET` stays empty in `.env.example` and is set on the host, not in this repository.
+Finance can store bank accounts, import batches, transactions, and the signed-in user's categorization rules, and can total them for a period. A deletion request is stored on the profile and erased after 30 days by the daily purge route. Inactivity deletion after 24 months is deferred until launch preparation. The calendar lists reviewed Spain filing dates and does not send reminders. The Modelo 130 fourth-quarter 2026 estimate and the RETA 2026 contribution range are calculated and not stored. Documents and the copilot still export a planned status. A development Supabase project is linked. The Sprint 2 and Sprint 3 migrations through `20261202120000` are recorded as applied there. Row level security is specified in SQL and covered for the Sprint 2 tables by `supabase/tests/rls_checks.sql`, which needs a local Supabase database and has not been run. `CRON_SECRET` stays empty in `.env.example` and is set on the host, not in this repository.
 
 ## Environment
 
