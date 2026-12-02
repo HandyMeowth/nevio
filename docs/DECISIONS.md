@@ -50,11 +50,13 @@ A development project is linked through the Supabase CLI. The CLI labels it "pro
 
 On 2026-12-01 the remote schema was compared with `20261201120000_user_foundation.sql` by a read-only check (tables, columns, constraints, indexes, triggers, row level security, and the twelve owner policies) and matched. The migration was then recorded as applied with `supabase migration repair`. Its SQL was not run again.
 
-### D17. Table privileges are least-privilege, and the service role has none
+### D17. Table privileges are least-privilege
 
-On the development project, `authenticated` holds only select, insert, update, and delete on the three Sprint 2 tables. `anon` and `PUBLIC` hold nothing. Future tables created by `postgres` in `public` start with no access for `anon`, `authenticated`, or `service_role`: each migration grants what its table needs, next to its row level security policies, so a table that forgets its policies is unreachable instead of exposed. `service_role` has no grant on these tables on purpose: nothing in the app uses the admin client, and a server task that needs it must add an explicit grant in its own migration.
+On the development project, `authenticated` holds only select, insert, update, and delete on the three Sprint 2 tables. `anon` and `PUBLIC` hold nothing. Future tables created by `postgres` in `public` start with no access for `anon`, `authenticated`, or `service_role`: each migration grants what its table needs, next to its row level security policies, so a table that forgets its policies is unreachable instead of exposed. `service_role` has no grant on these tables except the deletion lookup below. A server task that needs more must add an explicit grant in its own migration.
 
 This is `20261201190000_harden_table_privileges.sql` for `authenticated` and `anon`, and `20261201200000_revoke_service_role_table_privileges.sql` for `service_role`, which the project defaults had left with truncate, references, trigger, and maintain. An earlier version of the same narrowing was applied by hand on the development project; the migration now carries the final state and is recorded as applied there, so a database built from `supabase/migrations` matches it. Apply schema changes through migrations, not the SQL editor, so the history stays aligned.
+
+The first grant to the service role is `select (id, deletion_requested_at)` on `profiles`, from `20261202120000_account_deletion_request.sql`. The daily purge is the only code that uses the admin client. It cannot read a name, a country, or any other table through that grant.
 
 ### D9. Retention and deletion
 
@@ -65,20 +67,20 @@ Accepted on 2026-12-01. The legal retention periods for tax and business records
 - A user can delete a single transaction or a whole import. That is a real deletion, with no hidden trash.
 - Account deletion is self-service in settings. It has a 30-day grace period, then everything is erased. The whole request completes within the one-month GDPR response time.
 - Before deletion, the product reminds the user that Spanish law asks them to keep supporting records for four to six years, and offers the export first.
-- After 24 months without a sign-in, the user gets a warning email. Without a reaction, the account is deleted 60 days later. The 24 months and 60 days are product choices and can change.
+- After 24 months without a sign-in, the user gets a warning email. Without a reaction, the account is deleted 60 days later. The 24 months and 60 days are product choices and can change. This inactivity deletion is not built. It is deferred until launch preparation.
 - Erased data leaves the database backups at their normal rotation. The privacy notice must say so.
 - Logs never contain amounts, bank descriptions, or document contents.
 - Every user-owned table deletes with its auth user (`on delete cascade`), as the Sprint 2 tables already do.
 
 Sending financial data to a model is a separate consent question. It is decided with the copilot, not here.
 
-Export is available. Account deletion is not built yet. Until account deletion is built, bank transactions may be stored on the development project only, for test accounts. National ID images are still not stored.
+Export is available. A signed-in user can request account deletion in settings. The account stays usable for 30 days and can be kept. A daily job then erases auth users whose request is older than 30 days, and user-owned rows leave with them. Inactivity deletion after 24 months is deferred until launch preparation. Bank transactions may be stored on the development project only, for test accounts. National ID images are still not stored.
 
 ## Deferred
 
 ### D7. Banking
 
-Open Banking is out of scope. CSV import stores accounts, import batches, and transactions. Category rules, corrections, and cash-flow totals are in the app. Account deletion is not built.
+Open Banking is out of scope. CSV import stores accounts, import batches, and transactions. Category rules, corrections, cash-flow totals, and the 30-day account deletion request are in the app.
 
 ### D10. Subscription billing
 

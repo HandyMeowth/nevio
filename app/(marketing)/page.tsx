@@ -67,7 +67,7 @@ export default function HomePage() {
           </ul>
           <h2 className="mt-8 text-2xl font-semibold">Not in this build</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
-            <li>Tax calculations, account deletion, and document upload</li>
+            <li>Tax calculations, inactivity deletion, and document upload</li>
             <li>Spain tax or social-security calculations</li>
             <li>Open Banking, AEAT, TGSS, or filing</li>
             <li>An AI copilot</li>

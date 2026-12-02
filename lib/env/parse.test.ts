@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readIntegrationStatus, readServiceRoleKey, readSupabasePublicConfig } from "@/lib/env/parse";
+import { readCronSecret, readIntegrationStatus, readServiceRoleKey, readSupabasePublicConfig } from "@/lib/env/parse";
 
 const validUrl = "https://example.supabase.co";
 const validKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
@@ -11,6 +11,7 @@ describe("readIntegrationStatus", () => {
       supabasePublicIssues: [],
       serviceRoleConfigured: false,
       openAiConfigured: false,
+      cronSecretConfigured: false,
     });
   });
 
@@ -20,13 +21,18 @@ describe("readIntegrationStatus", () => {
       NEXT_PUBLIC_SUPABASE_ANON_KEY: validKey,
       SUPABASE_SERVICE_ROLE_KEY: "service-role-secret-value",
       OPENAI_API_KEY: "sk-secret-value",
+      CRON_SECRET: "cron-secret-value",
     });
 
     expect(status.supabasePublic).toBe("configured");
     expect(status.serviceRoleConfigured).toBe(true);
     expect(status.openAiConfigured).toBe(true);
+    expect(status.cronSecretConfigured).toBe(true);
+    expect(readCronSecret({ CRON_SECRET: "  cron-secret-value  " })).toBe("cron-secret-value");
+    expect(readCronSecret({})).toBeNull();
     expect(JSON.stringify(status)).not.toContain("service-role-secret-value");
     expect(JSON.stringify(status)).not.toContain("sk-secret-value");
+    expect(JSON.stringify(status)).not.toContain("cron-secret-value");
     expect(JSON.stringify(status)).not.toContain(validKey);
   });
 

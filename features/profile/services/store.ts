@@ -15,6 +15,7 @@ const profileRowSchema = z.object({
   currency: z.string(),
   timezone: z.string(),
   onboarding_completed_at: z.string().nullable(),
+  deletion_requested_at: z.string().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -198,6 +199,7 @@ export async function readAccountSnapshot(supabase: SupabaseClient, userId: stri
     currency: profileRow.currency,
     timezone: profileRow.timezone,
     onboardingCompletedAt: profileRow.onboarding_completed_at,
+    deletionRequestedAt: profileRow.deletion_requested_at ?? null,
   };
 
   return {

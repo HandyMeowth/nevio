@@ -51,7 +51,7 @@ export function FoundationSettings({ env }: { env: Record<string, string | undef
             Service role {status.serviceRoleConfigured ? "is set" : "is not set"}
           </dd>
           <p className="mt-2 text-sm leading-6 text-muted">
-            OpenAI key {status.openAiConfigured ? "is set" : "is not set"}. Neither value is displayed. The copilot does not call a model.
+            OpenAI key {status.openAiConfigured ? "is set" : "is not set"}. Cron secret {status.cronSecretConfigured ? "is set" : "is not set"}. None of these values is displayed. The copilot does not call a model.
           </p>
         </Card>
       </dl>

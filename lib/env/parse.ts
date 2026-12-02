@@ -12,6 +12,7 @@ export type IntegrationStatus = {
   supabasePublicIssues: string[];
   serviceRoleConfigured: boolean;
   openAiConfigured: boolean;
+  cronSecretConfigured: boolean;
 };
 
 export type EnvSource = Record<string, string | undefined>;
@@ -56,7 +57,13 @@ export function readIntegrationStatus(env: EnvSource): IntegrationStatus {
     supabasePublicIssues: issues,
     serviceRoleConfigured: trimmed(env.SUPABASE_SERVICE_ROLE_KEY).length > 0,
     openAiConfigured: trimmed(env.OPENAI_API_KEY).length > 0,
+    cronSecretConfigured: trimmed(env.CRON_SECRET).length > 0,
   };
+}
+
+export function readCronSecret(env: EnvSource): string | null {
+  const secret = trimmed(env.CRON_SECRET);
+  return secret === "" ? null : secret;
 }
 
 export function readSupabasePublicConfig(env: EnvSource): SupabasePublicConfig | null {

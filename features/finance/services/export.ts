@@ -14,6 +14,7 @@ const profileSchema = z.object({
   currency: z.string(),
   timezone: z.string(),
   onboarding_completed_at: z.string().nullable(),
+  deletion_requested_at: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -138,7 +139,7 @@ async function readAllPages(page: (from: number, to: number) => PromiseLike<Page
 
 export async function readDataExport(supabase: SupabaseClient, userId: string): Promise<DataExport> {
   const [profile, employment, activity, accounts, imports, transactions, rules] = await Promise.all([
-    supabase.from("profiles").select("id, display_name, preferred_language, country_of_residence, tax_jurisdiction, currency, timezone, onboarding_completed_at, created_at, updated_at").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("id, display_name, preferred_language, country_of_residence, tax_jurisdiction, currency, timezone, onboarding_completed_at, deletion_requested_at, created_at, updated_at").eq("id", userId).maybeSingle(),
     supabase
       .from("employment_records")
       .select("id, user_id, employer_name, employment_type, start_date, end_date, gross_annual_income::text, currency, is_current, created_at, updated_at")

@@ -21,7 +21,7 @@ describe("productModules", () => {
     const taxes = productModules.find((item) => item.id === "taxes");
     const transactions = productModules.find((item) => item.id === "transactions");
     expect(taxes?.description.toLowerCase()).toContain("no spain tax rule");
-    expect(transactions?.description.toLowerCase()).toContain("not available");
+    expect(transactions?.description.toLowerCase()).not.toContain("tax");
     expect(transactions?.href).toBe("/transactions");
   });
 });

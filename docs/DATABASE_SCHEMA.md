@@ -36,6 +36,10 @@ This table has row level security, four owner policies, and grants for select, i
 
 `supabase/migrations/20261202110000_transaction_totals.sql` adds `public.transaction_totals(date, date)`. It returns, for the signed-in user and an inclusive booking-date range, one row per category and currency: the signed `numeric` sum as text and the movement count. It stores nothing. The function is `security invoker`, so row level security on `transactions` still applies. `execute` is granted to `authenticated` only. The app turns those text sums into integer minor units per currency. Own-account transfers are left out of net cash flow in the app, not inside the function.
 
+## Sprint 3C deletion request
+
+`supabase/migrations/20261202120000_account_deletion_request.sql` adds `profiles.deletion_requested_at`. The signed-in user sets and clears it. The service role receives its first grant: `select` on `id` and `deletion_requested_at` only. The daily purge reads those two columns and deletes the auth user. Other rows leave by `on delete cascade`. Nothing else is granted to `service_role`.
+
 ## Modeling rules for the first migration
 
 - UUID primary keys.

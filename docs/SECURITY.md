@@ -13,6 +13,8 @@ NEVIO will hold financial, employment, and tax information. Sprint 2 can store a
 - The sign-in screen asks for an account email and password. It does not ask for a bank password, a portal password, or a one-time code.
 - Profile, employment, and business activity tables enable row level security. Policies allow the authenticated owner only.
 - Protected pages check the session on the server. A proxy redirect is only a first filter.
+- Account deletion asks for the current password on a Supabase client that does not write cookies. A wrong password does not change the profile.
+- The purge route accepts only `Authorization: Bearer <CRON_SECRET>`, compared in constant time. It is the only use of the admin client. That client reads `profiles.id` and `profiles.deletion_requested_at`, then deletes the auth user. Logs and the response contain counts only.
 
 ## Required before user data
 
@@ -20,7 +22,7 @@ NEVIO will hold financial, employment, and tax information. Sprint 2 can store a
 - File type and size checks.
 - Audit logging for sensitive changes.
 - Rate limits on sensitive endpoints.
-- Export and account deletion, as decided in D9. The policy exists. The features do not yet.
+- Export and the 30-day deletion request exist (D9). Inactivity deletion after 24 months does not. It is deferred until launch preparation.
 - Privacy notice, terms, subprocessors, and the rest of the GDPR workstream in `ARCHITECTURE.md`.
 
 ## Never store without a reviewed reason

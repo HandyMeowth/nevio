@@ -9,6 +9,7 @@ export type AccountProfile = {
   currency: string;
   timezone: string;
   onboardingCompletedAt: string | null;
+  deletionRequestedAt: string | null;
 };
 
 export type AccountEmployment = {

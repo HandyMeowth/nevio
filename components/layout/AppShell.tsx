@@ -1,11 +1,13 @@
 import { Wordmark } from "@/components/brand/Wordmark";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { ModuleNav } from "@/components/layout/ModuleNav";
+import { KeepAccountButton } from "@/features/account/components/KeepAccountButton";
+import { readDeletionLabel } from "@/features/account/status";
 import { SignOutButton } from "@/features/auth/components/SignOutButton";
 import { effectiveLocale } from "@/lib/locale";
 import { productModules, type ProductModuleId } from "@/lib/modules";
 
-export function AppShell({
+export async function AppShell({
   current,
   pathname,
   locale = "en",
@@ -17,6 +19,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const lang = effectiveLocale(pathname, locale);
+  const deletionOn = await readDeletionLabel();
 
   return (
     <div className="min-h-full bg-paper md:grid md:grid-cols-[16.5rem_minmax(0,1fr)]">
@@ -31,6 +34,12 @@ export function AppShell({
         </div>
       </aside>
       <div className="flex min-w-0 flex-col">
+        {deletionOn ? (
+          <div className="border-b border-line bg-coral-soft px-5 py-3 text-sm text-coral-ink sm:px-8">
+            <p>Your account will be deleted on {deletionOn}. You can keep using NEVIO until then.</p>
+            <KeepAccountButton />
+          </div>
+        ) : null}
         <p className="border-b border-line bg-brand-soft px-5 py-3 text-sm text-navy sm:px-8">
           Your profile is stored on your account. Tax, social security, documents, and open banking are not live.
         </p>
