@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   title: "Taxes",
 };
 
-type TaxesSearchParams = Promise<{ vatQuarter?: string | string[]; vatCredits?: string | string[]; aeat?: string | string[] }>;
+type TaxesSearchParams = Promise<{ vatQuarter?: string | string[]; vatCredits?: string | string[]; aeat?: string | string[]; aeat130?: string | string[] }>;
 
 function one(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
@@ -96,6 +96,8 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   const quarterText = one(params.vatQuarter).trim();
   const creditsText = one(params.vatCredits).trim();
   const aeatParam = one(params.aeat);
+  const aeat130Param = one(params.aeat130);
+  const fileError130 = aeat130Param === "taxid" || aeat130Param === "name" || aeat130Param === "input" || aeat130Param === "read" ? aeat130Param : null;
   const fileError = aeatParam === "taxid" || aeatParam === "name" || aeatParam === "input" || aeatParam === "read" ? aeatParam : null;
   let vatQuarter: number | null = null;
   let vatEstimate: Modelo303Estimate | null = null;
@@ -158,6 +160,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
         <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage ? translateMessage(businessTotalsMessage, language) : null} locale={language} />
         <Modelo130Form
           locale={language}
+          fileError={fileError130}
           suggestion={
             suggestion && suggestion.counts.used > 0
               ? {

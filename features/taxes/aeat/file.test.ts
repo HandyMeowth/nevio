@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { aeatAmount, aeatFileBytes, aeatText, buildModelo303File, buildPage, isPersonalTaxId, modelo303DeclarationType } from "@/features/taxes/aeat/file";
+import {
+  aeatAmount,
+  aeatFileBytes,
+  aeatText,
+  buildModelo130File,
+  buildModelo303File,
+  buildPage,
+  isPersonalTaxId,
+  modelo303DeclarationType,
+} from "@/features/taxes/aeat/file";
 import {
   modelo130Page1,
   modelo130Page1Length,
@@ -148,5 +157,50 @@ describe("buildModelo303File", () => {
     expect(bytes.length).toBe(file.length);
     expect(bytes[328 + 22 + 2]).toBe(0xd1);
     expect(() => aeatFileBytes("€")).toThrow();
+  });
+});
+
+describe("buildModelo130File", () => {
+  const boxes = { "01": 1_200_000, "02": 300_000, "03": 900_000, "04": 180_000, "05": 50_000, "06": 17_123, "07": 112_877, "12": 112_877, "13": 10_000, "14": 102_877, "15": 0, "17": 102_877, "19": 102_877 };
+  const file = buildModelo130File({ year: 2026, quarter: 4, taxId: "X1234567L", surnames: "Pérez Gómez", firstName: "Ana", boxes, developer: { version: "0001", taxId: "Y5818456E" } });
+  const page = file.slice(328, 328 + 600);
+
+  it("wraps page 01 in the header and the closing tag of the layout", () => {
+    expect(file.length).toBe(328 + 600 + 18);
+    expect(file.startsWith("<T130020264T0000><AUX>")).toBe(true);
+    expect(file.endsWith("</T130020264T0000>")).toBe(true);
+    expect(at(page, 1, 11)).toBe("<T13001000>");
+    expect(at(page, 589, 12)).toBe("</T13001000>");
+  });
+
+  it("puts identity and boxes at their official positions", () => {
+    expect(at(page, 13, 1)).toBe("I");
+    expect(at(page, 14, 9)).toBe("X1234567L");
+    expect(at(page, 23, 60)).toBe("PEREZ GOMEZ".padEnd(60, " "));
+    expect(at(page, 83, 20)).toBe("ANA".padEnd(20, " "));
+    expect(at(page, 103, 6)).toBe("20264T");
+    expect(at(page, 109, 17)).toBe("00000000001200000");
+    expect(at(page, 126, 17)).toBe("00000000000300000");
+    expect(at(page, 143, 17)).toBe("00000000000900000");
+    expect(at(page, 194, 17)).toBe("00000000000017123");
+    expect(at(page, 211, 17)).toBe("00000000000112877");
+    expect(at(page, 313, 17)).toBe("00000000000010000");
+    expect(at(page, 415, 17)).toBe("00000000000102877");
+    expect(at(page, 432, 1)).toBe(" ");
+  });
+
+  it("files a negative result as a negative return, with the sign in the signed boxes", () => {
+    const negative = buildModelo130File({
+      year: 2026,
+      quarter: 4,
+      taxId: "12345678Z",
+      surnames: "Ruiz",
+      firstName: "Eva",
+      boxes: { "01": 100_000, "02": 250_000, "03": -150_000, "07": -5_000, "14": -5_000, "17": -5_000, "19": -5_000 },
+      developer: { version: "0001", taxId: "" },
+    }).slice(328, 928);
+    expect(at(negative, 13, 1)).toBe("N");
+    expect(at(negative, 143, 17)).toBe("N0000000000150000");
+    expect(at(negative, 415, 17)).toBe("N0000000000005000");
   });
 });

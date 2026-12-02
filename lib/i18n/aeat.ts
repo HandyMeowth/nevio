@@ -13,6 +13,14 @@ export type AeatText = {
   privacy: string;
   download: string;
   errors: Record<"taxid" | "name" | "input" | "read", string>;
+  m130: {
+    intro: string;
+    steps: readonly string[];
+    note: string;
+    surnames: string;
+    firstName: string;
+    inputError: string;
+  };
 };
 
 export const aeatText: Record<UiLocale, AeatText> = {
@@ -38,6 +46,18 @@ export const aeatText: Record<UiLocale, AeatText> = {
       input: "Choose a quarter of 2026 and a valid amount of credits, then try again.",
       read: "Your movements could not be read. Try again.",
     },
+    m130: {
+      intro: "NEVIO can write this estimate as a file in the official Modelo 130 format. You import it on the AEAT site, check every box, and file it yourself. NEVIO files nothing.",
+      steps: [
+        "Download the file.",
+        "On the AEAT site, open Modelo 130, electronic filing, and choose Import.",
+        "Check and correct every box, then file there. All boxes stay editable after the import.",
+      ],
+      note: "The file is built from the figures in the form as they are now, for the fourth quarter of 2026, and is not a complementary return.",
+      surnames: "Surnames",
+      firstName: "First name",
+      inputError: "The figures of the form are not valid. Calculate the estimate again, then download the file.",
+    },
   },
   es: {
     title: "Fichero para la Sede de la AEAT",
@@ -60,6 +80,18 @@ export const aeatText: Record<UiLocale, AeatText> = {
       name: "Escribe tus apellidos y tu nombre.",
       input: "Elige un trimestre de 2026 y un importe de cuotas válido e inténtalo de nuevo.",
       read: "No se han podido leer tus movimientos. Inténtalo de nuevo.",
+    },
+    m130: {
+      intro: "NEVIO puede escribir esta estimación como un fichero en el formato oficial del Modelo 130. Lo importas en la Sede de la AEAT, compruebas cada casilla y lo presentas tú. NEVIO no presenta nada.",
+      steps: [
+        "Descarga el fichero.",
+        "En la Sede de la AEAT, abre Modelo 130, presentación electrónica, y elige Importar.",
+        "Comprueba y corrige cada casilla y preséntalo allí. Todas las casillas siguen siendo editables tras importar.",
+      ],
+      note: "El fichero se genera con las cifras del formulario tal como están ahora, para el cuarto trimestre de 2026, y no es una declaración complementaria.",
+      surnames: "Apellidos",
+      firstName: "Nombre",
+      inputError: "Las cifras del formulario no son válidas. Calcula de nuevo la estimación y descarga después el fichero.",
     },
   },
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useMemo, useState, useTransition, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, describedBy } from "@/components/ui/field";
@@ -13,6 +13,8 @@ import { translateLine } from "@/lib/i18n/assumptions";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { translateState } from "@/lib/i18n/messages";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
+import { isPersonalTaxId } from "@/features/taxes/aeat/tax-id";
+import { aeatText } from "@/lib/i18n/aeat";
 import { taxesText, type TaxesText } from "@/lib/i18n/taxes";
 
 const idle: Modelo130ActionState = { status: "idle", message: "", fieldErrors: {}, estimate: null };
@@ -181,13 +183,25 @@ export type Modelo130FormSuggestion = {
   otherCurrency: number;
 };
 
-export function Modelo130Form({ suggestion, locale }: { suggestion: Modelo130FormSuggestion | null; locale: string }) {
+type AeatFileError = "taxid" | "name" | "input" | "read";
+
+export function Modelo130Form({
+  suggestion,
+  locale,
+  fileError = null,
+}: {
+  suggestion: Modelo130FormSuggestion | null;
+  locale: string;
+  fileError?: AeatFileError | null;
+}) {
   const language = uiLocale(locale);
   const t = taxesText[language].m130;
   const amountHint = t.amountHint;
   const [rawState, action, pending] = useActionState(estimateModelo130Action, idle);
   const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [, startTransition] = useTransition();
+  const a = aeatText[language];
+  const [aeatError, setAeatError] = useState<AeatFileError | null>(fileError);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -200,8 +214,25 @@ export function Modelo130Form({ suggestion, locale }: { suggestion: Modelo130For
 
   // Called by hand so the figures stay in the form. A form action resets the fields when it finishes.
   function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    if (submitter instanceof HTMLElement && submitter.dataset.aeat === "file") {
+      // The download is a plain form post to the file route. Only the identity is checked here first.
+      const taxId = String(formData.get("aeatTaxId") ?? "").toUpperCase().replace(/[\s-]/g, "");
+      const surnames = String(formData.get("aeatSurnames") ?? "").trim();
+      const firstName = String(formData.get("aeatFirstName") ?? "").trim();
+      const problem = !isPersonalTaxId(taxId) ? "taxid" : surnames.length < 2 || firstName.length < 2 ? "name" : null;
+      setAeatError(problem);
+      if (problem) {
+        event.preventDefault();
+      }
+      return;
+    }
+    event.preventDefault();
+    // The identity typed for the file never travels with an estimate.
+    for (const name of ["aeatTaxId", "aeatSurnames", "aeatFirstName"]) {
+      formData.delete(name);
+    }
     startTransition(() => action(formData));
   }
 
@@ -215,6 +246,41 @@ export function Modelo130Form({ suggestion, locale }: { suggestion: Modelo130For
         </p>
       ) : null}
       {state.estimate ? <EstimateResult estimate={state.estimate} t={t} locale={language} /> : null}
+      {state.estimate || aeatError ? (
+        <section id="aeat-file-130" className="rounded-card border border-line bg-surface p-5">
+          <h2 className="text-lg font-semibold text-navy">{a.title}</h2>
+          <p className="mt-2 text-sm leading-6 text-ink">{a.m130.intro}</p>
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-6 text-ink">
+            {a.m130.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="mt-3 text-sm leading-6 text-muted">{a.m130.note}</p>
+          {aeatError ? (
+            <p className="mt-3 text-sm leading-6 text-danger" role="alert">
+              {aeatError === "input" ? a.m130.inputError : a.errors[aeatError]}
+            </p>
+          ) : null}
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <label className="block text-sm font-medium text-navy" htmlFor="aeatTaxId130">
+              {a.taxId}
+              <Input id="aeatTaxId130" name="aeatTaxId" form="modelo-130-form" maxLength={12} autoComplete="off" spellCheck={false} className="mt-2" />
+            </label>
+            <label className="block text-sm font-medium text-navy" htmlFor="aeatSurnames130">
+              {a.m130.surnames}
+              <Input id="aeatSurnames130" name="aeatSurnames" form="modelo-130-form" maxLength={60} autoComplete="off" className="mt-2" />
+            </label>
+            <label className="block text-sm font-medium text-navy" htmlFor="aeatFirstName130">
+              {a.m130.firstName}
+              <Input id="aeatFirstName130" name="aeatFirstName" form="modelo-130-form" maxLength={20} autoComplete="off" className="mt-2" />
+            </label>
+          </div>
+          <p className="mt-3 text-sm leading-6 text-muted">{a.privacy}</p>
+          <Button type="submit" form="modelo-130-form" formAction="/api/aeat/modelo-130" formMethod="post" data-aeat="file" className="mt-3">
+            {a.download}
+          </Button>
+        </section>
+      ) : null}
       {suggestion ? (
         <div className="rounded-card border border-line bg-surface p-5 text-sm leading-6 text-ink">
           <h2 className="text-lg font-semibold text-navy">{t.suggestionTitle}</h2>
