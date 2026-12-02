@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageLoading } from "@/components/layout/PageLoading";
+import Link from "next/link";
+import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
 import { AttachForm, DocumentActions, UploadForm } from "@/features/documents/components/DocumentForms";
@@ -11,11 +13,14 @@ import {
   DocumentStoreError,
   listDocuments,
   listRecentTransactionLabels,
+  readDocumentCoverage,
   readTransactionLabel,
+  type DocumentCoverage,
   type DocumentRecord,
   type TransactionLabel,
 } from "@/features/documents/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
+import { todayIso } from "@/features/taxes/calendar";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { documentsText } from "@/lib/i18n/documents";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
@@ -69,11 +74,14 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
   let documents: DocumentRecord[] | null = null;
   let recent: TransactionLabel[] = [];
   let target: TransactionLabel | null = null;
+  let coverage: DocumentCoverage | null = null;
+  const year = Number(todayIso(new Date(), snapshot.profile.timezone).slice(0, 4));
   try {
-    [documents, recent, target] = await Promise.all([
+    [documents, recent, target, coverage] = await Promise.all([
       listDocuments(context.supabase, context.user.id),
       listRecentTransactionLabels(context.supabase, context.user.id),
       isUuid(requested) ? readTransactionLabel(context.supabase, context.user.id, requested) : Promise.resolve(null),
+      readDocumentCoverage(context.supabase, context.user.id, year),
     ]);
   } catch (error) {
     if (!(error instanceof DocumentStoreError)) {
@@ -106,6 +114,24 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
                 transactionLabel={target ? transactionText(target, language) : null}
               />
             </Card>
+
+            {coverage && coverage.business > 0 ? (
+              <Card className="max-w-2xl space-y-3 p-5">
+                <h2 className="text-xl font-semibold text-navy">{t.coverageTitle(coverage.year)}</h2>
+                <p className="text-base leading-7 text-ink">
+                  {coverage.withDocument >= coverage.business ? t.coverageComplete : t.coverage(coverage.withDocument, coverage.business)}
+                </p>
+                <p className="text-sm leading-6 text-muted">{t.coverageNote}</p>
+                {coverage.withDocument < coverage.business ? (
+                  <Link
+                    href={`/transactions?scope=business&from=${coverage.year}-01-01&to=${coverage.year}-12-31`}
+                    className={buttonClassName("primary", "bg-sage hover:bg-sage-ink")}
+                  >
+                    {t.coverageLink}
+                  </Link>
+                ) : null}
+              </Card>
+            ) : null}
 
             <section className="space-y-4">
               <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>

@@ -29,6 +29,11 @@ export type DocumentsText = {
   deleting: string;
   cancel: string;
   loadFailed: string;
+  coverageTitle: (year: number) => string;
+  coverage: (withDocument: number, business: number) => string;
+  coverageComplete: string;
+  coverageNote: string;
+  coverageLink: string;
   types: Record<"application/pdf" | "image/jpeg" | "image/png", string>;
   errors: Record<"no-file" | "empty" | "too-large" | "type" | "transaction" | "save" | "delete" | "missing" | "read", string>;
   /** Shown on the transactions page. */
@@ -66,6 +71,11 @@ export const documentsText: Record<UiLocale, DocumentsText> = {
     deleting: "Deleting…",
     cancel: "Cancel",
     loadFailed: "Your documents could not be read. Reload the page.",
+    coverageTitle: (year) => `Business movements of ${year}`,
+    coverage: (withDocument, business) => `${withDocument} of ${business} have a document.`,
+    coverageComplete: "Every business movement has a document.",
+    coverageNote: "A bank line is not proof of an expense or an income. Keep the invoice or the receipt with each business movement.",
+    coverageLink: "See business movements",
     types: { "application/pdf": "PDF", "image/jpeg": "JPG", "image/png": "PNG" },
     errors: {
       "no-file": "Choose a file.",
@@ -110,6 +120,11 @@ export const documentsText: Record<UiLocale, DocumentsText> = {
     deleting: "Eliminando…",
     cancel: "Cancelar",
     loadFailed: "No se han podido leer tus documentos. Recarga la página.",
+    coverageTitle: (year) => `Movimientos de actividad de ${year}`,
+    coverage: (withDocument, business) => `${withDocument} de ${business} tienen un documento.`,
+    coverageComplete: "Todos los movimientos de actividad tienen un documento.",
+    coverageNote: "Una línea del banco no acredita un gasto ni un ingreso. Guarda la factura o el ticket con cada movimiento de actividad.",
+    coverageLink: "Ver los movimientos de actividad",
     types: { "application/pdf": "PDF", "image/jpeg": "JPG", "image/png": "PNG" },
     errors: {
       "no-file": "Elige un archivo.",

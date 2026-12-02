@@ -135,6 +135,66 @@ export async function countDocumentsByTransaction(supabase: SupabaseClient, user
   return counts;
 }
 
+export type DocumentCoverage = { year: number; business: number; withDocument: number };
+
+/** Of the movements marked as business in a year, how many have at least one document. */
+export async function readDocumentCoverage(supabase: SupabaseClient, userId: string, year: number): Promise<DocumentCoverage> {
+  const from = `${year}-01-01`;
+  const to = `${year}-12-31`;
+  const business = await supabase
+    .from("transactions")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("activity_scope", "business")
+    .gte("booking_date", from)
+    .lte("booking_date", to);
+  if (business.error || typeof business.count !== "number") {
+    throw new DocumentStoreError("read");
+  }
+  if (business.count === 0) {
+    return { year, business: 0, withDocument: 0 };
+  }
+
+  const attached = new Set<string>();
+  for (let start = 0; ; start += 1000) {
+    const page = await supabase
+      .from("documents")
+      .select("transaction_id")
+      .eq("user_id", userId)
+      .not("transaction_id", "is", null)
+      .order("id", { ascending: true })
+      .range(start, start + 999);
+    const rows = z.array(z.object({ transaction_id: z.string().uuid() })).safeParse(page.data ?? []);
+    if (page.error || !rows.success) {
+      throw new DocumentStoreError("read");
+    }
+    for (const row of rows.data) {
+      attached.add(row.transaction_id);
+    }
+    if (rows.data.length < 1000) {
+      break;
+    }
+  }
+
+  const ids = [...attached];
+  let withDocument = 0;
+  for (let index = 0; index < ids.length; index += 100) {
+    const chunk = await supabase
+      .from("transactions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("activity_scope", "business")
+      .gte("booking_date", from)
+      .lte("booking_date", to)
+      .in("id", ids.slice(index, index + 100));
+    if (chunk.error || typeof chunk.count !== "number") {
+      throw new DocumentStoreError("read");
+    }
+    withDocument += chunk.count;
+  }
+  return { year, business: business.count, withDocument };
+}
+
 /** Saves the row, then the file. If the file cannot be stored, the row is removed again. */
 export async function createDocument(
   supabase: SupabaseClient,
