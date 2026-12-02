@@ -11,11 +11,13 @@ export async function AppShell({
   current,
   pathname,
   locale = "en",
+  banner = "Your profile is stored on your account. Tax, social security, documents, and open banking are not live.",
   children,
 }: {
   current: ProductModuleId;
   pathname: string;
   locale?: string;
+  banner?: string;
   children: React.ReactNode;
 }) {
   const lang = effectiveLocale(pathname, locale);
@@ -40,9 +42,7 @@ export async function AppShell({
             <KeepAccountButton />
           </div>
         ) : null}
-        <p className="border-b border-line bg-brand-soft px-5 py-3 text-sm text-navy sm:px-8">
-          Your profile is stored on your account. Tax, social security, documents, and open banking are not live.
-        </p>
+        <p className="border-b border-line bg-brand-soft px-5 py-3 text-sm text-navy sm:px-8">{banner}</p>
         <main id="main" lang={lang} className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-5 py-8 sm:px-8">
           {children}
         </main>

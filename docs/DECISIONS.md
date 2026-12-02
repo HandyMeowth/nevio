@@ -80,7 +80,11 @@ Export is available. A signed-in user can request account deletion in settings. 
 
 Accepted for Sprint 5A. The official publishers are the Agencia Tributaria, the Seguridad Social, and the BOE. A Spain rule cites one of these, with the page title, the URL, and the consultation date. Adviser and software sites are not rule sources.
 
-No rule is active. The Modelo 130 and Modelo 303 filing windows are reviewed: the sources were consulted on 2026-12-02 and the dates have tests. They do not calculate an amount.
+No rule is active. The Modelo 130 and Modelo 303 filing windows are reviewed: the sources were consulted on 2026-12-02 and the dates have tests. Filing dates do not calculate an amount. Sprint 5B estimates Modelo 130 for the fourth quarter of 2026 from figures the user enters (D5). That estimate does not mark a rule active.
+
+### D5. First tax calculations
+
+Accepted for Sprint 5B on 2026-12-02. The first calculation is an estimate of Modelo 130 for the fourth quarter of 2026 only. The person enters the figures. The result is not stored, there is no migration, and bank transactions are not read. The 2026 payment-on-account percentage is 20%, reviewed. The low-income reduction is reviewed. The 2026 simplified flat item (10%, cap 3,000 EUR) is reviewed with a pending legal basis: Real Decreto-ley 43/2026, re-check on 2026-12-28. The 2027 percentage (19% when turnover in the last return filed was under 250,000 EUR, otherwise 20%) is a draft with the same pending basis and is not used. NEVIO does not file the return.
 
 ## Deferred
 
@@ -93,10 +97,6 @@ Open Banking is out of scope. CSV import stores accounts, import batches, and tr
 Stripe is not integrated. If billing is added, keep it separate from user tax payments and authority payments.
 
 ## Open
-
-### D5. First tax calculations
-
-None. Sprint 5A adds reviewed filing dates only. No calculation runs. A model must not fill this gap.
 
 ### D6. Document extraction provider
 

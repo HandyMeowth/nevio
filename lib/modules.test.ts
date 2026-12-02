@@ -4,7 +4,7 @@ import { productModules } from "@/lib/modules";
 describe("productModules", () => {
   it("keeps unimplemented domains from looking live", () => {
     const planned = productModules.filter((item) => item.status === "planned");
-    expect(planned.map((item) => item.id)).toEqual(["activity", "documents", "taxes", "social-security", "copilot"]);
+    expect(planned.map((item) => item.id)).toEqual(["activity", "documents", "social-security", "copilot"]);
     const calendar = productModules.find((item) => item.id === "calendar");
     expect(calendar?.status).toBe("shell");
     expect(calendar?.href).toBe("/calendar");
@@ -17,7 +17,11 @@ describe("productModules", () => {
   it("does not claim a tax or banking capability", () => {
     const taxes = productModules.find((item) => item.id === "taxes");
     const transactions = productModules.find((item) => item.id === "transactions");
-    expect(taxes?.description.toLowerCase()).toContain("no spain tax rule");
+    expect(taxes?.status).toBe("shell");
+    expect(taxes?.href).toBe("/taxes");
+    expect(taxes?.description.toLowerCase()).toContain("estimate");
+    expect(taxes?.description.toLowerCase()).toContain("nothing is filed");
+    expect(taxes?.description.toLowerCase()).not.toContain("official");
     expect(transactions?.description.toLowerCase()).not.toContain("tax");
     expect(transactions?.href).toBe("/transactions");
   });

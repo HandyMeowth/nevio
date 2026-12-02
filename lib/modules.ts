@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/settings" | "/transactions" | "/calendar";
+  href?: "/overview" | "/settings" | "/transactions" | "/calendar" | "/taxes";
 };
 
 export const productModules = [
@@ -38,8 +38,9 @@ export const productModules = [
   {
     id: "taxes",
     label: "Taxes",
-    description: "No Spain tax rule is active. Nothing on this screen is a tax calculation.",
-    status: "planned",
+    description: "Modelo 130 estimate for the fourth quarter of 2026, from figures you enter. No rule is active. Nothing is filed.",
+    status: "shell",
+    href: "/taxes",
   },
   {
     id: "social-security",

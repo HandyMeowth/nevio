@@ -25,6 +25,34 @@ Each rule below says how sure the source is:
 
 Deadlines: 1 to 20 April, July and October, and 1 to 30 January of the next year. When the last day is not a working day, the deadline moves to the next working day. Saturday counts as a non-working day.
 
+### 1.1 The form, box by box (section I and the total)
+
+Read on the official Modelo 130 instructions on 2026-12-02. Every amount is cumulative from 1 January to the last day of the quarter, for all the activities together.
+
+| Box | Content |
+| --- | --- |
+| 01 | Taxable gross income of the activities |
+| 02 | Deductible expenses, including depreciation, deductible provisions and, in the simplified modality, the flat item of section 2 |
+| 03 | 01 minus 02. May be negative |
+| 04 | 20% of box 03 when it is positive, otherwise zero |
+| 05 | Sum of the positive box 07 amounts of the earlier quarters of the year, minus the box 16 amounts of those returns. Negative box 07 amounts are ignored |
+| 06 | Withholdings and payments on account suffered on this income since 1 January |
+| 07 | 04 minus 05 minus 06. May be negative |
+| 12 | 07 plus 11 (farming section, zero here). Zero when the sum is negative |
+| 13 | Low-income reduction: 100 EUR up to 9,000 EUR of prior-year net activity income, 75 up to 10,000, 50 up to 11,000, 25 up to 12,000. With no activity in the prior year, the prior-year net income counts as zero, so the reduction is 100 EUR |
+| 14 | 12 minus 13. May be negative |
+| 15 | Only when 14 is positive: negative box 19 results of earlier quarters of the year not yet used, never more than box 14 |
+| 16 | Home-loan deduction. Out of scope, zero |
+| 17 | 14 minus 15 minus 16. When 14 is negative, 17 equals 14 |
+| 18 | Only for a complementary return. Out of scope, zero |
+| 19 | 17 minus 18. Positive: amount to pay. Negative in quarters 1 to 3: carried to later quarters. Negative or zero in quarter 4: negative return |
+
+Assumptions NEVIO makes, to confirm with an adviser:
+
+- The yearly cap of the flat item applies to the cumulative amount of each quarter.
+- Percentages are rounded to the cent, half up.
+- No income covered by the reduction of article 32.1 of the income-tax law. No higher voluntary percentage. No farming, livestock, forestry or fishing activity. Not Ceuta, Melilla or La Palma.
+
 ## 2. Net income in simplified direct estimation
 
 Net income is income minus deductible expenses, with one flat item on top for provisions and hard-to-justify expenses.

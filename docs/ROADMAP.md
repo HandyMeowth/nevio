@@ -9,7 +9,7 @@ The blueprint in `ARCHITECTURE.md` is the source for scope. Status below is the 
 | 2 | Supabase Auth, profile, employment and activity records, RLS | Implemented in the app and in `supabase/migrations`. A development project is linked, the schema was checked against the migration, and the migration is recorded as applied. The live sign-in round trip and the database RLS script have not been run |
 | 3 | Accounts, CSV import, categorization, real dashboard totals | Slices 3A, 3B, and 3C are in the app: bank accounts, CSV import, categories, corrections, overview cash-flow totals, a JSON or CSV download, and a 30-day account deletion request. Inactivity deletion after 24 months is deferred until launch preparation |
 | 4 | Private document storage, extraction, review | Not started |
-| 5 | Verified Spain tax and social-security rules, obligation tracking | 5A is in the app: a versioned rule registry and reviewed Spain filing dates for Modelo 130 and Modelo 303. No tax calculation and no social-security rule. Reminders are not sent |
+| 5 | Verified Spain tax and social-security rules, obligation tracking | 5A is in the app: a versioned rule registry and reviewed Spain filing dates for Modelo 130 and Modelo 303. 5B adds an unsaved Modelo 130 estimate for the fourth quarter of 2026 only, from figures the user enters. The 2027 percentage stays a draft and is not used. No social-security rule. Reminders are not sent. Nothing is filed |
 | 6 | Copilot tools with permission checks | Not started |
 | 7 | Calendar, reminders, privacy review, private beta | Not started. Filing dates are listed in sprint 5A. Reminders, the privacy review, and the private beta are not |
 
