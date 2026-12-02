@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { deleteImportAction, deleteTransactionAction } from "@/features/finance/services/actions";
+import { deleteImportAction, deleteRuleAction, deleteTransactionAction } from "@/features/finance/services/actions";
 
 const idle = { status: "idle" as const, message: "" };
 
@@ -12,13 +12,13 @@ export function DeleteControl({
   label,
   confirm,
 }: {
-  kind: "transaction" | "import";
+  kind: "transaction" | "import" | "rule";
   id: string;
   label: string;
   confirm: string;
 }) {
-  const action = kind === "transaction" ? deleteTransactionAction : deleteImportAction;
-  const field = kind === "transaction" ? "transactionId" : "importId";
+  const action = kind === "transaction" ? deleteTransactionAction : kind === "import" ? deleteImportAction : deleteRuleAction;
+  const field = kind === "transaction" ? "transactionId" : kind === "import" ? "importId" : "ruleId";
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(action, idle);
 

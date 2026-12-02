@@ -25,7 +25,7 @@ export const productModules = [
   {
     id: "transactions",
     label: "Transactions",
-    description: "Import bank CSV files. Categorization and cash-flow totals are not available yet.",
+    description: "Import bank CSV files and correct categories. Cash-flow totals are not available yet.",
     status: "shell",
     href: "/transactions",
   },

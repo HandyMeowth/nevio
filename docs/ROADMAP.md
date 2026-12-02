@@ -7,7 +7,7 @@ The blueprint in `ARCHITECTURE.md` is the source for scope. Status below is the 
 | 0 | Repository, shell, env validation, docs, CI | In this foundation |
 | 1 | Approved mascot assets, tokens, onboarding UI | Tokens, logo components, and `/brand` are in the shell. Beaver renders and onboarding UI are not |
 | 2 | Supabase Auth, profile, employment and activity records, RLS | Implemented in the app and in `supabase/migrations`. A development project is linked, the schema was checked against the migration, and the migration is recorded as applied. The live sign-in round trip and the database RLS script have not been run |
-| 3 | Accounts, CSV import, categorization, real dashboard totals | Slice 3A is in the app: bank accounts, CSV import, the transaction list, and deletion of a transaction or an import. Categories, corrections, totals, export, and account deletion are not started |
+| 3 | Accounts, CSV import, categorization, real dashboard totals | Slices 3A and 3B are in the app: bank accounts, CSV import, the transaction list, deletion of a transaction or an import, categories, and corrections. Totals, export, and account deletion are not started |
 | 4 | Private document storage, extraction, review | Not started |
 | 5 | Verified Spain tax and social-security rules, obligation tracking | Not started |
 | 6 | Copilot tools with permission checks | Not started |

@@ -4,16 +4,19 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { isAssignableCategory } from "@/features/finance/categories";
 import { isFileLevelCsvFailure, maxCsvBytes, readCsvRows } from "@/features/finance/csv/rows";
 import { previewCsv } from "@/features/finance/csv/preview";
 import { columnMappingSchema } from "@/features/finance/csv/mapping";
 import { ProfileStoreError, readAccountSnapshot } from "@/features/profile/services/store";
 import {
   createBankAccount,
+  deleteCategorizationRule,
   deleteImportBatch,
   deleteTransaction,
   FinanceStoreError,
   importAccountCsv,
+  updateTransactionCategory,
 } from "@/features/finance/services/store";
 import { createAccountSchema, importFileName, issueMap } from "@/features/finance/schema";
 import { getSessionContext } from "@/lib/auth/session";
@@ -44,6 +47,11 @@ export type ImportState = {
 };
 
 export type DeleteState = {
+  status: "idle" | "error" | "success";
+  message: string;
+};
+
+export type CategoryState = {
   status: "idle" | "error" | "success";
   message: string;
 };
@@ -223,6 +231,50 @@ export async function importCsvAction(_state: ImportState, formData: FormData): 
     };
   } catch (error) {
     return { status: "error", message: storeFailure(error, "The import could not be saved."), ...empty };
+  }
+}
+
+export async function updateCategoryAction(_state: CategoryState, formData: FormData): Promise<CategoryState> {
+  const session = await requireFinance("/transactions");
+  if (!session.ok) {
+    return { status: "error", message: session.message };
+  }
+  const transactionId = fieldText(formData, "transactionId");
+  const category = fieldText(formData, "category");
+  if (!z.string().uuid().safeParse(transactionId).success) {
+    return { status: "error", message: "The category could not be saved." };
+  }
+  if (!isAssignableCategory(category)) {
+    return { status: "error", message: "Choose a category." };
+  }
+  try {
+    await updateTransactionCategory(session.supabase, session.userId, {
+      transactionId,
+      category,
+      applySimilar: fieldText(formData, "applySimilar") === "yes",
+    });
+    refreshFinance();
+    return { status: "success", message: "Category saved." };
+  } catch (error) {
+    return { status: "error", message: storeFailure(error, "The category could not be saved.") };
+  }
+}
+
+export async function deleteRuleAction(_state: DeleteState, formData: FormData): Promise<DeleteState> {
+  const session = await requireFinance("/transactions");
+  if (!session.ok) {
+    return { status: "error", message: session.message };
+  }
+  const ruleId = fieldText(formData, "ruleId");
+  if (!z.string().uuid().safeParse(ruleId).success) {
+    return { status: "error", message: "The rule could not be deleted." };
+  }
+  try {
+    await deleteCategorizationRule(session.supabase, session.userId, ruleId);
+    refreshFinance();
+    return { status: "success", message: "Rule deleted." };
+  } catch (error) {
+    return { status: "error", message: storeFailure(error, "The rule could not be deleted.") };
   }
 }
 

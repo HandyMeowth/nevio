@@ -10,10 +10,12 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table, Td, Th } from "@/components/ui/table";
+import { categories, categoryLabel } from "@/features/finance/categories";
+import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
 import { formatCalendarDate } from "@/features/finance/format";
 import { formatMinor } from "@/features/finance/money";
-import { FinanceStoreError, listBankAccounts, listImportBatches, listTransactions } from "@/features/finance/services/store";
+import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions } from "@/features/finance/services/store";
 import { parseTransactionQuery, transactionPageHref, transactionPageSize } from "@/features/finance/schema";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
@@ -27,6 +29,8 @@ export default function TransactionsPage({
 }: {
   searchParams: Promise<{
     account?: string | string[];
+    category?: string | string[];
+    uncategorized?: string | string[];
     from?: string | string[];
     to?: string | string[];
     q?: string | string[];
@@ -45,6 +49,8 @@ async function TransactionsContent({
 }: {
   searchParams: Promise<{
     account?: string | string[];
+    category?: string | string[];
+    uncategorized?: string | string[];
     from?: string | string[];
     to?: string | string[];
     q?: string | string[];
@@ -68,12 +74,14 @@ async function TransactionsContent({
   let accounts;
   let transactions;
   let imports;
+  let rules;
   let failure: string | null = null;
   try {
-    [accounts, transactions, imports] = await Promise.all([
+    [accounts, transactions, imports, rules] = await Promise.all([
       listBankAccounts(context.supabase, context.user.id),
       listTransactions(context.supabase, context.user.id, query),
       listImportBatches(context.supabase, context.user.id),
+      listCategorizationRules(context.supabase, context.user.id),
     ]);
   } catch (error) {
     if (!(error instanceof FinanceStoreError)) {
@@ -81,7 +89,7 @@ async function TransactionsContent({
     }
     failure = error.message;
   }
-  if (failure || !accounts || !transactions || !imports) {
+  if (failure || !accounts || !transactions || !imports || !rules) {
     return (
       <AppShell current="transactions" pathname="/transactions" locale={snapshot.profile.preferredLanguage}>
         <Card className="p-5">
@@ -95,7 +103,7 @@ async function TransactionsContent({
   }
 
   const accountNames = new Map(accounts.map((account) => [account.id, account.name]));
-    const filtered = Boolean(query.accountId || query.from || query.to || query.search);
+  const filtered = Boolean(query.accountId || query.category || query.uncategorizedOnly || query.from || query.to || query.search);
     const pageCount = Math.max(1, Math.ceil(transactions.total / transactionPageSize));
     const first = transactions.total === 0 ? 0 : (transactions.page - 1) * transactionPageSize + 1;
     const last = Math.min(transactions.page * transactionPageSize, transactions.total);
@@ -107,7 +115,7 @@ async function TransactionsContent({
             <p className="text-sm font-medium text-muted">Transactions</p>
             <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Bank transactions</h1>
             <p className="mt-3 text-lg text-muted">
-              Imported bank movements. They are not income, expenses, or tax figures. Categories and totals are not available yet.
+              Imported bank movements. A category is a bank label, not a tax classification. Totals are not shown here.
             </p>
           </div>
           <Link href="/transactions/import" className={buttonClassName("primary", "w-full sm:w-auto")}>
@@ -115,13 +123,23 @@ async function TransactionsContent({
           </Link>
         </header>
 
-        <form method="get" action="/transactions" className="mt-8 grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <form method="get" action="/transactions" className="mt-8 grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-5">
           <Field id="account" label="Account">
             <Select id="account" name="account" defaultValue={query.accountId ?? ""}>
               <option value="">All accounts</option>
               {accounts.map((account) => (
                 <option key={account.id} value={account.id}>
                   {account.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field id="category" label="Category">
+            <Select id="category" name="category" defaultValue={query.category ?? ""}>
+              <option value="">All categories</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.label}
                 </option>
               ))}
             </Select>
@@ -135,7 +153,11 @@ async function TransactionsContent({
           <Field id="q" label="Search">
             <Input id="q" name="q" type="search" defaultValue={query.search ?? ""} maxLength={80} />
           </Field>
-          <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
+          <label className="flex min-h-11 items-center gap-2 text-sm text-ink sm:col-span-2 lg:col-span-5">
+            <input type="checkbox" name="uncategorized" value="1" defaultChecked={query.uncategorizedOnly} />
+            Uncategorized only
+          </label>
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-5">
             <Button type="submit">Apply filters</Button>
             {filtered ? (
               <Link href="/transactions" className={buttonClassName("secondary")}>
@@ -144,7 +166,7 @@ async function TransactionsContent({
             ) : null}
           </div>
           {query.message ? (
-            <p className="text-sm text-danger sm:col-span-2 lg:col-span-4" role="alert">
+            <p className="text-sm text-danger sm:col-span-2 lg:col-span-5" role="alert">
               {query.message}
             </p>
           ) : null}
@@ -179,6 +201,7 @@ async function TransactionsContent({
                       <Th>Date</Th>
                       <Th>Description</Th>
                       <Th>Account</Th>
+                      <Th>Category</Th>
                       <Th numeric>Amount</Th>
                       <Th>Action</Th>
                     </tr>
@@ -191,6 +214,14 @@ async function TransactionsContent({
                           <span className="block max-w-md break-words">{item.description}</span>
                         </Td>
                         <Td>{accountNames.get(item.accountId) ?? "Account"}</Td>
+                        <Td>
+                          <CategoryEditor
+                            key={`${item.id}:${item.category}:${item.categoryStatus}`}
+                            transactionId={item.id}
+                            category={item.category}
+                            status={item.categoryStatus}
+                          />
+                        </Td>
                         <Td numeric>
                           <span className={item.amountMinor < 0 ? "text-coral-ink" : "text-sage-ink"}>
                             {formatMinor(item.amountMinor, item.currency)}
@@ -227,6 +258,50 @@ async function TransactionsContent({
                 </div>
               ) : null}
             </>
+          )}
+        </section>
+
+        <section className="mt-10" aria-labelledby="rule-list-heading">
+          <h2 id="rule-list-heading" className="text-2xl font-semibold text-navy">
+            Your rules
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
+            A rule matches when the normalized description contains its text. It is used on future imports and on transactions you have not confirmed. Deleting a rule leaves saved transactions as they are.
+          </p>
+          {rules.length === 0 ? (
+            <Card className="mt-4 p-5">
+              <p className="text-sm leading-6 text-ink">No rules yet. Save a category and apply it to similar transactions to create one.</p>
+            </Card>
+          ) : (
+            <div className="mt-4">
+              <Table>
+                <thead>
+                  <tr>
+                    <Th>Text</Th>
+                    <Th>Category</Th>
+                    <Th>Action</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rules.map((rule) => (
+                    <tr key={rule.id}>
+                      <Td>
+                        <span className="block max-w-md break-words">{rule.pattern}</span>
+                      </Td>
+                      <Td>{categoryLabel(rule.category)}</Td>
+                      <Td>
+                        <DeleteControl
+                          kind="rule"
+                          id={rule.id}
+                          label="Delete rule"
+                          confirm="Delete this rule? Transactions already saved stay as they are."
+                        />
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
           )}
         </section>
 

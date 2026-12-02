@@ -91,7 +91,7 @@ export function dashboardChecklist(input: { salaried: boolean; selfEmployed: boo
     {
       id: "transactions",
       title: "Transactions",
-      detail: "Import a bank CSV. Categories and totals are not available yet.",
+      detail: "Import a bank CSV and correct categories. Totals are not available yet.",
       state: "open",
       href: "/transactions",
       linkLabel: "Open transactions",

@@ -20,7 +20,17 @@ Each table has `created_at`, `updated_at`, row level security, and policies for 
 | `import_batches` | `user_id = auth.uid()` | One import. Counts of imported, duplicate, and rejected rows. Deleting the batch deletes its transactions. |
 | `transactions` | `user_id = auth.uid()` | Booking date, signed amount, original and normalized description, optional value date and balance, the original cells, and a fingerprint. Unique on `(account_id, fingerprint)`. |
 
-Each of these tables has row level security, four owner policies, and grants for select, insert, update, and delete to `authenticated` only. `anon` and `service_role` have no grant. Categories stay `uncategorized`. No totals are stored.
+Each of these tables has row level security, four owner policies, and grants for select, insert, update, and delete to `authenticated` only. `anon` and `service_role` have no grant. No totals are stored.
+
+## Sprint 3B
+
+`supabase/migrations/20261202100000_categorization_rules.sql` adds the user's own rules. The category list and the built-in Spanish keyword rules live in code. A stored category is a bank label. On import, a match is saved as `suggested`. A correction is saved as `confirmed`.
+
+| Table | Owner | Notes |
+| --- | --- | --- |
+| `categorization_rules` | `user_id = auth.uid()` | `contains` match on the normalized description, and a category other than `uncategorized`. Unique on `(user_id, match_type, pattern)`. |
+
+This table has row level security, four owner policies, and grants for select, insert, update, and delete to `authenticated` only. `anon` and `service_role` have no grant. `supabase/tests/rls_checks.sql` does not cover it and has not been run.
 
 ## Modeling rules for the first migration
 

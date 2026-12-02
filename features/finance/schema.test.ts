@@ -42,5 +42,10 @@ describe("finance schema", () => {
     expect(transactionPageHref({ ...parsed, from: "2024-01-01", to: "2024-02-02" }, 2)).toBe(
       "/transactions?account=11111111-1111-4111-8111-111111111111&from=2024-01-01&to=2024-02-02&q=cafe&page=2",
     );
+    const categorized = parseTransactionQuery({ category: "rent", uncategorized: "1", page: "1" });
+    expect(categorized.category).toBe("rent");
+    expect(categorized.uncategorizedOnly).toBe(true);
+    expect(transactionPageHref(categorized, 1)).toBe("/transactions?category=rent&uncategorized=1");
+    expect(parseTransactionQuery({ category: "not-real" }).category).toBeNull();
   });
 });

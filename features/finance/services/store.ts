@@ -4,10 +4,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { AcceptedCsvRow, RejectedCsvRow } from "@/features/finance/csv/rows";
 import type { ColumnMapping } from "@/features/finance/csv/mapping";
+import { isAssignableCategory } from "@/features/finance/categories";
 import { decimalToMinor, minorToDecimal } from "@/features/finance/money";
+import { categorize, containsLikeFilter, rulePatternFromDescription, type UserCategorizationRule } from "@/features/finance/rules";
 import {
   bankAccountRowSchema,
   batchCounters,
+  categorizationRuleRowSchema,
   importBatchRowSchema,
   transactionInsertSchema,
   transactionPageSize,
@@ -50,6 +53,15 @@ export type TransactionRecord = {
   amountMinor: number;
   currency: string;
   description: string;
+  category: string;
+  categoryStatus: "uncategorized" | "suggested" | "confirmed";
+};
+
+export type CategorizationRuleRecord = {
+  id: string;
+  pattern: string;
+  category: string;
+  createdAt: string;
 };
 
 export type TransactionList = {
@@ -167,10 +179,18 @@ export async function listTransactions(
   let request = supabase
     .from("transactions")
     // numeric is cast to text: PostgREST otherwise returns a JSON number, and money must not pass through a float.
-    .select("id, account_id, import_batch_id, booking_date, amount::text, currency, original_description", { count: "exact" })
+    .select(
+      "id, account_id, import_batch_id, booking_date, amount::text, currency, original_description, category, category_status",
+      { count: "exact" },
+    )
     .eq("user_id", userId)
     .order("booking_date", { ascending: false })
     .order("id", { ascending: false });
+  if (query.uncategorizedOnly) {
+    request = request.eq("category", "uncategorized");
+  } else if (query.category) {
+    request = request.eq("category", query.category);
+  }
   if (query.accountId) {
     request = request.eq("account_id", query.accountId);
   }
@@ -207,9 +227,35 @@ export async function listTransactions(
         amountMinor,
         currency: row.currency,
         description: row.original_description,
+        category: row.category,
+        categoryStatus: row.category_status,
       };
     }),
   };
+}
+
+export async function listCategorizationRules(supabase: SupabaseClient, userId: string): Promise<CategorizationRuleRecord[]> {
+  const result = await supabase
+    .from("categorization_rules")
+    .select("id, pattern, category, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+  raise(result.error, "The rules could not be read.");
+  const rows = z.array(categorizationRuleRowSchema).safeParse(result.data ?? []);
+  if (!rows.success) {
+    throw new FinanceStoreError("The rules could not be read.");
+  }
+  return rows.data.map((row) => ({
+    id: row.id,
+    pattern: row.pattern,
+    category: row.category,
+    createdAt: row.created_at,
+  }));
+}
+
+async function userRulesForImport(supabase: SupabaseClient, userId: string): Promise<UserCategorizationRule[]> {
+  const rules = await listCategorizationRules(supabase, userId);
+  return rules.map((rule) => ({ pattern: rule.pattern, category: rule.category }));
 }
 
 async function removeBatch(supabase: SupabaseClient, userId: string, batchId: string) {
@@ -240,6 +286,7 @@ export async function importAccountCsv(
   if (!accountRow.success) {
     throw new FinanceStoreError("The account could not be found.");
   }
+  const userRules = await userRulesForImport(supabase, input.userId);
 
   const created = await supabase
     .from("import_batches")
@@ -262,8 +309,9 @@ export async function importAccountCsv(
   const batchId = batch.data.id;
 
   try {
-    const rows = input.accepted.map((row) =>
-      transactionInsertSchema.parse({
+    const rows = input.accepted.map((row) => {
+      const category = categorize(row.normalizedDescription, row.amountMinor, userRules);
+      return transactionInsertSchema.parse({
         user_id: input.userId,
         account_id: accountRow.data.id,
         import_batch_id: batchId,
@@ -276,10 +324,10 @@ export async function importAccountCsv(
         balance_after: row.balanceMinor === null ? null : minorToDecimal(row.balanceMinor),
         original_row: row.raw,
         fingerprint: row.fingerprint,
-        category: "uncategorized",
-        category_status: "uncategorized",
-      }),
-    );
+        category,
+        category_status: category === "uncategorized" ? "uncategorized" : "suggested",
+      });
+    });
 
     for (let index = 0; index < rows.length; index += insertChunkSize) {
       const chunk = rows.slice(index, index + insertChunkSize);
@@ -332,6 +380,77 @@ export async function importAccountCsv(
       throw error;
     }
     throw publicError(error, "The import could not be saved.");
+  }
+}
+
+export async function updateTransactionCategory(
+  supabase: SupabaseClient,
+  userId: string,
+  input: { transactionId: string; category: string; applySimilar: boolean },
+) {
+  if (!isAssignableCategory(input.category)) {
+    throw new FinanceStoreError("Choose a category.");
+  }
+  const existing = await supabase
+    .from("transactions")
+    .select("id, normalized_description")
+    .eq("id", input.transactionId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  raise(existing.error, "The category could not be saved.");
+  const row = z.object({ id: z.string().uuid(), normalized_description: z.string() }).safeParse(existing.data);
+  if (!row.success) {
+    throw new FinanceStoreError("The category could not be saved.");
+  }
+
+  const pattern = input.applySimilar ? rulePatternFromDescription(row.data.normalized_description) : null;
+  if (input.applySimilar && !pattern) {
+    throw new FinanceStoreError("The rule could not be saved.");
+  }
+  if (pattern) {
+    const saved = await supabase.from("categorization_rules").upsert(
+      {
+        user_id: userId,
+        match_type: "contains",
+        pattern,
+        category: input.category,
+      },
+      { onConflict: "user_id,match_type,pattern", defaultToNull: false },
+    );
+    raise(saved.error, "The rule could not be saved.");
+  }
+
+  const updated = await supabase
+    .from("transactions")
+    .update({ category: input.category, category_status: "confirmed" })
+    .eq("id", row.data.id)
+    .eq("user_id", userId)
+    .select("id");
+  raise(updated.error, "The category could not be saved.");
+  const savedRow = z.array(z.object({ id: z.string().uuid() })).safeParse(updated.data ?? []);
+  if (!savedRow.success || savedRow.data.length === 0) {
+    throw new FinanceStoreError("The category could not be saved.");
+  }
+
+  if (!pattern) {
+    return;
+  }
+  const similar = await supabase
+    .from("transactions")
+    .update({ category: input.category, category_status: "suggested" })
+    .eq("user_id", userId)
+    .ilike("normalized_description", containsLikeFilter(pattern))
+    .neq("category_status", "confirmed")
+    .neq("id", row.data.id);
+  raise(similar.error, "The category could not be saved.");
+}
+
+export async function deleteCategorizationRule(supabase: SupabaseClient, userId: string, ruleId: string) {
+  const removed = await supabase.from("categorization_rules").delete().eq("id", ruleId).eq("user_id", userId).select("id");
+  raise(removed.error, "The rule could not be deleted.");
+  const rows = z.array(z.object({ id: z.string().uuid() })).safeParse(removed.data ?? []);
+  if (!rows.success || rows.data.length === 0) {
+    throw new FinanceStoreError("The rule could not be deleted.");
   }
 }
 

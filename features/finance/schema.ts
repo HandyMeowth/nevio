@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isCategoryId } from "@/features/finance/categories";
 import { parseBookingDate } from "@/features/finance/csv/date";
 import { currencyCodes } from "@/features/profile/options";
 
@@ -74,6 +75,8 @@ function calendarDay(value: string): string | null {
 
 export type TransactionQuery = {
   accountId: string | null;
+  category: string | null;
+  uncategorizedOnly: boolean;
   from: string | null;
   to: string | null;
   search: string | null;
@@ -85,6 +88,8 @@ const accountIdField = z.string().uuid();
 
 export function parseTransactionQuery(input: {
   account?: string | string[];
+  category?: string | string[];
+  uncategorized?: string | string[];
   from?: string | string[];
   to?: string | string[];
   q?: string | string[];
@@ -92,6 +97,9 @@ export function parseTransactionQuery(input: {
 }): TransactionQuery {
   const account = one(input.account).trim();
   const accountId = accountIdField.safeParse(account).success ? account : null;
+  const categoryText = one(input.category).trim();
+  const category = isCategoryId(categoryText) ? categoryText : null;
+  const uncategorizedOnly = one(input.uncategorized).trim() === "1";
   const fromText = one(input.from).trim();
   const toText = one(input.to).trim();
   const from = fromText === "" ? null : calendarDay(fromText);
@@ -106,6 +114,8 @@ export function parseTransactionQuery(input: {
 
   return {
     accountId,
+    category,
+    uncategorizedOnly,
     from: message ? null : from,
     to: message ? null : to,
     search: cleanTransactionSearch(one(input.q)),
@@ -115,12 +125,18 @@ export function parseTransactionQuery(input: {
 }
 
 export function transactionPageHref(
-  query: Pick<TransactionQuery, "accountId" | "from" | "to" | "search">,
+  query: Pick<TransactionQuery, "accountId" | "category" | "uncategorizedOnly" | "from" | "to" | "search">,
   page: number,
 ): string {
   const params = new URLSearchParams();
   if (query.accountId) {
     params.set("account", query.accountId);
+  }
+  if (query.category) {
+    params.set("category", query.category);
+  }
+  if (query.uncategorizedOnly) {
+    params.set("uncategorized", "1");
   }
   if (query.from) {
     params.set("from", query.from);
@@ -180,14 +196,27 @@ export const importBatchRowSchema = z.object({
   created_at: z.string(),
 });
 
-export const transactionRowSchema = z.object({
+export const transactionRowSchema = z
+  .object({
+    id: z.string().uuid(),
+    account_id: z.string().uuid(),
+    import_batch_id: z.string().uuid(),
+    booking_date: dayField,
+    amount: decimalField,
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    original_description: z.string(),
+    category: z.string().regex(/^[a-z_]{1,40}$/),
+    category_status: z.enum(["uncategorized", "suggested", "confirmed"]),
+  })
+  .refine((row) => (row.category === "uncategorized") === (row.category_status === "uncategorized"), {
+    message: "The transactions could not be read.",
+  });
+
+export const categorizationRuleRowSchema = z.object({
   id: z.string().uuid(),
-  account_id: z.string().uuid(),
-  import_batch_id: z.string().uuid(),
-  booking_date: dayField,
-  amount: decimalField,
-  currency: z.string().regex(/^[A-Z]{3}$/),
-  original_description: z.string(),
+  pattern: z.string(),
+  category: z.string().regex(/^[a-z_]{1,40}$/),
+  created_at: z.string(),
 });
 
 export const transactionInsertSchema = z.object({
@@ -208,6 +237,8 @@ export const transactionInsertSchema = z.object({
     return Object.entries(value).every(([key, item]) => key.length > 0 && typeof item === "string");
   }),
   fingerprint: z.string().regex(/^[0-9a-f]{64}$/),
-  category: z.literal("uncategorized"),
-  category_status: z.literal("uncategorized"),
+  category: z.string().refine((value) => isCategoryId(value), { message: "The import could not be saved." }),
+  category_status: z.enum(["uncategorized", "suggested"]),
+}).refine((row) => (row.category === "uncategorized") === (row.category_status === "uncategorized"), {
+  message: "The import could not be saved.",
 });
