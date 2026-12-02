@@ -169,7 +169,11 @@ export async function readAccountSnapshot(supabase: SupabaseClient, userId: stri
     return null;
   }
 
-  const employmentResult = await supabase.from("employment_records").select("*").eq("user_id", userId);
+  const employmentResult = await supabase
+    .from("employment_records")
+    // numeric is cast to text: PostgREST otherwise returns a JSON number and the row fails validation.
+    .select("id, user_id, employer_name, employment_type, start_date, end_date, gross_annual_income::text, currency, is_current")
+    .eq("user_id", userId);
   assertNoError(employmentResult.error);
   const businessResult = await supabase.from("business_activities").select("*").eq("user_id", userId);
   assertNoError(businessResult.error);

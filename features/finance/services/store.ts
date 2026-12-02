@@ -166,7 +166,8 @@ export async function listTransactions(
   const from = (page - 1) * transactionPageSize;
   let request = supabase
     .from("transactions")
-    .select("id, account_id, import_batch_id, booking_date, amount, currency, original_description", { count: "exact" })
+    // numeric is cast to text: PostgREST otherwise returns a JSON number, and money must not pass through a float.
+    .select("id, account_id, import_batch_id, booking_date, amount::text, currency, original_description", { count: "exact" })
     .eq("user_id", userId)
     .order("booking_date", { ascending: false })
     .order("id", { ascending: false });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, describedBy } from "@/components/ui/field";
@@ -115,13 +115,11 @@ function ColumnMapper({
   columns,
   mapping,
   imported,
-  importAction,
   busy,
 }: {
   columns: string[];
   mapping: unknown;
   imported: ImportState;
-  importAction: (formData: FormData) => void;
   busy: boolean;
 }) {
   const [initial] = useState(() => initialMapping(mapping, columns));
@@ -179,7 +177,7 @@ function ColumnMapper({
           ) : null}
         </div>
       ) : null}
-      <Button type="submit" formAction={importAction} className="w-full sm:w-auto" disabled={busy}>
+      <Button type="submit" data-intent="import" className="w-full sm:w-auto" disabled={busy}>
         {busy ? "Importing…" : "Import transactions"}
       </Button>
     </div>
@@ -203,7 +201,19 @@ export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAc
   }
   const accountId = userPick ?? known[0]?.id ?? "";
   const selected = known.find((account) => account.id === accountId) ?? null;
+  const [, startTransition] = useTransition();
   const busy = createPending || previewPending || importPending;
+
+  // Both buttons submit this one form. The actions are called by hand, because a
+  // form action resets the form when it finishes and the chosen file would be
+  // lost between reading the columns and importing.
+  function submitCsv(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const run = submitter?.getAttribute("data-intent") === "import" ? importAction : previewAction;
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => run(formData));
+  }
 
   return (
     <div className="mt-8 space-y-6">
@@ -279,13 +289,13 @@ export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAc
           <p className="text-sm leading-6 text-muted">
             Up to 5 MB and 10,000 rows. The file is read for this import and then discarded. It is not stored.
           </p>
-          <form action={previewAction} className="space-y-5">
+          <form onSubmit={submitCsv} className="space-y-5">
             <input type="hidden" name="accountId" value={selected.id} />
             <Notice status={preview.status} message={preview.message} />
             <Field id="file" label="Bank CSV" hint="Choose the export from your bank, then read its columns.">
               <Input id="file" name="file" type="file" accept=".csv,text/csv,text/plain" required />
             </Field>
-            <Button type="submit" className="w-full sm:w-auto" disabled={busy}>
+            <Button type="submit" data-intent="preview" className="w-full sm:w-auto" disabled={busy}>
               {previewPending ? "Reading…" : "Read columns"}
             </Button>
             {preview.status === "ready" ? (
@@ -320,7 +330,6 @@ export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAc
                   columns={preview.columns}
                   mapping={selected.mapping}
                   imported={imported}
-                  importAction={importAction}
                   busy={importPending}
                 />
               </>
