@@ -177,7 +177,17 @@ function QuarterFields({
   );
 }
 
-export function Modelo130Form() {
+export type Modelo130FormSuggestion = {
+  income: string;
+  expenses: string;
+  withholdings: string;
+  used: number;
+  missingDetails: number;
+  otherLabel: number;
+  otherCurrency: number;
+};
+
+export function Modelo130Form({ suggestion }: { suggestion: Modelo130FormSuggestion | null }) {
   const [state, action, pending] = useActionState(estimateModelo130Action, idle);
   const [, startTransition] = useTransition();
 
@@ -207,11 +217,29 @@ export function Modelo130Form() {
         </p>
       ) : null}
       {state.estimate ? <EstimateResult estimate={state.estimate} /> : null}
+      {suggestion ? (
+        <div className="rounded-card border border-line bg-surface p-5 text-sm leading-6 text-ink">
+          <h2 className="text-lg font-semibold text-navy">Proposed from your business movements</h2>
+          <p className="mt-2">
+            The first three amounts below are filled in from {suggestion.used === 1 ? "1 business movement" : `${suggestion.used} business movements`} of 2026 with VAT details: receipts
+            labelled client receipt or other income, payments labelled as an expense or a social contribution, and the income tax your
+            clients withheld. All without VAT. You can change every amount.
+          </p>
+          <p className="mt-2">
+            Left out: {suggestion.missingDetails} without VAT details, {suggestion.otherLabel} with another bank label (salary, transfers,
+            tax payments, refunds, loans, unlabeled), {suggestion.otherCurrency} in another currency.
+          </p>
+          <p className="mt-2">
+            NEVIO does not know whether an expense is deductible. Remove from the expenses anything that is not, and check the dates:
+            these are bank dates, not invoice dates.
+          </p>
+        </div>
+      ) : null}
       <form id="modelo-130-form" onSubmit={onSubmit} className="space-y-5" noValidate>
         <input type="hidden" name="quarter" value="4" />
         <input type="hidden" name="fiscalYear" value="2026" />
         <Field id="income" label="Taxable gross income" hint={amountHint} error={state.fieldErrors.income}>
-          <Input id="income" name="income" inputMode="decimal" autoComplete="off" {...fieldProps("income", amountHint, state.fieldErrors.income)} />
+          <Input id="income" name="income" inputMode="decimal" autoComplete="off" defaultValue={suggestion?.income} {...fieldProps("income", amountHint, state.fieldErrors.income)} />
         </Field>
         <Field
           id="expenses"
@@ -219,7 +247,7 @@ export function Modelo130Form() {
           hint={amountHint}
           error={state.fieldErrors.expenses}
         >
-          <Input id="expenses" name="expenses" inputMode="decimal" autoComplete="off" {...fieldProps("expenses", amountHint, state.fieldErrors.expenses)} />
+          <Input id="expenses" name="expenses" inputMode="decimal" autoComplete="off" defaultValue={suggestion?.expenses} {...fieldProps("expenses", amountHint, state.fieldErrors.expenses)} />
         </Field>
         <Field
           id="simplified"
@@ -238,6 +266,7 @@ export function Modelo130Form() {
             name="withholdings"
             inputMode="decimal"
             autoComplete="off"
+            defaultValue={suggestion?.withholdings}
             {...fieldProps("withholdings", amountHint, state.fieldErrors.withholdings)}
           />
         </Field>

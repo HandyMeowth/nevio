@@ -17,6 +17,7 @@ import {
   type VatTreatment,
 } from "@/features/finance/invoice-amounts";
 import { totalsByCurrency, type CurrencyTotals, type TotalSourceLine } from "@/features/finance/totals";
+import { suggestModelo130, type Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
 import {
   bankAccountRowSchema,
   batchCounters,
@@ -604,6 +605,7 @@ export async function updateTransactionTaxDetails(
 const businessInvoiceRowSchema = z.object({
   amount: z.string(),
   currency: z.string(),
+  category: z.string(),
   vat_treatment: z.enum(vatTreatments).nullable(),
   withholding_percent: z.number().int().nullable(),
 });
@@ -615,14 +617,14 @@ export async function readBusinessInvoiceRows(
   supabase: SupabaseClient,
   userId: string,
   period: { from: string; to: string },
-): Promise<BusinessInvoiceRow[]> {
+): Promise<(BusinessInvoiceRow & { category: string })[]> {
   const failure = "The VAT totals could not be read.";
-  const rows: BusinessInvoiceRow[] = [];
+  const rows: (BusinessInvoiceRow & { category: string })[] = [];
   // PostgREST returns at most 1000 rows per request, so the rows are read page by page.
   for (let from = 0; ; from += businessInvoicePageSize) {
     const page = await supabase
       .from("transactions")
-      .select("amount::text, currency, vat_treatment, withholding_percent")
+      .select("amount::text, currency, category, vat_treatment, withholding_percent")
       .eq("user_id", userId)
       .eq("activity_scope", "business")
       .gte("booking_date", period.from)
@@ -642,6 +644,7 @@ export async function readBusinessInvoiceRows(
       rows.push({
         amountMinor,
         currency: row.currency,
+        category: row.category,
         vatTreatment: row.vat_treatment,
         withholdingPercent: row.withholding_percent,
       });
@@ -653,14 +656,18 @@ export async function readBusinessInvoiceRows(
   return rows;
 }
 
-/** Base, VAT and withholding of the 2026 business movements, from the details the user stated. */
-export async function readBusinessInvoiceSummary(supabase: SupabaseClient, userId: string): Promise<BusinessInvoiceSummary> {
+/** Base, VAT and withholding of the 2026 business movements, and the figures proposed for Modelo 130. */
+export async function readBusinessInvoiceSummary(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<{ summary: BusinessInvoiceSummary; suggestion: Modelo130Suggestion }> {
   const rows = await readBusinessInvoiceRows(supabase, userId, { from: "2026-01-01", to: "2026-12-31" });
   const summary = summarizeBusinessInvoices(rows);
-  if (!summary) {
+  const suggestion = suggestModelo130(rows);
+  if (!summary || !suggestion) {
     throw new FinanceStoreError("The VAT totals could not be read.");
   }
-  return summary;
+  return { summary, suggestion };
 }
 
 export async function markUnreviewedAccountScope(

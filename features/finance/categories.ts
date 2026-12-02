@@ -55,6 +55,11 @@ export function isAssignableCategory(value: string): value is AssignableCategory
   return isCategoryId(value) && value !== "uncategorized";
 }
 
+/** The kind of a bank label, or null for an unknown label. */
+export function categoryKind(id: string): CategoryKind | null {
+  return byId.get(id)?.kind ?? null;
+}
+
 export function categoryLabel(id: string): string {
   return byId.get(id)?.label ?? "Category";
 }

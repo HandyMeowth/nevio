@@ -10,6 +10,8 @@ import type { BusinessInvoiceSummary } from "@/features/finance/invoice-amounts"
 import { parseAmount } from "@/features/finance/csv/amount";
 import { FinanceStoreError, readBusinessInvoiceRows, readBusinessInvoiceSummary, readBusinessPeriodTotals } from "@/features/finance/services/store";
 import { Modelo303Card } from "@/features/taxes/components/Modelo303Card";
+import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
+import { minorToDecimal } from "@/features/finance/money";
 import { estimateModelo303, isModelo303Quarter, modelo303Period, type Modelo303Estimate } from "@/features/taxes/modelo303";
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
 import { deadlinesForYear, formatCalendarDate, todayIso } from "@/features/taxes/calendar";
@@ -65,12 +67,16 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   const deadline = deadlinesForYear(2026).find((item) => item.model === "130" && item.period.quarter === 4);
   let businessTotals: BusinessPeriodSummary | null = null;
   let invoiceSummary: BusinessInvoiceSummary | null = null;
+  let suggestion: Modelo130Suggestion | null = null;
   let businessTotalsMessage: string | null = null;
   try {
-    [businessTotals, invoiceSummary] = await Promise.all([
+    const [totals, invoices] = await Promise.all([
       readBusinessPeriodTotals(context.supabase, context.user.id),
       readBusinessInvoiceSummary(context.supabase, context.user.id),
     ]);
+    businessTotals = totals;
+    invoiceSummary = invoices.summary;
+    suggestion = invoices.suggestion;
   } catch (error) {
     if (!(error instanceof FinanceStoreError)) {
       throw error;
@@ -141,7 +147,21 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           </p>
         </Card>
         <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage} />
-        <Modelo130Form />
+        <Modelo130Form
+          suggestion={
+            suggestion && suggestion.counts.used > 0
+              ? {
+                  income: minorToDecimal(suggestion.incomeMinor),
+                  expenses: minorToDecimal(suggestion.expensesMinor),
+                  withholdings: minorToDecimal(suggestion.withholdingsMinor),
+                  used: suggestion.counts.used,
+                  missingDetails: suggestion.counts.missingDetails,
+                  otherLabel: suggestion.counts.otherLabel,
+                  otherCurrency: suggestion.counts.otherCurrency,
+                }
+              : null
+          }
+        />
         <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage} />
       </div>
     </AppShell>
