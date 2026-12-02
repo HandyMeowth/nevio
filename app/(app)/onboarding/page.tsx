@@ -6,6 +6,7 @@ import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { SignOutButton } from "@/features/auth/components/SignOutButton";
 import { OnboardingWizard } from "@/features/onboarding/components/OnboardingWizard";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
+import { requestLocale } from "@/lib/i18n/request";
 import { effectiveLocale } from "@/lib/locale";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 
@@ -35,10 +36,15 @@ async function OnboardingContent() {
     redirect("/overview");
   }
 
-  const locale = effectiveLocale("/onboarding", snapshot?.profile.preferredLanguage ?? "en");
+  // No saved language yet for a new account: start from the browser language.
+  const locale = effectiveLocale("/onboarding", snapshot?.profile.preferredLanguage ?? (await requestLocale()));
   return (
     <OnboardingFrame locale={locale}>
-      <OnboardingWizard userId={context.user.id} initialDisplayName={snapshot?.profile.displayName || context.user.displayName} />
+      <OnboardingWizard
+        userId={context.user.id}
+        initialDisplayName={snapshot?.profile.displayName || context.user.displayName}
+        initialLocale={locale}
+      />
     </OnboardingFrame>
   );
 }

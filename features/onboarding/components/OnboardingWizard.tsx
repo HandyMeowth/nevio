@@ -12,18 +12,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { completeOnboardingAction } from "@/features/onboarding/services/actions";
 import { draftToPayload, errorsForStep, resumeDraft, stepsFor, type OnboardingDraft } from "@/features/onboarding/flow";
 import {
-  countryName,
   countryOptions,
   currencyName,
   currencyOptions,
   languageName,
   languageOptions,
-  registrationLabel,
   registrationStatuses,
   timezoneName,
   timezoneOptions,
 } from "@/features/profile/options";
 import { issueMap, onboardingSchema } from "@/features/profile/schema";
+import { uiLocale } from "@/lib/i18n/locale";
+import { onboardingText } from "@/lib/i18n/onboarding";
 
 // The draft is kept per account. A shared key would show one person's answers
 // to the next person who signs in from the same browser tab.
@@ -97,7 +97,16 @@ function Choice({
   );
 }
 
-export function OnboardingWizard({ userId, initialDisplayName }: { userId: string; initialDisplayName: string }) {
+export function OnboardingWizard({
+  userId,
+  initialDisplayName,
+  initialLocale,
+}: {
+  userId: string;
+  initialDisplayName: string;
+  /** Used until a language is chosen in the first step. */
+  initialLocale: string;
+}) {
   const storageKey = storageKeyFor(userId);
   const storedRaw = useSyncExternalStore(subscribeToDraft, () => readStoredDraft(storageKey), () => null);
   const [override, setOverride] = useState<OnboardingDraft | null>(null);
@@ -109,6 +118,8 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
   const draft = override ?? baseDraft;
   const steps = stepsFor(draft);
   const step = steps[Math.min(stepIndex, steps.length - 1)] ?? "welcome";
+  // The wizard follows the language picked in its first step as soon as it is picked.
+  const t = onboardingText[uiLocale(draft.preferredLanguage || initialLocale)];
 
   if (state !== seenAction) {
     setSeenAction(state);
@@ -148,12 +159,12 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
     return true;
   }
 
-  const progress = `${steps.indexOf(step) + 1} of ${steps.length}`;
+  const progress = t.step(steps.indexOf(step) + 1, steps.length);
 
   return (
     <form action={action} className="min-w-0" noValidate>
       <input type="hidden" name="payload" value={JSON.stringify(draftToPayload(draft))} />
-      <p className="text-sm font-semibold text-brand-action">Step {progress}</p>
+      <p className="text-sm font-semibold text-brand-action">{progress}</p>
       <div className="mt-3 h-1 overflow-hidden rounded-pill bg-line" aria-hidden="true">
         <div className="h-full bg-brand-action" style={{ width: `${(steps.indexOf(step) + 1) * (100 / steps.length)}%` }} />
       </div>
@@ -164,18 +175,18 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
               <Mascot pose="helper" size={112} />
               <div className="min-w-0">
-                <h1 className="text-4xl font-semibold tracking-tight text-navy">Welcome to NEVIO</h1>
+                <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.welcome.title}</h1>
                 <p className="mt-3 text-lg leading-8 text-muted">
-                  NEVIO keeps your work situation, income context, and later your records in one place. Estimates are not available yet. Nothing here is an official filing or professional advice.
+                  {t.welcome.lede}
                 </p>
               </div>
             </div>
-            <Field id="displayName" label="What should NEVIO call you?" error={errors.displayName}>
+            <Field id="displayName" label={t.welcome.name} error={errors.displayName}>
               <Input id="displayName" value={draft.displayName} autoComplete="name" aria-invalid={Boolean(errors.displayName)} onChange={(event) => update("displayName", event.target.value)} />
             </Field>
-            <Field id="preferredLanguage" label="Language" hint="The public introduction stays in English." error={errors.preferredLanguage}>
-              <Select id="preferredLanguage" value={draft.preferredLanguage} aria-invalid={Boolean(errors.preferredLanguage)} aria-describedby={describedBy("preferredLanguage", "The public introduction stays in English.", errors.preferredLanguage)} onChange={(event) => update("preferredLanguage", event.target.value)}>
-                <option value="">Select a language</option>
+            <Field id="preferredLanguage" label={t.welcome.language} hint={t.welcome.languageHint} error={errors.preferredLanguage}>
+              <Select id="preferredLanguage" value={draft.preferredLanguage} aria-invalid={Boolean(errors.preferredLanguage)} aria-describedby={describedBy("preferredLanguage", t.welcome.languageHint, errors.preferredLanguage)} onChange={(event) => update("preferredLanguage", event.target.value)}>
+                <option value="">{t.welcome.selectLanguage}</option>
                 {languageOptions.map((language) => (
                   <option key={language.code} value={language.code}>
                     {language.name}
@@ -185,7 +196,7 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
             </Field>
             <label className="flex gap-3 text-sm leading-6 text-ink" htmlFor="acknowledged">
               <input id="acknowledged" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#6A4DFF]" checked={draft.acknowledged} onChange={(event) => update("acknowledged", event.target.checked)} />
-              <span>I understand that NEVIO does not file returns, pay authorities, or give professional advice.</span>
+              <span>{t.welcome.acknowledge}</span>
             </label>
             {errors.acknowledged ? <p className="text-sm text-danger" role="alert">{errors.acknowledged}</p> : null}
           </section>
@@ -194,36 +205,36 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
         {step === "place" ? (
           <section className="space-y-6">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">Country and jurisdiction</h1>
-              <p className="mt-3 text-lg leading-8 text-muted">Choose these yourself. NEVIO does not infer tax residence from your IP address or browser language. Saving a country does not turn tax rules on.</p>
+              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.place.title}</h1>
+              <p className="mt-3 text-lg leading-8 text-muted">{t.place.lede}</p>
             </header>
-            <Field id="countryOfResidence" label="Country of residence" error={errors.countryOfResidence}>
+            <Field id="countryOfResidence" label={t.place.country} error={errors.countryOfResidence}>
               <Select id="countryOfResidence" value={draft.countryOfResidence} aria-invalid={Boolean(errors.countryOfResidence)} onChange={(event) => update("countryOfResidence", event.target.value)}>
-                <option value="">Select a country</option>
+                <option value="">{t.place.selectCountry}</option>
                 {countryOptions.map((country) => (
-                  <option key={country.code} value={country.code}>{country.name}</option>
+                  <option key={country.code} value={country.code}>{t.country(country.code)}</option>
                 ))}
               </Select>
             </Field>
-            <Field id="taxJurisdiction" label="Tax jurisdiction" hint="Spain is the first jurisdiction under research. No tax rule is active." error={errors.taxJurisdiction}>
-              <Select id="taxJurisdiction" value={draft.taxJurisdiction} aria-invalid={Boolean(errors.taxJurisdiction)} aria-describedby={describedBy("taxJurisdiction", "Spain is the first jurisdiction under research. No tax rule is active.", errors.taxJurisdiction)} onChange={(event) => update("taxJurisdiction", event.target.value)}>
-                <option value="">Select a tax jurisdiction</option>
+            <Field id="taxJurisdiction" label={t.place.jurisdiction} hint={t.place.jurisdictionHint} error={errors.taxJurisdiction}>
+              <Select id="taxJurisdiction" value={draft.taxJurisdiction} aria-invalid={Boolean(errors.taxJurisdiction)} aria-describedby={describedBy("taxJurisdiction", t.place.jurisdictionHint, errors.taxJurisdiction)} onChange={(event) => update("taxJurisdiction", event.target.value)}>
+                <option value="">{t.place.selectJurisdiction}</option>
                 {countryOptions.map((country) => (
-                  <option key={country.code} value={country.code}>{country.name}</option>
+                  <option key={country.code} value={country.code}>{t.country(country.code)}</option>
                 ))}
               </Select>
             </Field>
-            <Field id="currency" label="Currency" error={errors.currency}>
+            <Field id="currency" label={t.place.currency} error={errors.currency}>
               <Select id="currency" value={draft.currency} aria-invalid={Boolean(errors.currency)} onChange={(event) => update("currency", event.target.value)}>
-                <option value="">Select a currency</option>
+                <option value="">{t.place.selectCurrency}</option>
                 {currencyOptions.map((currency) => (
                   <option key={currency.code} value={currency.code}>{currency.name}</option>
                 ))}
               </Select>
             </Field>
-            <Field id="timezone" label="Time zone" error={errors.timezone}>
+            <Field id="timezone" label={t.place.timezone} error={errors.timezone}>
               <Select id="timezone" value={draft.timezone} aria-invalid={Boolean(errors.timezone)} onChange={(event) => update("timezone", event.target.value)}>
-                <option value="">Select a time zone</option>
+                <option value="">{t.place.selectTimezone}</option>
                 {timezoneOptions.map((timezone) => (
                   <option key={timezone.id} value={timezone.id}>{timezone.name}</option>
                 ))}
@@ -235,13 +246,13 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
         {step === "situation" ? (
           <section className="space-y-4">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">Professional situation</h1>
-              <p className="mt-3 text-lg leading-8 text-muted">You can be salaried, self-employed, or both. The first supported profile is a person in Spain who may have either or both. Other situations stay marked for later.</p>
+              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.situation.title}</h1>
+              <p className="mt-3 text-lg leading-8 text-muted">{t.situation.lede}</p>
             </header>
-            <Choice id="salaried" label="Salaried employee" detail="You have an employer and a salary. Employer name and income stay optional." checked={draft.salaried} onChange={(checked) => update("salaried", checked)} />
-            <Choice id="selfEmployed" label="Self-employed or freelancer" detail="You have an activity of your own. VAT and registration are asked separately, without assuming they match every autónomo." checked={draft.selfEmployed} onChange={(checked) => update("selfEmployed", checked)} />
-            <Choice id="businessOwner" label="Business owner" detail="A distinct company profile is not available in this version." checked={false} disabled badge="Later" />
-            <Choice id="configureLater" label="Configure the rest later" detail="Save the country and jurisdiction now, and leave employment or self-employment empty." checked={draft.configureLater} onChange={(checked) => update("configureLater", checked)} />
+            <Choice id="salaried" label={t.situation.salaried} detail={t.situation.salariedDetail} checked={draft.salaried} onChange={(checked) => update("salaried", checked)} />
+            <Choice id="selfEmployed" label={t.situation.selfEmployed} detail={t.situation.selfEmployedDetail} checked={draft.selfEmployed} onChange={(checked) => update("selfEmployed", checked)} />
+            <Choice id="businessOwner" label={t.situation.owner} detail={t.situation.ownerDetail} checked={false} disabled badge={t.later} />
+            <Choice id="configureLater" label={t.situation.configureLater} detail={t.situation.configureLaterDetail} checked={draft.configureLater} onChange={(checked) => update("configureLater", checked)} />
             {errors.configureLater ? <p className="text-sm text-danger" role="alert">{errors.configureLater}</p> : null}
           </section>
         ) : null}
@@ -249,21 +260,21 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
         {step === "employment" ? (
           <section className="space-y-6">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">Employment</h1>
-              <p className="mt-3 text-lg leading-8 text-muted">Employer and gross annual income are optional. This figure is what you enter. It is not a calculated income total.</p>
+              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.employment.title}</h1>
+              <p className="mt-3 text-lg leading-8 text-muted">{t.employment.lede}</p>
             </header>
-            <Field id="employerName" label="Employer" hint="Optional" error={errors["employment.employerName"]}>
+            <Field id="employerName" label={t.employment.employer} hint={t.optional} error={errors["employment.employerName"]}>
               <Input id="employerName" value={draft.employerName} onChange={(event) => update("employerName", event.target.value)} />
             </Field>
-            <Field id="employmentStartDate" label="Start date" hint="Optional. Use YYYY-MM-DD." error={errors["employment.startDate"]}>
+            <Field id="employmentStartDate" label={t.employment.startDate} hint={t.optionalDate} error={errors["employment.startDate"]}>
               <Input id="employmentStartDate" value={draft.employmentStartDate} inputMode="numeric" placeholder="YYYY-MM-DD" aria-invalid={Boolean(errors["employment.startDate"])} onChange={(event) => update("employmentStartDate", event.target.value)} />
             </Field>
-            <Field id="grossAnnualIncome" label="Gross annual income" hint="Optional. Digits with up to 2 decimal places." error={errors["employment.grossAnnualIncome"]}>
+            <Field id="grossAnnualIncome" label={t.employment.income} hint={t.employment.incomeHint} error={errors["employment.grossAnnualIncome"]}>
               <Input id="grossAnnualIncome" value={draft.grossAnnualIncome} inputMode="decimal" aria-invalid={Boolean(errors["employment.grossAnnualIncome"])} onChange={(event) => update("grossAnnualIncome", event.target.value)} />
             </Field>
-            <Field id="employmentCurrency" label="Income currency" error={errors["employment.currency"]}>
+            <Field id="employmentCurrency" label={t.employment.incomeCurrency} error={errors["employment.currency"]}>
               <Select id="employmentCurrency" value={draft.employmentCurrency} aria-invalid={Boolean(errors["employment.currency"])} onChange={(event) => update("employmentCurrency", event.target.value)}>
-                <option value="">Select a currency</option>
+                <option value="">{t.place.selectCurrency}</option>
                 {currencyOptions.map((currency) => (
                   <option key={currency.code} value={currency.code}>{currency.name}</option>
                 ))}
@@ -275,37 +286,37 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
         {step === "business" ? (
           <section className="space-y-6">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">Self-employment</h1>
-              <p className="mt-3 text-lg leading-8 text-muted">Registration and VAT are separate facts. Not sure is a valid answer. NEVIO does not assume an obligation from either one.</p>
+              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.business.title}</h1>
+              <p className="mt-3 text-lg leading-8 text-muted">{t.business.lede}</p>
             </header>
-            <Field id="activityDescription" label="Activity" error={errors["business.activityDescription"]}>
+            <Field id="activityDescription" label={t.business.activity} error={errors["business.activityDescription"]}>
               <Textarea id="activityDescription" value={draft.activityDescription} aria-invalid={Boolean(errors["business.activityDescription"])} onChange={(event) => update("activityDescription", event.target.value)} />
             </Field>
-            <Field id="businessName" label="Business name" hint="Optional" error={errors["business.businessName"]}>
+            <Field id="businessName" label={t.business.name} hint={t.optional} error={errors["business.businessName"]}>
               <Input id="businessName" value={draft.businessName} onChange={(event) => update("businessName", event.target.value)} />
             </Field>
-            <Field id="registrationStatus" label="Registration status" error={errors["business.registrationStatus"]}>
+            <Field id="registrationStatus" label={t.business.status} error={errors["business.registrationStatus"]}>
               <Select id="registrationStatus" value={draft.registrationStatus} aria-invalid={Boolean(errors["business.registrationStatus"])} onChange={(event) => update("registrationStatus", event.target.value)}>
-                <option value="">Select a status</option>
+                <option value="">{t.business.selectStatus}</option>
                 {registrationStatuses.map((status) => (
-                  <option key={status.value} value={status.value}>{status.label}</option>
+                  <option key={status.value} value={status.value}>{t.registration(status.value)}</option>
                 ))}
               </Select>
             </Field>
-            <Field id="registrationStartDate" label="Registration start date" hint="Optional. Use YYYY-MM-DD." error={errors["business.registrationStartDate"]}>
+            <Field id="registrationStartDate" label={t.business.startDate} hint={t.optionalDate} error={errors["business.registrationStartDate"]}>
               <Input id="registrationStartDate" value={draft.registrationStartDate} inputMode="numeric" placeholder="YYYY-MM-DD" onChange={(event) => update("registrationStartDate", event.target.value)} />
             </Field>
-            <Field id="vatRegistered" label="VAT registered" error={errors["business.vatRegistered"]}>
+            <Field id="vatRegistered" label={t.business.vat} error={errors["business.vatRegistered"]}>
               <Select id="vatRegistered" value={draft.vatRegistered} aria-invalid={Boolean(errors["business.vatRegistered"])} onChange={(event) => update("vatRegistered", event.target.value)}>
-                <option value="">Select an answer</option>
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-                <option value="unknown">Not sure</option>
+                <option value="">{t.business.selectAnswer}</option>
+                <option value="yes">{t.yes}</option>
+                <option value="no">{t.no}</option>
+                <option value="unknown">{t.notSure}</option>
               </Select>
             </Field>
-            <Field id="businessCurrency" label="Activity currency" error={errors["business.currency"]}>
+            <Field id="businessCurrency" label={t.business.currency} error={errors["business.currency"]}>
               <Select id="businessCurrency" value={draft.businessCurrency} aria-invalid={Boolean(errors["business.currency"])} onChange={(event) => update("businessCurrency", event.target.value)}>
-                <option value="">Select a currency</option>
+                <option value="">{t.place.selectCurrency}</option>
                 {currencyOptions.map((currency) => (
                   <option key={currency.code} value={currency.code}>{currency.name}</option>
                 ))}
@@ -317,31 +328,31 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
         {step === "review" ? (
           <section className="space-y-6">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">Review</h1>
-              <p className="mt-3 text-lg leading-8 text-muted">NEVIO stores this profile in your account so the dashboard and settings can show it. It is not sent to a tax authority. NEVIO does not file a return or pay anyone for you.</p>
+              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.review.title}</h1>
+              <p className="mt-3 text-lg leading-8 text-muted">{t.review.lede}</p>
             </header>
             <dl className="divide-y divide-line rounded-card border border-line bg-surface">
-              <ReviewRow label="Name" value={draft.displayName || "Not set"} onEdit={() => setStepIndex(steps.indexOf("welcome"))} />
-              <ReviewRow label="Language" value={languageName(draft.preferredLanguage)} onEdit={() => setStepIndex(steps.indexOf("welcome"))} />
-              <ReviewRow label="Country" value={countryName(draft.countryOfResidence)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
-              <ReviewRow label="Tax jurisdiction" value={countryName(draft.taxJurisdiction)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
-              <ReviewRow label="Currency" value={currencyName(draft.currency)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
-              <ReviewRow label="Time zone" value={timezoneName(draft.timezone)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
-              <ReviewRow label="Salaried" value={draft.salaried ? "Yes" : "No"} onEdit={() => setStepIndex(steps.indexOf("situation"))} />
-              <ReviewRow label="Self-employed" value={draft.selfEmployed ? "Yes" : "No"} onEdit={() => setStepIndex(steps.indexOf("situation"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.name} value={draft.displayName || t.notSet} onEdit={() => setStepIndex(steps.indexOf("welcome"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.language} value={languageName(draft.preferredLanguage)} onEdit={() => setStepIndex(steps.indexOf("welcome"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.country} value={t.country(draft.countryOfResidence)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.jurisdiction} value={t.country(draft.taxJurisdiction)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.currency} value={currencyName(draft.currency)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.timezone} value={timezoneName(draft.timezone)} onEdit={() => setStepIndex(steps.indexOf("place"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.salaried} value={draft.salaried ? t.yes : t.no} onEdit={() => setStepIndex(steps.indexOf("situation"))} />
+              <ReviewRow editLabel={t.review.edit} label={t.review.selfEmployed} value={draft.selfEmployed ? t.yes : t.no} onEdit={() => setStepIndex(steps.indexOf("situation"))} />
               {draft.salaried ? (
-                <ReviewRow label="Gross annual income" value={draft.grossAnnualIncome ? `${draft.grossAnnualIncome} ${draft.employmentCurrency}` : "Not provided"} onEdit={() => setStepIndex(steps.indexOf("employment"))} />
+                <ReviewRow editLabel={t.review.edit} label={t.review.income} value={draft.grossAnnualIncome ? `${draft.grossAnnualIncome} ${draft.employmentCurrency}` : t.notProvided} onEdit={() => setStepIndex(steps.indexOf("employment"))} />
               ) : null}
               {draft.selfEmployed ? (
-                <ReviewRow label="Activity" value={draft.activityDescription || "Not set"} onEdit={() => setStepIndex(steps.indexOf("business"))} />
+                <ReviewRow editLabel={t.review.edit} label={t.review.activity} value={draft.activityDescription || t.notSet} onEdit={() => setStepIndex(steps.indexOf("business"))} />
               ) : null}
               {draft.selfEmployed ? (
-                <ReviewRow label="Registration" value={registrationLabel(draft.registrationStatus)} onEdit={() => setStepIndex(steps.indexOf("business"))} />
+                <ReviewRow editLabel={t.review.edit} label={t.review.registration} value={t.registration(draft.registrationStatus)} onEdit={() => setStepIndex(steps.indexOf("business"))} />
               ) : null}
             </dl>
             <label className="flex gap-3 text-sm leading-6 text-ink" htmlFor="confirmed">
               <input id="confirmed" type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#6A4DFF]" checked={draft.confirmed} onChange={(event) => update("confirmed", event.target.checked)} />
-              <span>Save this profile. I can change it later in settings.</span>
+              <span>{t.review.confirm}</span>
             </label>
             {errors.confirmed ? <p className="text-sm text-danger" role="alert">{errors.confirmed}</p> : null}
             {state.message ? <p className="rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink" role="alert">{state.message}</p> : null}
@@ -352,11 +363,11 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
       <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         {steps.indexOf(step) > 0 ? (
           <Button type="button" variant="secondary" onClick={() => setStepIndex((index) => Math.max(0, index - 1))}>
-            Back
+            {t.back}
           </Button>
         ) : (
           <Link href="/" className={buttonClassName("secondary")}>
-            Cancel
+            {t.cancel}
           </Link>
         )}
         {step === "review" ? (
@@ -370,11 +381,11 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
               }
             }}
           >
-            {pending ? "Saving profile…" : "Save and open overview"}
+            {pending ? t.saving : t.save}
           </Button>
         ) : (
           <Button key="continue" type="button" onClick={() => { if (validateCurrent()) setStepIndex((index) => index + 1); }}>
-            Continue
+            {t.continue}
           </Button>
         )}
       </div>
@@ -382,7 +393,7 @@ export function OnboardingWizard({ userId, initialDisplayName }: { userId: strin
   );
 }
 
-function ReviewRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+function ReviewRow({ label, value, editLabel, onEdit }: { label: string; value: string; editLabel: string; onEdit: () => void }) {
   return (
     <div className="flex items-start justify-between gap-4 px-4 py-3">
       <div className="min-w-0">
@@ -390,7 +401,7 @@ function ReviewRow({ label, value, onEdit }: { label: string; value: string; onE
         <dd className="mt-1 break-words text-sm text-navy">{value}</dd>
       </div>
       <button type="button" className="shrink-0 text-sm font-semibold text-navy underline decoration-line underline-offset-4" onClick={onEdit}>
-        Edit
+        {editLabel}
       </button>
     </div>
   );
