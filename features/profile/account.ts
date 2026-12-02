@@ -66,7 +66,7 @@ export type ChecklistItem = {
   title: string;
   detail: string;
   state: "done" | "open" | "later";
-  href?: "/settings/profile" | "/settings/professional" | "/transactions";
+  href?: "/settings/profile" | "/settings/professional" | "/transactions" | "/taxes";
   linkLabel?: string;
 };
 
@@ -106,8 +106,10 @@ export function dashboardChecklist(input: { salaried: boolean; selfEmployed: boo
     {
       id: "taxes",
       title: "Tax estimates",
-      detail: "No tax estimate is active. Spain filing dates are listed on Calendar.",
-      state: "later",
+      detail: "Modelo 130 and Modelo 303 estimates are on Taxes. Spain filing dates are listed on Calendar.",
+      state: "open",
+      href: "/taxes",
+      linkLabel: "Open taxes",
     },
     {
       id: "copilot",

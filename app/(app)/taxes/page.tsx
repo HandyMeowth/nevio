@@ -14,9 +14,12 @@ import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion"
 import { minorToDecimal } from "@/features/finance/money";
 import { estimateModelo303, isModelo303Quarter, modelo303Period, type Modelo303Estimate } from "@/features/taxes/modelo303";
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
-import { deadlinesForYear, formatCalendarDate, todayIso } from "@/features/taxes/calendar";
+import { deadlinesForYear, todayIso } from "@/features/taxes/calendar";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { formatDate } from "@/lib/i18n/format";
+import { uiLocale } from "@/lib/i18n/locale";
+import { taxesText } from "@/lib/i18n/taxes";
 
 export const metadata: Metadata = {
   title: "Taxes",
@@ -50,15 +53,17 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
     redirect("/onboarding");
   }
 
-  const banner = "The figures on this page are estimates and are not saved. Documents and open banking are not live.";
+  const language = uiLocale(snapshot.profile.preferredLanguage);
+  const t = taxesText[language].page;
+  const banner = t.banner;
 
   if (snapshot.profile.taxJurisdiction !== "ES") {
     return (
       <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
         <header className="max-w-2xl">
-          <p className="text-sm font-medium text-muted">Taxes</p>
+          <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Modelo 130</h1>
-          <p className="mt-3 text-lg leading-8 text-muted">This estimate is not available for your jurisdiction.</p>
+          <p className="mt-3 text-lg leading-8 text-muted">{t.notAvailable}</p>
         </header>
       </AppShell>
     );
@@ -128,26 +133,27 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
     <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
       <div className="min-w-0 space-y-8">
         <header className="max-w-2xl">
-          <p className="text-sm font-medium text-muted">Taxes</p>
+          <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Modelo 130</h1>
           <p className="mt-3 text-lg leading-8 text-muted">
-            An estimate for the fourth quarter of 2026. Enter cumulative figures from 1 January to 31 December 2026. Nothing is saved.
+            {t.intro}
           </p>
         </header>
         <Card className="p-5">
-          <h2 className="text-2xl font-semibold text-navy">Before you rely on this estimate</h2>
+          <h2 className="text-2xl font-semibold text-navy">{t.beforeTitle}</h2>
           <p className="mt-3 text-sm leading-6 text-ink">
-            This is an estimate from your own figures. NEVIO does not know which expenses are deductible. This is not tax advice. NEVIO files nothing. Check the result with your asesor.
+            {t.beforeBody}
           </p>
           <p className="mt-3 text-sm leading-6 text-ink">
             <Link href="/calendar" className="font-semibold text-navy underline decoration-line underline-offset-4">
-              See the filing deadline
+              {t.seeDeadline}
             </Link>
-            {deadline ? ` The fourth quarter of 2026 is due on ${formatCalendarDate(deadline.dueOn)}.` : null}
+            {deadline ? t.dueOn(formatDate(deadline.dueOn, language)) : null}
           </p>
         </Card>
-        <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage} />
+        <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage} locale={language} />
         <Modelo130Form
+          locale={language}
           suggestion={
             suggestion && suggestion.counts.used > 0
               ? {
@@ -162,7 +168,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
               : null
           }
         />
-        <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage} />
+        <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage} locale={language} />
       </div>
     </AppShell>
   );
