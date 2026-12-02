@@ -1,0 +1,108 @@
+# Spain rules research
+
+**Status:** Research notes, consulted on 2026-12-02. Nothing here is active in the product. No rule becomes code until Benoit approves this document, and the whole set needs review by a Spanish tax adviser before a commercial launch. This is not tax advice.
+
+**First profile to support:** a self-employed person (autónomo) in Spain under direct estimation, simplified modality, with a professional or business activity that is not farming, livestock, forestry or fishing. The person may also be salaried. Common territory only: the Basque Country and Navarre have their own tax administrations and are out of scope. Ceuta, Melilla and La Palma have special percentages and are out of scope.
+
+Each rule below says how sure the source is:
+
+- **Official**: read on an Agencia Tributaria, Seguridad Social or BOE page.
+- **Secondary**: only seen on adviser or software sites. Must be confirmed on an official page before use.
+- **Pending**: not decided by the authorities yet.
+
+## 1. Quarterly income-tax payment on account (Modelo 130)
+
+| Rule | Tax year 2026 | From 1 January 2027 | Source level |
+| --- | --- | --- | --- |
+| Base | Net income from 1 January to the last day of the quarter, cumulative | Same | Official |
+| Percentage | 20% | 19% when the net turnover in the last income-tax return filed was under 250,000 EUR, otherwise 20% | Official |
+| Subtract | Payments on account of earlier quarters of the same year, and withholdings suffered since 1 January (professional activities and some listed income types) | Same | Official |
+| Low-income reduction | 100, 75, 50 or 25 EUR per quarter when the previous year's net activity income was at most 9,000, 10,000, 11,000 or 12,000 EUR | Same, to be re-read | Official |
+| Home-loan deduction | 2% of net income, at most 660.14 EUR per quarter, under three conditions | Same, to be re-read | Official. Out of scope for the first version |
+| Not required | Professionals when at least 70% of the previous year's activity income had withholding | Same, plus: no payment required when prior-year net turnover was under 85,000 EUR and all payments on account were refunded | Official |
+| Filing with no amount due | A negative return is still filed | Not needed if the person opts for the system below | Official |
+| Calculated by the tax agency | Does not exist | Optional system: the agency computes each payment from the last year's tax and collects it in four direct debits, with no Modelo 130. For 2027 the choice is made on Modelo 036 in March | Official |
+
+Deadlines: 1 to 20 April, July and October, and 1 to 30 January of the next year. When the last day is not a working day, the deadline moves to the next working day. Saturday counts as a non-working day.
+
+## 2. Net income in simplified direct estimation
+
+Net income is income minus deductible expenses, with one flat item on top for provisions and hard-to-justify expenses.
+
+| Rule | Tax year 2025 | Tax year 2026 | Tax year 2027 | Source level |
+| --- | --- | --- | --- | --- |
+| Flat percentage on positive net income before this item | 5% | 10% | Not stated. Assume the 2026 change is for 2026 only until confirmed | Official for 2025 and 2026 |
+| Yearly cap | 2,000 EUR | 3,000 EUR | Not stated | Official for 2025 and 2026 |
+
+The 2026 change comes from Real Decreto-ley 43/2026 and already counts for the fourth-quarter 2026 payment on account. The flat item cannot be combined with the reduction for economically dependent self-employed workers. Condition to stay in the simplified modality: net turnover of all activities at most 600,000 EUR in the previous year.
+
+Which expenses are deductible is the hard part and is **not** researched here. A bank category is not a deductible expense.
+
+## 3. Quarterly VAT return (Modelo 303)
+
+| Rule | Value | Source level |
+| --- | --- | --- |
+| Quarterly deadlines | 1 to 20 April, July and October. Fourth quarter: 1 to 30 January, together with the annual summary (Modelo 390) where it applies | Official |
+| Non-working last day | Moves to the next working day. The fourth quarter of 2026 is due by 1 February 2027 | Official |
+| Direct debit | The filing window closes about five days earlier | Official |
+| New yearly VAT scheme from 2027 | Optional for individuals whose operations in the previous calendar year did not exceed 85,000 EUR. One return a year | Official for who and threshold. Secondary for "three payments on account" and "choice in March 2027" |
+| Rates | General 21%, reduced 10%, super-reduced 4% | From the VAT law. Not re-read on an official page today |
+
+VAT needs invoices, not bank lines: a bank movement does not say the rate, the tax base, or whether VAT is recoverable. No VAT figure can come from Sprint 3 data.
+
+## 4. Self-employed social contributions (RETA)
+
+| Rule | 2026 | 2027 | Source level |
+| --- | --- | --- | --- |
+| System | Contribution base chosen inside a bracket set by expected monthly net income. 15 brackets: 3 in the reduced table, 12 in the general table | Tables not approved as of late November 2026. Advisers expect the 2026 tables to carry over | Official for 2026. Pending for 2027 |
+| Lowest bracket | Net income up to 670 EUR a month: base from 653.59 to 718.94 EUR | Pending | Official |
+| Maximum base | 5,101.20 EUR a month, whatever the income | Pending | Official |
+| Total rate applied to the base | 31.5%, which includes the 0.9% intergenerational equity mechanism | 31.6% if the mechanism rises to 1.0% as scheduled | Secondary for the totals. The 0.9% is official |
+| Flat rate for new self-employed | 80 EUR a month for the first 12 months, about 88.64 EUR with the equity mechanism | Not confirmed | Secondary. One source says the 2026 amount is not fixed by any 2026 rule |
+| Yearly true-up | Social Security compares the bases paid with the real net income reported by the tax agency, then charges or refunds the difference | Same | Secondary |
+
+The full 2026 table is in Orden PJC/297/2026. It must be copied from the BOE text into a versioned rule file, not from this summary.
+
+## 5. Other dates
+
+- Existing invoicing software must meet the new requirements before 6 October 2028. Official.
+- The 250,000 EUR limit of the objective estimation method is extended to 2027. Official. Out of scope: the first profile is direct estimation.
+
+## 6. Risks for the product
+
+1. **Real Decreto-ley 43/2026 is one week old.** A decree-law has to be validated by the Congress within thirty days. One adviser site lists it as pending validation. If it is not validated, the 2027 rules above fall back to the 2026 ones. Every rule that comes from it needs a flag and a re-check date.
+2. **Rules change inside a year.** The 2026 flat-expense change arrived in November and reaches back to January. Rule versions must carry a validity period and the date they were published, and a figure already shown to a user must be recomputable under the rule set of its day.
+3. **2027 contribution tables are not approved.** The product must be able to say "not published yet" instead of showing a guess.
+4. **The 19% depends on a fact NEVIO does not have**: the turnover in the last return filed. The user has to state it.
+5. **Deductibility and VAT need documents.** Bank data alone supports cash-flow figures, not tax bases.
+
+## 7. Proposed first version (for approval)
+
+1. A rule registry: each rule has an identifier, a jurisdiction, a validity period, a value, a source link, a consulted date, and a status (active, pending validation, superseded).
+2. A deadline calendar for Modelo 130 and Modelo 303, with the working-day shift. It needs no user data, so it carries the least risk.
+3. A Modelo 130 **estimate**, clearly labeled as an estimate, from figures the user confirms: cumulative income, cumulative deductible expenses, withholdings, earlier payments, and the turnover question for 2027. Not from bank categories on their own.
+4. The RETA bracket for a net income the user enters, for 2026 only, with "2027 not published".
+5. No yearly income-tax estimate, no VAT figure, and no filing in this version.
+
+## 8. Sources consulted on 2026-12-02
+
+Official:
+
+- Agencia Tributaria, payments on account, amount: https://sede.agenciatributaria.gob.es/Sede/irpf/retenciones-ingresos-cuenta-pagos-fraccionados/pagos-fraccionados/importe-pagos-fraccionados.html
+- Agencia Tributaria, payments on account, deadlines: https://sede.agenciatributaria.gob.es/Sede/irpf/retenciones-ingresos-cuenta-pagos-fraccionados/pagos-fraccionados/plazos-declaracion-ingreso.html
+- Agencia Tributaria, Modelo 130 instructions: https://sede.agenciatributaria.gob.es/Sede/impuestos-tasas/impuesto-sobre-renta-personas-fisicas/modelo-130-irpf______esionales-estimacion-directa-fraccionado_/instrucciones.html
+- Agencia Tributaria, measures of Real Decreto-ley 43/2026 (25 November 2026): https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/noviembre/25/medidas-tributarias-introducidas-real-decreto-432026.html
+- Agencia Tributaria, simplified direct estimation: https://sede.agenciatributaria.gob.es/Sede/irpf/empresarios-individuales-profesionales/regimenes-determinar-rendimiento-actividad/estimacion-directa-simplificada.html
+- Agencia Tributaria, Modelo 303 deadline: https://sede.agenciatributaria.gob.es/Sede/iva/presentar-declaracion-iva-modelo-303/plazo-presentacion-modelo-303.html
+- Agencia Tributaria, 2026 calendar, entry "until 1 February 2027": https://sede.agenciatributaria.gob.es/Sede/ayuda/contenidos-lectura-facil/calendario-contribuyente-2026-simplificado-personas-fisicas/calendario-anual/febrero-2027/hasta-1-febrero-2027.html
+- BOE, Orden PJC/297/2026 (2026 contribution rules): https://www.boe.es/buscar/act.php?id=BOE-A-2026-7296
+- Seguridad Social, bases and rates 2026: https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/10777/36537
+
+Secondary, used only to spot what to verify: adviser and software sites on the 2026 and 2027 contribution amounts, the flat rate, and the pending validation of the decree-law. None of their figures is a rule source.
+
+## 9. Questions for a tax adviser
+
+- Does the 10% flat item with the 3,000 EUR cap apply to 2027, or only to 2026?
+- For a person who is both salaried and self-employed, which interactions matter for the payments on account and for the contribution base (pluriactivity refund)?
+- Which expense types can the product safely present as "usually deductible", and with what wording?
+- Is the low-income reduction of the Modelo 130 unchanged for 2027?
