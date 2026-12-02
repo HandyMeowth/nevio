@@ -6,7 +6,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Card } from "@/components/ui/card";
 import { BusinessTotalsCard } from "@/features/finance/components/BusinessTotalsCard";
 import type { BusinessPeriodSummary } from "@/features/finance/business-totals";
-import { FinanceStoreError, readBusinessPeriodTotals } from "@/features/finance/services/store";
+import type { BusinessInvoiceSummary } from "@/features/finance/invoice-amounts";
+import { FinanceStoreError, readBusinessInvoiceSummary, readBusinessPeriodTotals } from "@/features/finance/services/store";
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
 import { deadlinesForYear, formatCalendarDate } from "@/features/taxes/calendar";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
@@ -54,9 +55,13 @@ async function TaxesContent() {
 
   const deadline = deadlinesForYear(2026).find((item) => item.model === "130" && item.period.quarter === 4);
   let businessTotals: BusinessPeriodSummary | null = null;
+  let invoiceSummary: BusinessInvoiceSummary | null = null;
   let businessTotalsMessage: string | null = null;
   try {
-    businessTotals = await readBusinessPeriodTotals(context.supabase, context.user.id);
+    [businessTotals, invoiceSummary] = await Promise.all([
+      readBusinessPeriodTotals(context.supabase, context.user.id),
+      readBusinessInvoiceSummary(context.supabase, context.user.id),
+    ]);
   } catch (error) {
     if (!(error instanceof FinanceStoreError)) {
       throw error;
@@ -86,7 +91,7 @@ async function TaxesContent() {
             {deadline ? ` The fourth quarter of 2026 is due on ${formatCalendarDate(deadline.dueOn)}.` : null}
           </p>
         </Card>
-        <BusinessTotalsCard summary={businessTotals} message={businessTotalsMessage} />
+        <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage} />
         <Modelo130Form />
       </div>
     </AppShell>

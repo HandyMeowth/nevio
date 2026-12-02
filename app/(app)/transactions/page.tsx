@@ -13,6 +13,7 @@ import { Table, Td, Th } from "@/components/ui/table";
 import { categories, categoryLabel } from "@/features/finance/categories";
 import { AccountScopeActions } from "@/features/finance/components/AccountScopeActions";
 import { ActivityScopeEditor } from "@/features/finance/components/ActivityScopeEditor";
+import { TaxDetailsEditor } from "@/features/finance/components/TaxDetailsEditor";
 import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
 import { formatCalendarDate } from "@/features/finance/format";
@@ -259,6 +260,16 @@ async function TransactionsContent({
                             transactionId={item.id}
                             activityScope={item.activityScope}
                           />
+                          {item.activityScope === "business" ? (
+                            <TaxDetailsEditor
+                              key={`${item.id}:${item.vatTreatment}:${item.withholdingPercent}`}
+                              transactionId={item.id}
+                              amountMinor={item.amountMinor}
+                              currency={item.currency}
+                              vatTreatment={item.vatTreatment}
+                              withholdingPercent={item.withholdingPercent}
+                            />
+                          ) : null}
                         </Td>
                         <Td numeric>
                           <span className={item.amountMinor < 0 ? "text-coral-ink" : "text-sage-ink"}>

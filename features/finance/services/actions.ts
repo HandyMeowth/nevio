@@ -18,9 +18,11 @@ import {
   importAccountCsv,
   markUnreviewedAccountScope,
   updateTransactionActivityScope,
+  updateTransactionTaxDetails,
   updateTransactionCategory,
 } from "@/features/finance/services/store";
 import { createAccountSchema, importFileName, isActivityScope, issueMap } from "@/features/finance/schema";
+import { isVatTreatment, isWithholdingPercent } from "@/features/finance/invoice-amounts";
 import { getSessionContext } from "@/lib/auth/session";
 import { signInPath } from "@/lib/auth/paths";
 
@@ -279,6 +281,39 @@ export async function updateActivityScopeAction(_state: CategoryState, formData:
     return { status: "success", message: "Activity saved." };
   } catch (error) {
     return { status: "error", message: storeFailure(error, "The activity could not be saved.") };
+  }
+}
+
+export async function updateTaxDetailsAction(_state: CategoryState, formData: FormData): Promise<CategoryState> {
+  const session = await requireFinance("/transactions");
+  if (!session.ok) {
+    return { status: "error", message: session.message };
+  }
+  const failure = "The VAT details could not be saved.";
+  const transactionId = fieldText(formData, "transactionId");
+  const vatTreatment = fieldText(formData, "vatTreatment");
+  // The withholding field exists only on a payment received.
+  const withholdingField = formData.get("withholdingPercent");
+  if (!z.string().uuid().safeParse(transactionId).success) {
+    return { status: "error", message: failure };
+  }
+  if (!isVatTreatment(vatTreatment)) {
+    return { status: "error", message: "Choose the VAT of this movement." };
+  }
+  let withholdingPercent: number | null = null;
+  if (withholdingField !== null) {
+    const text = typeof withholdingField === "string" ? withholdingField.trim() : "";
+    if (!/^\d{1,2}$/.test(text) || !isWithholdingPercent(Number(text))) {
+      return { status: "error", message: "Choose the withholding of this movement." };
+    }
+    withholdingPercent = Number(text);
+  }
+  try {
+    await updateTransactionTaxDetails(session.supabase, session.userId, { transactionId, vatTreatment, withholdingPercent });
+    refreshFinance();
+    return { status: "success", message: "VAT details saved." };
+  } catch (error) {
+    return { status: "error", message: storeFailure(error, failure) };
   }
 }
 

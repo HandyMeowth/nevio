@@ -28,11 +28,13 @@ describe("csv export cells", () => {
         category: "uncategorized",
         category_status: "uncategorized",
         activity_scope: "business",
+        vat_treatment: "rate_21",
+        withholding_percent: "15",
         fingerprint: "ab".repeat(32),
       },
     ]);
     expect(csv.split("\n")[0]).toBe(
-      "account_id,booking_date,value_date,amount,currency,original_description,normalized_description,balance_after,category,category_status,activity_scope,fingerprint",
+      "account_id,booking_date,value_date,amount,currency,original_description,normalized_description,balance_after,category,category_status,activity_scope,vat_treatment,withholding_percent,fingerprint",
     );
     expect(csv).toContain(",-12.50,EUR,");
     expect(csv).toContain(`"'=cmd, ""now"""`);

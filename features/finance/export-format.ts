@@ -27,6 +27,8 @@ export type CsvTransaction = {
   category: string;
   category_status: string;
   activity_scope: string;
+  vat_treatment: string | null;
+  withholding_percent: string | null;
   fingerprint: string;
 };
 
@@ -42,6 +44,8 @@ const columns: { key: keyof CsvTransaction; amount: boolean }[] = [
   { key: "category", amount: false },
   { key: "category_status", amount: false },
   { key: "activity_scope", amount: false },
+  { key: "vat_treatment", amount: false },
+  { key: "withholding_percent", amount: false },
   { key: "fingerprint", amount: false },
 ];
 

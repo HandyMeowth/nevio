@@ -78,6 +78,40 @@ Which expenses are deductible is the hard part and is **not** researched here. A
 
 VAT needs invoices, not bank lines: a bank movement does not say the rate, the tax base, or whether VAT is recoverable. No VAT figure can come from Sprint 3 data.
 
+### 3.1 Modelo 303 boxes, general regime (read on 2026-12-02)
+
+Read on the Agencia Tributaria instruction page for 2026 "01-1T" and on the 2026 rate sheet. The page "02 a 12 y 2T a 4T", which covers the fourth quarter, was then read: same boxes and formulas, plus box 44 (regularization of provisional deductions, last period only) and the annual boxes 80 to 88 for taxpayers exempt from Modelo 390.
+
+| Item | Boxes | Source level |
+| --- | --- | --- |
+| VAT charged at 0% | 150, 151, 152 | Official |
+| VAT charged at 4% | 01, 02, 03 | Official |
+| VAT charged at 10% | 04, 05, 06 | Official |
+| VAT charged at 21% | 07, 08, 09 | Official |
+| Deductible input VAT, bases and amounts, current items and investment goods | 28 to 39 | Official for the range. The split 28-29 current, 30-31 investment goods is printed on the form and was not in the text read |
+| Total charged, total deductible, general regime result | 27, 45, 46 = 27 - 45 | Printed on the form. Not defined in the text read. Secondary sites agree |
+| Sum of results | 64 = 46 + 58 + 76 | Official |
+| Share for the State | 66 = 64, unless there is joint taxation with the Basque Country or Navarre (66 = 64 x 65) | Official |
+| Credits from earlier periods | 110 available, 78 used now, 87 = 110 - 78 left. 78 cannot exceed 66 + 77 | Official |
+| Result | 69 = 66 + 77 - 78 + 68 + 108 | Official |
+| Result of the return | 71 = 69 - 70 + 109. 70 and 109 only in a corrective return | Official |
+| Negative result | Quarters 1 to 3: carried forward. Last period of the year: a refund can be requested | Official |
+
+Rates in 2026, Agencia Tributaria rate sheet: general 21% (article 90.Uno of Ley 37/1992), reduced 10% (91.Uno), super-reduced 4% and 0% (91.Dos). Temporary 2026 measure on energy: 21% from 1 January to 21 March, 10% from 22 March to 30 June, with a possible early end. The sheet read does not say what applies after 30 June 2026.
+
+Not found on an official page today: the 10% rate for tourist rentals from 1 December 2026 that secondary sites mention.
+
+What a bank movement cannot say, and what NEVIO must ask instead of guessing:
+
+- The VAT rate, or that the operation is exempt or outside Spanish VAT.
+- Whether the client withheld income tax. A professional invoice of base 1,000 at 21% with a 15% withholding is paid 1,060, not 1,210. Dividing a receipt by 1.21 is wrong in that case.
+- Whether the input VAT of an expense is deductible, and in what share.
+- The invoice date. The return follows the invoice date unless the cash-accounting scheme applies. A bank date is only an approximation.
+
+Withholding on professional invoices, Agencia Tributaria 2026 withholding table: 15% in general, 7% for professionals in the year the activity starts and the two following years (article 101.5.a of the income tax law, article 95.1 of its regulation). Read in the search extract of the official PDF, not in the full document.
+
+Sprint 5E stores, on each business movement, the VAT treatment (21%, 10%, 4% or no VAT) and, on a receipt, the withholding (0, 7 or 15%), both stated by the user. Formula used, NEVIO's own arithmetic and not an official text: receipt = base + VAT - withholding, so base = receipt x 100 / (100 + VAT% - withholding%), rounded to the cent half up; VAT takes the remainder. Payment = base + VAT. The 0% rate and other withholding percentages are not offered.
+
 ## 4. Self-employed social contributions (RETA)
 
 | Rule | 2026 | 2027 | Source level |
@@ -153,6 +187,10 @@ Official:
 - Agencia Tributaria, simplified direct estimation: https://sede.agenciatributaria.gob.es/Sede/irpf/empresarios-individuales-profesionales/regimenes-determinar-rendimiento-actividad/estimacion-directa-simplificada.html
 - Agencia Tributaria, Modelo 303 deadline: https://sede.agenciatributaria.gob.es/Sede/iva/presentar-declaracion-iva-modelo-303/plazo-presentacion-modelo-303.html
 - Agencia Tributaria, 2026 calendar, entry "until 1 February 2027": https://sede.agenciatributaria.gob.es/Sede/ayuda/contenidos-lectura-facil/calendario-contribuyente-2026-simplificado-personas-fisicas/calendario-anual/febrero-2027/hasta-1-febrero-2027.html
+- Agencia Tributaria, Modelo 303 instructions 2026 (01-1T): https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/iva/modelo-303-iva-autoliquidacion_/instrucciones-2026.html
+- Agencia Tributaria, Modelo 303 instructions 2026 (02 a 12 y 2T a 4T): https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/iva/modelo-303-iva-autoliquidacion_/instrucciones-2026/instrucciones-02-12-2t-4t-2026.html
+- Agencia Tributaria, VAT rates 2026: https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/IVA/IVA_reperc/Tipos_IVA_2026_26_02_2026.pdf
+- Agencia Tributaria, withholding rates table 2026: https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/CUADRO_TIPOS_RETENCION_IRPF_2026.pdf
 - BOE, Orden PJC/297/2026 (2026 contribution rules): https://www.boe.es/buscar/act.php?id=BOE-A-2026-7296
 - Seguridad Social, bases and rates 2026: https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/10777/36537
 

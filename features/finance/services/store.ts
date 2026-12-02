@@ -9,6 +9,13 @@ import { decimalToMinor, minorToDecimal } from "@/features/finance/money";
 import { categorize, containsLikeFilter, rulePatternFromDescription, type UserCategorizationRule } from "@/features/finance/rules";
 import { summarizeBusinessTotals, type BusinessPeriodSummary } from "@/features/finance/business-totals";
 import { transactionImportUpsert } from "@/features/finance/import-scope";
+import {
+  summarizeBusinessInvoices,
+  vatTreatments,
+  type BusinessInvoiceRow,
+  type BusinessInvoiceSummary,
+  type VatTreatment,
+} from "@/features/finance/invoice-amounts";
 import { totalsByCurrency, type CurrencyTotals, type TotalSourceLine } from "@/features/finance/totals";
 import {
   bankAccountRowSchema,
@@ -60,6 +67,8 @@ export type TransactionRecord = {
   category: string;
   categoryStatus: "uncategorized" | "suggested" | "confirmed";
   activityScope: ActivityScope;
+  vatTreatment: VatTreatment | null;
+  withholdingPercent: number | null;
 };
 
 export type CategorizationRuleRecord = {
@@ -190,7 +199,7 @@ export async function listTransactions(
     .from("transactions")
     // numeric is cast to text: PostgREST otherwise returns a JSON number, and money must not pass through a float.
     .select(
-      "id, account_id, import_batch_id, booking_date, amount::text, currency, original_description, category, category_status, activity_scope",
+      "id, account_id, import_batch_id, booking_date, amount::text, currency, original_description, category, category_status, activity_scope, vat_treatment, withholding_percent",
       { count: "exact" },
     )
     .eq("user_id", userId)
@@ -243,6 +252,8 @@ export async function listTransactions(
         category: row.category,
         categoryStatus: row.category_status,
         activityScope: row.activity_scope,
+        vatTreatment: row.vat_treatment,
+        withholdingPercent: row.withholding_percent,
       };
     }),
   };
@@ -553,9 +564,14 @@ export async function updateTransactionActivityScope(
   userId: string,
   input: { transactionId: string; activityScope: ActivityScope },
 ) {
+  // Only a business movement carries tax details. Leaving business clears them.
+  const change =
+    input.activityScope === "business"
+      ? { activity_scope: input.activityScope }
+      : { activity_scope: input.activityScope, vat_treatment: null, withholding_percent: null };
   const updated = await supabase
     .from("transactions")
-    .update({ activity_scope: input.activityScope })
+    .update(change)
     .eq("id", input.transactionId)
     .eq("user_id", userId)
     .select("id");
@@ -564,6 +580,77 @@ export async function updateTransactionActivityScope(
   if (!rows.success || rows.data.length === 0) {
     throw new FinanceStoreError("The activity could not be saved.");
   }
+}
+
+export async function updateTransactionTaxDetails(
+  supabase: SupabaseClient,
+  userId: string,
+  input: { transactionId: string; vatTreatment: VatTreatment; withholdingPercent: number | null },
+) {
+  const updated = await supabase
+    .from("transactions")
+    .update({ vat_treatment: input.vatTreatment, withholding_percent: input.withholdingPercent })
+    .eq("id", input.transactionId)
+    .eq("user_id", userId)
+    .eq("activity_scope", "business")
+    .select("id");
+  raise(updated.error, "The VAT details could not be saved.");
+  const rows = z.array(z.object({ id: z.string().uuid() })).safeParse(updated.data ?? []);
+  if (!rows.success || rows.data.length === 0) {
+    throw new FinanceStoreError("The VAT details could not be saved.");
+  }
+}
+
+const businessInvoiceRowSchema = z.object({
+  amount: z.string(),
+  currency: z.string(),
+  vat_treatment: z.enum(vatTreatments).nullable(),
+  withholding_percent: z.number().int().nullable(),
+});
+
+const businessInvoicePageSize = 1000;
+
+/** Base, VAT and withholding of the 2026 business movements, from the details the user stated. */
+export async function readBusinessInvoiceSummary(supabase: SupabaseClient, userId: string): Promise<BusinessInvoiceSummary> {
+  const failure = "The VAT totals could not be read.";
+  const rows: BusinessInvoiceRow[] = [];
+  // PostgREST returns at most 1000 rows per request, so the rows are read page by page.
+  for (let from = 0; ; from += businessInvoicePageSize) {
+    const page = await supabase
+      .from("transactions")
+      .select("amount::text, currency, vat_treatment, withholding_percent")
+      .eq("user_id", userId)
+      .eq("activity_scope", "business")
+      .gte("booking_date", "2026-01-01")
+      .lte("booking_date", "2026-12-31")
+      .order("id", { ascending: true })
+      .range(from, from + businessInvoicePageSize - 1);
+    raise(page.error, failure);
+    const parsed = z.array(businessInvoiceRowSchema).safeParse(page.data ?? []);
+    if (!parsed.success) {
+      throw new FinanceStoreError(failure);
+    }
+    for (const row of parsed.data) {
+      const amountMinor = decimalToMinor(row.amount);
+      if (amountMinor === null) {
+        throw new FinanceStoreError(failure);
+      }
+      rows.push({
+        amountMinor,
+        currency: row.currency,
+        vatTreatment: row.vat_treatment,
+        withholdingPercent: row.withholding_percent,
+      });
+    }
+    if (parsed.data.length < businessInvoicePageSize) {
+      break;
+    }
+  }
+  const summary = summarizeBusinessInvoices(rows);
+  if (!summary) {
+    throw new FinanceStoreError(failure);
+  }
+  return summary;
 }
 
 export async function markUnreviewedAccountScope(

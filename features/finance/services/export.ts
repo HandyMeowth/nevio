@@ -88,6 +88,8 @@ const transactionSchema = z.object({
   category: z.string(),
   category_status: z.string(),
   activity_scope: z.enum(["unreviewed", "business", "personal"]),
+  vat_treatment: z.string().nullable(),
+  withholding_percent: z.number().int().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -169,7 +171,7 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
       supabase
         .from("transactions")
         .select(
-          "id, account_id, import_batch_id, booking_date, value_date, amount::text, currency, original_description, normalized_description, balance_after::text, original_row, fingerprint, category, category_status, activity_scope, created_at, updated_at",
+          "id, account_id, import_batch_id, booking_date, value_date, amount::text, currency, original_description, normalized_description, balance_after::text, original_row, fingerprint, category, category_status, activity_scope, vat_treatment, withholding_percent, created_at, updated_at",
         )
         .eq("user_id", userId)
         .order("booking_date", { ascending: true })
@@ -238,6 +240,8 @@ export function exportTransactions(data: DataExport): CsvTransaction[] {
     category: row.category,
     category_status: row.category_status,
     activity_scope: row.activity_scope,
+    vat_treatment: row.vat_treatment,
+    withholding_percent: row.withholding_percent === null ? null : String(row.withholding_percent),
     fingerprint: row.fingerprint,
   }));
 }
