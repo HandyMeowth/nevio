@@ -1,0 +1,55 @@
+import type { UiLocale } from "@/lib/i18n/locale";
+import type { ProductModuleId } from "@/lib/modules";
+
+export type ShellText = {
+  modules: Record<ProductModuleId, string>;
+  later: string;
+  signOut: string;
+  banner: string;
+  deletion: (date: string) => string;
+  keepAccount: string;
+  saving: string;
+};
+
+export const shellText: Record<UiLocale, ShellText> = {
+  en: {
+    modules: {
+      overview: "Overview",
+      activity: "Activity",
+      transactions: "Transactions",
+      documents: "Documents",
+      taxes: "Taxes",
+      "social-security": "Social Security",
+      calendar: "Calendar",
+      copilot: "NEVIO AI",
+      settings: "Settings",
+    },
+    later: "Later",
+    signOut: "Sign out",
+    banner:
+      "Your profile is stored on your account. Tax and social security figures are estimates you run yourself. Documents and open banking are not live.",
+    deletion: (date) => `Your account will be deleted on ${date}. You can keep using NEVIO until then.`,
+    keepAccount: "Keep my account",
+    saving: "Saving…",
+  },
+  es: {
+    modules: {
+      overview: "Resumen",
+      activity: "Actividad",
+      transactions: "Movimientos",
+      documents: "Documentos",
+      taxes: "Impuestos",
+      "social-security": "Seguridad Social",
+      calendar: "Calendario",
+      copilot: "NEVIO AI",
+      settings: "Ajustes",
+    },
+    later: "Más adelante",
+    signOut: "Cerrar sesión",
+    banner:
+      "Tu perfil está guardado en tu cuenta. Las cifras de impuestos y de Seguridad Social son estimaciones que lanzas tú. Los documentos y la conexión bancaria aún no están disponibles.",
+    deletion: (date) => `Tu cuenta se eliminará el ${date}. Puedes seguir usando NEVIO hasta entonces.`,
+    keepAccount: "Conservar mi cuenta",
+    saving: "Guardando…",
+  },
+};

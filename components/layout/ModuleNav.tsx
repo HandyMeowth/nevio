@@ -6,10 +6,15 @@ export function ModuleNav({
   modules,
   current,
   tone = "dark",
+  labels,
+  laterLabel = "Later",
 }: {
   modules: readonly ProductModule[];
   current?: ProductModule["id"];
   tone?: "dark" | "light";
+  /** Translated names by module id. A missing id keeps the module's own label. */
+  labels?: Partial<Record<string, string>>;
+  laterLabel?: string;
 }) {
   return (
     <ul className="flex flex-col gap-1">
@@ -35,7 +40,7 @@ export function ModuleNav({
                 }`}
               >
                 <Icon aria-hidden="true" strokeWidth={2} className="h-4 w-4 shrink-0" />
-                {module.label}
+                {labels?.[module.id] ?? module.label}
               </Link>
             </li>
           );
@@ -49,8 +54,8 @@ export function ModuleNav({
               }`}
             >
               <Icon aria-hidden="true" strokeWidth={2} className="h-4 w-4 shrink-0" />
-              <span>{module.label}</span>
-              <span className="ml-auto text-xs font-medium">Later</span>
+              <span>{labels?.[module.id] ?? module.label}</span>
+              <span className="ml-auto text-xs font-medium">{laterLabel}</span>
             </span>
           </li>
         );

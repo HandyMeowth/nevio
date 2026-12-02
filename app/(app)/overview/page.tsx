@@ -109,7 +109,7 @@ async function OverviewContent({
         period={period}
         totals={totals}
         totalsMessage={totalsMessage}
-        highlight={<SetAsideCard estimate={setAside} message={setAsideMessage} />}
+        highlight={<SetAsideCard estimate={setAside} message={setAsideMessage} locale={snapshot.profile.preferredLanguage} />}
       />
     </AppShell>
   );

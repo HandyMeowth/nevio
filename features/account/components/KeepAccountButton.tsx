@@ -6,7 +6,7 @@ import { cancelDeletionAction, type DeletionFormState } from "@/features/account
 
 const idle: DeletionFormState = { status: "idle", message: "" };
 
-export function KeepAccountButton() {
+export function KeepAccountButton({ label = "Keep my account", savingLabel = "Saving…" }: { label?: string; savingLabel?: string }) {
   const [state, action, pending] = useActionState(cancelDeletionAction, idle);
 
   return (
@@ -17,7 +17,7 @@ export function KeepAccountButton() {
         </p>
       ) : null}
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Keep my account"}
+        {pending ? savingLabel : label}
       </Button>
     </form>
   );
