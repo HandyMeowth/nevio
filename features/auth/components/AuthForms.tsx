@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, describedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { forgotPasswordAction, resetPasswordAction, signInAction, signUpAction } from "@/features/auth/services/actions";
 import { idleAuthState, type AuthFormState } from "@/features/auth/schema";
 import { authText } from "@/lib/i18n/auth";
+import { translateState } from "@/lib/i18n/messages";
 import { uiLocale } from "@/lib/i18n/locale";
 
 function FormMessage({ state }: { state: AuthFormState }) {
@@ -24,7 +25,8 @@ function FormMessage({ state }: { state: AuthFormState }) {
 
 export function SignInForm({ next, notice, locale }: { next: string; notice?: string; locale: string }) {
   const t = authText[uiLocale(locale)].form;
-  const [state, action, pending] = useActionState(signInAction, idleAuthState);
+  const [rawState, action, pending] = useActionState(signInAction, idleAuthState);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   return (
     <form action={action} className="space-y-5" noValidate>
       <FormMessage state={state} />
@@ -75,7 +77,8 @@ export function SignInForm({ next, notice, locale }: { next: string; notice?: st
 
 export function SignUpForm({ locale }: { locale: string }) {
   const t = authText[uiLocale(locale)].form;
-  const [state, action, pending] = useActionState(signUpAction, idleAuthState);
+  const [rawState, action, pending] = useActionState(signUpAction, idleAuthState);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   return (
     <form action={action} className="space-y-5" noValidate>
       <FormMessage state={state} />
@@ -108,7 +111,8 @@ export function SignUpForm({ locale }: { locale: string }) {
 
 export function ForgotPasswordForm({ locale }: { locale: string }) {
   const t = authText[uiLocale(locale)].form;
-  const [state, action, pending] = useActionState(forgotPasswordAction, idleAuthState);
+  const [rawState, action, pending] = useActionState(forgotPasswordAction, idleAuthState);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   return (
     <form action={action} className="space-y-5" noValidate>
       <FormMessage state={state} />
@@ -124,7 +128,8 @@ export function ForgotPasswordForm({ locale }: { locale: string }) {
 
 export function ResetPasswordForm({ locale }: { locale: string }) {
   const t = authText[uiLocale(locale)].form;
-  const [state, action, pending] = useActionState(resetPasswordAction, idleAuthState);
+  const [rawState, action, pending] = useActionState(resetPasswordAction, idleAuthState);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   return (
     <form action={action} className="space-y-5" noValidate>
       <FormMessage state={state} />

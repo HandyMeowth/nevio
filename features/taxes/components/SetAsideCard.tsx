@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateMessage } from "@/lib/i18n/messages";
 import { overviewText } from "@/lib/i18n/overview";
 import type { SetAsideEstimate } from "@/features/taxes/set-aside";
 
@@ -26,7 +27,7 @@ export function SetAsideCard({
       <h2 className="mt-1 text-2xl font-semibold text-navy">{t.title}</h2>
       {message ? (
         <p className="mt-3 text-sm leading-6 text-danger" role="alert">
-          {message}
+          {translateMessage(message, language)}
         </p>
       ) : null}
       {estimate ? (

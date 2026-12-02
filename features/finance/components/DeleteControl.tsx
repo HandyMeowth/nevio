@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { deleteImportAction, deleteRuleAction, deleteTransactionAction } from "@/features/finance/services/actions";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateState } from "@/lib/i18n/messages";
 import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle = { status: "idle" as const, message: "" };
@@ -25,7 +26,8 @@ export function DeleteControl({
   const action = kind === "transaction" ? deleteTransactionAction : kind === "import" ? deleteImportAction : deleteRuleAction;
   const field = kind === "transaction" ? "transactionId" : kind === "import" ? "importId" : "ruleId";
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState(action, idle);
+  const [rawState, formAction, pending] = useActionState(action, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
 
   if (!open) {
     return (

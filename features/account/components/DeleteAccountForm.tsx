@@ -1,18 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { requestDeletionAction, type DeletionFormState } from "@/features/account/actions";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateState } from "@/lib/i18n/messages";
 import { settingsText } from "@/lib/i18n/settings";
 
 const idle: DeletionFormState = { status: "idle", message: "" };
 
 export function DeleteAccountForm({ requested, locale }: { requested: boolean; locale: string }) {
   const t = settingsText[uiLocale(locale)].remove;
-  const [state, action, pending] = useActionState(requestDeletionAction, idle);
+  const [rawState, action, pending] = useActionState(requestDeletionAction, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
 
   if (requested) {
     return <p className="text-sm leading-6 text-ink">{t.already}</p>;

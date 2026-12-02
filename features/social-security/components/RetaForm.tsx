@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useMemo, useTransition, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, describedBy } from "@/components/ui/field";
@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import type { RetaEstimate } from "@/features/social-security/reta";
 import { estimateRetaAction, type RetaActionState } from "@/features/social-security/services/actions";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { translateState } from "@/lib/i18n/messages";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
 import { socialText, type SocialText } from "@/lib/i18n/social";
 
@@ -124,7 +125,8 @@ export function RetaForm({ locale }: { locale: string }) {
   const language = uiLocale(locale);
   const t = socialText[language].reta;
   const amountHint = t.amountHint;
-  const [state, action, pending] = useActionState(estimateRetaAction, idle);
+  const [rawState, action, pending] = useActionState(estimateRetaAction, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [, startTransition] = useTransition();
 
   useEffect(() => {

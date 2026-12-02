@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useMemo, useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, describedBy } from "@/components/ui/field";
@@ -18,7 +18,8 @@ import {
 } from "@/features/finance/services/actions";
 import { currencyName, currencyOptions } from "@/features/profile/options";
 import { importerText, type ImporterText } from "@/lib/i18n/importer";
-import { uiLocale } from "@/lib/i18n/locale";
+import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
+import { translateMessage, translateState } from "@/lib/i18n/messages";
 
 type ImportAccount = {
   id: string;
@@ -121,12 +122,14 @@ function ColumnMapper({
   imported,
   busy,
   t,
+  language,
 }: {
   columns: string[];
   mapping: unknown;
   imported: ImportState;
   busy: boolean;
   t: ImporterText;
+  language: UiLocale;
 }) {
   const [initial] = useState(() => initialMapping(mapping, columns));
   const [mode, setMode] = useState(initial.mode);
@@ -176,7 +179,7 @@ function ColumnMapper({
             <ul className="max-h-80 space-y-2 overflow-y-auto rounded-control border border-line bg-paper p-3">
               {imported.rejected.map((row, index) => (
                 <li key={`${row.line}-${index}`}>
-                  {t.line(row.line, row.reason)}
+                  {t.line(row.line, translateMessage(row.reason, language))}
                 </li>
               ))}
             </ul>
@@ -192,9 +195,12 @@ function ColumnMapper({
 
 export function ImportWizard({ accounts, defaultCurrency, locale }: { accounts: ImportAccount[]; defaultCurrency: string; locale: string }) {
   const t = importerText[uiLocale(locale)];
-  const [created, createAction, createPending] = useActionState(createAccountAction, idleAccount);
-  const [preview, previewAction, previewPending] = useActionState(previewCsvAction, idlePreview);
-  const [imported, importAction, importPending] = useActionState(importCsvAction, idleImport);
+  const [rawCreated, createAction, createPending] = useActionState(createAccountAction, idleAccount);
+  const created = useMemo(() => translateState(rawCreated, uiLocale(locale)), [rawCreated, locale]);
+  const [rawPreview, previewAction, previewPending] = useActionState(previewCsvAction, idlePreview);
+  const preview = useMemo(() => translateState(rawPreview, uiLocale(locale)), [rawPreview, locale]);
+  const [rawImported, importAction, importPending] = useActionState(importCsvAction, idleImport);
+  const imported = useMemo(() => translateState(rawImported, uiLocale(locale)), [rawImported, locale]);
   const createdAccount = created.status === "success" ? created.account : null;
   const known =
     createdAccount && !accounts.some((account) => account.id === createdAccount.id)
@@ -339,6 +345,7 @@ export function ImportWizard({ accounts, defaultCurrency, locale }: { accounts: 
                   imported={imported}
                   busy={importPending}
                   t={t}
+                  language={uiLocale(locale)}
                 />
               </>
             ) : null}

@@ -12,6 +12,7 @@ import type { AccountSnapshot } from "@/features/profile/account";
 import { currencyName, timezoneName } from "@/features/profile/options";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateMessage } from "@/lib/i18n/messages";
 import { overviewText } from "@/lib/i18n/overview";
 
 function amountClass(minor: number): string {
@@ -113,7 +114,7 @@ export function PersonalizedOverview({
         ) : null}
         {totalsMessage ? (
           <p className="mt-4 text-sm text-danger" role="alert">
-            {totalsMessage}
+            {translateMessage(totalsMessage, locale)}
           </p>
         ) : null}
         {totals.length > 0 ? (

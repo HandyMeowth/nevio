@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useTransition, type FormEvent } from "react";
+import { useActionState, useMemo, useTransition, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { activityScopes, type ActivityScope } from "@/features/finance/schema";
 import { updateActivityScopeAction, type CategoryState } from "@/features/finance/services/actions";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateState } from "@/lib/i18n/messages";
 import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle: CategoryState = { status: "idle", message: "" };
@@ -32,7 +33,8 @@ export function ActivityScopeEditor({
 }) {
   const text = transactionsText[uiLocale(locale)];
   const t = text.editors;
-  const [state, action, pending] = useActionState(updateActivityScopeAction, idle);
+  const [rawState, action, pending] = useActionState(updateActivityScopeAction, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [, startTransition] = useTransition();
 
   // Called by hand so the chosen value stays put. A form action resets the form when it finishes.

@@ -19,6 +19,7 @@ import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { formatDate } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateMessage } from "@/lib/i18n/messages";
 import { taxesText } from "@/lib/i18n/taxes";
 
 export const metadata: Metadata = {
@@ -151,7 +152,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             {deadline ? t.dueOn(formatDate(deadline.dueOn, language)) : null}
           </p>
         </Card>
-        <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage} locale={language} />
+        <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage ? translateMessage(businessTotalsMessage, language) : null} locale={language} />
         <Modelo130Form
           locale={language}
           suggestion={
@@ -168,7 +169,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
               : null
           }
         />
-        <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage} locale={language} />
+        <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage ? translateMessage(vatMessage, language) : null} locale={language} />
       </div>
     </AppShell>
   );

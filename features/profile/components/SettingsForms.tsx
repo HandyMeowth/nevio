@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, describedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,7 @@ import {
   timezoneOptions,
 } from "@/features/profile/options";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateState } from "@/lib/i18n/messages";
 import { onboardingText } from "@/lib/i18n/onboarding";
 import { settingsText } from "@/lib/i18n/settings";
 
@@ -37,7 +38,8 @@ export function ProfileSettingsForm({ snapshot, email, locale }: { snapshot: Acc
   const language = uiLocale(locale);
   const t = settingsText[language].profile;
   const o = onboardingText[language];
-  const [state, action, pending] = useActionState(saveProfileAction, idle);
+  const [rawState, action, pending] = useActionState(saveProfileAction, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const profile = snapshot.profile;
   return (
     <form action={action} className="space-y-5" noValidate>
@@ -93,7 +95,8 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
   const t = settingsText[language].professional;
   const saving = settingsText[language].profile.saving;
   const o = onboardingText[language];
-  const [state, action, pending] = useActionState(saveProfessionalAction, idle);
+  const [rawState, action, pending] = useActionState(saveProfessionalAction, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [salaried, setSalaried] = useState(Boolean(snapshot.employment));
   const [selfEmployed, setSelfEmployed] = useState(Boolean(snapshot.business));
   const [configureLater, setConfigureLater] = useState(!snapshot.employment && !snapshot.business);

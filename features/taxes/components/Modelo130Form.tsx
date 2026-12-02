@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useMemo, useTransition, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, describedBy } from "@/components/ui/field";
@@ -10,6 +10,7 @@ import { Table, Td, Th } from "@/components/ui/table";
 import { modelo130BoxOrder, type Modelo130Estimate } from "@/features/taxes/modelo130";
 import { estimateModelo130Action, type Modelo130ActionState } from "@/features/taxes/services/actions";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { translateState } from "@/lib/i18n/messages";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
 import { taxesText, type TaxesText } from "@/lib/i18n/taxes";
 
@@ -183,7 +184,8 @@ export function Modelo130Form({ suggestion, locale }: { suggestion: Modelo130For
   const language = uiLocale(locale);
   const t = taxesText[language].m130;
   const amountHint = t.amountHint;
-  const [state, action, pending] = useActionState(estimateModelo130Action, idle);
+  const [rawState, action, pending] = useActionState(estimateModelo130Action, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [, startTransition] = useTransition();
 
   useEffect(() => {

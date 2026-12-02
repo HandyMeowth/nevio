@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition, type FormEvent } from "react";
+import { useActionState, useMemo, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import {
@@ -12,6 +12,7 @@ import {
 import { updateTaxDetailsAction, type CategoryState } from "@/features/finance/services/actions";
 import { formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateState } from "@/lib/i18n/messages";
 import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle: CategoryState = { status: "idle", message: "" };
@@ -36,7 +37,8 @@ export function TaxDetailsEditor({
   const text = transactionsText[language];
   const t = text.editors;
   const money = (minor: number) => formatMoney(minor, currency, language);
-  const [state, action, pending] = useActionState(updateTaxDetailsAction, idle);
+  const [rawState, action, pending] = useActionState(updateTaxDetailsAction, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [, startTransition] = useTransition();
   const inflow = amountMinor > 0;
   const amounts = deriveInvoiceAmounts({ amountMinor, vatTreatment, withholdingPercent });

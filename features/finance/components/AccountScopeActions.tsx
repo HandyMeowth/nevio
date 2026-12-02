@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useTransition, type FormEvent } from "react";
+import { useActionState, useMemo, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { markAccountScopeAction, type CategoryState } from "@/features/finance/services/actions";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateState } from "@/lib/i18n/messages";
 import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle: CategoryState = { status: "idle", message: "" };
@@ -13,13 +14,16 @@ function ScopeForm({
   scope,
   label,
   savingLabel,
+  locale,
 }: {
   accountId: string;
   scope: "business" | "personal";
   label: string;
   savingLabel: string;
+  locale: string;
 }) {
-  const [state, action, pending] = useActionState(markAccountScopeAction, idle);
+  const [rawState, action, pending] = useActionState(markAccountScopeAction, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [, startTransition] = useTransition();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -49,8 +53,8 @@ export function AccountScopeActions({ accountId, accountName, locale }: { accoun
   return (
     <div className="space-y-3 rounded-card border border-line bg-surface p-5">
       <h3 className="text-lg font-semibold text-navy">{accountName}</h3>
-      <ScopeForm accountId={accountId} scope="business" label={t.markBusiness} savingLabel={t.saving} />
-      <ScopeForm accountId={accountId} scope="personal" label={t.markPersonal} savingLabel={t.saving} />
+      <ScopeForm accountId={accountId} scope="business" label={t.markBusiness} savingLabel={t.saving} locale={locale} />
+      <ScopeForm accountId={accountId} scope="personal" label={t.markPersonal} savingLabel={t.saving} locale={locale} />
     </div>
   );
 }

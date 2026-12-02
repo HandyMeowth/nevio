@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useTransition, type FormEvent } from "react";
+import { useActionState, useMemo, useTransition, type FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { categoryGroups, isAssignableCategory } from "@/features/finance/categories";
 import { updateCategoryAction, type CategoryState } from "@/features/finance/services/actions";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateState } from "@/lib/i18n/messages";
 import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle: CategoryState = { status: "idle", message: "" };
@@ -24,7 +25,8 @@ export function CategoryEditor({
 }) {
   const text = transactionsText[uiLocale(locale)];
   const t = text.editors;
-  const [state, action, pending] = useActionState(updateCategoryAction, idle);
+  const [rawState, action, pending] = useActionState(updateCategoryAction, idle);
+  const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [, startTransition] = useTransition();
   const current = isAssignableCategory(category) ? category : "";
 

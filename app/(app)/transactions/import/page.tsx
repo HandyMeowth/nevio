@@ -10,6 +10,7 @@ import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { importerText } from "@/lib/i18n/importer";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateMessage } from "@/lib/i18n/messages";
 
 export const metadata: Metadata = {
   title: "Import transactions",
@@ -55,7 +56,7 @@ async function ImportContent() {
         <Card className="p-5">
           <h1 className="text-2xl font-semibold text-navy">{t.loadFailedTitle}</h1>
           <p className="mt-3 text-sm leading-6 text-danger" role="alert">
-            {failure ?? t.loadFailed}
+            {failure ? translateMessage(failure, language) : t.loadFailed}
           </p>
         </Card>
       </AppShell>

@@ -22,6 +22,7 @@ import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateMessage } from "@/lib/i18n/messages";
 import { transactionsText } from "@/lib/i18n/transactions";
 
 export const metadata: Metadata = {
@@ -104,7 +105,7 @@ async function TransactionsContent({
         <Card className="p-5">
           <h1 className="text-2xl font-semibold text-navy">{t.loadFailedTitle}</h1>
           <p className="mt-3 text-sm leading-6 text-danger" role="alert">
-            {failure ?? t.loadFailed}
+            {failure ? translateMessage(failure, locale) : t.loadFailed}
           </p>
         </Card>
       </AppShell>
@@ -186,7 +187,7 @@ async function TransactionsContent({
           </div>
           {query.message ? (
             <p className="text-sm text-danger sm:col-span-2 lg:col-span-5" role="alert">
-              {query.message}
+              {translateMessage(query.message, locale)}
             </p>
           ) : null}
         </form>

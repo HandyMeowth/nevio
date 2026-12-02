@@ -42,7 +42,7 @@ export async function AppShell({
         {deletionOn ? (
           <div className="border-b border-line bg-coral-soft px-5 py-3 text-sm text-coral-ink sm:px-8">
             <p>{text.deletion(deletionOn)}</p>
-            <KeepAccountButton label={text.keepAccount} savingLabel={text.saving} />
+            <KeepAccountButton label={text.keepAccount} savingLabel={text.saving} locale={lang} />
           </div>
         ) : null}
         <p className="border-b border-line bg-brand-soft px-5 py-3 text-sm text-navy sm:px-8">{banner ?? text.banner}</p>

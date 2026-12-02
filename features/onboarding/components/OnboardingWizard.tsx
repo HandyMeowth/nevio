@@ -23,6 +23,7 @@ import {
 } from "@/features/profile/options";
 import { issueMap, onboardingSchema } from "@/features/profile/schema";
 import { uiLocale } from "@/lib/i18n/locale";
+import { translateErrors, translateMessage } from "@/lib/i18n/messages";
 import { onboardingText } from "@/lib/i18n/onboarding";
 
 // The draft is kept per account. A shared key would show one person's answers
@@ -111,7 +112,7 @@ export function OnboardingWizard({
   const storedRaw = useSyncExternalStore(subscribeToDraft, () => readStoredDraft(storageKey), () => null);
   const [override, setOverride] = useState<OnboardingDraft | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [rawErrors, setErrors] = useState<Record<string, string>>({});
   const [state, action, pending] = useActionState(completeOnboardingAction, idle);
   const [seenAction, setSeenAction] = useState(state);
   const baseDraft = resumeStored(storedRaw, initialDisplayName);
@@ -119,7 +120,9 @@ export function OnboardingWizard({
   const steps = stepsFor(draft);
   const step = steps[Math.min(stepIndex, steps.length - 1)] ?? "welcome";
   // The wizard follows the language picked in its first step as soon as it is picked.
-  const t = onboardingText[uiLocale(draft.preferredLanguage || initialLocale)];
+  const language = uiLocale(draft.preferredLanguage || initialLocale);
+  const t = onboardingText[language];
+  const errors = translateErrors(rawErrors, language);
 
   if (state !== seenAction) {
     setSeenAction(state);
@@ -355,7 +358,7 @@ export function OnboardingWizard({
               <span>{t.review.confirm}</span>
             </label>
             {errors.confirmed ? <p className="text-sm text-danger" role="alert">{errors.confirmed}</p> : null}
-            {state.message ? <p className="rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink" role="alert">{state.message}</p> : null}
+            {state.message ? <p className="rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink" role="alert">{translateMessage(state.message, language)}</p> : null}
           </section>
         ) : null}
       </div>
