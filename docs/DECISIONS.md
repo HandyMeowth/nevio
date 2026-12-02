@@ -51,7 +51,7 @@ Changed on 2026-12-02. NEVIO keeps a single Supabase project. The earlier plan, 
 What this means before the first real user stores data:
 
 - The test accounts and their data are deleted from this project.
-- The project moves to a paid plan, so that it is not paused for inactivity and has daily backups. On the free plan there is no backup, so real financial data must not be stored on it.
+- The project is on a paid plan (Pro, region West EU (Ireland), checked in the dashboard on 2 December 2026), so it is not paused for inactivity and the database is backed up daily. These backups do not include stored files: a deleted or lost document cannot be restored from them.
 - Every migration is applied once, to this project, through `supabase db push`.
 - Local development and the deployed site read the same database. A destructive test is never run against it.
 

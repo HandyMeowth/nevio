@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { LegalLinks } from "@/components/legal/LegalPage";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
+import { uiLocale } from "@/lib/i18n/locale";
 
 export function AuthScreen({
   title,
@@ -23,6 +25,9 @@ export function AuthScreen({
       <p className="mt-4 text-lg leading-8 text-muted">{lede}</p>
       <div className="mt-8">{children}</div>
       <div className="mt-6 text-sm leading-6 text-muted">{footer}</div>
+      <div className="mt-4 text-sm leading-6 text-muted">
+        <LegalLinks locale={uiLocale(locale)} />
+      </div>
     </main>
   );
 }

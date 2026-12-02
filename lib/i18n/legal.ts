@@ -1,0 +1,235 @@
+import type { UiLocale } from "@/lib/i18n/locale";
+import type { LegalOwner } from "@/lib/legal/owner";
+
+export type LegalSection = { title: string; paragraphs?: readonly string[]; items?: readonly string[] };
+
+export type LegalText = {
+  privacyTitle: string;
+  legalTitle: string;
+  privacyLink: string;
+  legalLink: string;
+  home: string;
+  updated: (date: string) => string;
+  draft: string;
+  missing: string;
+  ownerLabels: { name: string; taxId: string; address: string; email: string };
+  privacy: (owner: LegalOwner) => readonly LegalSection[];
+  legal: () => readonly LegalSection[];
+};
+
+export const legalText: Record<UiLocale, LegalText> = {
+  en: {
+    privacyTitle: "Privacy policy",
+    legalTitle: "Legal notice",
+    privacyLink: "Privacy",
+    legalLink: "Legal notice",
+    home: "Back to home",
+    updated: (date) => `Last updated: ${date}`,
+    draft: "Draft. The details of the person responsible are not filled in yet. NEVIO is in a test phase and does not accept real users.",
+    missing: "Not filled in yet",
+    ownerLabels: { name: "Responsible", taxId: "Tax ID", address: "Address", email: "Contact" },
+    privacy: (owner) => [
+      {
+        title: "What NEVIO stores",
+        items: [
+          "Your account: email address. Your password is stored only in protected form by the sign-in service.",
+          "Your profile: display name, language, country of residence, tax jurisdiction, currency and time zone.",
+          "Your professional situation, as you enter it: employer name, type and dates of employment, gross annual income, description and name of your activity, registration status and dates, VAT registration.",
+          "The bank data you import: account name, the last four IBAN digits if you enter them, and each movement of your CSV files (dates, amounts, descriptions, balance, and the original line).",
+          "What you add to them: categories, rules, business or personal marks, VAT and withholding details.",
+          "The documents you upload (invoices and receipts) and the movement each one is attached to.",
+          "For NEVIO AI: the date you turned it on and how many questions you asked each day. Not the questions, not the answers.",
+        ],
+      },
+      {
+        title: "What NEVIO does not collect",
+        items: [
+          "Your bank credentials. NEVIO does not connect to your bank.",
+          "Payment card data or images of identity documents.",
+          "Advertising or analytics data. NEVIO uses only the cookies needed to keep you signed in.",
+        ],
+      },
+      {
+        title: "Why, and on what basis",
+        items: [
+          "To provide the service you signed up for: organizing your movements and calculating estimates. Basis: the contract with you.",
+          "To answer with NEVIO AI. Basis: your consent, which you give on its page and can withdraw there at any time.",
+          "To keep the service secure and meet legal obligations.",
+        ],
+        paragraphs: ["NEVIO takes no automated decision that has legal effects on you. Tax figures are estimates you check yourself."],
+      },
+      {
+        title: "NEVIO AI",
+        paragraphs: [
+          "NEVIO AI is off until you turn it on. When it is on, each question you ask is sent to OpenAI with a summary of your figures: totals of the year, your estimates, whether you are salaried, self-employed and registered for VAT, and the next filing dates.",
+          "Never sent: your name, your email, your business name, bank descriptions, account names, IBAN digits, single movements, or your files.",
+          "NEVIO asks OpenAI not to store the request and keeps no question or answer itself. OpenAI handles the request under its own terms.",
+        ],
+      },
+      {
+        title: "Who processes your data for NEVIO",
+        items: [
+          `Supabase: database, sign-in and file storage${owner.dataRegion.trim() ? `, in ${owner.dataRegion.trim()}` : ""}.`,
+          "Vercel: hosting of the website.",
+          "Resend: account emails, such as confirmation and password reset.",
+          "OpenAI: only when NEVIO AI is on, as described above.",
+        ],
+        paragraphs: ["Some of these providers are based in the United States or may process data there. Your data is not sold and is not shared with anyone else."],
+      },
+      {
+        title: "How long",
+        items: [
+          "As long as your account exists. An active account is not purged.",
+          "A movement, an import or a document you delete is erased at once.",
+          "When you ask to delete your account, it stays usable for 30 days in case you change your mind. Then the account, its data and its files are erased.",
+          "Erased data leaves the provider's backups when those backups expire.",
+        ],
+        paragraphs: ["Spanish law asks you to keep your own tax records for several years. Download your data before you delete your account."],
+      },
+      {
+        title: "Your rights",
+        paragraphs: [
+          "You can access, correct, delete and take away your data, limit or object to its use, and withdraw a consent.",
+          "In the app: Settings lets you correct your details, download all your data (JSON and CSV) and delete your account. The NEVIO AI page lets you withdraw that consent.",
+          `For anything else, write to ${owner.email.trim() || "the contact address above"}. You can also complain to the Spanish data protection authority (AEPD, www.aepd.es).`,
+        ],
+      },
+      {
+        title: "Security",
+        items: [
+          "Each account can read only its own rows and files. This is enforced in the database, not only in the pages.",
+          "Connections are encrypted. Files are in private storage and are served only after a session check.",
+          "Technical logs contain no amounts, bank descriptions or document contents.",
+        ],
+      },
+      { title: "Minors", paragraphs: ["NEVIO is for adults who work or run an activity. It is not meant for people under 18."] },
+      { title: "Changes", paragraphs: ["If this policy changes in a way that matters, the date above changes and you are told in the app."] },
+    ],
+    legal: () => [
+      {
+        title: "What NEVIO is",
+        paragraphs: [
+          "NEVIO is a tool that organizes the bank movements you import and calculates estimates for self-employed people in Spain.",
+          "NEVIO is not a tax adviser, files nothing with the AEAT or the Seguridad Social, and pays nothing for you.",
+        ],
+      },
+      {
+        title: "Estimates, not advice",
+        paragraphs: [
+          "Every tax or contribution figure is an estimate from the data you entered and from rules that are listed with their sources. It can be wrong or incomplete.",
+          "You remain responsible for your returns. Check with a qualified asesor before you file or pay.",
+        ],
+      },
+      { title: "Your account", paragraphs: ["Keep your password private and enter only data you have the right to use. You can leave at any time and take your data with you."] },
+      { title: "Content", paragraphs: ["The NEVIO name, design and texts belong to the person responsible named above. Your data stays yours."] },
+      { title: "Applicable law", paragraphs: ["This site is operated from Spain and Spanish law applies."] },
+    ],
+  },
+  es: {
+    privacyTitle: "Política de privacidad",
+    legalTitle: "Aviso legal",
+    privacyLink: "Privacidad",
+    legalLink: "Aviso legal",
+    home: "Volver al inicio",
+    updated: (date) => `Última actualización: ${date}`,
+    draft: "Borrador. Los datos del responsable aún no están completados. NEVIO está en fase de prueba y no admite usuarios reales.",
+    missing: "Pendiente de completar",
+    ownerLabels: { name: "Responsable", taxId: "NIF", address: "Dirección", email: "Contacto" },
+    privacy: (owner) => [
+      {
+        title: "Qué guarda NEVIO",
+        items: [
+          "Tu cuenta: dirección de correo. Tu contraseña solo se guarda de forma protegida en el servicio de inicio de sesión.",
+          "Tu perfil: nombre visible, idioma, país de residencia, jurisdicción fiscal, moneda y zona horaria.",
+          "Tu situación profesional, tal como la indicas: nombre del empleador, tipo y fechas del empleo, ingresos brutos anuales, descripción y nombre de tu actividad, situación y fechas de alta, alta en IVA.",
+          "Los datos bancarios que importas: nombre de la cuenta, los cuatro últimos dígitos del IBAN si los indicas y cada movimiento de tus archivos CSV (fechas, importes, conceptos, saldo y la línea original).",
+          "Lo que añades: categorías, reglas, marcas de actividad o personal, datos de IVA y retención.",
+          "Los documentos que subes (facturas y tickets) y el movimiento al que está asociado cada uno.",
+          "Para NEVIO AI: la fecha en que lo activaste y cuántas preguntas hiciste cada día. Ni las preguntas ni las respuestas.",
+        ],
+      },
+      {
+        title: "Qué no recoge NEVIO",
+        items: [
+          "Tus claves del banco. NEVIO no se conecta a tu banco.",
+          "Datos de tarjetas de pago ni imágenes de documentos de identidad.",
+          "Datos de publicidad o de analítica. NEVIO solo usa las cookies necesarias para mantener tu sesión.",
+        ],
+      },
+      {
+        title: "Para qué y con qué base",
+        items: [
+          "Para prestar el servicio que contrataste: organizar tus movimientos y calcular estimaciones. Base: el contrato contigo.",
+          "Para responder con NEVIO AI. Base: tu consentimiento, que das en su página y puedes retirar allí en cualquier momento.",
+          "Para mantener el servicio seguro y cumplir obligaciones legales.",
+        ],
+        paragraphs: ["NEVIO no toma decisiones automatizadas con efectos jurídicos sobre ti. Las cifras fiscales son estimaciones que tú compruebas."],
+      },
+      {
+        title: "NEVIO AI",
+        paragraphs: [
+          "NEVIO AI está desactivado hasta que lo actives. Cuando está activado, cada pregunta que haces se envía a OpenAI con un resumen de tus cifras: totales del año, tus estimaciones, si trabajas por cuenta ajena, por cuenta propia y si estás dado de alta en IVA, y las próximas fechas de presentación.",
+          "No se envía nunca: tu nombre, tu correo, el nombre de tu actividad, conceptos del banco, nombres de cuentas, dígitos del IBAN, movimientos sueltos ni tus archivos.",
+          "NEVIO pide a OpenAI que no almacene la petición y no guarda ninguna pregunta ni respuesta. OpenAI trata la petición según sus propias condiciones.",
+        ],
+      },
+      {
+        title: "Quién trata tus datos por cuenta de NEVIO",
+        items: [
+          `Supabase: base de datos, inicio de sesión y almacenamiento de archivos${owner.dataRegion.trim() ? `, en ${owner.dataRegion.trim()}` : ""}.`,
+          "Vercel: alojamiento del sitio web.",
+          "Resend: correos de la cuenta, como la confirmación y el cambio de contraseña.",
+          "OpenAI: solo cuando NEVIO AI está activado, como se describe arriba.",
+        ],
+        paragraphs: ["Algunos de estos proveedores tienen sede en Estados Unidos o pueden tratar datos allí. Tus datos no se venden ni se comparten con nadie más."],
+      },
+      {
+        title: "Cuánto tiempo",
+        items: [
+          "Mientras exista tu cuenta. Una cuenta activa no se purga.",
+          "Un movimiento, una importación o un documento que eliminas se borra en el momento.",
+          "Cuando pides eliminar tu cuenta, sigue utilizable 30 días por si cambias de opinión. Después se borran la cuenta, sus datos y sus archivos.",
+          "Los datos borrados desaparecen de las copias de seguridad del proveedor cuando esas copias caducan.",
+        ],
+        paragraphs: ["La ley española te pide conservar tus propios justificantes fiscales durante varios años. Descarga tus datos antes de eliminar tu cuenta."],
+      },
+      {
+        title: "Tus derechos",
+        paragraphs: [
+          "Puedes acceder a tus datos, rectificarlos, suprimirlos y llevártelos, limitar u oponerte a su uso y retirar un consentimiento.",
+          "En la aplicación: Ajustes te permite corregir tus datos, descargar todos tus datos (JSON y CSV) y eliminar tu cuenta. La página de NEVIO AI te permite retirar ese consentimiento.",
+          `Para cualquier otra cosa, escribe a ${owner.email.trim() || "la dirección de contacto indicada arriba"}. También puedes reclamar ante la Agencia Española de Protección de Datos (AEPD, www.aepd.es).`,
+        ],
+      },
+      {
+        title: "Seguridad",
+        items: [
+          "Cada cuenta solo puede leer sus propias filas y archivos. Esto se aplica en la base de datos, no solo en las páginas.",
+          "Las conexiones van cifradas. Los archivos están en un almacenamiento privado y solo se sirven tras comprobar la sesión.",
+          "Los registros técnicos no contienen importes, conceptos bancarios ni contenido de documentos.",
+        ],
+      },
+      { title: "Menores", paragraphs: ["NEVIO es para personas adultas que trabajan o ejercen una actividad. No está pensado para menores de 18 años."] },
+      { title: "Cambios", paragraphs: ["Si esta política cambia de forma relevante, cambia la fecha de arriba y se te avisa en la aplicación."] },
+    ],
+    legal: () => [
+      {
+        title: "Qué es NEVIO",
+        paragraphs: [
+          "NEVIO es una herramienta que organiza los movimientos bancarios que importas y calcula estimaciones para autónomos en España.",
+          "NEVIO no es una asesoría fiscal, no presenta nada ante la AEAT ni la Seguridad Social y no paga nada por ti.",
+        ],
+      },
+      {
+        title: "Estimaciones, no asesoramiento",
+        paragraphs: [
+          "Cada cifra de impuestos o cotizaciones es una estimación a partir de los datos que has indicado y de reglas que se muestran con sus fuentes. Puede ser incorrecta o incompleta.",
+          "Sigues siendo responsable de tus declaraciones. Consulta a un asesor cualificado antes de presentar o pagar.",
+        ],
+      },
+      { title: "Tu cuenta", paragraphs: ["Mantén tu contraseña en privado e introduce solo datos que tengas derecho a usar. Puedes irte en cualquier momento y llevarte tus datos."] },
+      { title: "Contenidos", paragraphs: ["El nombre, el diseño y los textos de NEVIO pertenecen al responsable indicado arriba. Tus datos siguen siendo tuyos."] },
+      { title: "Ley aplicable", paragraphs: ["Este sitio se gestiona desde España y se aplica la ley española."] },
+    ],
+  },
+};

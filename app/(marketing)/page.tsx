@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { LegalLinks } from "@/components/legal/LegalPage";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
 import { PageLoading } from "@/components/layout/PageLoading";
@@ -84,6 +85,9 @@ async function HomeContent() {
           </Link>
         </p>
         <p className="mt-1">{t.footerEstimates}</p>
+        <p className="mt-1">
+          <LegalLinks locale={locale} />
+        </p>
       </footer>
     </div>
   );
