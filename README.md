@@ -2,7 +2,7 @@
 
 Financial, tax and administrative copilot for independent professionals and people with more than one source of income. A Stackedge product. The first jurisdiction to research is Spain. It is not active in this repository yet.
 
-This repository has the product shell and the Sprint 2 account journey: sign-up, sign-in, onboarding, and a saved profile. It does not calculate tax, import transactions, read documents, or call a model.
+This repository has the product shell, the Sprint 2 account journey, and Sprint 3A bank accounts with CSV import. It does not calculate tax, categorize transactions, show cash-flow totals, read documents, or call a model.
 
 ## Requirements
 
@@ -44,13 +44,14 @@ Email verification and password reset use Supabase's own email delivery. If that
 - Onboarding for a person who may be salaried, self-employed, or both
 - Profile, employment, and business activity records, with row level security in the migration
 - Overview and settings that show the saved profile and empty financial figures
+- Bank accounts, CSV import, and a transaction list at `/transactions` (no categories and no totals)
 - Health check at `/api/health`
 - Env parsing, Supabase browser, server, and admin client factories
 - GitHub Actions checks for lint, types, tests, and build
 
 ## What is only scaffolded
 
-Feature folders for finance, documents, taxes, social security, compliance, and the copilot export a planned status. They contain no workflows. A development Supabase project is linked and the Sprint 2 migration is recorded as applied there. The sign-up and sign-in round trip has not yet been exercised against it. Row level security is specified in SQL and covered by `supabase/tests/rls_checks.sql`, which needs a local Supabase database and has not been run.
+Finance can store bank accounts, import batches, and transactions for the signed-in user. Categories, cash-flow totals, export, and account deletion are not built. Documents, taxes, social security, compliance, and the copilot still export a planned status. A development Supabase project is linked. The Sprint 2 and Sprint 3A migrations are recorded as applied there. Row level security is specified in SQL and covered for the Sprint 2 tables by `supabase/tests/rls_checks.sql`, which needs a local Supabase database and has not been run.
 
 ## Environment
 

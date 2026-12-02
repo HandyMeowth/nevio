@@ -8,7 +8,19 @@ PostgreSQL on Supabase is the source of truth. Sprint 2 adds three user-owned ta
 | `employment_records` | `user_id = auth.uid()` | Optional salaried record. `gross_annual_income` is `numeric(14,2)` and may be null. |
 | `business_activities` | `user_id = auth.uid()` | Optional self-employment record. `vat_registered` null means the person is not sure. |
 
-Each table has `created_at`, `updated_at`, row level security, and policies for select, insert, update, and delete limited to `authenticated` and `auth.uid()`. Anonymous roles have no grants. The service role is not used for these writes and holds no grant on these tables (D17). `supabase/tests/rls_checks.sql` is the local procedure that tries a cross-user read, update, and delete, plus an anonymous read. It rolls back. It needs a local Supabase database and has not been executed in this environment.
+Each table has `created_at`, `updated_at`, row level security, and policies for select, insert, update, and delete limited to `authenticated` and `auth.uid()`. Anonymous roles have no grants. The service role is not used for these writes and holds no grant on these tables (D17). `supabase/tests/rls_checks.sql` is the local procedure that tries a cross-user read, update, and delete, plus an anonymous read. It rolls back. It needs a local Supabase database and has not been executed in this environment. It covers the Sprint 2 tables only.
+
+## Sprint 3A
+
+`supabase/migrations/20261202090000_financial_foundation.sql` adds the finance tables. The app reads and writes them with the signed-in user's Supabase client. The uploaded CSV is parsed and discarded; it is not stored. A stored amount is `numeric(14, 2)` plus an ISO currency. The app converts that to integer minor units in TypeScript. A bank row here is not taxable income and not a deductible expense.
+
+| Table | Owner | Notes |
+| --- | --- | --- |
+| `bank_accounts` | `user_id = auth.uid()` | Name, ISO currency, optional last four IBAN characters, and the saved CSV column mapping. |
+| `import_batches` | `user_id = auth.uid()` | One import. Counts of imported, duplicate, and rejected rows. Deleting the batch deletes its transactions. |
+| `transactions` | `user_id = auth.uid()` | Booking date, signed amount, original and normalized description, optional value date and balance, the original cells, and a fingerprint. Unique on `(account_id, fingerprint)`. |
+
+Each of these tables has row level security, four owner policies, and grants for select, insert, update, and delete to `authenticated` only. `anon` and `service_role` have no grant. Categories stay `uncategorized`. No totals are stored.
 
 ## Modeling rules for the first migration
 

@@ -6,6 +6,7 @@ import { detectCsv } from "@/features/finance/csv/detect";
 import { transactionFingerprint, type FingerprintInput } from "@/features/finance/csv/fingerprint";
 import { columnMappingSchema } from "@/features/finance/csv/mapping";
 import { normalizeDescription } from "@/features/finance/csv/normalize";
+import { previewCsv } from "@/features/finance/csv/preview";
 import { maxCsvBytes, maxCsvRows, readCsvRows } from "@/features/finance/csv/rows";
 
 const accountId = "11111111-1111-4111-8111-111111111111";
@@ -119,9 +120,22 @@ describe("dates", () => {
     expect(parseBookingDate("01/13/2024")).toBeNull();
     expect(parseBookingDate("31/04/2024")).toBeNull();
     expect(parseBookingDate("1/2/2024")).toBeNull();
-    expect(parseBookingDate("01/02/24")).toBeNull();
+    expect(parseBookingDate("01/13/24")).toBeNull();
+    expect(parseBookingDate("29/02/23")).toBeNull();
     expect(parseBookingDate("2024/01/02")).toBeNull();
     expect(parseBookingDate("")).toBeNull();
+  });
+
+  it("reads a two-digit year as 20yy", () => {
+    expect(parseBookingDate("02/01/24")).toBe("2024-01-02");
+    expect(parseBookingDate("02-01-24")).toBe("2024-01-02");
+    expect(parseBookingDate("02.01.24")).toBe("2024-01-02");
+    expect(parseBookingDate("01/02/24")).toBe("2024-02-01");
+    expect(parseBookingDate("29/02/24")).toBe("2024-02-29");
+    expect(parseBookingDate("29/02/00")).toBe("2000-02-29");
+    expect(parseBookingDate("01/02/00")).toBe("2000-02-01");
+    expect(parseBookingDate("31/02/24")).toBeNull();
+    expect(parseBookingDate("01/02-24")).toBeNull();
   });
 });
 
@@ -357,5 +371,52 @@ describe("csv rows", () => {
     expect(read.accepted).toHaveLength(maxCsvRows);
     expect(read.accepted[0]?.fingerprint).not.toBe(read.accepted[1]?.fingerprint);
     expect(new Set(read.accepted.map((row) => row.fingerprint)).size).toBe(maxCsvRows);
+  });
+
+  it("ignores lines above the first header that contains every mapped column", () => {
+    const file = bytes(
+      ["01/01/2024;Should not import;99,00", "Bank export", "date;label;amount", "02/01/24;Cafe;12,50"].join("\n"),
+    );
+    const read = readCsvRows(file, { accountId, mapping: amountMapping });
+    expect(read.rejected).toEqual([]);
+    expect(read.accepted.map((row) => [row.line, row.bookingDate, row.amountMinor, row.normalizedDescription])).toEqual([
+      [4, "2024-01-02", 1250, "cafe"],
+    ]);
+  });
+
+  it("does not treat a header past the first 30 non-empty lines as the header", () => {
+    const file = bytes(
+      [...Array.from({ length: 30 }, (_, index) => `note ${index}`), "date;label;amount", "01/01/2024;item;1,00"].join("\n"),
+    );
+    const read = readCsvRows(file, { accountId, mapping: amountMapping });
+    expect(read.accepted).toEqual([]);
+    expect(read.rejected).toEqual([{ line: 1, reason: "A mapped column is missing." }]);
+  });
+});
+
+describe("csv preview", () => {
+  it("guesses the header after a title and returns five example rows", () => {
+    const file = bytes(
+      [
+        "My bank",
+        "01/01/2024;Ignore me;9,00",
+        "date;label;amount",
+        ...Array.from({ length: 7 }, (_, index) => `0${index + 1}/02/2024;Item ${index};1,00`),
+      ].join("\n"),
+    );
+    const preview = previewCsv(file);
+    expect(preview.ok).toBe(true);
+    if (preview.ok) {
+      expect(preview.preview.headerLine).toBe(3);
+      expect(preview.preview.columns).toEqual(["date", "label", "amount"]);
+      expect(preview.preview.samples).toHaveLength(5);
+      expect(preview.preview.samples[0]).toEqual(["01/02/2024", "Item 0", "1,00"]);
+      expect(preview.preview.samples[4]).toEqual(["05/02/2024", "Item 4", "1,00"]);
+    }
+  });
+
+  it("rejects a file larger than 5 MB without echoing its contents", () => {
+    const preview = previewCsv(new ArrayBuffer(maxCsvBytes + 1));
+    expect(preview).toEqual({ ok: false, reason: "The file is larger than 5 MB." });
   });
 });

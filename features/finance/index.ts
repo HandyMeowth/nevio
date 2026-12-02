@@ -1,5 +1,5 @@
 export const financeModule = {
   id: "finance",
-  status: "planned" as const,
-  note: "CSV import, categorization, and cash-flow totals are not implemented.",
+  status: "partial" as const,
+  note: "Bank accounts, CSV import, and the transaction list are available. Categories and cash-flow totals are not.",
 };

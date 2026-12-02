@@ -224,6 +224,7 @@ describe("routes and session", () => {
       pathname: "/sign-in",
     });
     expect(authGate({ pathname: "/settings/professional", hasUser: false, configured: true }).type).toBe("redirect");
+    expect(authGate({ pathname: "/transactions/import", hasUser: false, configured: true }).type).toBe("redirect");
     expect(authGate({ pathname: "/onboarding", hasUser: true, configured: true })).toEqual({ type: "continue" });
     expect(authGate({ pathname: "/", hasUser: false, configured: false })).toEqual({ type: "continue" });
   });
@@ -244,11 +245,13 @@ describe("routes and session", () => {
     expect(safeNextPath("/\\evil.example")).toBe("/overview");
     expect(safeNextPath("/overview/../../evil")).toBe("/overview");
     expect(safeNextPath("/settings/profile")).toBe("/settings/profile");
+    expect(safeNextPath("/transactions/import")).toBe("/transactions/import");
   });
 
   it("sends an unfinished account to onboarding after sign-in", () => {
     expect(resolvePostAuthPath({ requested: "/settings", onboarded: false })).toBe("/onboarding");
     expect(resolvePostAuthPath({ requested: "/settings/profile", onboarded: true })).toBe("/settings/profile");
+    expect(resolvePostAuthPath({ requested: "/transactions", onboarded: true })).toBe("/transactions");
   });
 });
 
@@ -256,8 +259,11 @@ describe("dashboard honesty", () => {
   it("marks unfinished modules as later and does not invent amounts", () => {
     const items = dashboardChecklist({ salaried: true, selfEmployed: true });
     const later = items.filter((item) => item.state === "later");
-    expect(later.map((item) => item.id)).toEqual(["transactions", "documents", "taxes", "copilot"]);
+    expect(later.map((item) => item.id)).toEqual(["documents", "taxes", "copilot"]);
     expect(later.every((item) => item.href === undefined)).toBe(true);
+    const transactions = items.find((item) => item.id === "transactions");
+    expect(transactions?.state).toBe("open");
+    expect(transactions?.href).toBe("/transactions");
     expect(JSON.stringify(items)).not.toMatch(/\d+[.,]\d{2}/);
   });
 });

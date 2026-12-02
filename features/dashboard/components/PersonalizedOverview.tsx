@@ -109,7 +109,7 @@ export function PersonalizedOverview({ snapshot }: { snapshot: AccountSnapshot }
                 <p className="mt-1 text-sm leading-6 text-muted">{item.detail}</p>
                 {item.href ? (
                   <Link href={item.href} className="mt-1 inline-flex text-sm font-semibold text-navy underline decoration-line underline-offset-4">
-                    Edit
+                    {item.linkLabel ?? "Edit"}
                   </Link>
                 ) : null}
               </li>

@@ -1,0 +1,52 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { deleteImportAction, deleteTransactionAction } from "@/features/finance/services/actions";
+
+const idle = { status: "idle" as const, message: "" };
+
+export function DeleteControl({
+  kind,
+  id,
+  label,
+  confirm,
+}: {
+  kind: "transaction" | "import";
+  id: string;
+  label: string;
+  confirm: string;
+}) {
+  const action = kind === "transaction" ? deleteTransactionAction : deleteImportAction;
+  const field = kind === "transaction" ? "transactionId" : "importId";
+  const [open, setOpen] = useState(false);
+  const [state, formAction, pending] = useActionState(action, idle);
+
+  if (!open) {
+    return (
+      <Button type="button" onClick={() => setOpen(true)}>
+        {label}
+      </Button>
+    );
+  }
+
+  return (
+    <form action={formAction} className="flex min-w-52 flex-col items-start gap-2">
+      <input type="hidden" name={field} value={id} />
+      <p className="text-sm leading-6 text-ink">{confirm}</p>
+      {state.message ? (
+        <p className={`text-sm ${state.status === "error" ? "text-danger" : "text-sage-ink"}`} role={state.status === "error" ? "alert" : "status"}>
+          {state.message}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Deleting…" : label}
+        </Button>
+        <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}

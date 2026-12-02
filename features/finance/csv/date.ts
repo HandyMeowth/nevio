@@ -1,4 +1,5 @@
 const dayMonthYear = /^(\d{2})([/.-])(\d{2})\2(\d{4})$/;
+const dayMonthShortYear = /^(\d{2})([/.-])(\d{2})\2(\d{2})$/;
 const yearMonthDay = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function isRealDate(year: number, month: number, day: number): boolean {
@@ -25,11 +26,19 @@ export function parseBookingDate(value: string): string | null {
   }
 
   const localMatch = dayMonthYear.exec(text);
-  if (!localMatch) {
+  if (localMatch) {
+    const day = Number(localMatch[1]);
+    const month = Number(localMatch[3]);
+    const year = Number(localMatch[4]);
+    return isRealDate(year, month, day) ? iso(year, month, day) : null;
+  }
+
+  const shortMatch = dayMonthShortYear.exec(text);
+  if (!shortMatch) {
     return null;
   }
-  const day = Number(localMatch[1]);
-  const month = Number(localMatch[3]);
-  const year = Number(localMatch[4]);
+  const day = Number(shortMatch[1]);
+  const month = Number(shortMatch[3]);
+  const year = 2000 + Number(shortMatch[4]);
   return isRealDate(year, month, day) ? iso(year, month, day) : null;
 }

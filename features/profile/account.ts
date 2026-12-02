@@ -65,7 +65,8 @@ export type ChecklistItem = {
   title: string;
   detail: string;
   state: "done" | "open" | "later";
-  href?: "/settings/profile" | "/settings/professional";
+  href?: "/settings/profile" | "/settings/professional" | "/transactions";
+  linkLabel?: string;
 };
 
 export function dashboardChecklist(input: { salaried: boolean; selfEmployed: boolean }): ChecklistItem[] {
@@ -90,8 +91,10 @@ export function dashboardChecklist(input: { salaried: boolean; selfEmployed: boo
     {
       id: "transactions",
       title: "Transactions",
-      detail: "CSV import is not available yet.",
-      state: "later",
+      detail: "Import a bank CSV. Categories and totals are not available yet.",
+      state: "open",
+      href: "/transactions",
+      linkLabel: "Open transactions",
     },
     {
       id: "documents",

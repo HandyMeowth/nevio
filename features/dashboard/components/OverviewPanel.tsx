@@ -42,7 +42,7 @@ export function OverviewPanel() {
         </Card>
         <Card className="p-5">
           <h2 className="text-2xl font-semibold text-navy">Recent records</h2>
-          <p className="mt-3 text-sm leading-6 text-muted">No transactions or documents. CSV import and upload are later sprints.</p>
+          <p className="mt-3 text-sm leading-6 text-muted">No transactions on this screen. Bank CSV import is on Transactions. Document upload is a later sprint.</p>
         </Card>
       </section>
     </div>

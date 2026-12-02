@@ -32,7 +32,7 @@ export function AppShell({
       </aside>
       <div className="flex min-w-0 flex-col">
         <p className="border-b border-line bg-brand-soft px-5 py-3 text-sm text-navy sm:px-8">
-          Your profile is stored on your account. Tax, social security, documents, and banking are not live.
+          Your profile is stored on your account. Tax, social security, documents, and open banking are not live.
         </p>
         <main id="main" lang={lang} className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-5 py-8 sm:px-8">
           {children}

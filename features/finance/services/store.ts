@@ -1,0 +1,353 @@
+import "server-only";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import type { AcceptedCsvRow, RejectedCsvRow } from "@/features/finance/csv/rows";
+import type { ColumnMapping } from "@/features/finance/csv/mapping";
+import { decimalToMinor, minorToDecimal } from "@/features/finance/money";
+import {
+  bankAccountRowSchema,
+  batchCounters,
+  importBatchRowSchema,
+  transactionInsertSchema,
+  transactionPageSize,
+  transactionRowSchema,
+  type CreateAccountInput,
+  type TransactionQuery,
+} from "@/features/finance/schema";
+
+export class FinanceStoreError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "FinanceStoreError";
+  }
+}
+
+export type BankAccountRecord = {
+  id: string;
+  name: string;
+  currency: string;
+  ibanLast4: string | null;
+  mapping: unknown;
+};
+
+export type ImportBatchRecord = {
+  id: string;
+  accountId: string;
+  fileName: string;
+  rowCount: number;
+  importedCount: number;
+  duplicateCount: number;
+  rejectedCount: number;
+  createdAt: string;
+};
+
+export type TransactionRecord = {
+  id: string;
+  accountId: string;
+  importBatchId: string;
+  bookingDate: string;
+  amountMinor: number;
+  currency: string;
+  description: string;
+};
+
+export type TransactionList = {
+  items: TransactionRecord[];
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
+export type ImportSummary = {
+  importedCount: number;
+  duplicateCount: number;
+  rejectedCount: number;
+};
+
+const insertChunkSize = 200;
+
+function publicError(error: unknown, fallback: string): FinanceStoreError {
+  const code = error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code : "";
+  if (code === "42P01" || code === "PGRST205") {
+    return new FinanceStoreError(
+      "The development database is missing the finance tables. Apply the Sprint 3 migration to the development Supabase project.",
+    );
+  }
+  if (code === "42501" || code === "PGRST301") {
+    return new FinanceStoreError("You do not have permission to change this record.");
+  }
+  return new FinanceStoreError(fallback);
+}
+
+function raise(error: { message: string } | null, fallback: string) {
+  if (error) {
+    throw publicError(error, fallback);
+  }
+}
+
+function toAccount(row: z.infer<typeof bankAccountRowSchema>): BankAccountRecord {
+  return {
+    id: row.id,
+    name: row.name,
+    currency: row.currency,
+    ibanLast4: row.iban_last4,
+    mapping: row.csv_mapping,
+  };
+}
+
+export async function listBankAccounts(supabase: SupabaseClient, userId: string): Promise<BankAccountRecord[]> {
+  const result = await supabase
+    .from("bank_accounts")
+    .select("id, name, currency, iban_last4, csv_mapping")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+  raise(result.error, "The accounts could not be read.");
+  const rows = z.array(bankAccountRowSchema).safeParse(result.data ?? []);
+  if (!rows.success) {
+    throw new FinanceStoreError("The accounts could not be read.");
+  }
+  return rows.data.map(toAccount);
+}
+
+export async function createBankAccount(
+  supabase: SupabaseClient,
+  userId: string,
+  input: CreateAccountInput,
+): Promise<BankAccountRecord> {
+  const result = await supabase
+    .from("bank_accounts")
+    .insert({
+      user_id: userId,
+      name: input.name,
+      currency: input.currency,
+      iban_last4: input.ibanLast4 === "" ? null : input.ibanLast4,
+    })
+    .select("id, name, currency, iban_last4, csv_mapping")
+    .single();
+  raise(result.error, "The account could not be saved.");
+  const row = bankAccountRowSchema.safeParse(result.data);
+  if (!row.success) {
+    throw new FinanceStoreError("The account could not be saved.");
+  }
+  return toAccount(row.data);
+}
+
+export async function listImportBatches(supabase: SupabaseClient, userId: string): Promise<ImportBatchRecord[]> {
+  const result = await supabase
+    .from("import_batches")
+    .select("id, account_id, file_name, row_count, imported_count, duplicate_count, rejected_count, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  raise(result.error, "The imports could not be read.");
+  const rows = z.array(importBatchRowSchema).safeParse(result.data ?? []);
+  if (!rows.success) {
+    throw new FinanceStoreError("The imports could not be read.");
+  }
+  return rows.data.map((row) => ({
+    id: row.id,
+    accountId: row.account_id,
+    fileName: row.file_name,
+    rowCount: row.row_count,
+    importedCount: row.imported_count,
+    duplicateCount: row.duplicate_count,
+    rejectedCount: row.rejected_count,
+    createdAt: row.created_at,
+  }));
+}
+
+export async function listTransactions(
+  supabase: SupabaseClient,
+  userId: string,
+  query: TransactionQuery,
+): Promise<TransactionList> {
+  const page = query.page;
+  const from = (page - 1) * transactionPageSize;
+  let request = supabase
+    .from("transactions")
+    .select("id, account_id, import_batch_id, booking_date, amount, currency, original_description", { count: "exact" })
+    .eq("user_id", userId)
+    .order("booking_date", { ascending: false })
+    .order("id", { ascending: false });
+  if (query.accountId) {
+    request = request.eq("account_id", query.accountId);
+  }
+  if (query.from) {
+    request = request.gte("booking_date", query.from);
+  }
+  if (query.to) {
+    request = request.lte("booking_date", query.to);
+  }
+  if (query.search) {
+    const pattern = `"%${query.search}%"`;
+    request = request.or(`original_description.ilike.${pattern},normalized_description.ilike.${pattern}`);
+  }
+  const result = await request.range(from, from + transactionPageSize - 1);
+  raise(result.error, "The transactions could not be read.");
+  const rows = z.array(transactionRowSchema).safeParse(result.data ?? []);
+  if (!rows.success || typeof result.count !== "number") {
+    throw new FinanceStoreError("The transactions could not be read.");
+  }
+  return {
+    page,
+    pageSize: transactionPageSize,
+    total: result.count,
+    items: rows.data.map((row) => {
+      const amountMinor = decimalToMinor(row.amount);
+      if (amountMinor === null) {
+        throw new FinanceStoreError("The transactions could not be read.");
+      }
+      return {
+        id: row.id,
+        accountId: row.account_id,
+        importBatchId: row.import_batch_id,
+        bookingDate: row.booking_date,
+        amountMinor,
+        currency: row.currency,
+        description: row.original_description,
+      };
+    }),
+  };
+}
+
+async function removeBatch(supabase: SupabaseClient, userId: string, batchId: string) {
+  await supabase.from("import_batches").delete().eq("id", batchId).eq("user_id", userId);
+}
+
+export async function importAccountCsv(
+  supabase: SupabaseClient,
+  input: {
+    userId: string;
+    accountId: string;
+    fileName: string;
+    mapping: ColumnMapping;
+    accepted: AcceptedCsvRow[];
+    rejected: RejectedCsvRow[];
+  },
+): Promise<ImportSummary> {
+  const account = await supabase
+    .from("bank_accounts")
+    .select("id, currency")
+    .eq("id", input.accountId)
+    .eq("user_id", input.userId)
+    .maybeSingle();
+  raise(account.error, "The account could not be found.");
+  const accountRow = z
+    .object({ id: z.string().uuid(), currency: z.string().regex(/^[A-Z]{3}$/) })
+    .safeParse(account.data);
+  if (!accountRow.success) {
+    throw new FinanceStoreError("The account could not be found.");
+  }
+
+  const created = await supabase
+    .from("import_batches")
+    .insert({
+      user_id: input.userId,
+      account_id: accountRow.data.id,
+      file_name: input.fileName,
+      row_count: 0,
+      imported_count: 0,
+      duplicate_count: 0,
+      rejected_count: 0,
+    })
+    .select("id")
+    .single();
+  raise(created.error, "The import could not be saved.");
+  const batch = z.object({ id: z.string().uuid() }).safeParse(created.data);
+  if (!batch.success) {
+    throw new FinanceStoreError("The import could not be saved.");
+  }
+  const batchId = batch.data.id;
+
+  try {
+    const rows = input.accepted.map((row) =>
+      transactionInsertSchema.parse({
+        user_id: input.userId,
+        account_id: accountRow.data.id,
+        import_batch_id: batchId,
+        booking_date: row.bookingDate,
+        value_date: row.valueDate,
+        amount: minorToDecimal(row.amountMinor),
+        currency: accountRow.data.currency,
+        original_description: row.originalDescription,
+        normalized_description: row.normalizedDescription,
+        balance_after: row.balanceMinor === null ? null : minorToDecimal(row.balanceMinor),
+        original_row: row.raw,
+        fingerprint: row.fingerprint,
+        category: "uncategorized",
+        category_status: "uncategorized",
+      }),
+    );
+
+    for (let index = 0; index < rows.length; index += insertChunkSize) {
+      const chunk = rows.slice(index, index + insertChunkSize);
+      const inserted = await supabase.from("transactions").upsert(chunk, {
+        onConflict: "account_id,fingerprint",
+        ignoreDuplicates: true,
+        defaultToNull: false,
+      });
+      raise(inserted.error, "The import could not be saved.");
+    }
+
+    const counted = await supabase
+      .from("transactions")
+      .select("id", { count: "exact", head: true })
+      .eq("import_batch_id", batchId)
+      .eq("user_id", input.userId);
+    raise(counted.error, "The import could not be saved.");
+    if (typeof counted.count !== "number") {
+      throw new FinanceStoreError("The import could not be saved.");
+    }
+
+    const counts = batchCounters(input.accepted.length, input.rejected.length, counted.count);
+    const updated = await supabase
+      .from("import_batches")
+      .update({
+        row_count: counts.rowCount,
+        imported_count: counts.importedCount,
+        duplicate_count: counts.duplicateCount,
+        rejected_count: counts.rejectedCount,
+      })
+      .eq("id", batchId)
+      .eq("user_id", input.userId);
+    raise(updated.error, "The import could not be saved.");
+
+    const mapped = await supabase
+      .from("bank_accounts")
+      .update({ csv_mapping: input.mapping })
+      .eq("id", accountRow.data.id)
+      .eq("user_id", input.userId);
+    raise(mapped.error, "The import could not be saved.");
+
+    return {
+      importedCount: counts.importedCount,
+      duplicateCount: counts.duplicateCount,
+      rejectedCount: counts.rejectedCount,
+    };
+  } catch (error) {
+    await removeBatch(supabase, input.userId, batchId);
+    if (error instanceof FinanceStoreError) {
+      throw error;
+    }
+    throw publicError(error, "The import could not be saved.");
+  }
+}
+
+export async function deleteTransaction(supabase: SupabaseClient, userId: string, transactionId: string) {
+  const removed = await supabase.from("transactions").delete().eq("id", transactionId).eq("user_id", userId).select("id");
+  raise(removed.error, "The transaction could not be deleted.");
+  const rows = z.array(z.object({ id: z.string().uuid() })).safeParse(removed.data ?? []);
+  if (!rows.success || rows.data.length === 0) {
+    throw new FinanceStoreError("The transaction could not be deleted.");
+  }
+}
+
+export async function deleteImportBatch(supabase: SupabaseClient, userId: string, importId: string) {
+  const removed = await supabase.from("import_batches").delete().eq("id", importId).eq("user_id", userId).select("id");
+  raise(removed.error, "The import could not be deleted.");
+  const rows = z.array(z.object({ id: z.string().uuid() })).safeParse(removed.data ?? []);
+  if (!rows.success || rows.data.length === 0) {
+    throw new FinanceStoreError("The import could not be deleted.");
+  }
+}

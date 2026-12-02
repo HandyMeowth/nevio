@@ -6,7 +6,6 @@ describe("productModules", () => {
     const planned = productModules.filter((item) => item.status === "planned");
     expect(planned.map((item) => item.id)).toEqual([
       "activity",
-      "transactions",
       "documents",
       "taxes",
       "social-security",
@@ -23,5 +22,6 @@ describe("productModules", () => {
     const transactions = productModules.find((item) => item.id === "transactions");
     expect(taxes?.description.toLowerCase()).toContain("no spain tax rule");
     expect(transactions?.description.toLowerCase()).toContain("not available");
+    expect(transactions?.href).toBe("/transactions");
   });
 });

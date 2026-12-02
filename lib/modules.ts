@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/settings";
+  href?: "/overview" | "/settings" | "/transactions";
 };
 
 export const productModules = [
@@ -25,8 +25,9 @@ export const productModules = [
   {
     id: "transactions",
     label: "Transactions",
-    description: "CSV import and categorization are not available yet.",
-    status: "planned",
+    description: "Import bank CSV files. Categorization and cash-flow totals are not available yet.",
+    status: "shell",
+    href: "/transactions",
   },
   {
     id: "documents",

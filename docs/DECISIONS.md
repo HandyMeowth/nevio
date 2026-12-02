@@ -78,7 +78,7 @@ Until export and account deletion are built, bank transactions may be stored on 
 
 ### D7. Banking
 
-Open Banking is out of scope. CSV import is the first later path, and it is not built.
+Open Banking is out of scope. CSV import is the first path: slice 3A stores accounts, import batches, and transactions. Categories and totals are not built.
 
 ### D10. Subscription billing
 

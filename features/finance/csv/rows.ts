@@ -31,6 +31,26 @@ export type CsvReadResult = {
   rejected: RejectedCsvRow[];
 };
 
+const fileLevelReasons = new Set([
+  "The file could not be read.",
+  "The file is larger than 5 MB.",
+  "The account is missing.",
+  "The column mapping is invalid.",
+  "The file has no header row.",
+  "The header row is invalid.",
+  "A mapped column is missing.",
+  "The file has more than 10,000 rows.",
+  "The file has no data rows.",
+]);
+
+export function isFileLevelCsvFailure(result: CsvReadResult): boolean {
+  return (
+    result.accepted.length === 0 &&
+    result.rejected.length === 1 &&
+    fileLevelReasons.has(result.rejected[0]?.reason ?? "")
+  );
+}
+
 type LocatedRow = {
   line: number;
   cells: string[];
@@ -44,7 +64,7 @@ function reject(line: number, reason: string): RejectedCsvRow {
   return { line, reason };
 }
 
-function isBlank(cells: string[]): boolean {
+export function isBlankCsvRow(cells: string[]): boolean {
   return cells.every((cell) => cell.trim() === "");
 }
 
@@ -148,14 +168,83 @@ function rawRecord(cells: string[], headers: Map<string, number>): Record<string
   return raw;
 }
 
-export function readCsvRows(file: ArrayBuffer, input: { accountId: string; mapping: unknown }): CsvReadResult {
+export type CsvRecord = {
+  line: number;
+  cells: string[];
+};
+
+const headerScanRows = 30;
+
+export function openCsv(
+  file: ArrayBuffer,
+): { ok: true; records: CsvRecord[]; decimalStyle: DecimalStyle } | { ok: false; reason: string } {
   if (!(file instanceof ArrayBuffer)) {
-    return failure("The file could not be read.");
+    return { ok: false, reason: "The file could not be read." };
   }
   if (file.byteLength > maxCsvBytes) {
-    return failure("The file is larger than 5 MB.");
+    return { ok: false, reason: "The file is larger than 5 MB." };
   }
 
+  let detected;
+  try {
+    detected = detectCsv(file);
+  } catch {
+    return { ok: false, reason: "The file could not be read." };
+  }
+
+  const parsed = Papa.parse<string[]>(detected.text, {
+    delimiter: detected.separator,
+    skipEmptyLines: false,
+  });
+  if (parsed.errors.some((error) => error.type === "Quotes")) {
+    return { ok: false, reason: "The file could not be read." };
+  }
+
+  return { ok: true, records: locateRows(parsed.data), decimalStyle: detected.decimalStyle };
+}
+
+function mappedColumns(mapping: ColumnMapping): string[] {
+  const required = isDebitCreditMapping(mapping)
+    ? [mapping.date, mapping.description, mapping.debit, mapping.credit]
+    : [mapping.date, mapping.description, mapping.amount];
+  const optional = [mapping.valueDate, mapping.balance].filter((name): name is string => Boolean(name));
+  return [...required, ...optional];
+}
+
+function findMappedHeader(
+  records: CsvRecord[],
+  needed: string[],
+): { ok: true; header: CsvRecord; headers: Map<string, number> } | { ok: false; reason: string } {
+  const candidates: CsvRecord[] = [];
+  for (const record of records) {
+    if (isBlankCsvRow(record.cells)) {
+      continue;
+    }
+    candidates.push(record);
+    if (candidates.length === headerScanRows) {
+      break;
+    }
+  }
+  if (candidates.length === 0) {
+    return { ok: false, reason: "The file has no header row." };
+  }
+
+  for (const candidate of candidates) {
+    const names = candidate.cells.map((cell) => cell.trim()).filter((name) => name !== "");
+    if (!needed.every((name) => names.includes(name))) {
+      continue;
+    }
+    const headers = headerMap(candidate.cells);
+    if (!headers) {
+      return { ok: false, reason: "The header row is invalid." };
+    }
+    return { ok: true, header: candidate, headers };
+  }
+
+  return { ok: false, reason: "A mapped column is missing." };
+}
+
+export function readCsvRows(file: ArrayBuffer, input: { accountId: string; mapping: unknown }): CsvReadResult {
   const accountId = input.accountId.trim();
   if (accountId === "") {
     return failure("The account is missing.");
@@ -167,40 +256,19 @@ export function readCsvRows(file: ArrayBuffer, input: { accountId: string; mappi
   }
   const mapping: ColumnMapping = mappingResult.data;
 
-  let detected;
-  try {
-    detected = detectCsv(file);
-  } catch {
-    return failure("The file could not be read.");
+  const opened = openCsv(file);
+  if (!opened.ok) {
+    return failure(opened.reason);
   }
 
-  const parsed = Papa.parse<string[]>(detected.text, {
-    delimiter: detected.separator,
-    skipEmptyLines: false,
-  });
-  if (parsed.errors.some((error) => error.type === "Quotes")) {
-    return failure("The file could not be read.");
+  const found = findMappedHeader(opened.records, mappedColumns(mapping));
+  if (!found.ok) {
+    return failure(found.reason);
   }
+  const { header, headers } = found;
+  const decimalStyle = opened.decimalStyle;
 
-  const records = locateRows(parsed.data);
-  const header = records.find((record) => !isBlank(record.cells));
-  if (!header) {
-    return failure("The file has no header row.");
-  }
-  const headers = headerMap(header.cells);
-  if (!headers) {
-    return failure("The header row is invalid.");
-  }
-
-  const required = isDebitCreditMapping(mapping)
-    ? [mapping.date, mapping.description, mapping.debit, mapping.credit]
-    : [mapping.date, mapping.description, mapping.amount];
-  const optional = [mapping.valueDate, mapping.balance].filter((name): name is string => Boolean(name));
-  if ([...required, ...optional].some((name) => !headers.has(name))) {
-    return failure("A mapped column is missing.");
-  }
-
-  const data = records.filter((record) => record.line > header.line && !isBlank(record.cells));
+  const data = opened.records.filter((record) => record.line > header.line && !isBlankCsvRow(record.cells));
   if (data.length > maxCsvRows) {
     return failure("The file has more than 10,000 rows.");
   }
@@ -234,8 +302,8 @@ export function readCsvRows(file: ArrayBuffer, input: { accountId: string; mappi
 
     let amountMinor: number;
     if (isDebitCreditMapping(mapping)) {
-      const debit = readDirected(cell(record.cells, headers, mapping.debit), detected.decimalStyle, -1);
-      const credit = readDirected(cell(record.cells, headers, mapping.credit), detected.decimalStyle, 1);
+      const debit = readDirected(cell(record.cells, headers, mapping.debit), decimalStyle, -1);
+      const credit = readDirected(cell(record.cells, headers, mapping.credit), decimalStyle, 1);
       if (!debit.ok) {
         rejected.push(reject(record.line, amountReason(debit.reason)));
         continue;
@@ -259,7 +327,7 @@ export function readCsvRows(file: ArrayBuffer, input: { accountId: string; mappi
         rejected.push(reject(record.line, "The amount is missing."));
         continue;
       }
-      const parsed = parseAmount(amountText, detected.decimalStyle);
+      const parsed = parseAmount(amountText, decimalStyle);
       if (!parsed.ok) {
         rejected.push(reject(record.line, amountReason(parsed.reason)));
         continue;
@@ -279,7 +347,7 @@ export function readCsvRows(file: ArrayBuffer, input: { accountId: string; mappi
     }
     const balance = optionalBalance(
       mapping.balance ? cell(record.cells, headers, mapping.balance) : "",
-      detected.decimalStyle,
+      decimalStyle,
     );
     if (!balance.ok) {
       rejected.push(reject(record.line, "The balance is invalid."));

@@ -60,13 +60,14 @@ export default function HomePage() {
           <h2 className="text-2xl font-semibold">In this build</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
             <li>Account, onboarding, and a saved profile</li>
+            <li>Bank accounts and CSV import, without categories or totals</li>
             <li>Empty financial overview, with no invented figures</li>
             <li>Environment checks that never print secrets</li>
             <li>Spain can be selected as a jurisdiction. No tax rule is active</li>
           </ul>
           <h2 className="mt-8 text-2xl font-semibold">Not in this build</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
-            <li>Tax calculations, CSV import, and document upload</li>
+            <li>Tax calculations, categories, cash-flow totals, and document upload</li>
             <li>Spain tax or social-security calculations</li>
             <li>Open Banking, AEAT, TGSS, or filing</li>
             <li>An AI copilot</li>
