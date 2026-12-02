@@ -17,7 +17,7 @@ export function AuthScreen({
 }) {
   return (
     <main id="main" lang={locale} className="mx-auto flex min-h-full w-full max-w-lg flex-col justify-center px-5 py-16">
-      <DocumentLocale locale={locale} />
+      <DocumentLocale locale={locale} title={locale === "es" ? `${title} · NEVIO` : undefined} />
       <Wordmark />
       <h1 className="mt-10 text-4xl font-semibold tracking-tight text-navy">{title}</h1>
       <p className="mt-4 text-lg leading-8 text-muted">{lede}</p>

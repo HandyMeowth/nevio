@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s · NEVIO",
   },
   description:
-    "NEVIO is a financial, tax and administrative copilot. This preview is a foundation shell: it does not calculate tax or connect a bank.",
+    "NEVIO is a financial, tax and administrative copilot for self-employed people in Spain. Its tax figures are estimates. It files nothing and connects to no bank.",
   robots: {
     index: false,
     follow: false,

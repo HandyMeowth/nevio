@@ -28,7 +28,7 @@ export async function AppShell({
 
   return (
     <div className="min-h-full bg-paper md:grid md:grid-cols-[16.5rem_minmax(0,1fr)]">
-      <DocumentLocale locale={lang} />
+      <DocumentLocale locale={lang} title={uiLocale(lang) === "es" ? `${text.modules[current]} · NEVIO` : undefined} />
       <aside className="border-b border-white/10 bg-navy px-4 py-4 text-white md:flex md:min-h-screen md:flex-col md:border-b-0 md:border-r md:px-4 md:py-6">
         <Wordmark tone="light" />
         <nav aria-label="Application" className="mt-6">

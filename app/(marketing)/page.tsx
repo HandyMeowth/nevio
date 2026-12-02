@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
+import { PageLoading } from "@/components/layout/PageLoading";
 import { buttonClassName } from "@/components/ui/button";
+import { landingText } from "@/lib/i18n/landing";
+import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
   title: {
@@ -9,80 +14,59 @@ export const metadata: Metadata = {
   },
 };
 
-const questions = [
-  {
-    title: "What is my real financial situation?",
-    text: "A single view of personal and professional cash flow, with the period labeled.",
-  },
-  {
-    title: "How much have I earned and spent?",
-    text: "Imported activity, after transfers and duplicates are kept out of the totals.",
-  },
-  {
-    title: "What should I anticipate?",
-    text: "Tax and social-security estimates from versioned rules, shown as estimates.",
-  },
-  {
-    title: "What needs attention, and by when?",
-    text: "Obligations tied to documents and payments, without pretending a debit is a receipt.",
-  },
-  {
-    title: "What is the next sensible step?",
-    text: "A copilot that explains known facts and asks when evidence is missing.",
-  },
-];
-
 export default function HomePage() {
   return (
+    <Suspense fallback={<PageLoading />}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+async function HomeContent() {
+  const locale = await requestLocale();
+  const t = landingText[locale];
+  return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-5 pb-16 pt-6 sm:px-8">
-      <MarketingHeader />
-      <main id="main" className="mt-14 grid items-start gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">
+      <DocumentLocale locale={locale} title={t.tabTitle} />
+      <MarketingHeader createAccount={t.createAccount} signIn={t.signIn} />
+      <main id="main" lang={locale} className="mt-14 grid items-start gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">
         <section>
-          <p className="text-sm font-medium text-brand-action">Spain first. Not active yet.</p>
-          <h1 className="mt-4 max-w-xl text-5xl font-semibold leading-[1.05] tracking-tight text-navy sm:text-6xl">
-            Your financial life, under control.
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-muted">
-            NEVIO is a financial, tax and administrative copilot for people who are employed, self-employed, or both.
-            This foundation does not calculate tax, read a document, or connect a bank.
-          </p>
+          <p className="text-sm font-medium text-brand-action">{t.eyebrow}</p>
+          <h1 className="mt-4 max-w-xl text-5xl font-semibold leading-[1.05] tracking-tight text-navy sm:text-6xl">{t.title}</h1>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-muted">{t.lede}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-6")}>
-              Create an account
+            <Link href="/sign-up" className={buttonClassName("primary", "h-12 bg-sage px-6 hover:bg-sage-ink")}>
+              {t.createAnAccount}
             </Link>
             <Link href="/sign-in" className={buttonClassName("secondary", "h-12 px-6")}>
-              Sign in
+              {t.signIn}
             </Link>
           </div>
         </section>
 
         <aside className="rounded-3xl bg-navy p-6 text-white">
-          <h2 className="text-2xl font-semibold">In this build</h2>
+          <h2 className="text-2xl font-semibold">{t.todayTitle}</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
-            <li>Account, onboarding, and a saved profile</li>
-            <li>Bank accounts, CSV import, category corrections, and cash-flow totals</li>
-            <li>Empty financial overview, with no invented figures</li>
-            <li>Environment checks that never print secrets</li>
-            <li>Spain can be selected as a jurisdiction. No tax rule is active</li>
-            <li>Unsaved Modelo 130 and RETA 2026 estimates, from figures you enter</li>
+            {t.today.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
           </ul>
-          <h2 className="mt-8 text-2xl font-semibold">Not in this build</h2>
+          <h2 className="mt-8 text-2xl font-semibold">{t.laterTitle}</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
-            <li>Inactivity deletion and document upload</li>
-            <li>Filing, the 2027 contribution tables, and pluriactividad</li>
-            <li>Open Banking, AEAT, TGSS, or filing</li>
-            <li>An AI copilot</li>
+            {t.later.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
           </ul>
         </aside>
       </main>
 
-      <section aria-labelledby="questions-heading" className="mt-20">
+      <section aria-labelledby="questions-heading" lang={locale} className="mt-20">
         <h2 id="questions-heading" className="text-3xl font-semibold tracking-tight text-navy">
-          Five questions the product is being built to answer
+          {t.questionsTitle}
         </h2>
-        <p className="mt-3 max-w-2xl text-muted">Direction for later sprints. These are not live tools.</p>
+        <p className="mt-3 max-w-2xl text-muted">{t.questionsNote}</p>
         <ol className="mt-8 grid gap-4 md:grid-cols-2">
-          {questions.map((question, index) => (
+          {t.questions.map((question, index) => (
             <li key={question.title} className="rounded-2xl border border-line bg-surface p-5">
               <p className="text-sm font-semibold text-navy">0{index + 1}</p>
               <h3 className="mt-3 text-2xl font-semibold text-navy">{question.title}</h3>
@@ -92,14 +76,14 @@ export default function HomePage() {
         </ol>
       </section>
 
-      <footer className="mt-16 border-t border-line pt-6 text-sm leading-6 text-muted">
-        <p>A Stackedge product. NEVIO does not provide legal, tax, or investment advice.</p>
+      <footer lang={locale} className="mt-16 border-t border-line pt-6 text-sm leading-6 text-muted">
+        <p>{t.footerProduct}</p>
         <p className="mt-1">
           <Link href="/brand" className="font-semibold text-navy underline decoration-line underline-offset-4">
-            Brand foundation
+            {t.brand}
           </Link>
         </p>
-        <p className="mt-1">Nothing in this preview is a calculation or a supported-country claim.</p>
+        <p className="mt-1">{t.footerEstimates}</p>
       </footer>
     </div>
   );

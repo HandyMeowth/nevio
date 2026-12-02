@@ -53,7 +53,7 @@ async function OnboardingContent() {
 function OnboardingFrame({ children, locale = "en" }: { children: React.ReactNode; locale?: string }) {
   return (
     <div className="min-h-full bg-paper">
-      <DocumentLocale locale={locale} />
+      <DocumentLocale locale={locale} title={locale === "es" ? "Primeros pasos · NEVIO" : undefined} />
       <header className="mx-auto flex w-full max-w-2xl items-center justify-between gap-4 px-5 py-6">
         <Wordmark />
         <div className="w-28 rounded-control bg-navy">
