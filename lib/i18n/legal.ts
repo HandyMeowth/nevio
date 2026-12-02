@@ -53,7 +53,7 @@ export const legalText: Record<UiLocale, LegalText> = {
         title: "Why, and on what basis",
         items: [
           "To provide the service you signed up for: organizing your movements and calculating estimates. Basis: the contract with you.",
-          "To answer with NEVIO AI. Basis: your consent, which you give on its page and can withdraw there at any time.",
+          "To answer with NEVIO AI and to read your documents. Basis: your consent, given separately for each on its page, which you can withdraw there at any time.",
           "To keep the service secure and meet legal obligations.",
         ],
         paragraphs: ["NEVIO takes no automated decision that has legal effects on you. Tax figures are estimates you check yourself."],
@@ -67,12 +67,20 @@ export const legalText: Record<UiLocale, LegalText> = {
         ],
       },
       {
+        title: "Document reading",
+        paragraphs: [
+          "Document reading is off until you turn it on, separately from NEVIO AI. When it is on and you press the button on a document, that whole file is sent to OpenAI to transcribe its figures: date, base, VAT, withholding and total.",
+          "The file is sent as it is, so it can show names, addresses and tax identifiers of you and of your clients or suppliers. Only the documents you choose are sent, one at a time.",
+          "NEVIO asks OpenAI not to store the request. What was read is shown to you and is saved only when you apply it to the movement.",
+        ],
+      },
+      {
         title: "Who processes your data for NEVIO",
         items: [
           `Supabase: database, sign-in and file storage${owner.dataRegion.trim() ? `, in ${owner.dataRegion.trim()}` : ""}.`,
           "Vercel: hosting of the website.",
           "Resend: account emails, such as confirmation and password reset.",
-          "OpenAI: only when NEVIO AI is on, as described above.",
+          "OpenAI: only when NEVIO AI or document reading is on, as described above.",
         ],
         paragraphs: ["Some of these providers are based in the United States or may process data there. Your data is not sold and is not shared with anyone else."],
       },
@@ -160,7 +168,7 @@ export const legalText: Record<UiLocale, LegalText> = {
         title: "Para qué y con qué base",
         items: [
           "Para prestar el servicio que contrataste: organizar tus movimientos y calcular estimaciones. Base: el contrato contigo.",
-          "Para responder con NEVIO AI. Base: tu consentimiento, que das en su página y puedes retirar allí en cualquier momento.",
+          "Para responder con NEVIO AI y para leer tus documentos. Base: tu consentimiento, que das por separado en cada página y puedes retirar allí en cualquier momento.",
           "Para mantener el servicio seguro y cumplir obligaciones legales.",
         ],
         paragraphs: ["NEVIO no toma decisiones automatizadas con efectos jurídicos sobre ti. Las cifras fiscales son estimaciones que tú compruebas."],
@@ -174,12 +182,20 @@ export const legalText: Record<UiLocale, LegalText> = {
         ],
       },
       {
+        title: "Lectura de documentos",
+        paragraphs: [
+          "La lectura de documentos está desactivada hasta que la actives, aparte de NEVIO AI. Cuando está activada y pulsas el botón en un documento, ese archivo completo se envía a OpenAI para transcribir sus cifras: fecha, base, IVA, retención y total.",
+          "El archivo se envía tal cual, así que puede mostrar nombres, direcciones y NIF tuyos y de tus clientes o proveedores. Solo se envían los documentos que eliges, de uno en uno.",
+          "NEVIO pide a OpenAI que no almacene la petición. Lo leído se te muestra y solo se guarda cuando lo aplicas al movimiento.",
+        ],
+      },
+      {
         title: "Quién trata tus datos por cuenta de NEVIO",
         items: [
           `Supabase: base de datos, inicio de sesión y almacenamiento de archivos${owner.dataRegion.trim() ? `, en ${owner.dataRegion.trim()}` : ""}.`,
           "Vercel: alojamiento del sitio web.",
           "Resend: correos de la cuenta, como la confirmación y el cambio de contraseña.",
-          "OpenAI: solo cuando NEVIO AI está activado, como se describe arriba.",
+          "OpenAI: solo cuando NEVIO AI o la lectura de documentos están activados, como se describe arriba.",
         ],
         paragraphs: ["Algunos de estos proveedores tienen sede en Estados Unidos o pueden tratar datos allí. Tus datos no se venden ni se comparten con nadie más."],
       },

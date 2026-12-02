@@ -12,6 +12,10 @@ NEVIO AI is connected on `/copilot` (Sprint 6A). It explains figures NEVIO alrea
 - Limits, enforced in the database by `record_ai_question()`: 20 questions per user and day, 500 per day for the whole service. A question is counted before the model is called. Questions are at most 500 characters.
 - Nothing is kept: questions and answers are not stored by NEVIO and not logged.
 
+## Document reading (Sprint 7B)
+
+A second, separate use of the model, on the Documents page. One stored invoice or receipt is sent whole (PDF as `input_file`, photo as `input_image`) with a strict JSON schema: kind, date, currency, base, VAT percent and amount, withholding percent and amount, total, amount payable. The instructions forbid calculating and forbid transcribing names or identifiers. The answer is validated field by field; anything outside the shape is refused. `proposeTaxDetails` then maps it with fixed rules to NEVIO's choices (VAT 21, 10, 4 or none; withholding 0, 7 or 15) and flags a document whose amount is not the bank amount. The user confirms before anything is written. Consent, limits and "nothing is kept" work as for NEVIO AI, with their own consent column and counter.
+
 The model can still phrase something wrongly. Every answer carries a notice that it can be wrong and is not tax advice.
 
 ## Role

@@ -228,11 +228,13 @@ export async function createDocument(
 }
 
 async function readOwnDocument(supabase: SupabaseClient, userId: string, documentId: string) {
-  const result = await supabase.from("documents").select("id, file_name, mime_type").eq("user_id", userId).eq("id", documentId).maybeSingle();
+  const result = await supabase.from("documents").select("id, file_name, mime_type, transaction_id").eq("user_id", userId).eq("id", documentId).maybeSingle();
   if (result.error) {
     throw new DocumentStoreError("read");
   }
-  const row = z.object({ id: z.string().uuid(), file_name: z.string(), mime_type: z.enum(documentTypes) }).safeParse(result.data);
+  const row = z
+    .object({ id: z.string().uuid(), file_name: z.string(), mime_type: z.enum(documentTypes), transaction_id: z.string().uuid().nullable() })
+    .safeParse(result.data);
   if (!row.success) {
     throw new DocumentStoreError("missing");
   }
@@ -273,4 +275,41 @@ export async function downloadDocument(
     throw new DocumentStoreError("missing");
   }
   return { fileName: row.file_name, mimeType: row.mime_type, file: file.data };
+}
+
+/** The transaction a document is attached to, or null. */
+export async function readDocumentTransaction(supabase: SupabaseClient, userId: string, documentId: string): Promise<TransactionLabel | null> {
+  const row = await readOwnDocument(supabase, userId, documentId);
+  return row.transaction_id ? readTransactionLabel(supabase, userId, row.transaction_id) : null;
+}
+
+/** When the user agreed to send whole documents to the model provider, or null. */
+export async function readReadingConsent(supabase: SupabaseClient, userId: string): Promise<string | null> {
+  const result = await supabase.from("profiles").select("document_reading_consent_at").eq("id", userId).maybeSingle();
+  if (result.error) {
+    throw new DocumentStoreError("read");
+  }
+  const row = z.object({ document_reading_consent_at: z.string().nullable() }).safeParse(result.data);
+  return row.success ? row.data.document_reading_consent_at : null;
+}
+
+export async function saveReadingConsent(supabase: SupabaseClient, userId: string, consent: boolean): Promise<void> {
+  const result = await supabase
+    .from("profiles")
+    .update({ document_reading_consent_at: consent ? new Date().toISOString() : null })
+    .eq("id", userId)
+    .select("id");
+  if (result.error || (result.data ?? []).length !== 1) {
+    throw new DocumentStoreError("save");
+  }
+}
+
+/** Counts one reading in the database. Null when the user's limit or the service limit is reached. */
+export async function recordDocumentRead(supabase: SupabaseClient): Promise<number | null> {
+  const result = await supabase.rpc("record_document_read");
+  const count = z.number().int().safeParse(result.data);
+  if (result.error || !count.success) {
+    throw new DocumentStoreError("read");
+  }
+  return count.data < 1 ? null : count.data;
 }

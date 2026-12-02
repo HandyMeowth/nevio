@@ -28,6 +28,7 @@ export const legalOwner: LegalOwner = {
 
 /** The date the legal texts were last changed, as YYYY-MM-DD. */
 export const legalUpdatedOn = "2026-12-02";
+// Later on the same day: the "Document reading" section was added to the privacy policy.
 
 export function legalOwnerReady(owner: LegalOwner): boolean {
   return [owner.name, owner.taxId, owner.address, owner.email].every((value) => value.trim() !== "");

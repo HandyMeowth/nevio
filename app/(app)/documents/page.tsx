@@ -8,12 +8,14 @@ import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
 import { AttachForm, DocumentActions, UploadForm } from "@/features/documents/components/DocumentForms";
+import { ReadingConsentForm, ReadingPanel } from "@/features/documents/components/ReadingPanel";
 import { isUuid } from "@/features/documents/files";
 import {
   DocumentStoreError,
   listDocuments,
   listRecentTransactionLabels,
   readDocumentCoverage,
+  readReadingConsent,
   readTransactionLabel,
   type DocumentCoverage,
   type DocumentRecord,
@@ -25,6 +27,10 @@ import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { documentsText } from "@/lib/i18n/documents";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
+import { readingText } from "@/lib/i18n/reading";
+
+// Reading a document waits for the model, which can take longer than the default limit.
+export const maxDuration = 60;
 
 export const metadata: Metadata = {
   title: "Documents",
@@ -75,14 +81,20 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
   let recent: TransactionLabel[] = [];
   let target: TransactionLabel | null = null;
   let coverage: DocumentCoverage | null = null;
+  let readingConsent = false;
+  const readingConfigured = (process.env.OPENAI_API_KEY ?? "").trim() !== "";
+  const r = readingText[language];
   const year = Number(todayIso(new Date(), snapshot.profile.timezone).slice(0, 4));
   try {
-    [documents, recent, target, coverage] = await Promise.all([
+    let consentAt: string | null;
+    [documents, recent, target, coverage, consentAt] = await Promise.all([
       listDocuments(context.supabase, context.user.id),
       listRecentTransactionLabels(context.supabase, context.user.id),
       isUuid(requested) ? readTransactionLabel(context.supabase, context.user.id, requested) : Promise.resolve(null),
       readDocumentCoverage(context.supabase, context.user.id, year),
+      readReadingConsent(context.supabase, context.user.id),
     ]);
+    readingConsent = consentAt !== null;
   } catch (error) {
     if (!(error instanceof DocumentStoreError)) {
       throw error;
@@ -148,7 +160,7 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
                     </tr>
                   </thead>
                   <tbody>
-                    {documents.map((item) => (
+                    {documents.flatMap((item) => [
                       <tr key={item.id}>
                         <Td>
                           <span className="block max-w-xs break-words font-medium text-navy">{item.fileName}</span>
@@ -170,12 +182,27 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
                         <Td>
                           <DocumentActions locale={locale} documentId={item.id} />
                         </Td>
-                      </tr>
-                    ))}
+                      </tr>,
+                      readingConfigured && item.transaction ? (
+                        <tr key={`${item.id}:reading`}>
+                          <td colSpan={4} className="border-t-0 px-4 pb-5">
+                            <ReadingPanel key={`${item.id}:${item.transaction.id}:${readingConsent}`} locale={locale} documentId={item.id} consent={readingConsent} />
+                          </td>
+                        </tr>
+                      ) : null,
+                    ])}
                   </tbody>
                 </Table>
               )}
             </section>
+
+            {readingConfigured && readingConsent ? (
+              <section className="max-w-2xl space-y-2">
+                <h2 className="text-sm font-semibold text-navy">{r.withdrawTitle}</h2>
+                <p className="text-sm leading-6 text-muted">{r.withdrawNote}</p>
+                <ReadingConsentForm locale={locale} consent={false} label={r.withdraw} variant="secondary" />
+              </section>
+            ) : null}
           </>
         )}
       </div>
