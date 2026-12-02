@@ -17,6 +17,8 @@ import {
   type PreviewState,
 } from "@/features/finance/services/actions";
 import { currencyName, currencyOptions } from "@/features/profile/options";
+import { importerText, type ImporterText } from "@/lib/i18n/importer";
+import { uiLocale } from "@/lib/i18n/locale";
 
 type ImportAccount = {
   id: string;
@@ -57,6 +59,7 @@ function ColumnSelect({
   value,
   onChange,
   allowEmpty,
+  t,
 }: {
   id: string;
   label: string;
@@ -65,11 +68,12 @@ function ColumnSelect({
   value: string;
   onChange: (value: string) => void;
   allowEmpty?: boolean;
+  t: ImporterText;
 }) {
   return (
     <Field id={id} label={label}>
       <Select id={id} name={name} value={value} onChange={(event) => onChange(event.target.value)} required={!allowEmpty}>
-        <option value="">{allowEmpty ? "Not mapped" : "Choose a column"}</option>
+        <option value="">{allowEmpty ? t.notMapped : t.chooseColumn}</option>
         {columns.map((column) => (
           <option key={column} value={column}>
             {column}
@@ -116,11 +120,13 @@ function ColumnMapper({
   mapping,
   imported,
   busy,
+  t,
 }: {
   columns: string[];
   mapping: unknown;
   imported: ImportState;
   busy: boolean;
+  t: ImporterText;
 }) {
   const [initial] = useState(() => initialMapping(mapping, columns));
   const [mode, setMode] = useState(initial.mode);
@@ -136,41 +142,41 @@ function ColumnMapper({
     <div className="space-y-5">
       <input type="hidden" name="amountMode" value={mode} />
       <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold text-navy">Amount columns</legend>
+        <legend className="text-sm font-semibold text-navy">{t.amountColumns}</legend>
         <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
           <input type="radio" name="amountModeChoice" checked={mode === "amount"} onChange={() => setMode("amount")} />
-          One amount column
+          {t.oneAmount}
         </label>
         <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
           <input type="radio" name="amountModeChoice" checked={mode === "split"} onChange={() => setMode("split")} />
-          Separate debit and credit columns
+          {t.splitAmount}
         </label>
       </fieldset>
       <div className="grid gap-5 sm:grid-cols-2">
-        <ColumnSelect id="date" label="Booking date" name="date" columns={columns} value={date} onChange={setDate} />
-        <ColumnSelect id="description" label="Description" name="description" columns={columns} value={description} onChange={setDescription} />
+        <ColumnSelect t={t} id="date" label={t.bookingDate} name="date" columns={columns} value={date} onChange={setDate} />
+        <ColumnSelect t={t} id="description" label={t.description} name="description" columns={columns} value={description} onChange={setDescription} />
         {mode === "split" ? (
           <>
-            <ColumnSelect id="debit" label="Debit" name="debit" columns={columns} value={debit} onChange={setDebit} />
-            <ColumnSelect id="credit" label="Credit" name="credit" columns={columns} value={credit} onChange={setCredit} />
+            <ColumnSelect t={t} id="debit" label={t.debit} name="debit" columns={columns} value={debit} onChange={setDebit} />
+            <ColumnSelect t={t} id="credit" label={t.credit} name="credit" columns={columns} value={credit} onChange={setCredit} />
           </>
         ) : (
-          <ColumnSelect id="amount" label="Amount" name="amount" columns={columns} value={amount} onChange={setAmount} />
+          <ColumnSelect t={t} id="amount" label={t.amount} name="amount" columns={columns} value={amount} onChange={setAmount} />
         )}
-        <ColumnSelect id="valueDate" label="Value date" name="valueDate" columns={columns} value={valueDate} onChange={setValueDate} allowEmpty />
-        <ColumnSelect id="balance" label="Balance" name="balance" columns={columns} value={balance} onChange={setBalance} allowEmpty />
+        <ColumnSelect t={t} id="valueDate" label={t.valueDate} name="valueDate" columns={columns} value={valueDate} onChange={setValueDate} allowEmpty />
+        <ColumnSelect t={t} id="balance" label={t.balance} name="balance" columns={columns} value={balance} onChange={setBalance} allowEmpty />
       </div>
       <Notice status={imported.status} message={imported.message} />
       {imported.status === "success" ? (
         <div className="space-y-3 text-sm leading-6 text-ink">
           <p>
-            Imported {imported.importedCount}. Duplicates skipped {imported.duplicateCount}. Rejected {imported.rejectedCount}.
+            {t.result(imported.importedCount, imported.duplicateCount, imported.rejectedCount)}
           </p>
           {imported.rejected.length > 0 ? (
             <ul className="max-h-80 space-y-2 overflow-y-auto rounded-control border border-line bg-paper p-3">
               {imported.rejected.map((row, index) => (
                 <li key={`${row.line}-${index}`}>
-                  Line {row.line}: {row.reason}
+                  {t.line(row.line, row.reason)}
                 </li>
               ))}
             </ul>
@@ -178,13 +184,14 @@ function ColumnMapper({
         </div>
       ) : null}
       <Button type="submit" data-intent="import" className="w-full sm:w-auto" disabled={busy}>
-        {busy ? "Importing…" : "Import transactions"}
+        {busy ? t.importing : t.importButton}
       </Button>
     </div>
   );
 }
 
-export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAccount[]; defaultCurrency: string }) {
+export function ImportWizard({ accounts, defaultCurrency, locale }: { accounts: ImportAccount[]; defaultCurrency: string; locale: string }) {
+  const t = importerText[uiLocale(locale)];
   const [created, createAction, createPending] = useActionState(createAccountAction, idleAccount);
   const [preview, previewAction, previewPending] = useActionState(previewCsvAction, idlePreview);
   const [imported, importAction, importPending] = useActionState(importCsvAction, idleImport);
@@ -218,14 +225,14 @@ export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAc
   return (
     <div className="mt-8 space-y-6">
       <Card className="space-y-5 p-5">
-        <h2 className="text-2xl font-semibold text-navy">Account</h2>
+        <h2 className="text-2xl font-semibold text-navy">{t.account}</h2>
         {known.length > 0 ? (
-          <Field id="accountId" label="Use an account" hint="The file's amounts are stored in this account's currency.">
+          <Field id="accountId" label={t.useAccount} hint={t.useAccountHint}>
             <Select
               id="accountId"
               value={accountId}
               onChange={(event) => setUserPick(event.target.value)}
-              aria-describedby={describedBy("accountId", "The file's amounts are stored in this account's currency.")}
+              aria-describedby={describedBy("accountId", t.useAccountHint)}
             >
               {known.map((account) => (
                 <option key={account.id} value={account.id}>
@@ -236,23 +243,23 @@ export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAc
             </Select>
           </Field>
         ) : (
-          <p className="text-sm leading-6 text-muted">No bank account yet. Create one to import a file.</p>
+          <p className="text-sm leading-6 text-muted">{t.noAccount}</p>
         )}
         {selected ? (
           <p className="text-sm leading-6 text-ink">
-            Transactions from the file are stored in {currencyName(selected.currency)} ({selected.currency}).
+            {t.storedIn(currencyName(selected.currency), selected.currency)}
           </p>
         ) : null}
       </Card>
 
       <Card className="space-y-5 p-5">
-        <h2 className="text-2xl font-semibold text-navy">New account</h2>
+        <h2 className="text-2xl font-semibold text-navy">{t.newAccount}</h2>
         <form action={createAction} className="space-y-5">
           <Notice status={created.status} message={created.message} />
-          <Field id="name" label="Account name" error={created.fieldErrors.name}>
+          <Field id="name" label={t.accountName} error={created.fieldErrors.name}>
             <Input id="name" name="name" required maxLength={80} autoComplete="off" aria-invalid={Boolean(created.fieldErrors.name)} />
           </Field>
-          <Field id="currency" label="Currency" error={created.fieldErrors.currency}>
+          <Field id="currency" label={t.currency} error={created.fieldErrors.currency}>
             <Select id="currency" name="currency" defaultValue={defaultCurrency} aria-invalid={Boolean(created.fieldErrors.currency)}>
               {currencyOptions.map((currency) => (
                 <option key={currency.code} value={currency.code}>
@@ -263,8 +270,8 @@ export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAc
           </Field>
           <Field
             id="ibanLast4"
-            label="IBAN last four characters"
-            hint="Optional. Never enter the full IBAN or a bank password."
+            label={t.ibanLast4}
+            hint={t.ibanHint}
             error={created.fieldErrors.ibanLast4}
           >
             <Input
@@ -274,33 +281,33 @@ export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAc
               autoComplete="off"
               spellCheck={false}
               aria-invalid={Boolean(created.fieldErrors.ibanLast4)}
-              aria-describedby={describedBy("ibanLast4", "Optional. Never enter the full IBAN or a bank password.", created.fieldErrors.ibanLast4)}
+              aria-describedby={describedBy("ibanLast4", t.ibanHint, created.fieldErrors.ibanLast4)}
             />
           </Field>
           <Button type="submit" className="w-full sm:w-auto" disabled={busy}>
-            {createPending ? "Saving…" : "Create account"}
+            {createPending ? t.saving : t.createAccount}
           </Button>
         </form>
       </Card>
 
       {selected ? (
         <Card className="space-y-5 p-5">
-          <h2 className="text-2xl font-semibold text-navy">CSV file</h2>
+          <h2 className="text-2xl font-semibold text-navy">{t.fileTitle}</h2>
           <p className="text-sm leading-6 text-muted">
-            Up to 5 MB and 10,000 rows. The file is read for this import and then discarded. It is not stored.
+            {t.fileNote}
           </p>
           <form onSubmit={submitCsv} className="space-y-5">
             <input type="hidden" name="accountId" value={selected.id} />
             <Notice status={preview.status} message={preview.message} />
-            <Field id="file" label="Bank CSV" hint="Choose the export from your bank, then read its columns.">
+            <Field id="file" label={t.file} hint={t.fileHint}>
               <Input id="file" name="file" type="file" accept=".csv,text/csv,text/plain" required />
             </Field>
             <Button type="submit" data-intent="preview" className="w-full sm:w-auto" disabled={busy}>
-              {previewPending ? "Reading…" : "Read columns"}
+              {previewPending ? t.reading : t.readColumns}
             </Button>
             {preview.status === "ready" ? (
               <>
-                <p className="text-sm leading-6 text-ink">Header on line {preview.headerLine}. Map the columns, then import.</p>
+                <p className="text-sm leading-6 text-ink">{t.header(preview.headerLine)}</p>
                 <Table>
                   <thead>
                     <tr>
@@ -312,7 +319,7 @@ export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAc
                   <tbody>
                     {preview.samples.length === 0 ? (
                       <tr>
-                        <Td>No example rows below the header.</Td>
+                        <Td>{t.noSamples}</Td>
                       </tr>
                     ) : (
                       preview.samples.map((sample, index) => (
@@ -331,6 +338,7 @@ export function ImportWizard({ accounts, defaultCurrency }: { accounts: ImportAc
                   mapping={selected.mapping}
                   imported={imported}
                   busy={importPending}
+                  t={t}
                 />
               </>
             ) : null}
