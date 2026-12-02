@@ -97,6 +97,10 @@ Accepted for Sprint 5C on 2026-12-02. The RETA estimate is a 2026 contribution r
 
 Accepted for Sprint 5D on 2026-12-02. Each transaction has an activity scope: unreviewed, business, or personal. Existing rows and new imports start as unreviewed. A reimport does not change a scope the person already set. The Spain taxes page shows 2026 totals of movements marked business, from the bank dates, beside the Modelo 130 form. Those totals include VAT. They are not written into the form, and the Modelo 130 calculation still uses only the figures the person enters. The overview cards link to the Taxes and Social Security estimates and show no amount.
 
+### D18. NEVIO AI
+
+Decided 2 December 2026. The assistant explains figures the tax engine calculated and never calculates one. It receives totals and estimates, never bank descriptions or identity. The user agrees on the page before the first question and can turn it off. Provider: OpenAI, model `gpt-6-luna`, no storage on either side. Cost is capped in the database: 20 questions per user and day, 500 per day for the service, 500 output tokens per answer. A monthly spending limit is also set in the OpenAI account. Details in `AI_ARCHITECTURE.md`.
+
 ## Deferred
 
 ### D7. Banking

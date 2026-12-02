@@ -130,7 +130,11 @@ const spanishChecklist: Record<string, { title: string; detail: (ready: boolean)
     detail: () => "Las estimaciones del Modelo 130 y del Modelo 303 están en Impuestos. Las fechas de presentación están en Calendario.",
     linkLabel: "Abrir impuestos",
   },
-  copilot: { title: "NEVIO AI", detail: () => "El copiloto no está conectado." },
+  copilot: {
+    title: "NEVIO AI",
+    detail: () => "Pregunta por las cifras que NEVIO ha calculado. Las explica y no calcula ningún impuesto.",
+    linkLabel: "Abrir NEVIO AI",
+  },
 };
 
 export const overviewText: Record<UiLocale, OverviewText> = {

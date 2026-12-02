@@ -2,6 +2,9 @@
 -- Run after each migration:
 --   npx supabase db query --read-only --remote=<project-ref> --file supabase/tests/table_security_checks.sql
 -- One row per table. Every column must read PASS.
+-- Exception: ai_usage_daily is written only by record_ai_question(), so the signed-in
+-- user can read it and nothing else. Its two write columns show the expected value
+-- 'SELECT ONLY' instead of PASS.
 
 WITH t AS (
   SELECT c.oid, c.relname, c.relrowsecurity, c.relacl
@@ -22,11 +25,22 @@ SELECT
        AND bool_and(p.roles = ARRAY['authenticated']::name[])
     FROM pg_policies p
     WHERE p.schemaname = 'public' AND p.tablename = t.relname
-  ) THEN 'PASS' ELSE 'FAIL' END AS four_owner_policies,
+  ) THEN 'PASS'
+    WHEN t.relname = 'ai_usage_daily' AND (
+      SELECT count(*) = 1 AND bool_and(p.cmd = 'SELECT' AND p.roles = ARRAY['authenticated']::name[])
+      FROM pg_policies p
+      WHERE p.schemaname = 'public' AND p.tablename = t.relname
+    ) THEN 'SELECT ONLY'
+    ELSE 'FAIL' END AS four_owner_policies,
   CASE WHEN (
     SELECT bool_and(has_table_privilege('authenticated', t.oid, p) = (p IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE')))
     FROM privs
-  ) THEN 'PASS' ELSE 'FAIL' END AS authenticated_crud_only,
+  ) THEN 'PASS'
+    WHEN t.relname = 'ai_usage_daily' AND (
+      SELECT bool_and(has_table_privilege('authenticated', t.oid, p) = (p = 'SELECT'))
+      FROM privs
+    ) THEN 'SELECT ONLY'
+    ELSE 'FAIL' END AS authenticated_crud_only,
   CASE WHEN (
     SELECT bool_and(NOT has_table_privilege('anon', t.oid, p)
                 AND NOT has_table_privilege('service_role', t.oid, p))

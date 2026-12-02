@@ -95,7 +95,7 @@ export const settingsText: Record<UiLocale, SettingsText> = {
       secrets: "Server secrets",
       serviceRole: (set) => `Service role ${set ? "is set" : "is not set"}`,
       secretsNote: (openAi, cron) =>
-        `OpenAI key ${openAi ? "is set" : "is not set"}. Cron secret ${cron ? "is set" : "is not set"}. None of these values is displayed. The copilot does not call a model.`,
+        `OpenAI key ${openAi ? "is set" : "is not set"}. Cron secret ${cron ? "is set" : "is not set"}. None of these values is displayed. NEVIO AI calls the model only after you agree on its page.`,
     },
     profile: {
       title: "Profile",
@@ -154,7 +154,7 @@ export const settingsText: Record<UiLocale, SettingsText> = {
       secrets: "Secretos del servidor",
       serviceRole: (set) => `Clave de servicio ${set ? "configurada" : "sin configurar"}`,
       secretsNote: (openAi, cron) =>
-        `Clave de OpenAI ${openAi ? "configurada" : "sin configurar"}. Secreto del cron ${cron ? "configurado" : "sin configurar"}. No se muestra ninguno de estos valores. El copiloto no llama a ningún modelo.`,
+        `Clave de OpenAI ${openAi ? "configurada" : "sin configurar"}. Secreto del cron ${cron ? "configurado" : "sin configurar"}. No se muestra ninguno de estos valores. NEVIO AI solo llama al modelo después de que lo aceptes en su página.`,
     },
     profile: {
       title: "Perfil",

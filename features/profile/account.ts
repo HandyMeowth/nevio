@@ -66,7 +66,7 @@ export type ChecklistItem = {
   title: string;
   detail: string;
   state: "done" | "open" | "later";
-  href?: "/settings/profile" | "/settings/professional" | "/transactions" | "/taxes";
+  href?: "/settings/profile" | "/settings/professional" | "/transactions" | "/taxes" | "/copilot";
   linkLabel?: string;
 };
 
@@ -114,8 +114,10 @@ export function dashboardChecklist(input: { salaried: boolean; selfEmployed: boo
     {
       id: "copilot",
       title: "NEVIO AI",
-      detail: "The copilot is not connected.",
-      state: "later",
+      detail: "Ask about the figures NEVIO calculated. It explains them and calculates no tax.",
+      state: "open",
+      href: "/copilot",
+      linkLabel: "Open NEVIO AI",
     },
   ];
 }

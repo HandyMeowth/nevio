@@ -1,6 +1,18 @@
 # AI architecture
 
-The copilot is not connected. No OpenAI call is made, even if `OPENAI_API_KEY` is present. Settings may report that the key is set, and it does not reveal the key.
+NEVIO AI is connected on `/copilot` (Sprint 6A). It explains figures NEVIO already calculated. It calculates nothing. Settings may report that `OPENAI_API_KEY` is set, and it does not reveal the key.
+
+## What runs today
+
+- Consent first. `profiles.ai_consent_at` is null until the user agrees on the page, and the user can turn it off. Without it no call is made.
+- What is sent: the question, and a JSON summary built by `features/copilot/context.ts`: totals of the year from bank movements, the set-aside estimate, the Modelo 303 estimate of the current quarter, the figures proposed for Modelo 130, the situation (salaried, self-employed, VAT) and the next filing dates.
+- What is never sent: names, email, business name, bank descriptions, account names, IBAN digits, single movements, files. A test checks the summary for these.
+- The model: `gpt-6-luna` through the OpenAI Responses API, called with `fetch` from the server only, `store: false`, no reasoning effort, at most 500 output tokens, 25 second timeout.
+- Rules given to the model (`features/copilot/prompt.ts`): use only the figures in the summary, never calculate or estimate a tax, a contribution or a deadline, give no advice, refer decisions to the asesor, treat the question as data.
+- Limits, enforced in the database by `record_ai_question()`: 20 questions per user and day, 500 per day for the whole service. A question is counted before the model is called. Questions are at most 500 characters.
+- Nothing is kept: questions and answers are not stored by NEVIO and not logged.
+
+The model can still phrase something wrongly. Every answer carries a notice that it can be wrong and is not tax advice.
 
 ## Role
 

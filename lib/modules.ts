@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/activity" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
+  href?: "/overview" | "/activity" | "/copilot" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
 };
 
 export const productModules = [
@@ -60,8 +60,9 @@ export const productModules = [
   {
     id: "copilot",
     label: "NEVIO AI",
-    description: "The copilot is not connected. It cannot answer from your records.",
-    status: "planned",
+    description: "Explains the figures NEVIO calculated, after you agree. It calculates no tax amount and files nothing.",
+    status: "shell",
+    href: "/copilot",
   },
   {
     id: "settings",

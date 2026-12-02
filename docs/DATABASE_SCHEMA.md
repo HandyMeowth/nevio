@@ -40,6 +40,10 @@ This table has row level security, four owner policies, and grants for select, i
 
 `supabase/migrations/20261202120000_account_deletion_request.sql` adds `profiles.deletion_requested_at`. The signed-in user sets and clears it. The service role receives its first grant: `select` on `id` and `deletion_requested_at` only. The daily purge reads those two columns and deletes the auth user. Other rows leave by `on delete cascade`. Nothing else is granted to `service_role`.
 
+## Sprint 6A NEVIO AI
+
+`20261202160000_copilot.sql` adds `profiles.ai_consent_at` (null means no consent) and `ai_usage_daily` (user, day, question count). The user can read their own usage rows and cannot write them: only `record_ai_question()` (security definer, `authenticated` only) changes them, and it refuses above 20 questions per user and day or 500 per day in total. No question or answer is stored.
+
 ## Modeling rules for the first migration
 
 - UUID primary keys.
