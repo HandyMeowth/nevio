@@ -46,6 +46,7 @@ export const legalText: Record<UiLocale, LegalText> = {
         items: [
           "Your bank credentials. NEVIO does not connect to your bank.",
           "Payment card data or images of identity documents.",
+          "Your NIF. You type it to build the AEAT file, it goes into that file only and is not stored.",
           "Advertising or analytics data. NEVIO uses only the cookies needed to keep you signed in.",
         ],
       },
@@ -161,6 +162,7 @@ export const legalText: Record<UiLocale, LegalText> = {
         items: [
           "Tus claves del banco. NEVIO no se conecta a tu banco.",
           "Datos de tarjetas de pago ni imágenes de documentos de identidad.",
+          "Tu NIF. Lo escribes para generar el fichero de la AEAT, solo va en ese fichero y no se guarda.",
           "Datos de publicidad o de analítica. NEVIO solo usa las cookies necesarias para mantener tu sesión.",
         ],
       },

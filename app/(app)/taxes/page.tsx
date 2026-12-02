@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   title: "Taxes",
 };
 
-type TaxesSearchParams = Promise<{ vatQuarter?: string | string[]; vatCredits?: string | string[] }>;
+type TaxesSearchParams = Promise<{ vatQuarter?: string | string[]; vatCredits?: string | string[]; aeat?: string | string[] }>;
 
 function one(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
@@ -95,6 +95,8 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   const params = await searchParams;
   const quarterText = one(params.vatQuarter).trim();
   const creditsText = one(params.vatCredits).trim();
+  const aeatParam = one(params.aeat);
+  const fileError = aeatParam === "taxid" || aeatParam === "name" || aeatParam === "input" || aeatParam === "read" ? aeatParam : null;
   let vatQuarter: number | null = null;
   let vatEstimate: Modelo303Estimate | null = null;
   let vatMessage: string | null = null;
@@ -170,7 +172,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
               : null
           }
         />
-        <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage ? translateMessage(vatMessage, language) : null} locale={language} />
+        <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage ? translateMessage(vatMessage, language) : null} locale={language} fileError={fileError} />
       </div>
     </AppShell>
   );

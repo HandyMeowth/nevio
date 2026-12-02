@@ -107,6 +107,10 @@ Decided 2 December 2026. The assistant explains figures the tax engine calculate
 
 Decided 2 December 2026. A user stores invoices and receipts (PDF, JPG, PNG, 4 MB) and attaches them to transactions. The type is read from the first bytes of the file. Upload and download pass through the server: no storage link reaches the browser. Files are kept until the user deletes them or the account is erased; the purge route erases the files before the user. The data export lists the files, and they are downloaded one by one from the Documents page. No extraction, and nothing is sent to NEVIO AI (D6 stays open).
 
+### D20. AEAT file for Modelo 303
+
+Decided 2 December 2026. NEVIO writes the Modelo 303 estimate as a file in the official format (layout `DR303e26v101.xlsx`, version 1.01, pages 01 and 03; the source file is in `docs/aeat`). The user imports it on the AEAT site, checks every box and files there. NEVIO files nothing. Field positions in `features/taxes/aeat/layouts.ts` are generated from the official layout, not typed by hand, and tests check lengths and positions. The NIF and the name are typed for each download and are never stored or logged. Fixed choices of the first profile (general regime only, no cash accounting, no special pro rata, not in SII, files Modelo 390, negative result carried forward) are shown next to the download. Not confirmed yet: that the AEAT import accepts the file. Only a real import by a taxpayer can show it. Modelo 130 (layout `DR130e15v12.xls`, already in `layouts.ts`) is not generated yet, because its estimate is not stored.
+
 ## Deferred
 
 ### D7. Banking

@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { modelo303BoxOrder, modelo303Quarters, type Modelo303Estimate } from "@/features/taxes/modelo303";
+import { aeatText } from "@/lib/i18n/aeat";
 import { translateLine } from "@/lib/i18n/assumptions";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -15,15 +16,18 @@ export function Modelo303Card({
   estimate,
   message,
   locale,
+  fileError = null,
 }: {
   quarter: number | null;
   credits: string;
   estimate: Modelo303Estimate | null;
   message: string | null;
   locale: string;
+  fileError?: "taxid" | "name" | "input" | "read" | null;
 }) {
   const language = uiLocale(locale);
   const t = taxesText[language].m303;
+  const a = aeatText[language];
   const money = (minor: number) => formatMoney(minor, "EUR", language);
   return (
     <section id="modelo-303" className="scroll-mt-6">
@@ -102,6 +106,48 @@ export function Modelo303Card({
               </li>
             ))}
           </ul>
+        </div>
+      ) : null}
+      {estimate ? (
+        <div id="aeat-file" className="mt-6 scroll-mt-6 border-t border-line pt-5">
+          <h3 className="text-lg font-semibold text-navy">{a.title}</h3>
+          <p className="mt-2 text-sm leading-6 text-ink">{a.intro}</p>
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-6 text-ink">
+            {a.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="mt-3 text-sm leading-6 text-muted">{a.choices}</p>
+          {estimate.counts.missingDetails > 0 ? <p className="mt-3 text-sm leading-6 text-coral-ink">{a.missing(estimate.counts.missingDetails)}</p> : null}
+          {fileError ? (
+            <p className="mt-3 text-sm leading-6 text-danger" role="alert">
+              {a.errors[fileError]}
+            </p>
+          ) : null}
+          <form method="post" action="/api/aeat/modelo-303" className="mt-4 grid gap-4 sm:grid-cols-2">
+            <input type="hidden" name="quarter" value={estimate.period.quarter} />
+            <input type="hidden" name="credits" value={credits === "" ? "0" : credits} />
+            <label className="block text-sm font-medium text-navy" htmlFor="aeatTaxId">
+              {a.taxId}
+              <Input id="aeatTaxId" name="taxId" required maxLength={12} autoComplete="off" spellCheck={false} aria-describedby="aeatTaxId-hint" className="mt-2" />
+              <span id="aeatTaxId-hint" className="mt-1 block text-sm font-normal text-muted">
+                {a.taxIdHint}
+              </span>
+            </label>
+            <label className="block text-sm font-medium text-navy" htmlFor="aeatName">
+              {a.name}
+              <Input id="aeatName" name="name" required maxLength={80} autoComplete="off" aria-describedby="aeatName-hint" className="mt-2" />
+              <span id="aeatName-hint" className="mt-1 block text-sm font-normal text-muted">
+                {a.nameHint}
+              </span>
+            </label>
+            <div className="sm:col-span-2">
+              <p className="text-sm leading-6 text-muted">{a.privacy}</p>
+              <Button type="submit" className="mt-3">
+                {a.download}
+              </Button>
+            </div>
+          </form>
         </div>
       ) : null}
     </Card>
