@@ -225,6 +225,7 @@ describe("routes and session", () => {
     });
     expect(authGate({ pathname: "/settings/professional", hasUser: false, configured: true }).type).toBe("redirect");
     expect(authGate({ pathname: "/transactions/import", hasUser: false, configured: true }).type).toBe("redirect");
+    expect(authGate({ pathname: "/calendar", hasUser: false, configured: true }).type).toBe("redirect");
     expect(authGate({ pathname: "/onboarding", hasUser: true, configured: true })).toEqual({ type: "continue" });
     expect(authGate({ pathname: "/", hasUser: false, configured: false })).toEqual({ type: "continue" });
   });
@@ -246,12 +247,15 @@ describe("routes and session", () => {
     expect(safeNextPath("/overview/../../evil")).toBe("/overview");
     expect(safeNextPath("/settings/profile")).toBe("/settings/profile");
     expect(safeNextPath("/transactions/import")).toBe("/transactions/import");
+    expect(safeNextPath("/calendar")).toBe("/calendar");
   });
 
   it("sends an unfinished account to onboarding after sign-in", () => {
     expect(resolvePostAuthPath({ requested: "/settings", onboarded: false })).toBe("/onboarding");
     expect(resolvePostAuthPath({ requested: "/settings/profile", onboarded: true })).toBe("/settings/profile");
     expect(resolvePostAuthPath({ requested: "/transactions", onboarded: true })).toBe("/transactions");
+    expect(resolvePostAuthPath({ requested: "/calendar", onboarded: true })).toBe("/calendar");
+    expect(resolvePostAuthPath({ requested: "/calendar", onboarded: false })).toBe("/onboarding");
   });
 });
 

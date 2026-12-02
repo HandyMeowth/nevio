@@ -1,5 +1,5 @@
 export const complianceModule = {
   id: "compliance",
-  status: "planned" as const,
-  note: "The obligation calendar and reminders are not implemented.",
+  status: "shell" as const,
+  note: "Spain filing dates for Modelo 130 and Modelo 303 are listed from reviewed rules. No reminder is sent. NEVIO does not file.",
 };

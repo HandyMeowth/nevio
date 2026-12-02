@@ -106,7 +106,7 @@ export function dashboardChecklist(input: { salaried: boolean; selfEmployed: boo
     {
       id: "taxes",
       title: "Tax estimates",
-      detail: "No tax rule is active, so there is no estimate and no due date.",
+      detail: "No tax estimate is active. Spain filing dates are listed on Calendar.",
       state: "later",
     },
     {

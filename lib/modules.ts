@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/settings" | "/transactions";
+  href?: "/overview" | "/settings" | "/transactions" | "/calendar";
 };
 
 export const productModules = [
@@ -50,8 +50,9 @@ export const productModules = [
   {
     id: "calendar",
     label: "Calendar",
-    description: "Obligation dates are not available yet.",
-    status: "planned",
+    description: "Reviewed Spain filing dates for Modelo 130 and Modelo 303. No tax amount is calculated.",
+    status: "shell",
+    href: "/calendar",
   },
   {
     id: "copilot",

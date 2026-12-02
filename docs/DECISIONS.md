@@ -76,6 +76,12 @@ Sending financial data to a model is a separate consent question. It is decided 
 
 Export is available. A signed-in user can request account deletion in settings. The account stays usable for 30 days and can be kept. A daily job then erases auth users whose request is older than 30 days, and user-owned rows leave with them. Inactivity deletion after 24 months is deferred until launch preparation. Bank transactions may be stored on the development project only, for test accounts. National ID images are still not stored.
 
+### D8. Official sources for Spain rules
+
+Accepted for Sprint 5A. The official publishers are the Agencia Tributaria, the Seguridad Social, and the BOE. A Spain rule cites one of these, with the page title, the URL, and the consultation date. Adviser and software sites are not rule sources.
+
+No rule is active. The Modelo 130 and Modelo 303 filing windows are reviewed: the sources were consulted on 2026-12-02 and the dates have tests. They do not calculate an amount.
+
 ## Deferred
 
 ### D7. Banking
@@ -90,13 +96,10 @@ Stripe is not integrated. If billing is added, keep it separate from user tax pa
 
 ### D5. First tax calculations
 
-None. A model must not fill this gap.
+None. Sprint 5A adds reviewed filing dates only. No calculation runs. A model must not fill this gap.
 
 ### D6. Document extraction provider
 
 Not selected. No upload pipeline exists.
 
-### D8. Official sources for Spain rules
-
-Not selected. No rule is active.
 

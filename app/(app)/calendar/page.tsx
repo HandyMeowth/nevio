@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { AppShell } from "@/components/layout/AppShell";
+import { FilingCalendar } from "@/features/taxes/components/FilingCalendar";
+import { filingSourceNotes, todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
+import { StoreNotice } from "@/features/profile/components/StoreNotice";
+import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+
+export const metadata: Metadata = {
+  title: "Calendar",
+};
+
+export default function CalendarPage() {
+  return (
+    <Suspense fallback={<p className="px-5 py-8 text-sm text-muted">Loading your calendar…</p>}>
+      <CalendarContent />
+    </Suspense>
+  );
+}
+
+async function CalendarContent() {
+  const context = await requireSession("/calendar");
+  const snapshot = await loadSnapshot(context);
+  if (isStoreError(snapshot)) {
+    return (
+      <AppShell current="calendar" pathname="/calendar">
+        <StoreNotice message={snapshot.message} />
+      </AppShell>
+    );
+  }
+  if (!snapshot?.profile.onboardingCompletedAt) {
+    redirect("/onboarding");
+  }
+
+  if (snapshot.profile.taxJurisdiction !== "ES") {
+    return (
+      <AppShell current="calendar" pathname="/calendar" locale={snapshot.profile.preferredLanguage}>
+        <header className="max-w-2xl">
+          <p className="text-sm font-medium text-muted">Calendar</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Filing dates</h1>
+          <p className="mt-3 text-lg leading-8 text-muted">Filing dates are not available for your jurisdiction.</p>
+        </header>
+      </AppShell>
+    );
+  }
+
+  const today = todayIso(new Date(), snapshot.profile.timezone);
+
+  return (
+    <AppShell current="calendar" pathname="/calendar" locale={snapshot.profile.preferredLanguage}>
+      <FilingCalendar
+        selfEmployed={Boolean(snapshot.business)}
+        today={today}
+        deadlines={upcomingDeadlines(today)}
+        sources={filingSourceNotes()}
+      />
+    </AppShell>
+  );
+}
