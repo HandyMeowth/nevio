@@ -52,10 +52,10 @@ export const brandType = {
 
 export const brandColorUsage = [
   { token: "brand-500", hex: brandPalette.brand500, usage: "Primary brand violet. Large surfaces and the symbol." },
-  { token: "brand-action", hex: brandPalette.brandAction, usage: "Button fill and small violet text. Darkened for contrast." },
+  { token: "brand-action", hex: brandPalette.brandAction, usage: "Small violet text and progress marks. Darkened for contrast. No longer the button fill." },
   { token: "brand-100", hex: brandPalette.brand100, usage: "Soft violet surfaces." },
   { token: "navy-950", hex: brandPalette.navy950, usage: "Primary text and dark surfaces." },
-  { token: "sage-500", hex: brandPalette.sage500, usage: "Positive marker. Not used as small white text." },
+  { token: "sage-500", hex: brandPalette.sage500, usage: "Positive marker, and the fill of action buttons since December 2026." },
   { token: "sage-ink", hex: brandPalette.sageInk, usage: "Positive text and icons on light surfaces." },
   { token: "coral-500", hex: brandPalette.coral500, usage: "Attention marker. Not a general accent." },
   { token: "coral-ink", hex: brandPalette.coralInk, usage: "Warning text and destructive button fill." },

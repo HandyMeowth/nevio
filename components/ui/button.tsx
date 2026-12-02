@@ -3,7 +3,8 @@ import type { ComponentProps } from "react";
 export type ButtonVariant = "primary" | "secondary" | "tertiary" | "destructive";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-brand-action text-white hover:bg-brand-action-hover",
+  // Green on purpose: a button that does something must stand out from the violet brand surfaces.
+  primary: "bg-sage text-white hover:bg-sage-ink",
   secondary: "border border-line bg-surface text-ink hover:bg-cream",
   tertiary: "bg-transparent text-ink hover:bg-brand-soft",
   destructive: "bg-coral-ink text-white hover:brightness-95",

@@ -28,6 +28,8 @@ Empty public variables mean "unconfigured". A partial or invalid pair is reporte
 
 `NEVIO_BRAND_GUIDELINES.md` is the color, type, and symbol source. Values live in `lib/brand/tokens.ts` and `app/globals.css`. Two contrast adjustments stay so small text passes WCAG AA: button fills use `#6A4DFF` instead of `#7B5CFF`, and secondary text on cream uses `#5C6B80` instead of `#64748B`.
 
+Changed on 2026-12-02: action buttons are green (`sage-500`, hover `sage-ink`) instead of violet, by the owner's decision, so that an action stands out. Known gap: white text on `sage-500` does not reach WCAG AA contrast. Using `sage-ink` as the fill would. Open until the owner decides.
+
 The N symbol is a clean geometric vector in `public/brand/logo/nevio-symbol.svg`. It is not a crop of a brand board. Wordmark lockup files set NEVIO in Inter as SVG text; outlined letter paths are still a production task. Favicon PNG files are rasterized from that vector.
 
 No beaver reference render is in the repository. `public/brand/mascot/` reserves the approved pose names. Those files are not created, and no substitute animal is drawn. The internal gallery is `/brand`.
