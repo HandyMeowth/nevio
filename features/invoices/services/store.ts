@@ -1,0 +1,302 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import { vatTreatments, type VatTreatment } from "@/features/finance/invoice-amounts";
+import type { InvoiceTotals } from "@/features/invoices/amounts";
+import type { ClientInput, IssuerInput } from "@/features/invoices/schema";
+
+export type InvoiceFailure = "read" | "save" | "client" | "date" | "duplicate" | "missing";
+
+export class InvoiceStoreError extends Error {
+  constructor(public readonly reason: InvoiceFailure) {
+    super(`Invoice store: ${reason}`);
+    this.name = "InvoiceStoreError";
+  }
+}
+
+export type Issuer = IssuerInput;
+export type InvoiceClient = ClientInput & { id: string };
+
+const issuerRow = z.object({
+  legal_name: z.string(),
+  tax_id: z.string(),
+  address: z.string(),
+  postal_code: z.string(),
+  city: z.string(),
+  payment_note: z.string(),
+});
+
+const clientRow = z.object({
+  id: z.string().uuid(),
+  legal_name: z.string(),
+  tax_id: z.string(),
+  address: z.string(),
+  postal_code: z.string(),
+  city: z.string(),
+  country: z.string(),
+});
+
+const partySnapshot = z.object({
+  legal_name: z.string(),
+  tax_id: z.string(),
+  address: z.string(),
+  postal_code: z.string(),
+  city: z.string(),
+  country: z.string().optional(),
+  payment_note: z.string().optional(),
+});
+
+const lineRow = z.object({
+  description: z.string(),
+  quantity_hundredths: z.number().int().positive(),
+  unit_minor: z.number().int().positive(),
+  amount_minor: z.number().int().positive(),
+});
+
+const invoiceRow = z.object({
+  id: z.string().uuid(),
+  series: z.string(),
+  number: z.number().int().positive(),
+  issue_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  vat_treatment: z.enum(vatTreatments),
+  withholding_percent: z.number().int(),
+  lines: z.array(lineRow),
+  base_minor: z.number().int(),
+  vat_minor: z.number().int(),
+  withholding_minor: z.number().int(),
+  total_minor: z.number().int(),
+  payable_minor: z.number().int(),
+  legal_note: z.string(),
+  issuer_snapshot: partySnapshot,
+  client_snapshot: partySnapshot,
+});
+
+export type InvoiceRecord = {
+  id: string;
+  series: string;
+  number: number;
+  issueDate: string;
+  vatTreatment: VatTreatment;
+  withholdingPercent: number;
+  lines: { description: string; quantityHundredths: number; unitMinor: number; amountMinor: number }[];
+  baseMinor: number;
+  vatMinor: number;
+  withholdingMinor: number;
+  totalMinor: number;
+  payableMinor: number;
+  legalNote: string;
+  issuer: z.infer<typeof partySnapshot>;
+  client: z.infer<typeof partySnapshot>;
+};
+
+const invoiceColumns =
+  "id, series, number, issue_date, vat_treatment, withholding_percent, lines, base_minor, vat_minor, withholding_minor, total_minor, payable_minor, legal_note, issuer_snapshot, client_snapshot";
+
+function toInvoice(row: z.infer<typeof invoiceRow>): InvoiceRecord {
+  return {
+    id: row.id,
+    series: row.series,
+    number: row.number,
+    issueDate: row.issue_date,
+    vatTreatment: row.vat_treatment,
+    withholdingPercent: row.withholding_percent,
+    lines: row.lines.map((line) => ({
+      description: line.description,
+      quantityHundredths: line.quantity_hundredths,
+      unitMinor: line.unit_minor,
+      amountMinor: line.amount_minor,
+    })),
+    baseMinor: row.base_minor,
+    vatMinor: row.vat_minor,
+    withholdingMinor: row.withholding_minor,
+    totalMinor: row.total_minor,
+    payableMinor: row.payable_minor,
+    legalNote: row.legal_note,
+    issuer: row.issuer_snapshot,
+    client: row.client_snapshot,
+  };
+}
+
+export async function readIssuer(supabase: SupabaseClient, userId: string): Promise<Issuer | null> {
+  const result = await supabase.from("invoice_issuers").select("legal_name, tax_id, address, postal_code, city, payment_note").eq("user_id", userId).maybeSingle();
+  if (result.error) {
+    throw new InvoiceStoreError("read");
+  }
+  if (!result.data) {
+    return null;
+  }
+  const row = issuerRow.safeParse(result.data);
+  if (!row.success) {
+    throw new InvoiceStoreError("read");
+  }
+  return {
+    legalName: row.data.legal_name,
+    taxId: row.data.tax_id,
+    address: row.data.address,
+    postalCode: row.data.postal_code,
+    city: row.data.city,
+    paymentNote: row.data.payment_note,
+  };
+}
+
+export async function saveIssuer(supabase: SupabaseClient, userId: string, issuer: IssuerInput): Promise<void> {
+  const result = await supabase
+    .from("invoice_issuers")
+    .upsert(
+      {
+        user_id: userId,
+        legal_name: issuer.legalName,
+        tax_id: issuer.taxId,
+        address: issuer.address,
+        postal_code: issuer.postalCode,
+        city: issuer.city,
+        payment_note: issuer.paymentNote,
+      },
+      { onConflict: "user_id" },
+    )
+    .select("user_id");
+  if (result.error || (result.data ?? []).length !== 1) {
+    throw new InvoiceStoreError("save");
+  }
+}
+
+export async function listClients(supabase: SupabaseClient, userId: string): Promise<InvoiceClient[]> {
+  const result = await supabase
+    .from("invoice_clients")
+    .select("id, legal_name, tax_id, address, postal_code, city, country")
+    .eq("user_id", userId)
+    .order("legal_name", { ascending: true })
+    .limit(500);
+  const rows = z.array(clientRow).safeParse(result.data ?? []);
+  if (result.error || !rows.success) {
+    throw new InvoiceStoreError("read");
+  }
+  return rows.data.map((row) => ({
+    id: row.id,
+    legalName: row.legal_name,
+    taxId: row.tax_id,
+    address: row.address,
+    postalCode: row.postal_code,
+    city: row.city,
+    country: row.country,
+  }));
+}
+
+export async function createClient(supabase: SupabaseClient, userId: string, client: ClientInput): Promise<void> {
+  const result = await supabase
+    .from("invoice_clients")
+    .insert({
+      user_id: userId,
+      legal_name: client.legalName,
+      tax_id: client.taxId,
+      address: client.address,
+      postal_code: client.postalCode,
+      city: client.city,
+      country: client.country,
+    })
+    .select("id");
+  if (result.error) {
+    // 23505: this user already has a client with that tax id.
+    throw new InvoiceStoreError(result.error.code === "23505" ? "duplicate" : "save");
+  }
+}
+
+export async function deleteClient(supabase: SupabaseClient, userId: string, clientId: string): Promise<void> {
+  const result = await supabase.from("invoice_clients").delete().eq("id", clientId).eq("user_id", userId).select("id");
+  if (result.error || (result.data ?? []).length !== 1) {
+    throw new InvoiceStoreError("save");
+  }
+}
+
+export async function listInvoices(supabase: SupabaseClient, userId: string): Promise<InvoiceRecord[]> {
+  const result = await supabase
+    .from("invoices")
+    .select(invoiceColumns)
+    .eq("user_id", userId)
+    .order("series", { ascending: false })
+    .order("number", { ascending: false })
+    .limit(500);
+  const rows = z.array(invoiceRow).safeParse(result.data ?? []);
+  if (result.error || !rows.success) {
+    throw new InvoiceStoreError("read");
+  }
+  return rows.data.map(toInvoice);
+}
+
+export async function readInvoice(supabase: SupabaseClient, userId: string, invoiceId: string): Promise<InvoiceRecord | null> {
+  const result = await supabase.from("invoices").select(invoiceColumns).eq("user_id", userId).eq("id", invoiceId).maybeSingle();
+  if (result.error) {
+    throw new InvoiceStoreError("read");
+  }
+  if (!result.data) {
+    return null;
+  }
+  const row = invoiceRow.safeParse(result.data);
+  if (!row.success) {
+    throw new InvoiceStoreError("read");
+  }
+  return toInvoice(row.data);
+}
+
+/** Issues the invoice with the next number of its series. The database assigns the number. */
+export async function issueInvoice(
+  supabase: SupabaseClient,
+  input: {
+    client: InvoiceClient;
+    issuer: Issuer;
+    issueDate: string;
+    vatTreatment: VatTreatment;
+    totals: InvoiceTotals;
+    legalNote: string;
+  },
+): Promise<string> {
+  const result = await supabase.rpc("issue_invoice", {
+    p_client_id: input.client.id,
+    p_issue_date: input.issueDate,
+    p_vat_treatment: input.vatTreatment,
+    p_withholding_percent: input.totals.withholdingPercent,
+    p_lines: input.totals.lines.map((line) => ({
+      description: line.description,
+      quantity_hundredths: line.quantityHundredths,
+      unit_minor: line.unitMinor,
+      amount_minor: line.amountMinor,
+    })),
+    p_base_minor: input.totals.baseMinor,
+    p_vat_minor: input.totals.vatMinor,
+    p_withholding_minor: input.totals.withholdingMinor,
+    p_legal_note: input.legalNote,
+    p_issuer_snapshot: {
+      legal_name: input.issuer.legalName,
+      tax_id: input.issuer.taxId,
+      address: input.issuer.address,
+      postal_code: input.issuer.postalCode,
+      city: input.issuer.city,
+      payment_note: input.issuer.paymentNote,
+    },
+    p_client_snapshot: {
+      legal_name: input.client.legalName,
+      tax_id: input.client.taxId,
+      address: input.client.address,
+      postal_code: input.client.postalCode,
+      city: input.client.city,
+      country: input.client.country,
+    },
+  });
+  if (result.error) {
+    const code = result.error.code;
+    throw new InvoiceStoreError(code === "P0003" ? "date" : code === "P0002" ? "client" : "save");
+  }
+  const id = z.string().uuid().safeParse(result.data);
+  if (!id.success) {
+    throw new InvoiceStoreError("save");
+  }
+  return id.data;
+}
+
+/** True when the invoice was the last of its series and is now deleted. */
+export async function deleteLastInvoice(supabase: SupabaseClient, invoiceId: string): Promise<boolean> {
+  const result = await supabase.rpc("delete_last_invoice", { p_invoice_id: invoiceId });
+  if (result.error) {
+    throw new InvoiceStoreError("save");
+  }
+  return result.data === true;
+}

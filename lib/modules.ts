@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/activity" | "/copilot" | "/documents" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
+  href?: "/overview" | "/activity" | "/copilot" | "/documents" | "/invoices" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
 };
 
 export const productModules = [
@@ -36,6 +36,13 @@ export const productModules = [
     description: "Store invoices and receipts and attach them to transactions. NEVIO does not read their content.",
     status: "shell",
     href: "/documents",
+  },
+  {
+    id: "invoices",
+    label: "Invoices",
+    description: "Create and number the invoices you send to your clients. Not a Veri*Factu system: nothing is sent to the tax agency.",
+    status: "shell",
+    href: "/invoices",
   },
   {
     id: "taxes",

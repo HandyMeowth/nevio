@@ -111,6 +111,10 @@ Decided 2 December 2026. A user stores invoices and receipts (PDF, JPG, PNG, 4 M
 
 Decided 2 December 2026. NEVIO writes the Modelo 303 estimate as a file in the official format (layout `DR303e26v101.xlsx`, version 1.01, pages 01 and 03; the source file is in `docs/aeat`). The user imports it on the AEAT site, checks every box and files there. NEVIO files nothing. Field positions in `features/taxes/aeat/layouts.ts` are generated from the official layout, not typed by hand, and tests check lengths and positions. The NIF and the name are typed for each download and are never stored or logged. Fixed choices of the first profile (general regime only, no cash accounting, no special pro rata, not in SII, files Modelo 390, negative result carried forward) are shown next to the download. Not confirmed yet: that the AEAT import accepts the file. Only a real import by a taxpayer can show it. Modelo 130 (layout `DR130e15v12.xls`, version 1.2, page 01) is generated the same way for the fourth quarter of 2026: the file route recalculates the estimate from the figures of the form, so no box comes from the browser.
 
+### D21. Invoices
+
+Decided 3 December 2026 by the owner: simple invoicing, open to every user. A user saves their own details and their clients, and issues invoices that NEVIO numbers in order inside a yearly series (`issue_invoice`, with a lock, in the database). Amounts are calculated by `features/invoices/amounts.ts` with the versioned VAT rule, so only 2026 dates are accepted until the 2027 rule exists. An issued invoice cannot be edited; only the last one of a series can be deleted. The invoice is a page the user prints or saves as PDF. NEVIO is not a Veri*Factu system: no chained record, no QR code, nothing sent to the AEAT, and the Invoices page says so. The owner accepts the regulatory risk of offering invoicing without Veri*Factu; the question is in the asesor review. No link yet between an invoice and a bank movement.
+
 ## Deferred
 
 ### D7. Banking

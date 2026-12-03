@@ -48,6 +48,10 @@ This table has row level security, four owner policies, and grants for select, i
 
 `20261202170000_documents.sql` adds `documents` (file name, type, size, optional transaction, storage path) with the four owner policies, and the private storage bucket `documents` (4 MB, PDF, JPG, PNG). A file lives at `<user id>/<document id>`; storage policies let a signed-in user read, add and delete only inside their own folder. A document can point only at a transaction of the same user (`transactions_id_user_key`), and deleting the transaction detaches the document. Nothing reads the content of a file.
 
+## Sprint 8A invoices
+
+`20261202190000_invoices.sql` adds `invoice_issuers` (one row per user), `invoice_clients` and `invoices`. Users can only read `invoices`: rows are written by `issue_invoice` (next number of the yearly series under a lock, refuses a date before the last invoice) and removed by `delete_last_invoice` (last invoice of its series only). An invoice keeps a copy of the issuer and the client as they were when it was issued, so deleting a client changes no invoice. Amounts are integer cents with consistency checks.
+
 ## Modeling rules for the first migration
 
 - UUID primary keys.

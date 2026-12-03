@@ -4,7 +4,8 @@
 -- One row per table. Every column must read PASS.
 -- Exception: ai_usage_daily is written only by record_ai_question(), so the signed-in
 -- user can read it and nothing else. Its two write columns show the expected value
--- 'SELECT ONLY' instead of PASS.
+-- 'SELECT ONLY' instead of PASS. The same holds for invoices, written only by
+-- issue_invoice() and delete_last_invoice().
 
 WITH t AS (
   SELECT c.oid, c.relname, c.relrowsecurity, c.relacl
@@ -26,7 +27,7 @@ SELECT
     FROM pg_policies p
     WHERE p.schemaname = 'public' AND p.tablename = t.relname
   ) THEN 'PASS'
-    WHEN t.relname = 'ai_usage_daily' AND (
+    WHEN t.relname IN ('ai_usage_daily', 'invoices') AND (
       SELECT count(*) = 1 AND bool_and(p.cmd = 'SELECT' AND p.roles = ARRAY['authenticated']::name[])
       FROM pg_policies p
       WHERE p.schemaname = 'public' AND p.tablename = t.relname
@@ -36,7 +37,7 @@ SELECT
     SELECT bool_and(has_table_privilege('authenticated', t.oid, p) = (p IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE')))
     FROM privs
   ) THEN 'PASS'
-    WHEN t.relname = 'ai_usage_daily' AND (
+    WHEN t.relname IN ('ai_usage_daily', 'invoices') AND (
       SELECT bool_and(has_table_privilege('authenticated', t.oid, p) = (p = 'SELECT'))
       FROM privs
     ) THEN 'SELECT ONLY'

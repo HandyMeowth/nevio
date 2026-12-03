@@ -38,6 +38,7 @@ export const legalText: Record<UiLocale, LegalText> = {
           "The bank data you import: account name, the last four IBAN digits if you enter them, and each movement of your CSV files (dates, amounts, descriptions, balance, and the original line).",
           "What you add to them: categories, rules, business or personal marks, VAT and withholding details.",
           "The documents you upload (invoices and receipts) and the movement each one is attached to.",
+          "If you create invoices in NEVIO: your name, NIF, address and payment details, the name, tax number and address of each client, and the invoices themselves.",
           "For NEVIO AI: the date you turned it on and how many questions you asked each day. Not the questions, not the answers.",
         ],
       },
@@ -46,7 +47,7 @@ export const legalText: Record<UiLocale, LegalText> = {
         items: [
           "Your bank credentials. NEVIO does not connect to your bank.",
           "Payment card data or images of identity documents.",
-          "Your NIF. You type it to build the AEAT file, it goes into that file only and is not stored.",
+          "Your NIF for the AEAT file. You type it for each download, it goes into that file only and is not stored. It is stored only if you save it yourself to create invoices.",
           "Advertising or analytics data. NEVIO uses only the cookies needed to keep you signed in.",
         ],
       },
@@ -154,6 +155,7 @@ export const legalText: Record<UiLocale, LegalText> = {
           "Los datos bancarios que importas: nombre de la cuenta, los cuatro últimos dígitos del IBAN si los indicas y cada movimiento de tus archivos CSV (fechas, importes, conceptos, saldo y la línea original).",
           "Lo que añades: categorías, reglas, marcas de actividad o personal, datos de IVA y retención.",
           "Los documentos que subes (facturas y tickets) y el movimiento al que está asociado cada uno.",
+          "Si creas facturas en NEVIO: tu nombre, NIF, dirección y datos de pago, el nombre, número fiscal y dirección de cada cliente, y las propias facturas.",
           "Para NEVIO AI: la fecha en que lo activaste y cuántas preguntas hiciste cada día. Ni las preguntas ni las respuestas.",
         ],
       },
@@ -162,7 +164,7 @@ export const legalText: Record<UiLocale, LegalText> = {
         items: [
           "Tus claves del banco. NEVIO no se conecta a tu banco.",
           "Datos de tarjetas de pago ni imágenes de documentos de identidad.",
-          "Tu NIF. Lo escribes para generar el fichero de la AEAT, solo va en ese fichero y no se guarda.",
+          "Tu NIF para el fichero de la AEAT. Lo escribes en cada descarga, solo va en ese fichero y no se guarda. Solo se guarda si lo registras tú para crear facturas.",
           "Datos de publicidad o de analítica. NEVIO solo usa las cookies necesarias para mantener tu sesión.",
         ],
       },

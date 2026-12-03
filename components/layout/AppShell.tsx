@@ -29,7 +29,7 @@ export async function AppShell({
   return (
     <div className="min-h-full bg-paper md:grid md:grid-cols-[16.5rem_minmax(0,1fr)]">
       <DocumentLocale locale={lang} title={uiLocale(lang) === "es" ? `${text.modules[current]} · NEVIO` : undefined} />
-      <aside className="border-b border-white/10 bg-sidebar px-4 py-4 text-white md:flex md:min-h-screen md:flex-col md:border-b-0 md:border-r md:px-4 md:py-6">
+      <aside className="print:hidden border-b border-white/10 bg-sidebar px-4 py-4 text-white md:flex md:min-h-screen md:flex-col md:border-b-0 md:border-r md:px-4 md:py-6">
         <Wordmark tone="light" />
         <nav aria-label="Application" className="mt-6">
           <ModuleNav modules={productModules} current={current} labels={text.modules} laterLabel={text.later} />
@@ -40,13 +40,13 @@ export async function AppShell({
       </aside>
       <div className="flex min-w-0 flex-col">
         {deletionOn ? (
-          <div className="border-b border-line bg-coral-soft px-5 py-3 text-sm text-coral-ink sm:px-8">
+          <div className="border-b border-line bg-coral-soft px-5 py-3 text-sm text-coral-ink print:hidden sm:px-8">
             <p>{text.deletion(deletionOn)}</p>
             <KeepAccountButton label={text.keepAccount} savingLabel={text.saving} locale={lang} />
           </div>
         ) : null}
-        <p className="border-b border-line bg-brand-soft px-5 py-3 text-sm text-navy sm:px-8">{banner ?? text.banner}</p>
-        <main id="main" lang={lang} className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-5 py-8 sm:px-8">
+        <p className="border-b border-line bg-brand-soft px-5 py-3 text-sm text-navy print:hidden sm:px-8">{banner ?? text.banner}</p>
+        <main id="main" lang={lang} className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-5 py-8 print:max-w-none print:p-0 sm:px-8">
           {children}
         </main>
       </div>
