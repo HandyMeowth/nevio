@@ -1,0 +1,138 @@
+import { annualReturn2026 } from "@/features/taxes/rules/es/annual-return";
+import { retaMultiActivityRefund2026 } from "@/features/taxes/rules/es/reta-multi-activity-refund";
+import { retaReducedContribution2026 } from "@/features/taxes/rules/es/reta-reduced-contribution";
+import type { RuleSource } from "@/features/taxes/rules/types";
+import { formatDate, formatMoney } from "@/lib/i18n/format";
+
+export type Guide = {
+  slug: string;
+  title: string;
+  description: string;
+  /** The day the rules behind the guide were last checked. */
+  checkedOn: string;
+  intro: string;
+  sections: readonly { heading: string; paragraphs: readonly string[] }[];
+  /** What the guide leaves out, said plainly. */
+  limits: readonly string[];
+  sources: readonly RuleSource[];
+  tool: { href: string; label: string };
+};
+
+const euros = (minor: number) => formatMoney(minor, "EUR", "es");
+const day = (iso: string) => formatDate(iso, "es");
+
+/**
+ * The public guides. They are written in Spanish, the language of the reader, and every
+ * figure is read from a rule of the registry, so a guide cannot drift from the estimates.
+ */
+export function guides(): Guide[] {
+  const refund = retaMultiActivityRefund2026;
+  const reduced = retaReducedContribution2026;
+  const yearly = annualReturn2026;
+  return [
+    {
+      slug: "pluriactividad-autonomo-y-asalariado",
+      title: "Autónomo y asalariado a la vez: cuota, reintegro y Renta en 2026",
+      description: "Qué pagas si trabajas por cuenta ajena y eres autónomo a la vez en 2026, cuándo te devuelve dinero la Seguridad Social y qué pasa con la Renta. Con fuentes oficiales.",
+      checkedOn: refund.version,
+      intro: "Si tienes una nómina y además facturas como autónomo, cotizas dos veces: en el régimen de tu empleo y en el de autónomos. Esta guía resume lo que eso supone en 2026, con la fuente oficial de cada dato.",
+      sections: [
+        {
+          heading: "La cuota de autónomos se paga igual",
+          paragraphs: [
+            "Tu cuota de autónomo depende del rendimiento neto de tu actividad, no de tu nómina. Eliges una base dentro del tramo que te corresponde y la Seguridad Social regulariza el importe al final del año.",
+          ],
+        },
+        {
+          heading: "El reintegro por exceso de cotización",
+          paragraphs: [
+            `En 2026 tienes derecho a un reintegro si tus cotizaciones por contingencias comunes del año superan ${euros(refund.value.thresholdMinor)}. Se cuentan las de autónomo y las de tu empleo, incluida la parte que paga la empresa.`,
+            `El reintegro es el ${refund.value.refundPercent} % del exceso sobre esa cifra, con un tope: el ${refund.value.capPercentOfRetaContributions} % de lo que hayas ingresado como autónomo por contingencias comunes.`,
+            `La Seguridad Social lo abona en un plazo máximo de ${refund.value.paidWithinMonths} meses desde la regularización anual, o más tarde si necesita datos tuyos.`,
+          ],
+        },
+        {
+          heading: "La Renta: obligación de declarar",
+          paragraphs: [
+            "Si has estado de alta como autónomo en algún momento del año, tienes que presentar la declaración de la Renta, sea cual sea tu rendimiento. Los límites de ingresos que eximen a algunos asalariados no se aplican a tu caso.",
+          ],
+        },
+      ],
+      limits: [
+        "NEVIO no calcula tu reintegro: no conoce las cotizaciones de tu empleo.",
+        "Esta guía cubre 2026. Las cifras de 2027 no están publicadas.",
+        "No es asesoramiento fiscal ni laboral.",
+      ],
+      sources: [...refund.sources, ...yearly.sources],
+      tool: { href: "/calculadoras/cuota-autonomos", label: "Calcular mi cuota de autónomos 2026" },
+    },
+    {
+      slug: "cuota-reducida-nuevos-autonomos",
+      title: "Cuota reducida para nuevos autónomos en 2026",
+      description: "Cuánto es la cuota reducida de los nuevos autónomos en 2026, cuántos meses dura y cuándo se alarga. Con la fuente de la Seguridad Social.",
+      checkedOn: reduced.version,
+      intro: "Quien se da de alta como autónomo por primera vez puede pagar una cuota reducida durante un tiempo, en lugar de la cuota que le correspondería por sus rendimientos.",
+      sections: [
+        {
+          heading: "Importe y duración",
+          paragraphs: [
+            `La cuota reducida es de ${euros(reduced.value.monthlyMinor)} al mes durante los ${reduced.value.months} primeros meses de alta.`,
+            `Se aplica durante ${reduced.value.monthsWhenBelowMinimumWage} meses en total si tus rendimientos netos anuales son inferiores al salario mínimo interprofesional (SMI).`,
+          ],
+        },
+        {
+          heading: "Qué pasa después",
+          paragraphs: [
+            "Cuando termina, pagas la cuota ordinaria: eliges una base dentro del tramo de tu rendimiento neto. Puedes ver ya qué horquilla te correspondería con la calculadora.",
+          ],
+        },
+      ],
+      limits: [
+        "NEVIO no comprueba si tienes derecho a la cuota reducida ni cómo se solicita: consúltalo con la Seguridad Social.",
+        "No se cubren otros importes que puedan sumarse a la cuota reducida, ni los periodos más largos para personas con discapacidad y víctimas de violencia de género o de terrorismo.",
+        "Esta guía cubre 2026.",
+      ],
+      sources: reduced.sources,
+      tool: { href: "/calculadoras/cuota-autonomos", label: "Ver mi cuota ordinaria de 2026" },
+    },
+    {
+      slug: "declaracion-renta-autonomos-obligacion",
+      title: "¿Tiene que presentar la Renta un autónomo? Sí, siempre",
+      description: "Desde 2023 todos los autónomos deben presentar la declaración de la Renta, ganen lo que ganen. Modelo, últimas fechas publicadas y qué cifras preparar.",
+      checkedOn: yearly.version,
+      intro: "Muchos autónomos con pocos ingresos creen que no tienen que declarar. Desde 2023 la regla es la misma para todos.",
+      sections: [
+        {
+          heading: "La obligación",
+          paragraphs: [
+            "Desde 2023, quien haya estado de alta como autónomo en algún momento del año debe presentar la declaración de la Renta, sea cual sea la cuantía de sus rendimientos.",
+          ],
+        },
+        {
+          heading: "Modelo y fechas",
+          paragraphs: [
+            `La declaración se presenta con el modelo ${yearly.value.form}. La Renta ${yearly.value.lastCampaign.fiscalYear} se presentó del ${day(yearly.value.lastCampaign.from)} al ${day(yearly.value.lastCampaign.to)}.`,
+            "Las fechas de la Renta 2026, que se presenta en 2027, aún no están publicadas.",
+          ],
+        },
+        {
+          heading: "Qué conviene tener preparado",
+          paragraphs: [
+            "Los ingresos de tu actividad sin IVA, tus gastos sin IVA, el IRPF que te han retenido tus clientes y los pagos del Modelo 130 que hayas hecho durante el año. Comprueba cada cifra con los datos fiscales que te muestra la Agencia Tributaria.",
+          ],
+        },
+      ],
+      limits: [
+        "NEVIO suma las cifras de tu actividad, pero no calcula el impuesto de la declaración anual.",
+        "No conoce tus otras rentas, tu situación familiar ni tus deducciones.",
+        "No es asesoramiento fiscal.",
+      ],
+      sources: yearly.sources,
+      tool: { href: "/calculadoras/modelo-130", label: "Calcular mi Modelo 130 del cuarto trimestre" },
+    },
+  ];
+}
+
+export function guideBySlug(slug: string): Guide | null {
+  return guides().find((guide) => guide.slug === slug) ?? null;
+}

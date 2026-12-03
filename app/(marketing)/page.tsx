@@ -179,6 +179,10 @@ async function HomeContent() {
           <Link href="/calculadoras" className="font-semibold text-navy underline decoration-line underline-offset-4">
             {t.calculators}
           </Link>
+          {" · "}
+          <Link href="/guias" className="font-semibold text-navy underline decoration-line underline-offset-4">
+            {t.guides}
+          </Link>
         </p>
         <p className="mt-1">
           <Link href="/reglas" className="font-semibold text-navy underline decoration-line underline-offset-4">

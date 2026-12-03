@@ -31,6 +31,7 @@ export type LandingText = {
   pricesLink: string;
   footerProduct: string;
   calculators: string;
+  guides: string;
   rules: string;
   prices: string;
   footerEstimates: string;
@@ -89,6 +90,7 @@ export const landingText: Record<UiLocale, LandingText> = {
     pricesBody: "Imports, estimates, invoices and reminders are free. The NEVIO plan adds the AEAT files, document reading, invoice emails and NEVIO AI for 9.90 EUR a month before VAT, with no commitment.",
     pricesLink: "See the prices",
     calculators: "Free calculators, no account needed",
+    guides: "Guides (in Spanish)",
     rules: "The rules behind every figure",
     prices: "Prices",
     footerProduct: "A Stackedge product. NEVIO does not provide legal, tax, or investment advice.",
@@ -146,6 +148,7 @@ export const landingText: Record<UiLocale, LandingText> = {
     pricesBody: "La importación, las estimaciones, las facturas y los recordatorios son gratis. El plan NEVIO añade los ficheros para la AEAT, la lectura de documentos, el envío de facturas y NEVIO AI por 9,90 EUR al mes sin IVA, sin permanencia.",
     pricesLink: "Ver los precios",
     calculators: "Calculadoras gratuitas, sin cuenta",
+    guides: "Guías con fuentes oficiales",
     rules: "Las reglas detrás de cada cifra",
     prices: "Precios",
     footerProduct: "Un producto de Stackedge. NEVIO no ofrece asesoramiento legal, fiscal ni de inversión.",
