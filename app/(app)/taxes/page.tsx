@@ -1,3 +1,4 @@
+import { AnnualReturnCard } from "@/features/taxes/components/AnnualReturnCard";
 import { DeductionChecksCard } from "@/features/taxes/components/DeductionChecksCard";
 import { deductionChecks, type DeductionChecks } from "@/features/taxes/deduction-checks";
 import { readDeductibleExpenses } from "@/features/taxes/services/deduction-checks";
@@ -184,6 +185,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
         {vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
           <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
         ) : null}
+        <AnnualReturnCard year={2026} onDate={todayIso(new Date(), snapshot.profile.timezone)} suggestion={suggestion} locale={language} />
       </div>
     </AppShell>
   );

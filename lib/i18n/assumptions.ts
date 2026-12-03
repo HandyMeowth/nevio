@@ -7,6 +7,12 @@ import { translateMessage } from "@/lib/i18n/messages";
  */
 const spanish: Record<string, string> = {
   // VAT deduction checks and reduced contribution
+  "Since 2023, anyone registered as self-employed (RETA) at any time in the year must file the yearly income tax return, whatever the amount of their income.":
+    "Desde 2023, quien haya estado de alta como autónomo (RETA) en algún momento del año debe presentar la declaración anual de la Renta, sea cual sea la cuantía de sus rendimientos.",
+  "The return is filed with form D-100. The return for 2025 was filed from 8 April to 30 June 2026. The dates for the 2026 return are not published yet.":
+    "La declaración se presenta con el modelo D-100. La Renta 2025 se presentó del 8 de abril al 30 de junio de 2026. Las fechas de la Renta 2026 aún no están publicadas.",
+  "NEVIO adds up the figures of the activity that you recorded. It computes no tax for the yearly return and does not know your other income, your family situation or your deductions.":
+    "NEVIO suma las cifras de la actividad que has registrado. No calcula ningún impuesto de la declaración anual y no conoce tus otras rentas, tu situación familiar ni tus deducciones.",
   "People who contribute in 2026 both as self-employed and as employees are entitled to a refund of 50% of the amount by which their contributions for common contingencies exceed 17,323.68 EUR.":
     "Quienes coticen en 2026 como autónomos y como asalariados tienen derecho al reintegro del 50 % del exceso en que sus cotizaciones por contingencias comunes superen 17.323,68 EUR.",
   "The contributions counted are those of the self-employed scheme and those of the employee scheme, including the employer's share. The refund cannot exceed 50% of the contributions paid in the self-employed scheme for common contingencies.":
