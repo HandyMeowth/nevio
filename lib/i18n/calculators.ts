@@ -45,6 +45,14 @@ export type CalculatorsText = {
     taxLine: (percent: number, net: string, withheld: string) => string;
     vatLabel: string;
     taxLabel: string;
+    whatIfTitle: string;
+    moreIncome: string;
+    moreExpense: string;
+    after: string;
+    delta: (amount: string) => string;
+    noChange: string;
+    perThousand: (amount: string) => string;
+    whatIfNote: string;
   };
 };
 
@@ -117,6 +125,14 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
       taxLine: (percent, net, withheld) => `${percent} % of ${net} (income minus expenses), minus ${withheld} already withheld by your clients.`,
       vatLabel: "VAT",
       taxLabel: "Income tax",
+      whatIfTitle: "What if…",
+      moreIncome: "I invoice this much more",
+      moreExpense: "I buy something for this much",
+      after: "You would set aside",
+      delta: (amount) => `${amount} more`,
+      noChange: "Move a slider to see the effect.",
+      perThousand: (amount) => `Out of every 1,000 invoiced at this rate, you set aside ${amount}.`,
+      whatIfNote: "The expense is taken with VAT at 21% and as fully deductible, which is not always the case.",
     },
   },
   es: {
@@ -187,6 +203,14 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
       taxLine: (percent, net, withheld) => `El ${percent} % de ${net} (ingresos menos gastos), menos ${withheld} que ya te han retenido tus clientes.`,
       vatLabel: "IVA",
       taxLabel: "IRPF",
+      whatIfTitle: "¿Y si…?",
+      moreIncome: "Facturo esto de más",
+      moreExpense: "Compro algo por este importe",
+      after: "Apartarías",
+      delta: (amount) => `${amount} más`,
+      noChange: "Mueve un control para ver el efecto.",
+      perThousand: (amount) => `De cada 1.000 facturados a este tipo, apartas ${amount}.`,
+      whatIfNote: "El gasto se toma con IVA al 21 % y como deducible del todo, lo que no siempre es así.",
     },
   },
 };

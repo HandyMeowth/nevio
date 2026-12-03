@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { describedBy, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { quickSetAside } from "@/features/calculators/set-aside";
+import { quickSetAside, whatIf } from "@/features/calculators/set-aside";
 import { calculatorsText } from "@/lib/i18n/calculators";
 import { formatMoney } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -25,6 +25,18 @@ export function SetAsideCalculator({ locale }: { locale: UiLocale }) {
     [income, vatTreatment, withholding, expenses, vatPaid],
   );
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
+  const [extraIncome, setExtraIncome] = useState(0);
+  const [extraExpense, setExtraExpense] = useState(0);
+  const input = useMemo(
+    () => ({ income, vatTreatment, withholdingPercent: Number(withholding), expenses, vatPaid }),
+    [income, vatTreatment, withholding, expenses, vatPaid],
+  );
+  const simulated = useMemo(
+    () => whatIf(input, { extraIncomeMinor: extraIncome * 100, extraExpenseMinor: extraExpense * 100, expenseVatPercent: 21 }),
+    [input, extraIncome, extraExpense],
+  );
+  const perThousand = useMemo(() => whatIf(input, { extraIncomeMinor: 100_000, extraExpenseMinor: 0, expenseVatPercent: 21 }), [input]);
+
   // How the bar splits between VAT and income tax. Without a result it shows an even bar.
   const parts = result.ok ? result.estimate.vatMinor + result.estimate.incomeTaxMinor : 0;
   const share = parts > 0 && result.ok ? Math.round((result.estimate.vatMinor / parts) * 100) : 50;
@@ -100,6 +112,52 @@ export function SetAsideCalculator({ locale }: { locale: UiLocale }) {
           <p className="mt-2 text-sm leading-6 text-muted">{t.pending}</p>
         )}
       </section>
+
+      {result.ok && simulated ? (
+        <section className="rounded-card border border-line bg-surface p-5 shadow-card">
+          <h2 className="text-lg font-semibold text-navy">{t.whatIfTitle}</h2>
+          {perThousand ? <p className="mt-1 text-sm leading-6 text-muted">{t.perThousand(money(perThousand.deltaMinor))}</p> : null}
+
+          <div className="mt-4 space-y-4">
+            {[
+              { id: "extra-income", label: t.moreIncome, value: extraIncome, set: setExtraIncome, max: 5000, step: 100 },
+              { id: "extra-expense", label: t.moreExpense, value: extraExpense, set: setExtraExpense, max: 2000, step: 50 },
+            ].map((slider) => (
+              <div key={slider.id}>
+                <label htmlFor={slider.id} className="flex items-baseline justify-between gap-4 text-sm font-medium text-navy">
+                  {slider.label}
+                  <span className="font-bold tabular-nums">{money(slider.value * 100)}</span>
+                </label>
+                <input
+                  id={slider.id}
+                  type="range"
+                  min={0}
+                  max={slider.max}
+                  step={slider.step}
+                  value={slider.value}
+                  onChange={(event) => slider.set(Number(event.target.value))}
+                  className="mt-2 w-full accent-[var(--brand-action)]"
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5 rounded-card bg-brand-soft/50 p-4">
+            {extraIncome === 0 && extraExpense === 0 ? (
+              <p className="text-sm leading-6 text-muted">{t.noChange}</p>
+            ) : (
+              <>
+                <p className="text-sm font-medium text-muted">{t.after}</p>
+                <p className="mt-1 text-3xl font-extrabold tracking-tight text-navy tabular-nums">{money(simulated.afterMinor)}</p>
+                <p className="mt-1 text-sm font-semibold text-brand-action">
+                  {simulated.deltaMinor >= 0 ? "+" : "-"} {t.delta(money(Math.abs(simulated.deltaMinor)))}
+                </p>
+              </>
+            )}
+          </div>
+          <p className="mt-3 text-xs leading-5 text-muted">{t.whatIfNote}</p>
+        </section>
+      ) : null}
     </div>
   );
 }

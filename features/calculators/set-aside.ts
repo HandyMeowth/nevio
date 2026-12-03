@@ -82,3 +82,46 @@ export function quickSetAside(input: QuickSetAsideInput): QuickSetAsideResult {
     estimate: { vatChargedMinor, vatPaidMinor, vatMinor, netMinor, incomeTaxPercent: percentage.value.percent, withheldMinor, incomeTaxMinor, totalMinor: vatMinor + incomeTaxMinor },
   };
 }
+
+export type WhatIf = {
+  /** What to set aside with the figures as they are. */
+  baseMinor: number;
+  /** What to set aside with the change applied. */
+  afterMinor: number;
+  /** After minus base. Negative when the change lowers it. */
+  deltaMinor: number;
+};
+
+/**
+ * The same quarter with one change: more invoiced, or one more expense with its VAT.
+ * It runs the same rules twice and returns both figures, so the difference is a calculation,
+ * never an estimate of an estimate.
+ */
+export function whatIf(
+  input: QuickSetAsideInput,
+  change: { extraIncomeMinor: number; extraExpenseMinor: number; expenseVatPercent: number },
+): WhatIf | null {
+  const base = quickSetAside(input);
+  if (!base.ok) {
+    return null;
+  }
+  const minorToText = (minor: number) => (minor / 100).toFixed(2);
+  const income = amount(input.income, false) ?? 0;
+  const expenses = amount(input.expenses, true) ?? 0;
+  const vatPaid = amount(input.vatPaid, true) ?? 0;
+  const extraVat = halfUp(change.extraExpenseMinor * change.expenseVatPercent, 100);
+  const after = quickSetAside({
+    ...input,
+    income: minorToText(income + change.extraIncomeMinor),
+    expenses: minorToText(expenses + change.extraExpenseMinor),
+    vatPaid: minorToText(vatPaid + extraVat),
+  });
+  if (!after.ok) {
+    return null;
+  }
+  return {
+    baseMinor: base.estimate.totalMinor,
+    afterMinor: after.estimate.totalMinor,
+    deltaMinor: after.estimate.totalMinor - base.estimate.totalMinor,
+  };
+}

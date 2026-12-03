@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { quickSetAside } from "@/features/calculators/set-aside";
+import { quickSetAside, whatIf } from "@/features/calculators/set-aside";
 
 const base = { income: "3000", vatTreatment: "rate_21", withholdingPercent: 15, expenses: "500", vatPaid: "105" };
 
@@ -33,5 +33,29 @@ describe("quickSetAside", () => {
     expect(quickSetAside({ ...base, expenses: "-5" })).toEqual({ ok: false, field: "expenses" });
     expect(quickSetAside({ ...base, vatTreatment: "rate_5" })).toEqual({ ok: false, field: "vatTreatment" });
     expect(quickSetAside({ ...base, withholdingPercent: 19 })).toEqual({ ok: false, field: "withholdingPercent" });
+  });
+});
+
+describe("whatIf", () => {
+  const start = { income: "3000", vatTreatment: "rate_21", withholdingPercent: 15, expenses: "", vatPaid: "" };
+
+  it("gives both figures and their difference", () => {
+    const result = whatIf(start, { extraIncomeMinor: 100_000, extraExpenseMinor: 0, expenseVatPercent: 21 });
+    if (!result) {
+      throw new Error("no result");
+    }
+    expect(result.afterMinor).toBeGreaterThan(result.baseMinor);
+    expect(result.deltaMinor).toBe(result.afterMinor - result.baseMinor);
+    // 1,000.00 more invoiced at 21%: 210.00 of VAT, and 20% of 1,000.00 less the 15% withheld.
+    expect(result.deltaMinor).toBe(21_000 + 20_000 - 15_000);
+  });
+
+  it("lowers the figure when an expense is added, by its VAT and by the income tax share", () => {
+    const result = whatIf(start, { extraIncomeMinor: 0, extraExpenseMinor: 50_000, expenseVatPercent: 21 });
+    expect(result?.deltaMinor).toBe(-(10_500 + 10_000));
+  });
+
+  it("gives nothing when the figures are not usable", () => {
+    expect(whatIf({ ...start, income: "" }, { extraIncomeMinor: 0, extraExpenseMinor: 0, expenseVatPercent: 21 })).toBeNull();
   });
 });
