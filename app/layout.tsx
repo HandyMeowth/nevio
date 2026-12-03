@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { brandPalette } from "@/lib/brand/tokens";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -9,12 +10,14 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "NEVIO",
     template: "%s · NEVIO",
   },
   description:
     "NEVIO is a financial, tax and administrative copilot for self-employed people in Spain. Its tax figures are estimates. It files nothing and connects to no bank.",
+  // Every page is kept out of search engines unless it says otherwise: the landing and the calculators do (D14).
   robots: {
     index: false,
     follow: false,
@@ -38,7 +41,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="es"
       className={`${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full">
@@ -47,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-navy"
         >
-          Skip to content
+          Saltar al contenido
         </a>
         {children}
       </body>

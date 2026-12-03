@@ -14,8 +14,12 @@ import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "NEVIO — Your financial life, under control",
+    absolute: "NEVIO: tus impuestos de autónomo, bajo control",
   },
+  description:
+    "NEVIO es un copiloto financiero y fiscal para autónomos en España: estimaciones del Modelo 130 y 303, cuota de autónomos, ficheros para la AEAT y facturas. Sus cifras son estimaciones y no presenta nada por ti.",
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
 };
 
 const tileIcons = [BarChart3, Coins, FileText, Sparkles] as const;

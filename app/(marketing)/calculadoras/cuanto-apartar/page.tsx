@@ -6,6 +6,9 @@ import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
   title: "Cuánto apartar este trimestre",
+  description: "Calcula cuánto IVA e IRPF conviene apartar de lo que facturas este trimestre como autónomo. Gratis y sin cuenta.",
+  alternates: { canonical: "/calculadoras/cuanto-apartar" },
+  robots: { index: true, follow: true },
 };
 
 export default function Page() {

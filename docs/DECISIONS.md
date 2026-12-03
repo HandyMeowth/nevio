@@ -24,6 +24,8 @@ Empty public variables mean "unconfigured". A partial or invalid pair is reporte
 
 `robots` is `noindex` until a public launch is intentional.
 
+Changed 3 December 2026 by the owner: the landing and the free calculators are indexed (`lib/site.ts` lists them, `app/sitemap.ts` and `app/robots.ts` follow that list). Every other page keeps `noindex`.
+
 ### D16. Brand tokens follow the approved guidelines
 
 `NEVIO_BRAND_GUIDELINES.md` is the color, type, and symbol source. Values live in `lib/brand/tokens.ts` and `app/globals.css`. Two contrast adjustments stay so small text passes WCAG AA: button fills use `#6A4DFF` instead of `#7B5CFF`, and secondary text on cream uses `#5C6B80` instead of `#64748B`.

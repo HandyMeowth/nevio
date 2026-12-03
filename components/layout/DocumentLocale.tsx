@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 
 const skipLinkText: Record<string, string> = {
-  es: "Saltar al contenido",
+  en: "Skip to content",
 };
 
 /**
  * Sets the document language once the reader's language is known, the text of the
- * skip link, which is rendered by the root layout before that, and, when a title is
+ * skip link, which the root layout renders in Spanish before that, and, when a title is
  * given, the browser tab title, which the page metadata only has in English.
  */
 export function DocumentLocale({ locale, title }: { locale: string; title?: string }) {

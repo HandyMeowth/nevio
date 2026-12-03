@@ -7,12 +7,12 @@ import { readCronSecret } from "@/lib/env/parse";
 import { formatDate } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { modelsLabel, remindersText } from "@/lib/i18n/reminders";
+import { siteUrl } from "@/lib/site";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const privateHeaders = { "Cache-Control": "no-store" };
 const pageSize = 200;
 const maxPages = 10;
-const siteUrl = "https://nevio.stackedge.ai";
 
 const profileSchema = z.object({ id: z.string().uuid(), preferred_language: z.string() });
 

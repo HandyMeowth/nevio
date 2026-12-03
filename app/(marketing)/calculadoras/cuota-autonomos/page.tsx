@@ -7,6 +7,9 @@ import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
   title: "Cuota de autónomos 2026",
+  description: "Calcula tu cuota de autónomos de 2026: tu tramo y la cuota mensual mínima y máxima según tu rendimiento neto, con las tablas oficiales. Gratis y sin cuenta.",
+  alternates: { canonical: "/calculadoras/cuota-autonomos" },
+  robots: { index: true, follow: true },
 };
 
 export default function Page() {
