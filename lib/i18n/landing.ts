@@ -19,7 +19,6 @@ export type LandingText = {
   questionsNote: string;
   questions: readonly { title: string; text: string }[];
   footerProduct: string;
-  brand: string;
   footerEstimates: string;
 };
 
@@ -63,7 +62,6 @@ export const landingText: Record<UiLocale, LandingText> = {
       { title: "What is the next sensible step?", text: "An assistant that explains the figures already calculated and says when data is missing." },
     ],
     footerProduct: "A Stackedge product. NEVIO does not provide legal, tax, or investment advice.",
-    brand: "Brand foundation",
     footerEstimates: "Figures are estimates. Check with your asesor before you file.",
   },
   es: {
@@ -105,7 +103,6 @@ export const landingText: Record<UiLocale, LandingText> = {
       { title: "¿Cuál es el siguiente paso sensato?", text: "Un asistente que explica las cifras ya calculadas y avisa cuando faltan datos." },
     ],
     footerProduct: "Un producto de Stackedge. NEVIO no ofrece asesoramiento legal, fiscal ni de inversión.",
-    brand: "Base de marca",
     footerEstimates: "Las cifras son estimaciones. Consulta a tu asesor antes de presentar.",
   },
 };

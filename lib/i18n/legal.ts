@@ -81,7 +81,7 @@ export const legalText: Record<UiLocale, LegalText> = {
         items: [
           `Supabase: database, sign-in and file storage${owner.dataRegion.trim() ? `, in ${owner.dataRegion.trim()}` : ""}.`,
           "Vercel: hosting of the website.",
-          "Resend: account emails, such as confirmation and password reset, and the invoices you choose to send by email, with the address you send them to.",
+          "Resend: account emails, such as confirmation and password reset, the invoices you choose to send by email, with the address you send them to, and the filing reminders if you turn them on.",
           "OpenAI: only when NEVIO AI or document reading is on, as described above.",
         ],
         paragraphs: ["Some of these providers are based in the United States or may process data there. Your data is not sold and is not shared with anyone else."],
@@ -198,7 +198,7 @@ export const legalText: Record<UiLocale, LegalText> = {
         items: [
           `Supabase: base de datos, inicio de sesión y almacenamiento de archivos${owner.dataRegion.trim() ? `, en ${owner.dataRegion.trim()}` : ""}.`,
           "Vercel: alojamiento del sitio web.",
-          "Resend: correos de la cuenta, como la confirmación y el cambio de contraseña, y las facturas que decides enviar por email, con la dirección a la que las envías.",
+          "Resend: correos de la cuenta, como la confirmación y el cambio de contraseña, las facturas que decides enviar por email, con la dirección a la que las envías, y los recordatorios de plazos si los activas.",
           "OpenAI: solo cuando NEVIO AI o la lectura de documentos están activados, como se describe arriba.",
         ],
         paragraphs: ["Algunos de estos proveedores tienen sede en Estados Unidos o pueden tratar datos allí. Tus datos no se venden ni se comparten con nadie más."],

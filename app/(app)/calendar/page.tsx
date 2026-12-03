@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
+import { ReminderToggle } from "@/features/reminders/components/ReminderToggle";
+import { ReminderStoreError, readReminderChoice } from "@/features/reminders/services/store";
 import { FilingCalendar } from "@/features/taxes/components/FilingCalendar";
 import { filingSourceNotes, todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
@@ -51,6 +53,14 @@ async function CalendarContent() {
   }
 
   const today = todayIso(new Date(), snapshot.profile.timezone);
+  let remindersOn: boolean | null = null;
+  try {
+    remindersOn = (await readReminderChoice(context.supabase, context.user.id)) !== null;
+  } catch (error) {
+    if (!(error instanceof ReminderStoreError)) {
+      throw error;
+    }
+  }
 
   return (
     <AppShell current="calendar" pathname="/calendar" locale={snapshot.profile.preferredLanguage}>
@@ -61,6 +71,11 @@ async function CalendarContent() {
         sources={filingSourceNotes()}
         locale={snapshot.profile.preferredLanguage}
       />
+      {remindersOn === null ? null : (
+        <div className="mt-8">
+          <ReminderToggle locale={snapshot.profile.preferredLanguage} on={remindersOn} email={context.user.email} />
+        </div>
+      )}
     </AppShell>
   );
 }

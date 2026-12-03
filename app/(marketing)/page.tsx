@@ -126,11 +126,6 @@ async function HomeContent() {
 
       <footer lang={locale} className="mt-16 border-t border-line pt-6 text-sm leading-6 text-muted">
         <p>{t.footerProduct}</p>
-        <p className="mt-1">
-          <Link href="/brand" className="font-semibold text-navy underline decoration-line underline-offset-4">
-            {t.brand}
-          </Link>
-        </p>
         <p className="mt-1">{t.footerEstimates}</p>
         <p className="mt-1">
           <LegalLinks locale={locale} />

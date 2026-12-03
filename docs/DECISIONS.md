@@ -117,6 +117,12 @@ Decided 3 December 2026 by the owner: simple invoicing, open to every user. A us
 
 Added 3 December 2026. Each line has its own VAT rate; VAT is calculated once per rate on the sum of its lines. A rectifying invoice (`issue_rectifying_invoice`) corrects an ordinary invoice by differences: it names the invoice it corrects and the reason, takes its number in the series of the year followed by R, keeps the client and the withholding percentage of the original, and can carry negative amounts, rounded away from zero so a full reversal mirrors the original to the cent. A rectified invoice cannot be deleted. A rectifying invoice is not itself rectified. To check with the asesor: the R series and the wording of the reference.
 
+Added later on 3 December 2026. An invoice can be linked to the bank movement that paid it (`set_invoice_transaction`): same amount to the cent, movement dated on or after the invoice, one movement for one invoice, and only after the user confirms. An invoice is sent by email as a PDF built on the server (`pdf-lib`), through Resend, with the user's address as reply-to; `record_invoice_email` limits sendings to 20 a day for a user and 300 a day for the service.
+
+### D22. Filing reminders, public language, domain
+
+Decided 3 December 2026. Users who turn reminders on (`profiles.filing_reminders_at`) get an email 15 and 3 days before each filing deadline of the reviewed calendar. The daily task `/api/cron/filing-reminders` books each reminder in `filing_reminders_sent` before sending, so none goes out twice. The email carries the date and the returns due, and no amount. Public pages are in Spanish unless the visitor's first language is English. The owner keeps the domain `nevio.stackedge.ai`. Subscription billing (D10) will be built with Stripe; the price is not set yet.
+
 ## Deferred
 
 ### D7. Banking
