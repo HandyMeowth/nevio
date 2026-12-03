@@ -5,6 +5,8 @@ export type LandingText = {
   createAccount: string;
   createAnAccount: string;
   signIn: string;
+  demoTab: string;
+  seeDemo: string;
   tryNow: string;
   priceLine: string;
   product: string;
@@ -43,6 +45,8 @@ export const landingText: Record<UiLocale, LandingText> = {
     createAccount: "Create account",
     createAnAccount: "Create a free account",
     signIn: "Sign in",
+    demoTab: "Demo",
+    seeDemo: "See the dashboard demo",
     tryNow: "Try it without an account",
     priceLine: "Free to start. NEVIO plan from 9.90 EUR a month, no commitment.",
     product: "For the self-employed in Spain",
@@ -101,6 +105,8 @@ export const landingText: Record<UiLocale, LandingText> = {
     createAccount: "Crear cuenta",
     createAnAccount: "Crear una cuenta gratis",
     signIn: "Iniciar sesión",
+    demoTab: "Demo",
+    seeDemo: "Ver la demo del panel",
     tryNow: "Probar sin cuenta",
     priceLine: "Gratis para empezar. Plan NEVIO desde 9,90 EUR al mes, sin permanencia.",
     product: "Para autónomos en España",

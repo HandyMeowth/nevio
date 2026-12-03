@@ -39,7 +39,7 @@ async function HomeContent() {
   return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-5 pb-16 pt-6 sm:px-8">
       <DocumentLocale locale={locale} title={t.tabTitle} />
-      <MarketingHeader createAccount={t.createAccount} signIn={t.signIn} />
+      <MarketingHeader createAccount={t.createAccount} signIn={t.signIn} demo={t.demoTab} />
 
       <main id="main" lang={locale}>
         <section className="relative mt-8 overflow-hidden rounded-[2rem] bg-gradient-to-br from-white via-lavender to-brand-soft px-6 py-10 shadow-card sm:px-10 lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-8 lg:py-12">
@@ -79,7 +79,10 @@ async function HomeContent() {
               <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-7 text-base")}>
                 {t.createAnAccount}
               </Link>
-              <a href="#demo" className={buttonClassName("secondary", "h-12 px-7 text-base")}>
+              <Link href="/demo" className={buttonClassName("secondary", "h-12 px-7 text-base")}>
+                {t.seeDemo}
+              </Link>
+              <a href="#demo" className="text-sm font-semibold text-navy underline decoration-line underline-offset-4">
                 {t.tryNow}
               </a>
             </div>

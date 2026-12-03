@@ -1,15 +1,27 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
 
-export function MarketingHeader({ createAccount = "Create account", signIn = "Sign in" }: { createAccount?: string; signIn?: string }) {
+const tab = "rounded-control px-3 py-2 text-ink hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+export function MarketingHeader({
+  createAccount = "Create account",
+  signIn = "Sign in",
+  demo = "Demo",
+  current,
+}: {
+  createAccount?: string;
+  signIn?: string;
+  demo?: string;
+  current?: "demo";
+}) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
       <Wordmark />
-      <nav aria-label="Marketing" className="flex items-center gap-2 text-sm font-semibold">
-        <Link
-          href="/sign-up"
-          className="rounded-control px-3 py-2 text-ink hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
+      <nav aria-label="Marketing" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+        <Link href="/demo" aria-current={current === "demo" ? "page" : undefined} className={`${tab} border border-brand/40 bg-white text-brand-action`}>
+          {demo}
+        </Link>
+        <Link href="/sign-up" className={tab}>
           {createAccount}
         </Link>
         <Link
