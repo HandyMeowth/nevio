@@ -1,3 +1,4 @@
+import { FiscalYearStrip } from "@/features/taxes/components/FiscalYearStrip";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { buttonClassName } from "@/components/ui/button";
@@ -68,6 +69,8 @@ export function YearGlance({
           </Link>
         </Card>
       )}
+
+      {deadlines.length > 0 ? <FiscalYearStrip year={year} today={today} deadlines={deadlines} locale={language} /> : null}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {activity ? (
