@@ -112,6 +112,7 @@ async function InvoicesContent() {
                       <tr key={invoice.id}>
                         <Td>
                           <span className="font-semibold text-navy tabular-nums">{invoiceNumberLabel(invoice.series, invoice.number)}</span>
+                          {invoice.rectifiesInvoiceId ? <span className="mt-1 block text-xs font-medium text-muted">{t.rectifyingTag}</span> : null}
                         </Td>
                         <Td>{formatDate(invoice.issueDate, language)}</Td>
                         <Td>

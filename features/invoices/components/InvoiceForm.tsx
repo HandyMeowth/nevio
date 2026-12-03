@@ -6,8 +6,8 @@ import { Button, buttonClassName } from "@/components/ui/button";
 import { describedBy, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { computeInvoice, maxInvoiceLines } from "@/features/invoices/amounts";
-import { issueInvoiceAction, type InvoiceFormState } from "@/features/invoices/services/actions";
+import { computeInvoice, maxInvoiceLines, type InvoiceLineInput } from "@/features/invoices/amounts";
+import { issueInvoiceAction, issueRectifyingAction, type InvoiceFormState } from "@/features/invoices/services/actions";
 import { formatMoney } from "@/lib/i18n/format";
 import { invoicesText } from "@/lib/i18n/invoices";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -17,24 +17,39 @@ const idle: InvoiceFormState = { status: "idle" };
 
 type Row = { key: number; description: string; quantity: string; unitPrice: string; vatTreatment: string };
 
-export function InvoiceForm({ locale, today, clients }: { locale: string; today: string; clients: readonly { id: string; label: string }[] }) {
+/** Set to issue a rectifying invoice: the invoice it corrects, its withholding, and its lines reversed. */
+export type RectifyTarget = { originalId: string; minDate: string; withholdingPercent: number; lines: readonly InvoiceLineInput[] };
+
+export function InvoiceForm({
+  locale,
+  today,
+  clients,
+  rectify,
+}: {
+  locale: string;
+  today: string;
+  clients: readonly { id: string; label: string }[];
+  rectify?: RectifyTarget;
+}) {
   const language = uiLocale(locale);
   const t = invoicesText[language];
   const f = t.form;
   const vatLabels = transactionsText[language].vat;
   const withholdingLabel = transactionsText[language].editors.withholding;
-  const [rows, setRows] = useState<Row[]>([{ key: 1, description: "", quantity: "1", unitPrice: "", vatTreatment: "rate_21" }]);
-  const [nextKey, setNextKey] = useState(2);
-  const [withholding, setWithholding] = useState("15");
-  const [state, action, pending] = useActionState(issueInvoiceAction, idle);
+  const [rows, setRows] = useState<Row[]>(() =>
+    rectify ? rectify.lines.map((line, index) => ({ key: index + 1, ...line })) : [{ key: 1, description: "", quantity: "1", unitPrice: "", vatTreatment: "rate_21" }],
+  );
+  const [nextKey, setNextKey] = useState((rectify?.lines.length ?? 1) + 1);
+  const [withholding, setWithholding] = useState(String(rectify?.withholdingPercent ?? 15));
+  const [state, action, pending] = useActionState(rectify ? issueRectifyingAction : issueInvoiceAction, idle);
   const [, startTransition] = useTransition();
   const money = (minor: number) => formatMoney(minor, "EUR", language);
 
   // The same function the server uses, so the preview shows what will be issued.
   const preview = useMemo(() => {
     const filled = rows.filter((row) => row.description.trim() !== "" || row.unitPrice.trim() !== "");
-    return computeInvoice({ lines: filled, withholdingPercent: Number(withholding) });
-  }, [rows, withholding]);
+    return computeInvoice({ lines: filled, withholdingPercent: Number(withholding), mode: rectify ? "rectifying" : "invoice" });
+  }, [rows, withholding, rectify]);
 
   function change(key: number, field: "description" | "quantity" | "unitPrice" | "vatTreatment", value: string) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, [field]: value } : row)));
@@ -53,22 +68,42 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
   return (
     <form onSubmit={onSubmit} className="space-y-6" noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="clientId" label={f.client}>
-          <Select id="clientId" name="clientId" defaultValue="" required>
-            <option value="" disabled>
-              {f.chooseClient}
-            </option>
-            {clients.map((client) => (
-              <option key={client.id} value={client.id}>
-                {client.label}
+        {rectify ? (
+          <>
+            <input type="hidden" name="originalId" value={rectify.originalId} />
+            <input type="hidden" name="withholdingPercent" value={rectify.withholdingPercent} />
+            <Field id="reason" label={f.reason} hint={f.reasonHint}>
+              <Input id="reason" name="reason" required maxLength={300} autoComplete="off" aria-describedby={describedBy("reason", f.reasonHint)} />
+            </Field>
+          </>
+        ) : (
+          <Field id="clientId" label={f.client}>
+            <Select id="clientId" name="clientId" defaultValue="" required>
+              <option value="" disabled>
+                {f.chooseClient}
               </option>
-            ))}
-          </Select>
-        </Field>
-        <Field id="issueDate" label={f.issueDate} hint={f.dateHint}>
-          <Input id="issueDate" name="issueDate" type="date" defaultValue={today} min="2026-01-01" max="2026-12-31" required aria-describedby={describedBy("issueDate", f.dateHint)} />
+              {clients.map((client) => (
+                <option key={client.id} value={client.id}>
+                  {client.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+        <Field id="issueDate" label={f.issueDate} hint={rectify ? f.rectifyDateHint : f.dateHint}>
+          <Input
+            id="issueDate"
+            name="issueDate"
+            type="date"
+            defaultValue={today}
+            min={rectify ? rectify.minDate : "2026-01-01"}
+            max="2026-12-31"
+            required
+            aria-describedby={describedBy("issueDate", rectify ? f.rectifyDateHint : f.dateHint)}
+          />
         </Field>
       </div>
+      {rectify ? <p className="max-w-2xl text-sm leading-6 text-muted">{f.rectifyLinesHint}</p> : null}
 
       <fieldset className="space-y-3">
         <legend className="text-lg font-semibold text-navy">{f.linesTitle}</legend>
@@ -119,9 +154,9 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
         ) : null}
       </fieldset>
 
-      <div className="max-w-sm">
+      <div className={rectify ? "hidden" : "max-w-sm"}>
         <Field id="withholdingPercent" label={f.withholding}>
-          <Select id="withholdingPercent" name="withholdingPercent" value={withholding} onChange={(event) => setWithholding(event.target.value)}>
+          <Select id="withholdingPercent" name={rectify ? undefined : "withholdingPercent"} value={withholding} onChange={(event) => setWithholding(event.target.value)}>
             {[15, 7, 0].map((value) => (
               <option key={value} value={value}>
                 {withholdingLabel(value)}
@@ -153,10 +188,10 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
               <dt>{t.doc.total}</dt>
               <dd className="tabular-nums">{money(preview.totals.totalMinor)}</dd>
             </div>
-            {preview.totals.withholdingPercent > 0 ? (
+            {preview.totals.withholdingMinor !== 0 ? (
               <div className="flex justify-between gap-4">
                 <dt>{t.doc.withholding(preview.totals.withholdingPercent)}</dt>
-                <dd className="tabular-nums">−{money(preview.totals.withholdingMinor)}</dd>
+                <dd className="tabular-nums">{money(-preview.totals.withholdingMinor)}</dd>
               </div>
             ) : null}
             <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-bold text-navy">
@@ -177,7 +212,7 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
       <p className="text-sm leading-6 text-muted">{f.warning}</p>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>
-          {pending ? f.issuing : f.issue}
+          {pending ? f.issuing : rectify ? f.issueRectifying : f.issue}
         </Button>
         <Link href="/invoices" className={buttonClassName("secondary")}>
           {f.back}

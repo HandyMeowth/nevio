@@ -29,6 +29,7 @@ export type InvoicesText = {
   thClient: string;
   thTotal: string;
   thPayable: string;
+  rectifyingTag: string;
   open: string;
   form: {
     title: string;
@@ -53,11 +54,23 @@ export type InvoicesText = {
     issuing: string;
     warning: string;
     back: string;
-    errors: Record<"no-lines" | "too-many-lines" | "description" | "quantity" | "price" | "vat" | "withholding" | "date" | "amount" | "client" | "issuer" | "note" | "order" | "save", string>;
+    reason: string;
+    reasonHint: string;
+    rectifyDateHint: string;
+    rectifyLinesHint: string;
+    issueRectifying: string;
+    rectifyTitle: (label: string) => string;
+    rectifyIntro: string;
+    errors: Record<"no-lines" | "too-many-lines" | "description" | "quantity" | "price" | "vat" | "withholding" | "date" | "amount" | "client" | "issuer" | "note" | "order" | "reason" | "original" | "save", string>;
     lineError: (line: number, message: string) => string;
   };
   doc: {
     invoice: string;
+    rectifying: string;
+    rectifies: (label: string, date: string) => string;
+    reason: string;
+    rectify: string;
+    rectifiedBy: string;
     number: string;
     date: string;
     issuer: string;
@@ -127,6 +140,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     thClient: "Client",
     thTotal: "Total",
     thPayable: "To receive",
+    rectifyingTag: "Rectifying",
     open: "Open",
     form: {
       title: "New invoice",
@@ -151,26 +165,40 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       issuing: "Issuing…",
       warning: "Check everything before you issue: the invoice takes the next number and cannot be changed.",
       back: "Back to invoices",
+      reason: "Reason for the correction",
+      reasonHint: "Printed on the rectifying invoice. For example: wrong price, service cancelled.",
+      rectifyDateHint: "In 2026, and not before the invoice you correct.",
+      rectifyLinesHint: "The lines are the differences. They start as the original invoice reversed, which cancels it in full. To correct only a part, change the amounts or remove lines. A negative price lowers the invoice, a positive one raises it.",
+      issueRectifying: "Issue the rectifying invoice",
+      rectifyTitle: (label) => `Rectify invoice ${label}`,
+      rectifyIntro: "A rectifying invoice corrects an invoice already issued, without deleting it. It takes its own number in the R series and cannot be edited.",
       errors: {
         "no-lines": "Add at least one line.",
         "too-many-lines": "An invoice has at most 50 lines.",
         description: "write a description of 2 to 200 characters.",
         quantity: "write a quantity above zero, with at most two decimals.",
-        price: "write a unit price above zero, such as 1234,56.",
+        price: "write a unit price other than zero, such as 1234,56.",
         vat: "choose the VAT.",
         withholding: "Choose the withholding.",
         date: "Choose an issue date in 2026.",
-        amount: "The invoice amount is too large.",
+        amount: "The invoice amount is zero or too large.",
         client: "Choose one of your clients.",
         issuer: "Save your details first.",
         note: "A line has no VAT: write the legal mention that explains why.",
-        order: "The date is before your last invoice of the year. Invoices must follow in date order.",
+        order: "The date is before your last invoice of the series, or before the invoice you correct. Invoices must follow in date order.",
+        reason: "Write the reason for the correction, at least 5 characters.",
+        original: "The invoice to correct was not found, or it is itself a rectifying invoice.",
         save: "The invoice could not be issued. Try again.",
       },
       lineError: (line, message) => `Line ${line}: ${message}`,
     },
     doc: {
       invoice: "Invoice",
+      rectifying: "Rectifying invoice",
+      rectifies: (label, date) => `Rectifies invoice ${label} of ${date}`,
+      reason: "Reason",
+      rectify: "Rectify this invoice",
+      rectifiedBy: "Rectified by",
       number: "Number",
       date: "Date",
       issuer: "Issued by",
@@ -191,9 +219,9 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       back: "Back to invoices",
       notFound: "That invoice was not found.",
       deleteTitle: "Delete this invoice",
-      deleteNote: "Only the last invoice of the year can be deleted, so the numbering keeps no gap. Do not delete an invoice you already sent.",
+      deleteNote: "Only the last invoice of its series can be deleted, and only if no rectifying invoice points at it, so the numbering keeps no gap. Do not delete an invoice you already sent: rectify it.",
       deleteConfirm: "Delete the invoice",
-      deleteErrors: { "not-last": "Only the last invoice of the year can be deleted.", save: "The invoice could not be deleted. Try again." },
+      deleteErrors: { "not-last": "Only the last invoice of its series can be deleted, and not one that was rectified.", save: "The invoice could not be deleted. Try again." },
     },
   },
   es: {
@@ -238,6 +266,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     thClient: "Cliente",
     thTotal: "Total",
     thPayable: "A cobrar",
+    rectifyingTag: "Rectificativa",
     open: "Abrir",
     form: {
       title: "Nueva factura",
@@ -262,26 +291,40 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       issuing: "Emitiendo…",
       warning: "Revísalo todo antes de emitir: la factura toma el número siguiente y no se puede cambiar.",
       back: "Volver a las facturas",
+      reason: "Motivo de la rectificación",
+      reasonHint: "Se imprime en la factura rectificativa. Por ejemplo: precio erróneo, servicio anulado.",
+      rectifyDateHint: "En 2026, y no anterior a la factura que rectificas.",
+      rectifyLinesHint: "Las líneas son las diferencias. Empiezan como la factura original en negativo, lo que la anula por completo. Para corregir solo una parte, cambia los importes o quita líneas. Un precio negativo reduce la factura, uno positivo la aumenta.",
+      issueRectifying: "Emitir la factura rectificativa",
+      rectifyTitle: (label) => `Rectificar la factura ${label}`,
+      rectifyIntro: "Una factura rectificativa corrige una factura ya emitida, sin eliminarla. Toma su propio número en la serie R y no se puede modificar.",
       errors: {
         "no-lines": "Añade al menos una línea.",
         "too-many-lines": "Una factura tiene como máximo 50 líneas.",
         description: "escribe una descripción de 2 a 200 caracteres.",
         quantity: "escribe una cantidad mayor que cero, con dos decimales como máximo.",
-        price: "escribe un precio unitario mayor que cero, como 1234,56.",
+        price: "escribe un precio unitario distinto de cero, como 1234,56.",
         vat: "elige el IVA.",
         withholding: "Elige la retención.",
         date: "Elige una fecha de expedición de 2026.",
-        amount: "El importe de la factura es demasiado alto.",
+        amount: "El importe de la factura es cero o demasiado alto.",
         client: "Elige uno de tus clientes.",
         issuer: "Guarda primero tus datos.",
         note: "Hay una línea sin IVA: escribe la mención legal que explica el motivo.",
-        order: "La fecha es anterior a tu última factura del año. Las facturas deben seguir el orden de fechas.",
+        order: "La fecha es anterior a tu última factura de la serie, o a la factura que rectificas. Las facturas deben seguir el orden de fechas.",
+        reason: "Escribe el motivo de la rectificación, 5 caracteres como mínimo.",
+        original: "No se ha encontrado la factura que quieres rectificar, o es ella misma una rectificativa.",
         save: "No se ha podido emitir la factura. Inténtalo de nuevo.",
       },
       lineError: (line, message) => `Línea ${line}: ${message}`,
     },
     doc: {
       invoice: "Factura",
+      rectifying: "Factura rectificativa",
+      rectifies: (label, date) => `Rectifica la factura ${label} de fecha ${date}`,
+      reason: "Motivo",
+      rectify: "Rectificar esta factura",
+      rectifiedBy: "Rectificada por",
       number: "Número",
       date: "Fecha",
       issuer: "Emisor",
@@ -302,9 +345,9 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       back: "Volver a las facturas",
       notFound: "No se ha encontrado esa factura.",
       deleteTitle: "Eliminar esta factura",
-      deleteNote: "Solo se puede eliminar la última factura del año, para que la numeración no tenga huecos. No elimines una factura que ya has enviado.",
+      deleteNote: "Solo se puede eliminar la última factura de su serie, y solo si ninguna rectificativa la corrige, para que la numeración no tenga huecos. No elimines una factura que ya has enviado: rectifícala.",
       deleteConfirm: "Eliminar la factura",
-      deleteErrors: { "not-last": "Solo se puede eliminar la última factura del año.", save: "No se ha podido eliminar la factura. Inténtalo de nuevo." },
+      deleteErrors: { "not-last": "Solo se puede eliminar la última factura de su serie, y no una que ha sido rectificada.", save: "No se ha podido eliminar la factura. Inténtalo de nuevo." },
     },
   },
 };

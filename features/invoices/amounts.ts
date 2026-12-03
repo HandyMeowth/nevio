@@ -34,6 +34,9 @@ export type InvoiceTotals = {
   payableMinor: number;
 };
 
+/** A rectifying invoice carries differences: prices and totals can be negative. */
+export type InvoiceMode = "invoice" | "rectifying";
+
 export type InvoiceProblem = "no-lines" | "too-many-lines" | "description" | "quantity" | "price" | "vat" | "withholding" | "date" | "amount";
 
 export type InvoiceComputation = { ok: true; totals: InvoiceTotals } | { ok: false; problem: InvoiceProblem; line?: number };
@@ -51,6 +54,11 @@ export function parseQuantity(text: string): number | null {
 /** Whole-number division rounded half up. Both values are non-negative safe integers. */
 function divideHalfUp(numerator: number, denominator: number): number {
   return Math.floor((numerator * 2 + denominator) / (denominator * 2));
+}
+
+/** The same rounding for a negative value: -0.005 goes to -0.01, so a full reversal mirrors the invoice to the cent. */
+function divideSigned(numerator: number, denominator: number): number {
+  return numerator < 0 ? -divideHalfUp(-numerator, denominator) : divideHalfUp(numerator, denominator);
 }
 
 /** The year an invoice can be issued in: the year the VAT rule in force covers. */
@@ -71,7 +79,7 @@ export function groupVat(lines: readonly { vatTreatment: VatTreatment; amountMin
     }
     const baseMinor = own.reduce((sum, line) => sum + line.amountMinor, 0);
     const percent = vatRates2026.value[treatment];
-    groups.push({ treatment, percent, baseMinor, vatMinor: divideHalfUp(baseMinor * percent, 100) });
+    groups.push({ treatment, percent, baseMinor, vatMinor: divideSigned(baseMinor * percent, 100) });
   }
   return groups;
 }
@@ -81,12 +89,15 @@ export function groupVat(lines: readonly { vatTreatment: VatTreatment; amountMin
  * line = quantity x unit price, rounded to the cent half up;
  * base = sum of the lines; VAT = for each rate, sum of its lines x rate; withholding = base x percentage; all rounded half up;
  * total = base + VAT; payable = total - withholding.
+ * In a rectifying invoice a price can be negative, and each amount is rounded away from zero the same way.
  * Each line has its own VAT rate. The rates come from the versioned rule, the choice from the user.
  */
 export function computeInvoice(input: {
   lines: readonly InvoiceLineInput[];
   withholdingPercent: number;
+  mode?: InvoiceMode;
 }): InvoiceComputation {
+  const rectifying = input.mode === "rectifying";
   if (input.lines.length === 0) {
     return { ok: false, problem: "no-lines" };
   }
@@ -108,27 +119,31 @@ export function computeInvoice(input: {
       return { ok: false, problem: "quantity", line: index + 1 };
     }
     const price = parseAmount(raw.unitPrice);
-    if (!price.ok || price.minor <= 0 || price.minor > 100_000_000) {
+    if (!price.ok || price.minor === 0 || (!rectifying && price.minor < 0) || Math.abs(price.minor) > 100_000_000) {
       return { ok: false, problem: "price", line: index + 1 };
     }
     if (!isVatTreatment(raw.vatTreatment)) {
       return { ok: false, problem: "vat", line: index + 1 };
     }
-    const amountMinor = divideHalfUp(quantityHundredths * price.minor, 100);
-    if (amountMinor <= 0) {
+    const amountMinor = divideSigned(quantityHundredths * price.minor, 100);
+    if (amountMinor === 0) {
       return { ok: false, problem: "price", line: index + 1 };
     }
     lines.push({ description, quantityHundredths, unitMinor: price.minor, amountMinor, vatTreatment: raw.vatTreatment });
     baseMinor += amountMinor;
   }
-  if (!Number.isSafeInteger(baseMinor) || baseMinor > 10_000_000_000) {
+  if (!Number.isSafeInteger(baseMinor) || Math.abs(baseMinor) > 10_000_000_000) {
+    return { ok: false, problem: "amount" };
+  }
+  // The lines of a rectifying invoice cannot cancel each other out: it would correct nothing.
+  if (baseMinor === 0) {
     return { ok: false, problem: "amount" };
   }
   const vat = groupVat(lines);
   const vatMinor = vat.reduce((sum, group) => sum + group.vatMinor, 0);
   const first = vat[0];
   const vatTreatment: InvoiceVatTreatment = vat.length === 1 && first ? first.treatment : "mixed";
-  const withholdingMinor = divideHalfUp(baseMinor * input.withholdingPercent, 100);
+  const withholdingMinor = divideSigned(baseMinor * input.withholdingPercent, 100);
   const totalMinor = baseMinor + vatMinor;
   return {
     ok: true,
@@ -144,6 +159,22 @@ export function computeInvoice(input: {
       payableMinor: totalMinor - withholdingMinor,
     },
   };
+}
+
+/** The lines of an invoice, reversed, as the starting point of the invoice that rectifies it in full. */
+export function reversedLines(lines: readonly InvoiceLine[]): InvoiceLineInput[] {
+  return lines.map((line) => ({
+    description: line.description,
+    quantity: formatQuantity(line.quantityHundredths, ","),
+    unitPrice: minorToInput(-line.unitMinor),
+    vatTreatment: line.vatTreatment,
+  }));
+}
+
+/** -123456 to "-1234,56": the form of an amount the invoice form reads back. */
+function minorToInput(minor: number): string {
+  const absolute = Math.abs(minor);
+  return `${minor < 0 ? "-" : ""}${Math.floor(absolute / 100)},${String(absolute % 100).padStart(2, "0")}`;
 }
 
 /** "2026-0007": the series, then the number on four digits at least. */

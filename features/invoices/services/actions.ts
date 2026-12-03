@@ -11,7 +11,9 @@ import {
   deleteLastInvoice,
   InvoiceStoreError,
   issueInvoice,
+  issueRectifyingInvoice,
   listClients,
+  readInvoice,
   readIssuer,
   saveIssuer,
 } from "@/features/invoices/services/store";
@@ -23,7 +25,7 @@ export type PartyState = { status: "idle" | "saved" } | { status: "error"; code:
 
 export type InvoiceFormState =
   | { status: "idle" }
-  | { status: "error"; code: InvoiceProblem | "client" | "issuer" | "note" | "order" | "save"; line?: number };
+  | { status: "error"; code: InvoiceProblem | "client" | "issuer" | "note" | "order" | "reason" | "original" | "save"; line?: number };
 
 export type InvoiceDeleteState = { status: "idle" } | { status: "error"; code: "not-last" | "save" };
 
@@ -145,6 +147,68 @@ export async function issueInvoiceAction(_previous: InvoiceFormState, form: Form
   } catch (error) {
     if (error instanceof InvoiceStoreError) {
       return { status: "error", code: error.reason === "date" ? "order" : error.reason === "client" ? "client" : "save" };
+    }
+    if (error instanceof ProfileStoreError) {
+      return { status: "error", code: "save" };
+    }
+    throw error;
+  }
+  revalidatePath("/invoices");
+  redirect(`/invoices/${invoiceId}`);
+}
+
+/**
+ * Issues a rectifying invoice against one of the user's invoices. The lines are the differences:
+ * the form starts from the original lines reversed, and the user keeps or changes them.
+ */
+export async function issueRectifyingAction(_previous: InvoiceFormState, form: FormData): Promise<InvoiceFormState> {
+  const originalId = form.get("originalId");
+  const issueDate = form.get("issueDate");
+  const clean = (name: string) => (typeof form.get(name) === "string" ? String(form.get(name)) : "").replace(/\s+/g, " ").trim().slice(0, 300);
+  const reason = clean("reason");
+  const legalNote = clean("legalNote");
+  if (typeof originalId !== "string" || !isUuid(originalId)) {
+    return { status: "error", code: "original" };
+  }
+  if (typeof issueDate !== "string" || !invoiceDateAllowed(issueDate)) {
+    return { status: "error", code: "date" };
+  }
+  if (reason.length < 5) {
+    return { status: "error", code: "reason" };
+  }
+  const descriptions = texts(form, "description");
+  const quantities = texts(form, "quantity");
+  const prices = texts(form, "unitPrice");
+  const treatments = texts(form, "vatTreatment");
+  const lines = descriptions
+    .map((description, index) => ({ description, quantity: quantities[index] ?? "", unitPrice: prices[index] ?? "", vatTreatment: treatments[index] ?? "" }))
+    .filter((line) => line.description.trim() !== "" || line.quantity.trim() !== "" || line.unitPrice.trim() !== "");
+
+  let invoiceId: string;
+  try {
+    const context = await requireAccount();
+    const [issuer, original] = await Promise.all([readIssuer(context.supabase, context.user.id), readInvoice(context.supabase, context.user.id, originalId)]);
+    if (!issuer) {
+      return { status: "error", code: "issuer" };
+    }
+    if (!original || original.rectifiesInvoiceId !== null) {
+      return { status: "error", code: "original" };
+    }
+    if (issueDate < original.issueDate) {
+      return { status: "error", code: "order" };
+    }
+    // The withholding percentage is the one of the invoice being corrected, never the browser's.
+    const computed = computeInvoice({ lines, withholdingPercent: original.withholdingPercent, mode: "rectifying" });
+    if (!computed.ok) {
+      return { status: "error", code: computed.problem, line: computed.line };
+    }
+    if (computed.totals.vat.some((group) => group.treatment === "no_vat") && legalNote.length < 5) {
+      return { status: "error", code: "note" };
+    }
+    invoiceId = await issueRectifyingInvoice(context.supabase, { originalId, issuer, issueDate, reason, totals: computed.totals, legalNote });
+  } catch (error) {
+    if (error instanceof InvoiceStoreError) {
+      return { status: "error", code: error.reason === "date" ? "order" : error.reason === "client" ? "original" : "save" };
     }
     if (error instanceof ProfileStoreError) {
       return { status: "error", code: "save" };

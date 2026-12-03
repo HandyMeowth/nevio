@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeInvoice, formatQuantity, invoiceDateAllowed, invoiceNumberLabel, parseQuantity } from "@/features/invoices/amounts";
+import { computeInvoice, formatQuantity, invoiceDateAllowed, invoiceNumberLabel, parseQuantity, reversedLines } from "@/features/invoices/amounts";
 
 const line = (description: string, quantity: string, unitPrice: string, vatTreatment = "rate_21") => ({ description, quantity, unitPrice, vatTreatment });
 
@@ -84,6 +84,43 @@ describe("computeInvoice", () => {
     expect(computeInvoice({ lines: [line("Servicio", "1", "-5")], withholdingPercent: 0 })).toEqual({ ok: false, problem: "price", line: 1 });
     expect(computeInvoice({ lines: [line("Servicio", "1", "10", "rate_5")], withholdingPercent: 0 })).toEqual({ ok: false, problem: "vat", line: 1 });
     expect(computeInvoice({ lines: [line("Servicio", "1", "10")], withholdingPercent: 19 })).toEqual({ ok: false, problem: "withholding" });
+  });
+});
+
+describe("rectifying invoices", () => {
+  const original = computeInvoice({ lines: [line("Horas", "1,5", "33,33", "rate_10"), line("Material", "3", "0,05"), line("Curso", "1", "50", "no_vat")], withholdingPercent: 7 });
+
+  it("mirrors the invoice to the cent when its lines are reversed", () => {
+    if (!original.ok) {
+      throw new Error("the original invoice should compute");
+    }
+    const reversed = computeInvoice({ lines: reversedLines(original.totals.lines), withholdingPercent: 7, mode: "rectifying" });
+    expect(reversed.ok && reversed.totals).toMatchObject({
+      baseMinor: -original.totals.baseMinor,
+      vatMinor: -original.totals.vatMinor,
+      withholdingMinor: -original.totals.withholdingMinor,
+      totalMinor: -original.totals.totalMinor,
+      payableMinor: -original.totals.payableMinor,
+    });
+    expect(reversed.ok && reversed.totals.vat.map((group) => group.vatMinor)).toEqual(original.totals.vat.map((group) => 0 - group.vatMinor));
+  });
+
+  it("writes reversed lines the form reads back", () => {
+    expect(reversedLines([{ description: "Horas", quantityHundredths: 150, unitMinor: 123_405, amountMinor: 185_108, vatTreatment: "rate_21" }])).toEqual([
+      { description: "Horas", quantity: "1,5", unitPrice: "-1234,05", vatTreatment: "rate_21" },
+    ]);
+  });
+
+  it("accepts a partial correction in either direction, and refuses one that corrects nothing", () => {
+    const lower = computeInvoice({ lines: [line("Descuento acordado", "1", "-100,00")], withholdingPercent: 15, mode: "rectifying" });
+    expect(lower.ok && lower.totals).toMatchObject({ baseMinor: -10_000, vatMinor: -2_100, withholdingMinor: -1_500, totalMinor: -12_100, payableMinor: -10_600 });
+    const higher = computeInvoice({ lines: [line("Horas no facturadas", "2", "50")], withholdingPercent: 0, mode: "rectifying" });
+    expect(higher.ok && higher.totals).toMatchObject({ baseMinor: 10_000, payableMinor: 12_100 });
+    expect(computeInvoice({ lines: [line("Sale", "1", "-10"), line("Entra", "1", "10")], withholdingPercent: 0, mode: "rectifying" })).toEqual({ ok: false, problem: "amount" });
+  });
+
+  it("keeps negative prices out of an ordinary invoice", () => {
+    expect(computeInvoice({ lines: [line("Servicio", "1", "-5")], withholdingPercent: 0 })).toEqual({ ok: false, problem: "price", line: 1 });
   });
 });
 

@@ -115,6 +115,8 @@ Decided 2 December 2026. NEVIO writes the Modelo 303 estimate as a file in the o
 
 Decided 3 December 2026 by the owner: simple invoicing, open to every user. A user saves their own details and their clients, and issues invoices that NEVIO numbers in order inside a yearly series (`issue_invoice`, with a lock, in the database). Amounts are calculated by `features/invoices/amounts.ts` with the versioned VAT rule, so only 2026 dates are accepted until the 2027 rule exists. An issued invoice cannot be edited; only the last one of a series can be deleted. The invoice is a page the user prints or saves as PDF. NEVIO is not a Veri*Factu system: no chained record, no QR code, nothing sent to the AEAT, and the Invoices page says so. The owner accepts the regulatory risk of offering invoicing without Veri*Factu; the question is in the asesor review. No link yet between an invoice and a bank movement.
 
+Added 3 December 2026. Each line has its own VAT rate; VAT is calculated once per rate on the sum of its lines. A rectifying invoice (`issue_rectifying_invoice`) corrects an ordinary invoice by differences: it names the invoice it corrects and the reason, takes its number in the series of the year followed by R, keeps the client and the withholding percentage of the original, and can carry negative amounts, rounded away from zero so a full reversal mirrors the original to the cent. A rectified invoice cannot be deleted. A rectifying invoice is not itself rectified. To check with the asesor: the R series and the wording of the reference.
+
 ## Deferred
 
 ### D7. Banking

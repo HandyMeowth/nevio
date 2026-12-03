@@ -52,6 +52,8 @@ This table has row level security, four owner policies, and grants for select, i
 
 `20261202190000_invoices.sql` adds `invoice_issuers` (one row per user), `invoice_clients` and `invoices`. Users can only read `invoices`: rows are written by `issue_invoice` (next number of the yearly series under a lock, refuses a date before the last invoice) and removed by `delete_last_invoice` (last invoice of its series only). An invoice keeps a copy of the issuer and the client as they were when it was issued, so deleting a client changes no invoice. Amounts are integer cents with consistency checks.
 
+`20261203090000_invoice_vat_per_line.sql` lets `invoices.vat_treatment` say `mixed`; each line of `lines` carries its own `vat_treatment`. `20261203100000_invoice_rectifications.sql` adds `rectifies_invoice_id` and `rectification_reason`, the function `issue_rectifying_invoice`, and lets the amounts of a rectifying invoice be negative. Ordinary invoices keep the series `YYYY`, rectifying ones use `YYYYR`.
+
 ## Modeling rules for the first migration
 
 - UUID primary keys.

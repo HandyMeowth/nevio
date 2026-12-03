@@ -8,7 +8,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { isUuid } from "@/features/documents/files";
 import { formatQuantity, groupVat, invoiceNumberLabel } from "@/features/invoices/amounts";
 import { DeleteInvoiceForm, PrintButton } from "@/features/invoices/components/InvoiceActions";
-import { InvoiceStoreError, readInvoice, type InvoiceRecord } from "@/features/invoices/services/store";
+import { InvoiceStoreError, listRectifications, readInvoice, type InvoiceRecord } from "@/features/invoices/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
@@ -66,8 +66,15 @@ async function InvoiceContent({ params }: { params: Params }) {
   const money = (minor: number) => formatMoney(minor, "EUR", language);
 
   let invoice: InvoiceRecord | null = null;
+  let original: InvoiceRecord | null = null;
+  let rectifications: InvoiceRecord[] = [];
   try {
     invoice = isUuid(id) ? await readInvoice(context.supabase, context.user.id, id) : null;
+    if (invoice?.rectifiesInvoiceId) {
+      original = await readInvoice(context.supabase, context.user.id, invoice.rectifiesInvoiceId);
+    } else if (invoice) {
+      rectifications = await listRectifications(context.supabase, context.user.id, invoice.id);
+    }
   } catch (error) {
     if (!(error instanceof InvoiceStoreError)) {
       throw error;
@@ -94,14 +101,33 @@ async function InvoiceContent({ params }: { params: Params }) {
       <div className="min-w-0 space-y-6">
         <div className="flex flex-wrap gap-3 print:hidden">
           <PrintButton label={t.print} />
+          {invoice.rectifiesInvoiceId === null ? (
+            <Link href={`/invoices/${invoice.id}/rectify`} className={buttonClassName("secondary")}>
+              {t.rectify}
+            </Link>
+          ) : null}
           <Link href="/invoices" className={buttonClassName("secondary")}>
             {t.back}
           </Link>
         </div>
 
+        {rectifications.length > 0 ? (
+          <p className="rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink print:hidden">
+            {t.rectifiedBy}{" "}
+            {rectifications.map((item, index) => (
+              <span key={item.id}>
+                {index > 0 ? ", " : ""}
+                <Link href={`/invoices/${item.id}`} className="font-semibold underline">
+                  {invoiceNumberLabel(item.series, item.number)}
+                </Link>
+              </span>
+            ))}
+          </p>
+        ) : null}
+
         <article className="mx-auto max-w-3xl rounded-card border border-line bg-surface p-8 shadow-card print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
           <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
-            <h1 className="text-3xl font-extrabold tracking-tight text-navy">{t.invoice}</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight text-navy">{invoice.rectifiesInvoiceId ? t.rectifying : t.invoice}</h1>
             <dl className="text-right text-sm leading-6">
               <div>
                 <dt className="inline text-muted">{t.number}: </dt>
@@ -113,6 +139,15 @@ async function InvoiceContent({ params }: { params: Params }) {
               </div>
             </dl>
           </header>
+
+          {invoice.rectifiesInvoiceId ? (
+            <div className="border-b border-line py-4 text-sm leading-6 text-ink">
+              {original ? <p className="font-semibold text-navy">{t.rectifies(invoiceNumberLabel(original.series, original.number), formatDate(original.issueDate, language))}</p> : null}
+              <p className="break-words">
+                {t.reason}: {invoice.rectificationReason}
+              </p>
+            </div>
+          ) : null}
 
           <section className="grid gap-6 py-6 sm:grid-cols-2">
             <Party title={t.issuer} taxLabel={t.taxId} party={invoice.issuer} />
@@ -167,10 +202,10 @@ async function InvoiceContent({ params }: { params: Params }) {
               <dt>{t.total}</dt>
               <dd className="tabular-nums">{money(invoice.totalMinor)}</dd>
             </div>
-            {invoice.withholdingPercent > 0 ? (
+            {invoice.withholdingMinor !== 0 ? (
               <div className="flex justify-between gap-6">
                 <dt className="text-ink">{t.withholding(invoice.withholdingPercent)}</dt>
-                <dd className="tabular-nums text-ink">−{money(invoice.withholdingMinor)}</dd>
+                <dd className="tabular-nums text-ink">{money(-invoice.withholdingMinor)}</dd>
               </div>
             ) : null}
             <div className="flex justify-between gap-6 border-t-2 border-navy pt-2 text-base font-extrabold text-navy">

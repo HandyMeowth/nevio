@@ -48,8 +48,9 @@ const partySnapshot = z.object({
 const lineRow = z.object({
   description: z.string(),
   quantity_hundredths: z.number().int().positive(),
-  unit_minor: z.number().int().positive(),
-  amount_minor: z.number().int().positive(),
+  // Negative on a rectifying invoice.
+  unit_minor: z.number().int(),
+  amount_minor: z.number().int(),
   // Missing on invoices issued when an invoice had one rate: the rate of the invoice applies.
   vat_treatment: z.enum(vatTreatments).optional(),
 });
@@ -70,6 +71,8 @@ const invoiceRow = z.object({
   legal_note: z.string(),
   issuer_snapshot: partySnapshot,
   client_snapshot: partySnapshot,
+  rectifies_invoice_id: z.string().uuid().nullable(),
+  rectification_reason: z.string(),
 });
 
 export type InvoiceRecord = {
@@ -88,10 +91,13 @@ export type InvoiceRecord = {
   legalNote: string;
   issuer: z.infer<typeof partySnapshot>;
   client: z.infer<typeof partySnapshot>;
+  /** Set on a rectifying invoice: the invoice it corrects, and why. */
+  rectifiesInvoiceId: string | null;
+  rectificationReason: string;
 };
 
 const invoiceColumns =
-  "id, series, number, issue_date, vat_treatment, withholding_percent, lines, base_minor, vat_minor, withholding_minor, total_minor, payable_minor, legal_note, issuer_snapshot, client_snapshot";
+  "id, series, number, issue_date, vat_treatment, withholding_percent, lines, base_minor, vat_minor, withholding_minor, total_minor, payable_minor, legal_note, issuer_snapshot, client_snapshot, rectifies_invoice_id, rectification_reason";
 
 function toInvoice(row: z.infer<typeof invoiceRow>): InvoiceRecord {
   return {
@@ -116,6 +122,8 @@ function toInvoice(row: z.infer<typeof invoiceRow>): InvoiceRecord {
     legalNote: row.legal_note,
     issuer: row.issuer_snapshot,
     client: row.client_snapshot,
+    rectifiesInvoiceId: row.rectifies_invoice_id,
+    rectificationReason: row.rectification_reason,
   };
 }
 
@@ -240,6 +248,80 @@ export async function readInvoice(supabase: SupabaseClient, userId: string, invo
   return toInvoice(row.data);
 }
 
+/** The rectifying invoices issued against one invoice, oldest first. */
+export async function listRectifications(supabase: SupabaseClient, userId: string, invoiceId: string): Promise<InvoiceRecord[]> {
+  const result = await supabase
+    .from("invoices")
+    .select(invoiceColumns)
+    .eq("user_id", userId)
+    .eq("rectifies_invoice_id", invoiceId)
+    .order("series", { ascending: true })
+    .order("number", { ascending: true })
+    .limit(100);
+  const rows = z.array(invoiceRow).safeParse(result.data ?? []);
+  if (result.error || !rows.success) {
+    throw new InvoiceStoreError("read");
+  }
+  return rows.data.map(toInvoice);
+}
+
+function linesPayload(totals: InvoiceTotals) {
+  return totals.lines.map((line) => ({
+    description: line.description,
+    quantity_hundredths: line.quantityHundredths,
+    unit_minor: line.unitMinor,
+    amount_minor: line.amountMinor,
+    vat_treatment: line.vatTreatment,
+  }));
+}
+
+function issuerPayload(issuer: Issuer) {
+  return {
+    legal_name: issuer.legalName,
+    tax_id: issuer.taxId,
+    address: issuer.address,
+    postal_code: issuer.postalCode,
+    city: issuer.city,
+    payment_note: issuer.paymentNote,
+  };
+}
+
+function issuedId(result: { error: { code?: string } | null; data: unknown }): string {
+  if (result.error) {
+    const code = result.error.code;
+    throw new InvoiceStoreError(code === "P0003" ? "date" : code === "P0002" ? "client" : "save");
+  }
+  const id = z.string().uuid().safeParse(result.data);
+  if (!id.success) {
+    throw new InvoiceStoreError("save");
+  }
+  return id.data;
+}
+
+/**
+ * Issues a rectifying invoice against one of the user's invoices. The database takes the client
+ * and the withholding percentage from that invoice, and assigns the number in the R series.
+ * Reason "client" here means the invoice to rectify was not found.
+ */
+export async function issueRectifyingInvoice(
+  supabase: SupabaseClient,
+  input: { originalId: string; issuer: Issuer; issueDate: string; reason: string; totals: InvoiceTotals; legalNote: string },
+): Promise<string> {
+  const result = await supabase.rpc("issue_rectifying_invoice", {
+    p_original_id: input.originalId,
+    p_issue_date: input.issueDate,
+    p_reason: input.reason,
+    p_vat_treatment: input.totals.vatTreatment,
+    p_lines: linesPayload(input.totals),
+    p_base_minor: input.totals.baseMinor,
+    p_vat_minor: input.totals.vatMinor,
+    p_withholding_minor: input.totals.withholdingMinor,
+    p_legal_note: input.legalNote,
+    p_issuer_snapshot: issuerPayload(input.issuer),
+  });
+  return issuedId(result);
+}
+
 /** Issues the invoice with the next number of its series. The database assigns the number. */
 export async function issueInvoice(
   supabase: SupabaseClient,
@@ -256,25 +338,12 @@ export async function issueInvoice(
     p_issue_date: input.issueDate,
     p_vat_treatment: input.totals.vatTreatment,
     p_withholding_percent: input.totals.withholdingPercent,
-    p_lines: input.totals.lines.map((line) => ({
-      description: line.description,
-      quantity_hundredths: line.quantityHundredths,
-      unit_minor: line.unitMinor,
-      amount_minor: line.amountMinor,
-      vat_treatment: line.vatTreatment,
-    })),
+    p_lines: linesPayload(input.totals),
     p_base_minor: input.totals.baseMinor,
     p_vat_minor: input.totals.vatMinor,
     p_withholding_minor: input.totals.withholdingMinor,
     p_legal_note: input.legalNote,
-    p_issuer_snapshot: {
-      legal_name: input.issuer.legalName,
-      tax_id: input.issuer.taxId,
-      address: input.issuer.address,
-      postal_code: input.issuer.postalCode,
-      city: input.issuer.city,
-      payment_note: input.issuer.paymentNote,
-    },
+    p_issuer_snapshot: issuerPayload(input.issuer),
     p_client_snapshot: {
       legal_name: input.client.legalName,
       tax_id: input.client.taxId,
@@ -284,15 +353,7 @@ export async function issueInvoice(
       country: input.client.country,
     },
   });
-  if (result.error) {
-    const code = result.error.code;
-    throw new InvoiceStoreError(code === "P0003" ? "date" : code === "P0002" ? "client" : "save");
-  }
-  const id = z.string().uuid().safeParse(result.data);
-  if (!id.success) {
-    throw new InvoiceStoreError("save");
-  }
-  return id.data;
+  return issuedId(result);
 }
 
 /** True when the invoice was the last of its series and is now deleted. */
