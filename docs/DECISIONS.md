@@ -135,6 +135,10 @@ The owner creates the NEVIO product and the two prices in the Stripe dashboard, 
 
 Decided 3 December 2026 by the owner: one paid plan, 9.90 EUR a month or 99 EUR a year before VAT, no commitment. Four features are paid and checked on the server (`features/billing/services/access.ts`): the AEAT files, document reading, invoices sent by email, and NEVIO AI. Everything else is free, the estimates included. `PAID_PLAN_FREE_EMAILS` gives the plan to the owner and to invited testers. When the subscription cannot be read, a paid feature stays closed. Not decided: a limit on bank imports in the free plan.
 
+### D24. VAT deduction checks
+
+Decided 3 December 2026. The Taxes page points out, for the quarter shown, the business expenses with VAT and no attached document, and the transport expenses, with the rule `es.vat.deduction-checks.2026` (source: Manual práctico IVA 2026, chapter 5, frequent questions 1, 3, 5 and 7). It counts movements and reminds the rule. It changes no figure: the Modelo 303 estimate still treats all VAT paid as deductible. Restaurant, travel and other limits are not covered because no official source was checked for them.
+
 ## Deferred
 
 ### D7. Banking

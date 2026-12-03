@@ -113,6 +113,9 @@ const documentSchema = z.object({
   updated_at: z.string(),
 });
 
+// Invoicing rows are exported as stored: the columns are the user's own data, and nothing is computed from them here.
+const storedRows = z.array(z.record(z.string(), z.unknown()));
+
 export type DataExport = {
   profile: z.infer<typeof profileSchema> | null;
   employment: z.infer<typeof employmentSchema>[];
@@ -123,6 +126,13 @@ export type DataExport = {
   rules: z.infer<typeof ruleSchema>[];
   /** The list of stored files. The files themselves are downloaded from the Documents page. */
   documents: z.infer<typeof documentSchema>[];
+  /** The details printed on invoices, the clients, the invoices issued and the emails they were sent to. */
+  invoicing: {
+    issuer: Record<string, unknown>[];
+    clients: Record<string, unknown>[];
+    invoices: Record<string, unknown>[];
+    emails: Record<string, unknown>[];
+  };
 };
 
 function failed(error: { message: string } | null) {
@@ -153,7 +163,7 @@ async function readAllPages(page: (from: number, to: number) => PromiseLike<Page
 }
 
 export async function readDataExport(supabase: SupabaseClient, userId: string): Promise<DataExport> {
-  const [profile, employment, activity, accounts, imports, transactions, rules, documents] = await Promise.all([
+  const [profile, employment, activity, accounts, imports, transactions, rules, documents, issuer, clients, invoices, invoiceEmails] = await Promise.all([
     supabase.from("profiles").select("id, display_name, preferred_language, country_of_residence, tax_jurisdiction, currency, timezone, onboarding_completed_at, deletion_requested_at, created_at, updated_at").eq("id", userId).maybeSingle(),
     supabase
       .from("employment_records")
@@ -208,6 +218,36 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
         .order("id", { ascending: true })
         .range(from, to),
     ),
+    supabase.from("invoice_issuers").select("legal_name, tax_id, address, postal_code, city, payment_note, created_at, updated_at").eq("user_id", userId),
+    readAllPages((from, to) =>
+      supabase
+        .from("invoice_clients")
+        .select("id, legal_name, tax_id, address, postal_code, city, country, created_at, updated_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
+    readAllPages((from, to) =>
+      supabase
+        .from("invoices")
+        .select(
+          "id, client_id, series, number, issue_date, vat_treatment, withholding_percent, lines, base_minor, vat_minor, withholding_minor, total_minor, payable_minor, legal_note, issuer_snapshot, client_snapshot, rectifies_invoice_id, rectification_reason, transaction_id, created_at",
+        )
+        .eq("user_id", userId)
+        .order("series", { ascending: true })
+        .order("number", { ascending: true })
+        .range(from, to),
+    ),
+    readAllPages((from, to) =>
+      supabase
+        .from("invoice_emails")
+        .select("id, invoice_id, recipient, created_at, sent_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
   ]);
   failed(profile.error);
   failed(employment.error);
@@ -217,6 +257,10 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
   failed(transactions.error);
   failed(rules.error);
   failed(documents.error);
+  failed(issuer.error);
+  failed(clients.error);
+  failed(invoices.error);
+  failed(invoiceEmails.error);
 
   const parsed = {
     profile: profile.data === null ? { success: true as const, data: null } : profileSchema.safeParse(profile.data),
@@ -227,6 +271,10 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
     transactions: z.array(transactionSchema).safeParse(transactions.data ?? []),
     rules: z.array(ruleSchema).safeParse(rules.data ?? []),
     documents: z.array(documentSchema).safeParse(documents.data ?? []),
+    issuer: storedRows.safeParse(issuer.data ?? []),
+    clients: storedRows.safeParse(clients.data ?? []),
+    invoices: storedRows.safeParse(invoices.data ?? []),
+    invoiceEmails: storedRows.safeParse(invoiceEmails.data ?? []),
   };
   if (
     !parsed.profile.success ||
@@ -236,7 +284,11 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
     !parsed.imports.success ||
     !parsed.transactions.success ||
     !parsed.rules.success ||
-    !parsed.documents.success
+    !parsed.documents.success ||
+    !parsed.issuer.success ||
+    !parsed.clients.success ||
+    !parsed.invoices.success ||
+    !parsed.invoiceEmails.success
   ) {
     throw new FinanceStoreError("The export could not be prepared.");
   }
@@ -249,6 +301,12 @@ export async function readDataExport(supabase: SupabaseClient, userId: string): 
     transactions: parsed.transactions.data,
     rules: parsed.rules.data,
     documents: parsed.documents.data,
+    invoicing: {
+      issuer: parsed.issuer.data,
+      clients: parsed.clients.data,
+      invoices: parsed.invoices.data,
+      emails: parsed.invoiceEmails.data,
+    },
   };
 }
 

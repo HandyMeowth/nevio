@@ -22,7 +22,7 @@ export function LegalPage({ locale, kind }: { locale: UiLocale; kind: "privacy" 
       <DocumentLocale locale={locale} title={`${title} · NEVIO`} />
       <Wordmark />
       <main id="main" lang={locale} className="mt-12">
-        <h1 className="text-4xl font-semibold tracking-tight text-navy">{title}</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight text-navy">{title}</h1>
         <p className="mt-3 text-sm text-muted">{t.updated(formatDate(legalUpdatedOn, locale))}</p>
         {legalOwnerReady(legalOwner) ? null : (
           <p className="mt-6 rounded-card border border-line bg-coral-soft p-4 text-sm leading-6 text-coral-ink" role="note">
@@ -92,6 +92,9 @@ export function LegalLinks({ locale }: { locale: UiLocale }) {
       </Link>
       <Link href="/terms" className="underline decoration-line underline-offset-4">
         {t.termsLink}
+      </Link>
+      <Link href="/ayuda" className="underline decoration-line underline-offset-4">
+        {t.helpLink}
       </Link>
     </span>
   );

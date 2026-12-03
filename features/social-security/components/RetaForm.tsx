@@ -37,7 +37,7 @@ function EstimateResult({ estimate, t, locale }: { estimate: RetaEstimate; t: Re
     <section id="reta-result" aria-labelledby="reta-result-heading" className="space-y-6">
       <div>
         <Badge variant="brand">{t.estimate}</Badge>
-        <h2 id="reta-result-heading" className="mt-3 text-4xl font-semibold tracking-tight text-navy">
+        <h2 id="reta-result-heading" className="mt-3 text-4xl font-extrabold tracking-tight text-navy">
           {t.table(steps.table, steps.bracket)}
         </h2>
         <p className="mt-2 text-lg text-navy">

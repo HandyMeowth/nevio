@@ -10,6 +10,7 @@ export type LegalText = {
   legalLink: string;
   termsTitle: string;
   termsLink: string;
+  helpLink: string;
   home: string;
   updated: (date: string) => string;
   draft: string;
@@ -28,6 +29,7 @@ export const legalText: Record<UiLocale, LegalText> = {
     legalLink: "Legal notice",
     termsTitle: "Terms of sale",
     termsLink: "Terms of sale",
+    helpLink: "Help",
     home: "Back to home",
     updated: (date) => `Last updated: ${date}`,
     draft: "Draft. The details of the person responsible are not filled in yet. NEVIO is in a test phase and does not accept real users.",
@@ -204,6 +206,7 @@ export const legalText: Record<UiLocale, LegalText> = {
     legalLink: "Aviso legal",
     termsTitle: "Condiciones de venta",
     termsLink: "Condiciones de venta",
+    helpLink: "Ayuda",
     home: "Volver al inicio",
     updated: (date) => `Última actualización: ${date}`,
     draft: "Borrador. Los datos del responsable aún no están completados. NEVIO está en fase de prueba y no admite usuarios reales.",

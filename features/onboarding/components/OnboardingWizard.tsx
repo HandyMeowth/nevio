@@ -177,7 +177,7 @@ export function OnboardingWizard({
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
               <Mascot pose="helper" size={112} />
               <div className="min-w-0">
-                <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.welcome.title}</h1>
+                <h1 className="text-4xl font-extrabold tracking-tight text-navy">{t.welcome.title}</h1>
                 <p className="mt-3 text-lg leading-8 text-muted">
                   {t.welcome.lede}
                 </p>
@@ -207,7 +207,7 @@ export function OnboardingWizard({
         {step === "place" ? (
           <section className="space-y-6">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.place.title}</h1>
+              <h1 className="text-4xl font-extrabold tracking-tight text-navy">{t.place.title}</h1>
               <p className="mt-3 text-lg leading-8 text-muted">{t.place.lede}</p>
             </header>
             <Field id="countryOfResidence" label={t.place.country} error={errors.countryOfResidence}>
@@ -248,7 +248,7 @@ export function OnboardingWizard({
         {step === "situation" ? (
           <section className="space-y-4">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.situation.title}</h1>
+              <h1 className="text-4xl font-extrabold tracking-tight text-navy">{t.situation.title}</h1>
               <p className="mt-3 text-lg leading-8 text-muted">{t.situation.lede}</p>
             </header>
             <Choice id="salaried" label={t.situation.salaried} detail={t.situation.salariedDetail} checked={draft.salaried} onChange={(checked) => update("salaried", checked)} />
@@ -262,7 +262,7 @@ export function OnboardingWizard({
         {step === "employment" ? (
           <section className="space-y-6">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.employment.title}</h1>
+              <h1 className="text-4xl font-extrabold tracking-tight text-navy">{t.employment.title}</h1>
               <p className="mt-3 text-lg leading-8 text-muted">{t.employment.lede}</p>
             </header>
             <Field id="employerName" label={t.employment.employer} hint={t.optional} error={errors["employment.employerName"]}>
@@ -288,7 +288,7 @@ export function OnboardingWizard({
         {step === "business" ? (
           <section className="space-y-6">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.business.title}</h1>
+              <h1 className="text-4xl font-extrabold tracking-tight text-navy">{t.business.title}</h1>
               <p className="mt-3 text-lg leading-8 text-muted">{t.business.lede}</p>
             </header>
             <Field id="activityDescription" label={t.business.activity} error={errors["business.activityDescription"]}>
@@ -330,7 +330,7 @@ export function OnboardingWizard({
         {step === "review" ? (
           <section className="space-y-6">
             <header>
-              <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.review.title}</h1>
+              <h1 className="text-4xl font-extrabold tracking-tight text-navy">{t.review.title}</h1>
               <p className="mt-3 text-lg leading-8 text-muted">{t.review.lede}</p>
             </header>
             <dl className="divide-y divide-line rounded-card border border-line bg-surface">

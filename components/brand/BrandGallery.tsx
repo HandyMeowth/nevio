@@ -122,7 +122,7 @@ export function BrandGallery() {
           <h2 id="type-heading" className="text-3xl font-semibold tracking-tight text-navy">Typography</h2>
           <Card className="space-y-6 p-6">
             <p className="text-5xl font-bold leading-[1.05] tracking-tight text-navy">Display heading</p>
-            <h3 className="text-4xl font-semibold tracking-tight text-navy">Page heading</h3>
+            <h3 className="text-4xl font-extrabold tracking-tight text-navy">Page heading</h3>
             <h3 className="text-2xl font-semibold text-navy">Section heading</h3>
             <h3 className="text-xl font-semibold text-navy">Subsection heading</h3>
             <p className="max-w-2xl text-base leading-7 text-ink">

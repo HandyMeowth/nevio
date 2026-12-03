@@ -35,6 +35,7 @@ describe("transaction export", () => {
       transactions: [row],
       rules: [],
       documents: [],
+      invoicing: { issuer: [], clients: [], invoices: [], emails: [] },
     });
     expect(exported[0]?.activity_scope).toBe("personal");
     expect(JSON.stringify({ transactions: [row] })).toContain('"activity_scope":"personal"');

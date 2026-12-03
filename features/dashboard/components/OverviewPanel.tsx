@@ -8,7 +8,7 @@ export function OverviewPanel() {
     <div className="space-y-8">
       <header className="max-w-2xl">
         <p className="text-sm font-medium text-muted">Overview</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Financial position</h1>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">Financial position</h1>
         <p className="mt-3 text-lg text-muted">
           Period: {overviewPeriod.label}. Actual amounts and estimates will be labeled separately. Neither is available.
         </p>
@@ -22,7 +22,7 @@ export function OverviewPanel() {
           {overviewMetrics.map((metric) => (
             <Card key={metric.id} className="p-5">
               <dt className="text-sm font-semibold text-muted">{metric.label}</dt>
-              <dd className="mt-3 text-4xl font-semibold tracking-tight text-navy tabular-nums">
+              <dd className="mt-3 text-4xl font-extrabold tracking-tight text-navy tabular-nums">
                 <span aria-hidden="true">—</span>
                 <span className="sr-only">No amount</span>
               </dd>

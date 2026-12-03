@@ -7,6 +7,7 @@ import { retaBracketsRegistry } from "@/features/taxes/rules/es/reta-brackets";
 import { retaNetIncomeRegistry } from "@/features/taxes/rules/es/reta-net-income";
 import { retaRatesRegistry } from "@/features/taxes/rules/es/reta-rates";
 import { simplifiedFlatExpensesRegistry } from "@/features/taxes/rules/es/simplified-flat-expenses";
+import { vatDeductionChecksRegistry } from "@/features/taxes/rules/es/vat-deduction-checks";
 import type { PendingLegalBasis, RuleSource, RuleStatus } from "@/features/taxes/rules/types";
 
 export const ruleTopics = ["vat", "income-tax", "contributions", "deadlines"] as const;
@@ -31,6 +32,7 @@ export type CatalogRule = {
 const registries = [
   { topic: "vat", registry: vatRatesRegistry },
   { topic: "vat", registry: modelo303GeneralRegistry },
+  { topic: "vat", registry: vatDeductionChecksRegistry },
   { topic: "income-tax", registry: modelo130PercentageRegistry },
   { topic: "income-tax", registry: modelo130LowIncomeRegistry },
   { topic: "income-tax", registry: simplifiedFlatExpensesRegistry },

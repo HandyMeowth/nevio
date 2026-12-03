@@ -32,7 +32,7 @@ export function SetAsideCard({
       ) : null}
       {estimate ? (
         <>
-          <p className="mt-2 text-4xl font-semibold tracking-tight text-navy tabular-nums">{money(estimate.totalMinor)}</p>
+          <p className="mt-2 text-4xl font-extrabold tracking-tight text-navy tabular-nums">{money(estimate.totalMinor)}</p>
           <ul className="mt-4 space-y-2 text-sm leading-6 text-ink">
             <li className="flex justify-between gap-4">
               <span>

@@ -27,7 +27,7 @@ function amountClass(minor: number): string {
 
 function EmptyAmount({ label }: { label: string }) {
   return (
-    <dd className="mt-3 text-4xl font-semibold tracking-tight text-navy tabular-nums">
+    <dd className="mt-3 text-4xl font-extrabold tracking-tight text-navy tabular-nums">
       <span aria-hidden="true">—</span>
       <span className="sr-only">{label}</span>
     </dd>

@@ -1,3 +1,6 @@
+import { DeductionChecksCard } from "@/features/taxes/components/DeductionChecksCard";
+import { deductionChecks, type DeductionChecks } from "@/features/taxes/deduction-checks";
+import { readDeductibleExpenses } from "@/features/taxes/services/deduction-checks";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -64,7 +67,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
       <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
         <header className="max-w-2xl">
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Modelo 130</h1>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">Modelo 130</h1>
           <p className="mt-3 text-lg leading-8 text-muted">{t.notAvailable}</p>
         </header>
       </AppShell>
@@ -102,6 +105,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   let vatQuarter: number | null = null;
   let vatEstimate: Modelo303Estimate | null = null;
   let vatMessage: string | null = null;
+  let vatChecks: DeductionChecks | null = null;
   if (quarterText !== "") {
     const quarter = /^[1-4]$/.test(quarterText) ? Number(quarterText) : 0;
     const credits = parseAmount(creditsText === "" ? "0" : creditsText);
@@ -114,6 +118,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
       vatQuarter = quarter;
       try {
         const rows = await readBusinessInvoiceRows(context.supabase, context.user.id, modelo303Period(quarter));
+        vatChecks = deductionChecks(await readDeductibleExpenses(context.supabase, context.user.id, modelo303Period(quarter)), modelo303Period(quarter).to);
         const result = estimateModelo303({
           year: 2026,
           quarter,
@@ -140,7 +145,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
       <div className="min-w-0 space-y-8">
         <header className="max-w-2xl">
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Modelo 130</h1>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">Modelo 130</h1>
           <p className="mt-3 text-lg leading-8 text-muted">
             {t.intro}
           </p>
@@ -176,6 +181,9 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           }
         />
         <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage ? translateMessage(vatMessage, language) : null} locale={language} fileError={fileError} />
+        {vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
+          <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
+        ) : null}
       </div>
     </AppShell>
   );

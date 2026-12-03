@@ -39,6 +39,7 @@ export const rulesText: Record<UiLocale, RulesText> = {
     subjects: {
       "vat.rates": "VAT rates",
       "modelo-303.general-regime": "Modelo 303, general regime",
+      "vat.deduction-checks": "Limits on deducting VAT paid",
       "modelo-130.percentage": "Modelo 130, instalment percentage",
       "modelo-130.low-income-reduction": "Modelo 130, reduction for low income",
       "simplified-direct-estimation.flat-expenses": "Simplified direct estimation, flat expenses",
@@ -75,6 +76,7 @@ export const rulesText: Record<UiLocale, RulesText> = {
     subjects: {
       "vat.rates": "Tipos de IVA",
       "modelo-303.general-regime": "Modelo 303, régimen general",
+      "vat.deduction-checks": "Límites a la deducción del IVA soportado",
       "modelo-130.percentage": "Modelo 130, porcentaje del pago fraccionado",
       "modelo-130.low-income-reduction": "Modelo 130, reducción por rendimientos bajos",
       "simplified-direct-estimation.flat-expenses": "Estimación directa simplificada, gastos a tanto alzado",

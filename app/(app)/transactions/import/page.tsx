@@ -68,7 +68,7 @@ async function ImportContent() {
     <AppShell current="transactions" pathname="/transactions/import" locale={snapshot.profile.preferredLanguage}>
       <header className="max-w-2xl">
         <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{t.title}</h1>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">{t.title}</h1>
         <p className="mt-3 text-lg text-muted">
           {t.intro}
         </p>
