@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { LegalLinks } from "@/components/legal/LegalPage";
 import { helpText } from "@/lib/i18n/help";
@@ -29,7 +30,10 @@ async function Content() {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">
       <DocumentLocale locale={locale} title={`${t.title} · NEVIO`} />
-      <Wordmark />
+      <div className="flex items-center justify-between gap-3">
+        <Wordmark />
+        <LanguageSwitch locale={locale} />
+      </div>
       <main id="main" lang={locale} className="mt-12 space-y-10">
         <header>
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
