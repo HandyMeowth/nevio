@@ -17,22 +17,22 @@ export function ModuleNav({
   laterLabel?: string;
 }) {
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-x-visible md:px-0 md:pb-0">
       {modules.map((module) => {
         const Icon = domainIcons[module.id as keyof typeof domainIcons];
         const currentItem = module.id === current;
         if (module.href) {
           return (
-            <li key={module.id}>
+            <li key={module.id} className="shrink-0">
               <Link
                 href={module.href}
                 aria-current={currentItem ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold md:gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   tone === "dark" ? "focus-visible:outline-focus-on-dark" : "focus-visible:outline-brand"
                 } ${
                   tone === "dark"
                     ? currentItem
-                      ? "bg-brand-action text-white shadow-[0_6px_16px_rgba(105,56,232,0.4)]"
+                      ? "bg-brand-action text-white shadow-[0_6px_16px_rgba(106,63,242,0.4)]"
                       : "text-white/80 hover:bg-white/10 hover:text-white"
                     : currentItem
                       ? "bg-brand-soft text-navy"
@@ -47,7 +47,7 @@ export function ModuleNav({
         }
 
         return (
-          <li key={module.id}>
+          <li key={module.id} className="hidden md:block">
             <span
               className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${
                 tone === "dark" ? "text-white/75" : "text-muted"

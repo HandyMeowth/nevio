@@ -26,7 +26,7 @@ export function MarketingHeader({
         <Link href="/demo" aria-current={current === "demo" ? "page" : undefined} className={`${tab} border border-brand/40 bg-white text-brand-action`}>
           {demo}
         </Link>
-        <Link href="/sign-up" className={tab}>
+        <Link href="/sign-up" className={`hidden sm:inline-flex ${tab}`}>
           {createAccount}
         </Link>
         <Link

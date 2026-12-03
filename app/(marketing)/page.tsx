@@ -45,26 +45,27 @@ async function HomeContent() {
       <MarketingHeader createAccount={t.createAccount} signIn={t.signIn} demo={t.demoTab} locale={locale} />
 
       <main id="main" lang={locale}>
-        <section className="relative mt-8 overflow-hidden rounded-[2rem] bg-gradient-to-br from-white via-lavender to-brand-soft px-6 py-10 shadow-card sm:px-10 lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-8 lg:py-12">
+        <section className="relative mt-6 overflow-hidden rounded-[2rem] bg-gradient-to-br from-white via-lavender to-brand-soft px-5 py-8 shadow-card sm:mt-8 sm:px-10 sm:py-10 lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-8 lg:py-12">
           <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-brand-soft blur-2xl" />
-          <div className="relative mx-auto w-44 sm:w-56 lg:mx-0 lg:w-full lg:max-w-sm">
+          <div className="relative mx-auto w-32 sm:w-56 lg:mx-0 lg:w-full lg:max-w-sm">
             <Image
               src="/brand/mascot/nevio-beaver-confident.png"
               alt={t.mascotAlt}
               width={584}
               height={900}
               priority
-              sizes="(min-width: 1024px) 24rem, 14rem"
+              sizes="(min-width: 1024px) 24rem, 8rem"
               className="h-auto w-full drop-shadow-[0_24px_30px_rgba(77,34,199,0.22)]"
             />
           </div>
-          <div className="relative mt-8 lg:mt-0">
+          <div className="relative mt-6 lg:mt-0">
             <p className="inline-flex rounded-pill bg-white/80 px-3 py-1 text-xs font-semibold text-brand-action shadow-sm">{t.product}</p>
-            <div className="mt-5">
+            {/* The logo is already in the header: on a phone it would only push the title down. */}
+            <div className="mt-5 hidden sm:block">
               <Logo markSize={64} />
             </div>
-            <h1 className="mt-6 max-w-xl text-4xl font-extrabold leading-[1.08] tracking-tight text-navy sm:text-5xl">{t.title}</h1>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-muted">{t.lede}</p>
+            <h1 className="mt-5 max-w-xl text-[1.75rem] font-extrabold leading-[1.12] tracking-tight text-navy sm:mt-6 sm:text-5xl">{t.title}</h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-muted sm:mt-5 sm:text-lg sm:leading-8">{t.lede}</p>
             <ul className="mt-7 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
               {t.tiles.map((label, index) => {
                 const Icon = tileIcons[index];
@@ -139,7 +140,7 @@ async function HomeContent() {
           <h2 id="today-heading" className="text-3xl font-bold tracking-tight text-navy">
             {t.todayTitle}
           </h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {t.today.map((item, index) => {
               const Icon = featureIcons[index % featureIcons.length] ?? Sparkles;
               return (

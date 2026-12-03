@@ -31,10 +31,11 @@ export async function AppShell({
       <DocumentLocale locale={lang} title={uiLocale(lang) === "es" ? `${text.modules[current]} · NEVIO` : undefined} />
       <aside className="print:hidden border-b border-white/10 bg-sidebar px-4 py-4 text-white md:flex md:min-h-screen md:flex-col md:border-b-0 md:border-r md:px-4 md:py-6">
         <Wordmark tone="light" />
-        <nav aria-label="Application" className="mt-6">
+        <nav aria-label="Application" className="mt-4 md:mt-6">
           <ModuleNav modules={productModules} current={current} labels={text.modules} laterLabel={text.later} />
         </nav>
-        <div className="mt-6 md:mt-auto md:pt-6">
+        {/* On a phone the same button is on the settings page, so the rail stays short. */}
+        <div className="hidden md:mt-auto md:block md:pt-6">
           <SignOutButton label={text.signOut} />
         </div>
       </aside>
