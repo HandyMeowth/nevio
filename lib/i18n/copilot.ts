@@ -26,7 +26,7 @@ export type CopilotText = {
   answerTitle: string;
   yourQuestion: string;
   answerNote: string;
-  errors: Record<"empty" | "too-long" | "no-consent" | "limit" | "not-configured" | "failed" | "store", string>;
+  errors: Record<"empty" | "too-long" | "no-consent" | "limit" | "not-configured" | "failed" | "store" | "plan", string>;
   withdrawTitle: string;
   withdrawNote: string;
   withdraw: string;
@@ -78,6 +78,7 @@ export const copilotText: Record<UiLocale, CopilotText> = {
       "not-configured": "NEVIO AI is not set up on this site yet.",
       failed: "NEVIO AI could not answer. The question was counted. Try again in a moment.",
       store: "Your figures could not be read. Try again.",
+      plan: "This is part of the NEVIO plan. Subscribe in Settings.",
     },
     withdrawTitle: "Turn off NEVIO AI",
     withdrawNote: "Nothing more is sent to OpenAI until you turn it on again.",
@@ -128,6 +129,7 @@ export const copilotText: Record<UiLocale, CopilotText> = {
       "not-configured": "NEVIO AI aún no está configurado en este sitio.",
       failed: "NEVIO AI no ha podido responder. La pregunta se ha contado. Inténtalo de nuevo en un momento.",
       store: "No se han podido leer tus cifras. Inténtalo de nuevo.",
+      plan: "Esto forma parte del plan NEVIO. Suscríbete en Ajustes.",
     },
     withdrawTitle: "Desactivar NEVIO AI",
     withdrawNote: "No se envía nada más a OpenAI hasta que lo actives de nuevo.",

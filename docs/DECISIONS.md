@@ -131,6 +131,10 @@ Decided 3 December 2026. One paid plan, named NEVIO: 9.90 EUR a month (990 cents
 
 The owner creates the NEVIO product and the two prices in the Stripe dashboard, sets the env vars, registers the webhook for `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`, and applies the migration with `supabase db push`.
 
+### D23. What the NEVIO plan pays for
+
+Decided 3 December 2026 by the owner: one paid plan, 9.90 EUR a month or 99 EUR a year before VAT, no commitment. Four features are paid and checked on the server (`features/billing/services/access.ts`): the AEAT files, document reading, invoices sent by email, and NEVIO AI. Everything else is free, the estimates included. `PAID_PLAN_FREE_EMAILS` gives the plan to the owner and to invited testers. When the subscription cannot be read, a paid feature stays closed. Not decided: a limit on bank imports in the free plan.
+
 ## Deferred
 
 ### D7. Banking

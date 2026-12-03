@@ -12,7 +12,7 @@ export type AeatText = {
   nameHint: string;
   privacy: string;
   download: string;
-  errors: Record<"taxid" | "name" | "input" | "read", string>;
+  errors: Record<"taxid" | "name" | "input" | "read" | "plan", string>;
   m130: {
     intro: string;
     steps: readonly string[];
@@ -45,6 +45,7 @@ export const aeatText: Record<UiLocale, AeatText> = {
       name: "Write your surnames and first name.",
       input: "Choose a quarter of 2026 and a valid amount of credits, then try again.",
       read: "Your movements could not be read. Try again.",
+      plan: "The file for the AEAT is part of the NEVIO plan. Subscribe in Settings. The estimate above stays free.",
     },
     m130: {
       intro: "NEVIO can write this estimate as a file in the official Modelo 130 format. You import it on the AEAT site, check every box, and file it yourself. NEVIO files nothing.",
@@ -80,6 +81,7 @@ export const aeatText: Record<UiLocale, AeatText> = {
       name: "Escribe tus apellidos y tu nombre.",
       input: "Elige un trimestre de 2026 y un importe de cuotas válido e inténtalo de nuevo.",
       read: "No se han podido leer tus movimientos. Inténtalo de nuevo.",
+      plan: "El fichero para la AEAT forma parte del plan NEVIO. Suscríbete en Ajustes. La estimación de arriba sigue siendo gratuita.",
     },
     m130: {
       intro: "NEVIO puede escribir esta estimación como un fichero en el formato oficial del Modelo 130. Lo importas en la Sede de la AEAT, compruebas cada casilla y lo presentas tú. NEVIO no presenta nada.",

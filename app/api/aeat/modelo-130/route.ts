@@ -2,12 +2,13 @@ import { aeatFileBytes, buildModelo130File, isPersonalTaxId } from "@/features/t
 import { todayIso } from "@/features/taxes/calendar";
 import { estimateFromForm } from "@/features/taxes/modelo130-form";
 import { ProfileStoreError, readAccountSnapshot } from "@/features/profile/services/store";
+import { hasPlanAccess } from "@/features/billing/services/access";
 import { getSessionContext } from "@/lib/auth/session";
 import { legalOwner } from "@/lib/legal/owner";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
 
-type FileError = "taxid" | "name" | "input" | "read";
+type FileError = "taxid" | "name" | "input" | "read" | "plan";
 
 function back(request: Request, error: FileError) {
   const target = new URL("/taxes", request.url);
@@ -43,6 +44,10 @@ export async function POST(request: Request) {
   const firstName = text(form, "aeatFirstName");
   if (!validName(surnames, 60) || !validName(firstName, 20)) {
     return back(request, "name");
+  }
+  // The AEAT file is part of the paid plan. The estimate on the page stays free.
+  if (!(await hasPlanAccess(context.supabase, context.user))) {
+    return back(request, "plan");
   }
   try {
     const snapshot = await readAccountSnapshot(context.supabase, context.user.id);

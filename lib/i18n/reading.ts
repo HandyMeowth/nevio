@@ -28,7 +28,7 @@ export type ReadingText = {
   apply: string;
   applied: string;
   remaining: (left: number, limit: number) => string;
-  errors: Record<"missing" | "no-transaction" | "no-consent" | "limit" | "not-configured" | "failed" | "read" | "save" | "choice", string>;
+  errors: Record<"missing" | "no-transaction" | "no-consent" | "limit" | "not-configured" | "failed" | "read" | "save" | "choice" | "plan", string>;
   withdrawTitle: string;
   withdrawNote: string;
   withdraw: string;
@@ -78,6 +78,7 @@ export const readingText: Record<UiLocale, ReadingText> = {
       read: "The document could not be opened. Try again.",
       save: "The choice could not be saved. Try again.",
       choice: "Choose the VAT and, for a receipt, the withholding.",
+      plan: "This is part of the NEVIO plan. Subscribe in Settings.",
     },
     withdrawTitle: "Turn off document reading",
     withdrawNote: "No document is sent to OpenAI until you turn it on again.",
@@ -126,6 +127,7 @@ export const readingText: Record<UiLocale, ReadingText> = {
       read: "No se ha podido abrir el documento. Inténtalo de nuevo.",
       save: "No se ha podido guardar la elección. Inténtalo de nuevo.",
       choice: "Elige el IVA y, si es un cobro, la retención.",
+      plan: "Esto forma parte del plan NEVIO. Suscríbete en Ajustes.",
     },
     withdrawTitle: "Desactivar la lectura de documentos",
     withdrawNote: "No se envía ningún documento a OpenAI hasta que la actives de nuevo.",

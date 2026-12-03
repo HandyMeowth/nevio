@@ -23,7 +23,7 @@ export function Modelo303Card({
   estimate: Modelo303Estimate | null;
   message: string | null;
   locale: string;
-  fileError?: "taxid" | "name" | "input" | "read" | null;
+  fileError?: "taxid" | "name" | "input" | "read" | "plan" | null;
 }) {
   const language = uiLocale(locale);
   const t = taxesText[language].m303;

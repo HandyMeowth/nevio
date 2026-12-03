@@ -1,5 +1,6 @@
 "use server";
 
+import { hasPlanAccess } from "@/features/billing/services/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkUpload, isUuid, maxDocumentBytes } from "@/features/documents/files";
@@ -122,7 +123,7 @@ export async function attachDocumentAction(_previous: DocumentState, formData: F
   return { status: "success" };
 }
 
-export type ReadingErrorCode = "missing" | "no-transaction" | "no-consent" | "limit" | "not-configured" | "failed" | "read" | "save" | "choice";
+export type ReadingErrorCode = "missing" | "no-transaction" | "no-consent" | "limit" | "not-configured" | "failed" | "read" | "save" | "choice" | "plan";
 
 export type ReadingState =
   | { status: "idle" }
@@ -167,6 +168,9 @@ export async function readDocumentAction(_previous: ReadingState, formData: Form
   }
   try {
     const context = await requireAccount();
+    if (!(await hasPlanAccess(context.supabase, context.user))) {
+      return { status: "error", code: "plan" };
+    }
     if (!(await readReadingConsent(context.supabase, context.user.id))) {
       return { status: "error", code: "no-consent" };
     }

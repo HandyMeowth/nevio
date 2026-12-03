@@ -1,5 +1,6 @@
 "use server";
 
+import { hasPlanAccess } from "@/features/billing/services/access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkQuestion, copilotDailyLimit, copilotInput, copilotInstructions } from "@/features/copilot/prompt";
@@ -12,7 +13,7 @@ import { signInPath } from "@/lib/auth/paths";
 import { getSessionContext } from "@/lib/auth/session";
 import { uiLocale } from "@/lib/i18n/locale";
 
-export type CopilotErrorCode = "empty" | "too-long" | "no-consent" | "limit" | "not-configured" | "failed" | "store";
+export type CopilotErrorCode = "empty" | "too-long" | "no-consent" | "limit" | "not-configured" | "failed" | "store" | "plan";
 
 export type AskState =
   | { status: "idle" }
@@ -56,6 +57,9 @@ export async function askCopilotAction(_previous: AskState, formData: FormData):
   }
   try {
     const { context, snapshot } = await requireAccount();
+    if (!(await hasPlanAccess(context.supabase, context.user))) {
+      return { status: "error", code: "plan" };
+    }
     if (!(await readAiConsent(context.supabase, context.user.id))) {
       return { status: "error", code: "no-consent" };
     }

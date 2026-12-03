@@ -183,7 +183,7 @@ export type Modelo130FormSuggestion = {
   otherCurrency: number;
 };
 
-type AeatFileError = "taxid" | "name" | "input" | "read";
+type AeatFileError = "taxid" | "name" | "input" | "read" | "plan";
 
 export function Modelo130Form({
   suggestion,

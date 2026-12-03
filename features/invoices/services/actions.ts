@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isUuid } from "@/features/documents/files";
+import { hasPlanAccess } from "@/features/billing/services/access";
 import { computeInvoice, invoiceDateAllowed, invoiceNumberLabel, type InvoiceProblem } from "@/features/invoices/amounts";
 import { invoiceFileName, invoicePdfInput } from "@/features/invoices/document";
 import { buildInvoicePdf } from "@/features/invoices/pdf";
@@ -38,7 +39,7 @@ export type InvoiceFormState =
 
 export type PaymentState = { status: "idle" | "saved" } | { status: "error"; code: "mismatch" | "taken" | "save" };
 
-export type InvoiceEmailState = { status: "idle" | "sent" } | { status: "error"; code: "recipient" | "unavailable" | "limit" | "send" | "save" };
+export type InvoiceEmailState = { status: "idle" | "sent" } | { status: "error"; code: "recipient" | "unavailable" | "limit" | "send" | "save" | "plan" };
 
 export type InvoiceDeleteState = { status: "idle" } | { status: "error"; code: "not-last" | "save" };
 
@@ -294,6 +295,10 @@ export async function sendInvoiceEmailAction(_previous: InvoiceEmailState, form:
     const snapshot = await readAccountSnapshot(context.supabase, context.user.id);
     if (!snapshot?.profile.onboardingCompletedAt) {
       redirect("/onboarding");
+    }
+    // Sending by email is part of the paid plan. Issuing the invoice and its PDF stay free.
+    if (!(await hasPlanAccess(context.supabase, context.user))) {
+      return { status: "error", code: "plan" };
     }
     const language = uiLocale(snapshot.profile.preferredLanguage);
     const invoice = await readInvoice(context.supabase, context.user.id, invoiceId);

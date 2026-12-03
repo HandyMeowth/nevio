@@ -43,7 +43,7 @@ export type InvoicesText = {
     downloadPdf: string;
     subject: (kind: string, label: string, issuer: string) => string;
     body: (parts: { kind: string; label: string; issuer: string; payable: string; message: string }) => string;
-    errors: Record<"recipient" | "unavailable" | "limit" | "send" | "save", string>;
+    errors: Record<"recipient" | "unavailable" | "limit" | "send" | "save" | "plan", string>;
   };
   payments: {
     thStatus: string;
@@ -192,6 +192,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
         limit: "You reached the limit of emails for today. Try again tomorrow, or download the PDF.",
         send: "The email could not be sent. Check the address and try again.",
         save: "The email could not be sent. Try again.",
+        plan: "Sending by email is part of the NEVIO plan. Subscribe in Settings, or download the PDF and send it yourself.",
       },
     },
     payments: {
@@ -360,6 +361,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
         limit: "Has alcanzado el límite de envíos de hoy. Inténtalo mañana, o descarga el PDF.",
         send: "No se ha podido enviar el correo. Revisa la dirección e inténtalo de nuevo.",
         save: "No se ha podido enviar el correo. Inténtalo de nuevo.",
+        plan: "El envío por email forma parte del plan NEVIO. Suscríbete en Ajustes, o descarga el PDF y envíalo tú.",
       },
     },
     payments: {

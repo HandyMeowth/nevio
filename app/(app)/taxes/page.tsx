@@ -97,8 +97,8 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   const creditsText = one(params.vatCredits).trim();
   const aeatParam = one(params.aeat);
   const aeat130Param = one(params.aeat130);
-  const fileError130 = aeat130Param === "taxid" || aeat130Param === "name" || aeat130Param === "input" || aeat130Param === "read" ? aeat130Param : null;
-  const fileError = aeatParam === "taxid" || aeatParam === "name" || aeatParam === "input" || aeatParam === "read" ? aeatParam : null;
+  const fileError130 = aeat130Param === "taxid" || aeat130Param === "name" || aeat130Param === "input" || aeat130Param === "read" || aeat130Param === "plan" ? aeat130Param : null;
+  const fileError = aeatParam === "taxid" || aeatParam === "name" || aeatParam === "input" || aeatParam === "read" || aeatParam === "plan" ? aeatParam : null;
   let vatQuarter: number | null = null;
   let vatEstimate: Modelo303Estimate | null = null;
   let vatMessage: string | null = null;
