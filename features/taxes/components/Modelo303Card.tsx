@@ -1,3 +1,5 @@
+import { FilingChecksCard } from "@/features/taxes/components/FilingChecksCard";
+import type { DeductionChecks } from "@/features/taxes/deduction-checks";
 import { explainBox } from "@/features/taxes/box-explanations";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -17,6 +19,7 @@ export function Modelo303Card({
   estimate,
   message,
   locale,
+  checks = null,
   fileError = null,
 }: {
   quarter: number | null;
@@ -24,6 +27,8 @@ export function Modelo303Card({
   estimate: Modelo303Estimate | null;
   message: string | null;
   locale: string;
+  /** The expense checks of the same period, when they were read. */
+  checks?: DeductionChecks | null;
   fileError?: "taxid" | "name" | "input" | "read" | "plan" | null;
 }) {
   const language = uiLocale(locale);
@@ -137,6 +142,9 @@ export function Modelo303Card({
       ) : null}
       {estimate ? (
         <div id="aeat-file" className="mt-6 scroll-mt-6 border-t border-line pt-5">
+          <div className="mb-5">
+            <FilingChecksCard estimate={estimate} deduction={checks} locale={language} />
+          </div>
           <h3 className="text-lg font-semibold text-navy">{a.title}</h3>
           <p className="mt-2 text-sm leading-6 text-ink">{a.intro}</p>
           <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-6 text-ink">

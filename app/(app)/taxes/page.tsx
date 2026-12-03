@@ -181,7 +181,15 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
               : null
           }
         />
-        <Modelo303Card quarter={vatQuarter} credits={creditsText} estimate={vatEstimate} message={vatMessage ? translateMessage(vatMessage, language) : null} locale={language} fileError={fileError} />
+        <Modelo303Card
+          quarter={vatQuarter}
+          credits={creditsText}
+          estimate={vatEstimate}
+          message={vatMessage ? translateMessage(vatMessage, language) : null}
+          locale={language}
+          checks={vatChecks}
+          fileError={fileError}
+        />
         {vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
           <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
         ) : null}
