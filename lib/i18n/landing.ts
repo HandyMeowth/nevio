@@ -19,6 +19,7 @@ export type LandingText = {
   questionsNote: string;
   questions: readonly { title: string; text: string }[];
   footerProduct: string;
+  calculators: string;
   footerEstimates: string;
 };
 
@@ -61,6 +62,7 @@ export const landingText: Record<UiLocale, LandingText> = {
       { title: "What needs attention, and by when?", text: "Filing dates, and the receipts attached to the payments they prove." },
       { title: "What is the next sensible step?", text: "An assistant that explains the figures already calculated and says when data is missing." },
     ],
+    calculators: "Free calculators, no account needed",
     footerProduct: "A Stackedge product. NEVIO does not provide legal, tax, or investment advice.",
     footerEstimates: "Figures are estimates. Check with your asesor before you file.",
   },
@@ -102,6 +104,7 @@ export const landingText: Record<UiLocale, LandingText> = {
       { title: "¿Qué requiere atención y para cuándo?", text: "Las fechas de presentación y los justificantes asociados a los pagos que acreditan." },
       { title: "¿Cuál es el siguiente paso sensato?", text: "Un asistente que explica las cifras ya calculadas y avisa cuando faltan datos." },
     ],
+    calculators: "Calculadoras gratuitas, sin cuenta",
     footerProduct: "Un producto de Stackedge. NEVIO no ofrece asesoramiento legal, fiscal ni de inversión.",
     footerEstimates: "Las cifras son estimaciones. Consulta a tu asesor antes de presentar.",
   },

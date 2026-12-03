@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, describedBy } from "@/components/ui/field";
@@ -189,15 +189,21 @@ export function Modelo130Form({
   suggestion,
   locale,
   fileError = null,
+  estimateAction = estimateModelo130Action,
+  afterEstimate,
 }: {
   suggestion: Modelo130FormSuggestion | null;
   locale: string;
   fileError?: AeatFileError | null;
+  /** For the public calculator: an action that needs no account. */
+  estimateAction?: typeof estimateModelo130Action;
+  /** For the public calculator: shown under the result in place of the AEAT file, which needs an account. */
+  afterEstimate?: ReactNode;
 }) {
   const language = uiLocale(locale);
   const t = taxesText[language].m130;
   const amountHint = t.amountHint;
-  const [rawState, action, pending] = useActionState(estimateModelo130Action, idle);
+  const [rawState, action, pending] = useActionState(estimateAction, idle);
   const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [, startTransition] = useTransition();
   const a = aeatText[language];
@@ -246,7 +252,8 @@ export function Modelo130Form({
         </p>
       ) : null}
       {state.estimate ? <EstimateResult estimate={state.estimate} t={t} locale={language} /> : null}
-      {state.estimate || aeatError ? (
+      {state.estimate && afterEstimate !== undefined ? afterEstimate : null}
+      {afterEstimate === undefined && (state.estimate || aeatError) ? (
         <section id="aeat-file-130" className="rounded-card border border-line bg-surface p-5">
           <h2 className="text-lg font-semibold text-navy">{a.title}</h2>
           <p className="mt-2 text-sm leading-6 text-ink">{a.m130.intro}</p>

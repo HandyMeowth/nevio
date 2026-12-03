@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useMemo, useTransition, type FormEvent, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, describedBy } from "@/components/ui/field";
@@ -121,11 +121,15 @@ function EstimateResult({ estimate, t, locale }: { estimate: RetaEstimate; t: Re
   );
 }
 
-export function RetaForm({ locale }: { locale: string }) {
+/**
+ * `estimateAction` and `afterEstimate` are for the public calculator: an action that needs no
+ * account, and what to show under the result.
+ */
+export function RetaForm({ locale, estimateAction = estimateRetaAction, afterEstimate = null }: { locale: string; estimateAction?: typeof estimateRetaAction; afterEstimate?: ReactNode }) {
   const language = uiLocale(locale);
   const t = socialText[language].reta;
   const amountHint = t.amountHint;
-  const [rawState, action, pending] = useActionState(estimateRetaAction, idle);
+  const [rawState, action, pending] = useActionState(estimateAction, idle);
   const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   const [, startTransition] = useTransition();
 
@@ -155,6 +159,7 @@ export function RetaForm({ locale }: { locale: string }) {
         </p>
       ) : null}
       {state.estimate ? <EstimateResult estimate={state.estimate} t={t} locale={language} /> : null}
+      {state.estimate ? afterEstimate : null}
       <form id="reta-form" onSubmit={onSubmit} className="space-y-5" noValidate>
         <input type="hidden" name="year" value="2026" />
         <Field id="netIncome" label={t.netIncome} hint={netHint} error={state.fieldErrors.netIncome}>

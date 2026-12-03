@@ -128,6 +128,11 @@ async function HomeContent() {
         <p>{t.footerProduct}</p>
         <p className="mt-1">{t.footerEstimates}</p>
         <p className="mt-1">
+          <Link href="/calculadoras" className="font-semibold text-navy underline decoration-line underline-offset-4">
+            {t.calculators}
+          </Link>
+        </p>
+        <p className="mt-1">
           <LegalLinks locale={locale} />
         </p>
       </footer>
