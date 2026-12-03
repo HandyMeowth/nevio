@@ -9,6 +9,7 @@ import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { buttonClassName } from "@/components/ui/button";
+import { SetAsideCalculator } from "@/features/calculators/components/SetAsideCalculator";
 import { landingText } from "@/lib/i18n/landing";
 import { requestLocale } from "@/lib/i18n/request";
 
@@ -78,15 +79,57 @@ async function HomeContent() {
               <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-7 text-base")}>
                 {t.createAnAccount}
               </Link>
-              <Link href="/sign-in" className={buttonClassName("secondary", "h-12 px-7 text-base")}>
-                {t.signIn}
-              </Link>
+              <a href="#demo" className={buttonClassName("secondary", "h-12 px-7 text-base")}>
+                {t.tryNow}
+              </a>
             </div>
-            <p className="mt-4 text-sm font-medium text-muted">{t.eyebrow}</p>
+            <p className="mt-4 text-sm font-medium text-muted">{t.priceLine}</p>
           </div>
         </section>
 
-        <section className="mt-10 grid gap-5 md:grid-cols-2">
+        <section id="demo" aria-labelledby="demo-heading" className="mt-12 scroll-mt-6 rounded-[2rem] border border-line bg-surface p-6 shadow-card sm:p-10">
+          <p className="inline-flex rounded-pill bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-action">{t.demoEyebrow}</p>
+          <h2 id="demo-heading" className="mt-4 text-3xl font-extrabold tracking-tight text-navy">
+            {t.demoTitle}
+          </h2>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted">{t.demoIntro}</p>
+          <div className="mt-8 max-w-3xl">
+            <SetAsideCalculator locale={locale} />
+          </div>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-7 text-base")}>
+              {t.createAnAccount}
+            </Link>
+            <p className="text-sm leading-6 text-muted">
+              {t.demoMore}{" "}
+              {t.demoOthers.map((item, index) => (
+                <span key={item.href}>
+                  {index > 0 ? " · " : ""}
+                  <Link href={item.href} className="font-semibold text-navy underline decoration-line underline-offset-4">
+                    {item.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          </div>
+        </section>
+
+        <section aria-labelledby="steps-heading" className="mt-16">
+          <h2 id="steps-heading" className="text-3xl font-bold tracking-tight text-navy">
+            {t.stepsTitle}
+          </h2>
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {t.steps.map((step, index) => (
+              <li key={step.title} className="rounded-3xl border border-line bg-surface p-6 shadow-card">
+                <p className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-sm font-bold text-brand-action">0{index + 1}</p>
+                <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{step.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="mt-16 grid gap-5 md:grid-cols-2">
           <div className="rounded-3xl border border-line bg-surface p-6 shadow-card">
             <h2 className="text-2xl font-bold tracking-tight text-navy">{t.todayTitle}</h2>
             <ul className="mt-4 space-y-3 text-sm leading-6 text-ink">
@@ -110,23 +153,24 @@ async function HomeContent() {
             </ul>
           </div>
         </section>
-      </main>
 
-      <section aria-labelledby="questions-heading" lang={locale} className="mt-16">
-        <h2 id="questions-heading" className="text-3xl font-bold tracking-tight text-navy">
-          {t.questionsTitle}
-        </h2>
-        <p className="mt-3 max-w-2xl text-muted">{t.questionsNote}</p>
-        <ol className="mt-8 grid gap-4 md:grid-cols-2">
-          {t.questions.map((question, index) => (
-            <li key={question.title} className="rounded-3xl border border-line bg-surface p-6 shadow-card">
-              <p className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-sm font-bold text-brand-action">0{index + 1}</p>
-              <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{question.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">{question.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section className="mt-5 grid gap-5 md:grid-cols-2">
+          <div className="rounded-3xl border border-line bg-surface p-6 shadow-card">
+            <h2 className="text-2xl font-bold tracking-tight text-navy">{t.rulesTitle}</h2>
+            <p className="mt-3 text-sm leading-6 text-ink">{t.rulesBody}</p>
+            <Link href="/reglas" className={buttonClassName("secondary", "mt-5")}>
+              {t.rulesLink}
+            </Link>
+          </div>
+          <div className="rounded-3xl border border-line bg-brand-soft/60 p-6 shadow-card">
+            <h2 className="text-2xl font-bold tracking-tight text-navy">{t.pricesTitle}</h2>
+            <p className="mt-3 text-sm leading-6 text-ink">{t.pricesBody}</p>
+            <Link href="/precios" className={buttonClassName("primary", "mt-5")}>
+              {t.pricesLink}
+            </Link>
+          </div>
+        </section>
+      </main>
 
       <footer lang={locale} className="mt-16 border-t border-line pt-6 text-sm leading-6 text-muted">
         <p>{t.footerProduct}</p>

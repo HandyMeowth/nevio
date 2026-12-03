@@ -126,7 +126,7 @@ export function BrandGallery() {
             <h3 className="text-2xl font-semibold text-navy">Section heading</h3>
             <h3 className="text-xl font-semibold text-navy">Subsection heading</h3>
             <p className="max-w-2xl text-base leading-7 text-ink">
-              Body copy stays in Inter, in sentence case, with a calm line height. Technical ideas are explained in plain language.
+              Body copy stays in Plus Jakarta Sans, in sentence case, with a calm line height. Technical ideas are explained in plain language.
             </p>
             <p className="text-sm font-medium text-muted">Label and metadata</p>
             <p className="text-3xl font-semibold tracking-tight text-navy tabular-nums">1,250.00 · 1,250.00</p>

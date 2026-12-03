@@ -87,7 +87,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-focus-on-dark: var(--focus-on-dark);
-  --font-sans: var(--font-inter), Inter, sans-serif;
+  --font-sans: var(--font-brand), "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 @layer utilities {
@@ -114,7 +114,7 @@
 
 @layer base {
   html {
-    font-family: var(--font-inter), Inter, sans-serif;
+    font-family: var(--font-brand), "Plus Jakarta Sans", system-ui, sans-serif;
   }
 
   body {

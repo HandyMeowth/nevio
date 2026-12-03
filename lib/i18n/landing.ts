@@ -5,19 +5,30 @@ export type LandingText = {
   createAccount: string;
   createAnAccount: string;
   signIn: string;
-  eyebrow: string;
+  tryNow: string;
+  priceLine: string;
   product: string;
   mascotAlt: string;
   tiles: readonly [string, string, string, string];
   title: string;
   lede: string;
+  demoEyebrow: string;
+  demoTitle: string;
+  demoIntro: string;
+  demoMore: string;
+  demoOthers: readonly { label: string; href: string }[];
+  stepsTitle: string;
+  steps: readonly { title: string; text: string }[];
   todayTitle: string;
   today: readonly string[];
   laterTitle: string;
   later: readonly string[];
-  questionsTitle: string;
-  questionsNote: string;
-  questions: readonly { title: string; text: string }[];
+  rulesTitle: string;
+  rulesBody: string;
+  rulesLink: string;
+  pricesTitle: string;
+  pricesBody: string;
+  pricesLink: string;
   footerProduct: string;
   calculators: string;
   rules: string;
@@ -27,43 +38,55 @@ export type LandingText = {
 
 export const landingText: Record<UiLocale, LandingText> = {
   en: {
-    tabTitle: "NEVIO — Your financial life, under control",
+    tabTitle: "NEVIO: your self-employed taxes, under control",
     createAccount: "Create account",
-    createAnAccount: "Create an account",
+    createAnAccount: "Create a free account",
     signIn: "Sign in",
-    eyebrow: "Spain first. Test version.",
-    product: "A Stackedge product",
+    tryNow: "Try it without an account",
+    priceLine: "Free to start. NEVIO plan from 9.90 EUR a month, no commitment.",
+    product: "For the self-employed in Spain",
     mascotAlt: "The NEVIO beaver, arms crossed, in a violet hoodie",
-    tiles: ["Track your activity", "Taxes and contributions", "Invoices and receipts", "Clear explanations"],
-    title: "Your financial life, under control.",
-    lede: "NEVIO is a financial, tax and administrative copilot for self-employed people in Spain. Import your bank movements, see what to set aside, and prepare your quarterly returns. Every tax figure is an estimate from versioned rules. NEVIO files nothing.",
-    todayTitle: "Available today",
+    tiles: ["VAT and income tax", "Self-employed contribution", "Invoices and receipts", "Deadlines and reminders"],
+    title: "Your quarterly taxes, ready to file, with the rule behind every figure.",
+    lede: "Import your bank movements. NEVIO estimates your Modelo 303, your Modelo 130 and your contribution, tells you how much to set aside, and prepares the file for the AEAT site. You check it and file it yourself.",
+    demoEyebrow: "Live demo",
+    demoTitle: "How much should you set aside this quarter?",
+    demoIntro: "Type what you invoiced. The answer is calculated here, with the same rules as the app. Nothing is sent or saved.",
+    demoMore: "More free calculators:",
+    demoOthers: [
+      { label: "Self-employed contribution 2026", href: "/calculadoras/cuota-autonomos" },
+      { label: "Modelo 130, fourth quarter", href: "/calculadoras/modelo-130" },
+    ],
+    stepsTitle: "How it works",
+    steps: [
+      { title: "Import your movements", text: "Download a CSV file from your bank and import it. NEVIO never asks for your bank password." },
+      { title: "Mark your activity", text: "Say which movements belong to your activity and which VAT they carry. NEVIO remembers your rules for next time." },
+      { title: "File with the figures ready", text: "See your estimates and the amount to set aside, download the file for the AEAT site, and file it yourself." },
+    ],
+    todayTitle: "What you get",
     today: [
-      "Bank CSV import, categories, and business or personal marking",
-      "Income and expenses month by month",
-      "Estimates for Modelo 303, Modelo 130 and the RETA contribution, for 2026",
-      "An amount to set aside for the next returns",
-      "Modelo 303 and Modelo 130 files to import on the AEAT site, which you check and file yourself",
-      "Filing dates for Modelo 130 and Modelo 303",
-      "Invoices and receipts attached to your movements",
+      "Estimates for Modelo 303, Modelo 130 and the self-employed contribution, for 2026",
+      "The amount to set aside for your next returns",
+      "Files in the official format to import on the AEAT site",
+      "Numbered invoices with PDF, rectifying invoices, and sending by email",
+      "Receipts attached to your movements, read automatically if you want",
+      "Filing dates, and an email before each deadline",
+      "Reminders of what limits your VAT deduction, with the official source",
       "NEVIO AI, which explains your figures and calculates none",
     ],
-    laterTitle: "Not available",
+    laterTitle: "What NEVIO does not do",
     later: [
-      "Filing with the AEAT or the Seguridad Social",
-      "A direct connection to your bank",
-      "Automatic reading of invoices",
-      "The annual income tax return, and years other than 2026",
+      "It does not file for you. You file on the AEAT site.",
+      "It does not connect to your bank. You import a file.",
+      "It gives no tax advice. Its figures are estimates.",
+      "It covers the 2026 tax year, not yet the annual return.",
     ],
-    questionsTitle: "Five questions NEVIO is built to answer",
-    questionsNote: "Some answers are still partial in this test version.",
-    questions: [
-      { title: "What is my real financial situation?", text: "A single view of personal and professional cash flow, with the period labeled." },
-      { title: "How much have I earned and spent?", text: "Imported activity, after transfers and duplicates are kept out of the totals." },
-      { title: "What should I anticipate?", text: "Tax and social-security estimates from versioned rules, shown as estimates." },
-      { title: "What needs attention, and by when?", text: "Filing dates, and the receipts attached to the payments they prove." },
-      { title: "What is the next sensible step?", text: "An assistant that explains the figures already calculated and says when data is missing." },
-    ],
+    rulesTitle: "Every figure has a source",
+    rulesBody: "Each rule NEVIO uses is public: its official source, the period it covers and the day it was last checked. No black box.",
+    rulesLink: "See the rules",
+    pricesTitle: "Free to start",
+    pricesBody: "Imports, estimates, invoices and reminders are free. The NEVIO plan adds the AEAT files, document reading, invoice emails and NEVIO AI for 9.90 EUR a month before VAT, with no commitment.",
+    pricesLink: "See the prices",
     calculators: "Free calculators, no account needed",
     rules: "The rules behind every figure",
     prices: "Prices",
@@ -71,43 +94,55 @@ export const landingText: Record<UiLocale, LandingText> = {
     footerEstimates: "Figures are estimates. Check with your asesor before you file.",
   },
   es: {
-    tabTitle: "NEVIO — Tu vida financiera, bajo control",
+    tabTitle: "NEVIO: tus impuestos de autónomo, bajo control",
     createAccount: "Crear cuenta",
-    createAnAccount: "Crear una cuenta",
+    createAnAccount: "Crear una cuenta gratis",
     signIn: "Iniciar sesión",
-    eyebrow: "España primero. Versión de prueba.",
-    product: "Un producto de Stackedge",
+    tryNow: "Probar sin cuenta",
+    priceLine: "Gratis para empezar. Plan NEVIO desde 9,90 EUR al mes, sin permanencia.",
+    product: "Para autónomos en España",
     mascotAlt: "El castor de NEVIO, con los brazos cruzados y una sudadera violeta",
-    tiles: ["Sigue tu actividad", "Impuestos y cuotas", "Facturas y tickets", "Explicaciones claras"],
-    title: "Tu vida financiera, bajo control.",
-    lede: "NEVIO es un copiloto financiero, fiscal y administrativo para autónomos en España. Importa tus movimientos bancarios, mira cuánto reservar y prepara tus declaraciones trimestrales. Cada cifra fiscal es una estimación a partir de reglas versionadas. NEVIO no presenta nada.",
-    todayTitle: "Disponible hoy",
+    tiles: ["IVA e IRPF", "Cuota de autónomos", "Facturas y tickets", "Plazos y avisos"],
+    title: "Tus impuestos trimestrales, listos para presentar, con la regla detrás de cada cifra.",
+    lede: "Importa tus movimientos bancarios. NEVIO estima tu Modelo 303, tu Modelo 130 y tu cuota, te dice cuánto apartar y prepara el fichero para la Sede de la AEAT. Tú lo revisas y lo presentas.",
+    demoEyebrow: "Demo en vivo",
+    demoTitle: "¿Cuánto deberías apartar este trimestre?",
+    demoIntro: "Escribe lo que has facturado. La respuesta se calcula aquí mismo, con las mismas reglas que la aplicación. No se envía ni se guarda nada.",
+    demoMore: "Más calculadoras gratuitas:",
+    demoOthers: [
+      { label: "Cuota de autónomos 2026", href: "/calculadoras/cuota-autonomos" },
+      { label: "Modelo 130 del cuarto trimestre", href: "/calculadoras/modelo-130" },
+    ],
+    stepsTitle: "Cómo funciona",
+    steps: [
+      { title: "Importa tus movimientos", text: "Descarga un fichero CSV de tu banco e impórtalo. NEVIO nunca te pide la contraseña del banco." },
+      { title: "Marca tu actividad", text: "Indica qué movimientos son de tu actividad y qué IVA llevan. NEVIO recuerda tus reglas para la próxima vez." },
+      { title: "Presenta con las cifras listas", text: "Consulta tus estimaciones y cuánto apartar, descarga el fichero para la Sede de la AEAT y preséntalo tú." },
+    ],
+    todayTitle: "Lo que tienes",
     today: [
-      "Importación de CSV del banco, categorías y marca de actividad o personal",
-      "Ingresos y gastos mes a mes",
-      "Estimaciones del Modelo 303, del Modelo 130 y de la cuota de autónomos (RETA), para 2026",
-      "Un importe a reservar para las próximas declaraciones",
-      "Ficheros del Modelo 303 y del Modelo 130 para importar en la Sede de la AEAT, que compruebas y presentas tú",
-      "Fechas de presentación del Modelo 130 y del Modelo 303",
-      "Facturas y tickets asociados a tus movimientos",
+      "Estimaciones del Modelo 303, del Modelo 130 y de la cuota de autónomos, para 2026",
+      "El importe que conviene apartar para tus próximas declaraciones",
+      "Ficheros en el formato oficial para importar en la Sede de la AEAT",
+      "Facturas numeradas con PDF, facturas rectificativas y envío por email",
+      "Justificantes asociados a tus movimientos, con lectura automática si quieres",
+      "Fechas de presentación y un email antes de cada plazo",
+      "Avisos de lo que limita tu deducción de IVA, con la fuente oficial",
       "NEVIO AI, que explica tus cifras y no calcula ninguna",
     ],
-    laterTitle: "No disponible",
+    laterTitle: "Lo que NEVIO no hace",
     later: [
-      "Presentación ante la AEAT o la Seguridad Social",
-      "Conexión directa con tu banco",
-      "Lectura automática de facturas",
-      "La declaración de la Renta y los años distintos de 2026",
+      "No presenta por ti. Presentas tú en la Sede de la AEAT.",
+      "No se conecta a tu banco. Importas un fichero.",
+      "No da asesoramiento fiscal. Sus cifras son estimaciones.",
+      "Cubre el ejercicio 2026, todavía no la declaración de la Renta.",
     ],
-    questionsTitle: "Cinco preguntas que NEVIO quiere responder",
-    questionsNote: "Algunas respuestas aún son parciales en esta versión de prueba.",
-    questions: [
-      { title: "¿Cuál es mi situación financiera real?", text: "Una sola vista de la caja personal y profesional, con el periodo indicado." },
-      { title: "¿Cuánto he ingresado y gastado?", text: "La actividad importada, sin contar traspasos ni duplicados en los totales." },
-      { title: "¿Qué debo prever?", text: "Estimaciones de impuestos y Seguridad Social a partir de reglas versionadas, mostradas como estimaciones." },
-      { title: "¿Qué requiere atención y para cuándo?", text: "Las fechas de presentación y los justificantes asociados a los pagos que acreditan." },
-      { title: "¿Cuál es el siguiente paso sensato?", text: "Un asistente que explica las cifras ya calculadas y avisa cuando faltan datos." },
-    ],
+    rulesTitle: "Cada cifra tiene su fuente",
+    rulesBody: "Cada regla que usa NEVIO es pública: su fuente oficial, el periodo que cubre y el día en que se revisó. Sin caja negra.",
+    rulesLink: "Ver las reglas",
+    pricesTitle: "Gratis para empezar",
+    pricesBody: "La importación, las estimaciones, las facturas y los recordatorios son gratis. El plan NEVIO añade los ficheros para la AEAT, la lectura de documentos, el envío de facturas y NEVIO AI por 9,90 EUR al mes sin IVA, sin permanencia.",
+    pricesLink: "Ver los precios",
     calculators: "Calculadoras gratuitas, sin cuenta",
     rules: "Las reglas detrás de cada cifra",
     prices: "Precios",

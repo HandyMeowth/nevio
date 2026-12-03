@@ -40,7 +40,7 @@ export const brandShadows = {
 } as const;
 
 export const brandType = {
-  family: "Inter",
+  family: "Plus Jakarta Sans",
   fallback: "sans-serif",
   roles: {
     display: { weight: 700, lineHeight: 1.05, case: "sentence" },

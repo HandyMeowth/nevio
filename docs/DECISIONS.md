@@ -139,6 +139,10 @@ Decided 3 December 2026 by the owner: one paid plan, 9.90 EUR a month or 99 EUR 
 
 Decided 3 December 2026. The Taxes page points out, for the quarter shown, the business expenses with VAT and no attached document, and the transport expenses, with the rule `es.vat.deduction-checks.2026` (source: Manual práctico IVA 2026, chapter 5, frequent questions 1, 3, 5 and 7). It counts movements and reminds the rule. It changes no figure: the Modelo 303 estimate still treats all VAT paid as deductible. Restaurant, travel and other limits are not covered because no official source was checked for them.
 
+### D25. Typeface
+
+Decided 3 December 2026 by the owner: Plus Jakarta Sans replaces Inter everywhere, for a warmer look. The brand guidelines in the brand pack still name Inter; this decision overrides them.
+
 ## Deferred
 
 ### D7. Banking

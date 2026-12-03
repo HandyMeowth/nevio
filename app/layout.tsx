@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { brandPalette } from "@/lib/brand/tokens";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({
+// The owner chose a warmer, rounder face than the Inter of the first guidelines (D25).
+const brandFont = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-brand",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -42,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${inter.variable} h-full antialiased`}
+      className={`${brandFont.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         <a
