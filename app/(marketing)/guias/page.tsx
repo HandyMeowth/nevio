@@ -32,7 +32,7 @@ async function Content() {
         <p className="mt-3 text-lg leading-8 text-muted">Cortas y fechadas. Cada cifra sale de una regla pública de NEVIO, con su fuente oficial.</p>
       </header>
       <ul className="space-y-4">
-        {guides().map((guide) => (
+        {guides(locale).map((guide) => (
           <li key={guide.slug} className="rounded-card border border-line bg-surface p-5 shadow-card">
             <h2 className="text-xl font-bold tracking-tight text-navy">
               <Link href={`/guias/${guide.slug}`} className="underline decoration-line underline-offset-4">

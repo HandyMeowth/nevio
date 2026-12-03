@@ -6,6 +6,7 @@ import { retaReducedContribution2026 } from "@/features/taxes/rules/es/reta-redu
 import { vatDeductionChecks2026 } from "@/features/taxes/rules/es/vat-deduction-checks";
 import type { RuleSource } from "@/features/taxes/rules/types";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
+import type { UiLocale } from "@/lib/i18n/locale";
 
 export type Guide = {
   slug: string;
@@ -21,14 +22,14 @@ export type Guide = {
   tool: { href: string; label: string };
 };
 
-const euros = (minor: number) => formatMoney(minor, "EUR", "es");
-const day = (iso: string) => formatDate(iso, "es");
-
 /**
- * The public guides. They are written in Spanish, the language of the reader, and every
- * figure is read from a rule of the registry, so a guide cannot drift from the estimates.
+ * The public guides, in both languages. Every figure is read from a rule of the registry,
+ * so a guide cannot drift from the estimates. The URLs are the same in both languages.
  */
-export function guides(): Guide[] {
+export function guides(locale: UiLocale): Guide[] {
+  const es = locale === "es";
+  const euros = (minor: number) => formatMoney(minor, "EUR", locale);
+  const day = (iso: string) => formatDate(iso, locale);
   const refund = retaMultiActivityRefund2026;
   const reduced = retaReducedContribution2026;
   const yearly = annualReturn2026;
@@ -41,16 +42,29 @@ export function guides(): Guide[] {
   const byQuarter = new Map<string, { models: string[]; quarter: number; opensOn: string; dueOn: string; shifted: boolean }>();
   for (const deadline of deadlines) {
     const key = `${deadline.period.quarter}|${deadline.opensOn}|${deadline.dueOn}`;
-    const entry = byQuarter.get(key) ?? { models: [], quarter: deadline.period.quarter, opensOn: deadline.opensOn, dueOn: deadline.dueOn, shifted: deadline.shiftedToNextWorkingDay };
+    const entry = byQuarter.get(key) ?? {
+      models: [],
+      quarter: deadline.period.quarter,
+      opensOn: deadline.opensOn,
+      dueOn: deadline.dueOn,
+      shifted: deadline.shiftedToNextWorkingDay,
+    };
     entry.models.push(deadline.model);
     byQuarter.set(key, entry);
   }
   const deadlineLines = [...byQuarter.values()]
     .sort((left, right) => left.quarter - right.quarter || left.dueOn.localeCompare(right.dueOn))
-    .map(
-      (entry) =>
-        `${entry.quarter}.º trimestre (Modelo ${entry.models.sort().join(" y ")}): del ${day(entry.opensOn)} al ${day(entry.dueOn)}${entry.shifted ? ", porque el último día del plazo cae en fin de semana" : ""}.`,
-    );
+    .map((entry) => {
+      const models = entry.models.sort().join(es ? " y " : " and ");
+      const weekend = entry.shifted
+        ? es
+          ? ", porque el último día del plazo cae en fin de semana"
+          : ", because the last day of the window falls on a weekend"
+        : "";
+      return es
+        ? `${entry.quarter}.º trimestre (Modelo ${models}): del ${day(entry.opensOn)} al ${day(entry.dueOn)}${weekend}.`
+        : `Quarter ${entry.quarter} (Modelo ${models}): from ${day(entry.opensOn)} to ${day(entry.dueOn)}${weekend}.`;
+    });
   const deadlineSources: RuleSource[] = [];
   for (const note of filingSourceNotes()) {
     for (const source of note.sources) {
@@ -64,221 +78,375 @@ export function guides(): Guide[] {
   return [
     {
       slug: "pluriactividad-autonomo-y-asalariado",
-      title: "Autónomo y asalariado a la vez: cuota, reintegro y Renta en 2026",
-      description: "Qué pagas si trabajas por cuenta ajena y eres autónomo a la vez en 2026, cuándo te devuelve dinero la Seguridad Social y qué pasa con la Renta. Con fuentes oficiales.",
       checkedOn: refund.version,
-      intro: "Si tienes una nómina y además facturas como autónomo, cotizas dos veces: en el régimen de tu empleo y en el de autónomos. Esta guía resume lo que eso supone en 2026, con la fuente oficial de cada dato.",
+      title: es
+        ? "Autónomo y asalariado a la vez: cuota, reintegro y Renta en 2026"
+        : "Self-employed and employed at once in Spain: contributions, refund and tax return in 2026",
+      description: es
+        ? "Qué pagas si trabajas por cuenta ajena y eres autónomo a la vez en 2026, cuándo te devuelve dinero la Seguridad Social y qué pasa con la Renta. Con fuentes oficiales."
+        : "What you pay when you have a job and are self-employed at the same time in 2026, when the Seguridad Social refunds you, and what happens with the yearly tax return. With official sources.",
+      intro: es
+        ? "Si tienes una nómina y además facturas como autónomo, cotizas dos veces: en el régimen de tu empleo y en el de autónomos. Esta guía resume lo que eso supone en 2026, con la fuente oficial de cada dato."
+        : "If you have a payslip and also invoice as a self-employed person, you contribute twice: in the scheme of your job and in the self-employed scheme. This guide sums up what that means in 2026, with the official source of each figure.",
       sections: [
         {
-          heading: "La cuota de autónomos se paga igual",
+          heading: es ? "La cuota de autónomos se paga igual" : "The self-employed contribution does not change",
           paragraphs: [
-            "Tu cuota de autónomo depende del rendimiento neto de tu actividad, no de tu nómina. Eliges una base dentro del tramo que te corresponde y la Seguridad Social regulariza el importe al final del año.",
+            es
+              ? "Tu cuota de autónomo depende del rendimiento neto de tu actividad, no de tu nómina. Eliges una base dentro del tramo que te corresponde y la Seguridad Social regulariza el importe al final del año."
+              : "Your contribution depends on the net income of your activity, not on your salary. You choose a base inside your bracket and the Seguridad Social settles the real amount at the end of the year.",
           ],
         },
         {
-          heading: "El reintegro por exceso de cotización",
+          heading: es ? "El reintegro por exceso de cotización" : "The refund for contributing twice",
           paragraphs: [
-            `En 2026 tienes derecho a un reintegro si tus cotizaciones por contingencias comunes del año superan ${euros(refund.value.thresholdMinor)}. Se cuentan las de autónomo y las de tu empleo, incluida la parte que paga la empresa.`,
-            `El reintegro es el ${refund.value.refundPercent} % del exceso sobre esa cifra, con un tope: el ${refund.value.capPercentOfRetaContributions} % de lo que hayas ingresado como autónomo por contingencias comunes.`,
-            `La Seguridad Social lo abona en un plazo máximo de ${refund.value.paidWithinMonths} meses desde la regularización anual, o más tarde si necesita datos tuyos.`,
+            es
+              ? `En 2026 tienes derecho a un reintegro si tus cotizaciones por contingencias comunes del año superan ${euros(refund.value.thresholdMinor)}. Se cuentan las de autónomo y las de tu empleo, incluida la parte que paga la empresa.`
+              : `In 2026 you are entitled to a refund if your yearly contributions for common contingencies exceed ${euros(refund.value.thresholdMinor)}. Both the self-employed ones and those of your job count, including the share your employer pays.`,
+            es
+              ? `El reintegro es el ${refund.value.refundPercent} % del exceso sobre esa cifra, con un tope: el ${refund.value.capPercentOfRetaContributions} % de lo que hayas ingresado como autónomo por contingencias comunes.`
+              : `The refund is ${refund.value.refundPercent}% of the excess over that figure, capped at ${refund.value.capPercentOfRetaContributions}% of what you paid as a self-employed person for common contingencies.`,
+            es
+              ? `La Seguridad Social lo abona en un plazo máximo de ${refund.value.paidWithinMonths} meses desde la regularización anual, o más tarde si necesita datos tuyos.`
+              : `The Seguridad Social pays it within ${refund.value.paidWithinMonths} months of the yearly settlement, or later when it needs data from you.`,
           ],
         },
         {
-          heading: "La Renta: obligación de declarar",
+          heading: es ? "La Renta: obligación de declarar" : "The yearly return: you have to file",
           paragraphs: [
-            "Si has estado de alta como autónomo en algún momento del año, tienes que presentar la declaración de la Renta, sea cual sea tu rendimiento. Los límites de ingresos que eximen a algunos asalariados no se aplican a tu caso.",
+            es
+              ? "Si has estado de alta como autónomo en algún momento del año, tienes que presentar la declaración de la Renta, sea cual sea tu rendimiento. Los límites de ingresos que eximen a algunos asalariados no se aplican a tu caso."
+              : "If you were registered as self-employed at any time in the year, you must file the yearly income tax return, whatever your income. The income limits that exempt some employees do not apply to you.",
           ],
         },
       ],
-      limits: [
-        "NEVIO no calcula tu reintegro: no conoce las cotizaciones de tu empleo.",
-        "Esta guía cubre 2026. Las cifras de 2027 no están publicadas.",
-        "No es asesoramiento fiscal ni laboral.",
-      ],
+      limits: es
+        ? [
+            "NEVIO no calcula tu reintegro: no conoce las cotizaciones de tu empleo.",
+            "Esta guía cubre 2026. Las cifras de 2027 no están publicadas.",
+            "No es asesoramiento fiscal ni laboral.",
+          ]
+        : [
+            "NEVIO does not compute your refund: it does not know the contributions of your job.",
+            "This guide covers 2026. The 2027 figures are not published yet.",
+            "This is not tax or employment advice.",
+          ],
       sources: [...refund.sources, ...yearly.sources],
-      tool: { href: "/calculadoras/cuota-autonomos", label: "Calcular mi cuota de autónomos 2026" },
+      tool: {
+        href: "/calculadoras/cuota-autonomos",
+        label: es ? "Calcular mi cuota de autónomos 2026" : "Estimate my 2026 contribution",
+      },
     },
     {
       slug: "cuota-reducida-nuevos-autonomos",
-      title: "Cuota reducida para nuevos autónomos en 2026",
-      description: "Cuánto es la cuota reducida de los nuevos autónomos en 2026, cuántos meses dura y cuándo se alarga. Con la fuente de la Seguridad Social.",
       checkedOn: reduced.version,
-      intro: "Quien se da de alta como autónomo por primera vez puede pagar una cuota reducida durante un tiempo, en lugar de la cuota que le correspondería por sus rendimientos.",
+      title: es ? "Cuota reducida para nuevos autónomos en 2026" : "The reduced contribution for new self-employed people in 2026",
+      description: es
+        ? "Cuánto es la cuota reducida de los nuevos autónomos en 2026, cuántos meses dura y cuándo se alarga. Con la fuente de la Seguridad Social."
+        : "How much the reduced contribution is for new self-employed people in 2026, how many months it lasts and when it is extended. With the Seguridad Social source.",
+      intro: es
+        ? "Quien se da de alta como autónomo por primera vez puede pagar una cuota reducida durante un tiempo, en lugar de la cuota que le correspondería por sus rendimientos."
+        : "Someone registering as self-employed for the first time can pay a reduced contribution for a while, instead of the one their income would call for.",
       sections: [
         {
-          heading: "Importe y duración",
+          heading: es ? "Importe y duración" : "Amount and duration",
           paragraphs: [
-            `La cuota reducida es de ${euros(reduced.value.monthlyMinor)} al mes durante los ${reduced.value.months} primeros meses de alta.`,
-            `Se aplica durante ${reduced.value.monthsWhenBelowMinimumWage} meses en total si tus rendimientos netos anuales son inferiores al salario mínimo interprofesional (SMI).`,
+            es
+              ? `La cuota reducida es de ${euros(reduced.value.monthlyMinor)} al mes durante los ${reduced.value.months} primeros meses de alta.`
+              : `The reduced contribution is ${euros(reduced.value.monthlyMinor)} a month for the first ${reduced.value.months} months of registration.`,
+            es
+              ? `Se aplica durante ${reduced.value.monthsWhenBelowMinimumWage} meses en total si tus rendimientos netos anuales son inferiores al salario mínimo interprofesional (SMI).`
+              : `It applies for ${reduced.value.monthsWhenBelowMinimumWage} months in total when your yearly net income is below the minimum wage (SMI).`,
           ],
         },
         {
-          heading: "Qué pasa después",
+          heading: es ? "Qué pasa después" : "What happens next",
           paragraphs: [
-            "Cuando termina, pagas la cuota ordinaria: eliges una base dentro del tramo de tu rendimiento neto. Puedes ver ya qué horquilla te correspondería con la calculadora.",
+            es
+              ? "Cuando termina, pagas la cuota ordinaria: eliges una base dentro del tramo de tu rendimiento neto. Puedes ver ya qué horquilla te correspondería con la calculadora."
+              : "When it ends you pay the ordinary contribution: you choose a base inside the bracket of your net income. The calculator already shows you which range that would be.",
           ],
         },
       ],
-      limits: [
-        "NEVIO no comprueba si tienes derecho a la cuota reducida ni cómo se solicita: consúltalo con la Seguridad Social.",
-        "No se cubren otros importes que puedan sumarse a la cuota reducida, ni los periodos más largos para personas con discapacidad y víctimas de violencia de género o de terrorismo.",
-        "Esta guía cubre 2026.",
-      ],
+      limits: es
+        ? [
+            "NEVIO no comprueba si tienes derecho a la cuota reducida ni cómo se solicita: consúltalo con la Seguridad Social.",
+            "No se cubren otros importes que puedan sumarse a la cuota reducida, ni los periodos más largos para personas con discapacidad y víctimas de violencia de género o de terrorismo.",
+            "Esta guía cubre 2026.",
+          ]
+        : [
+            "NEVIO does not check whether you are entitled to it or how to ask for it: ask the Seguridad Social.",
+            "Other amounts that may be added to the reduced contribution are not covered, nor the longer periods for people with a disability and for victims of gender violence or terrorism.",
+            "This guide covers 2026.",
+          ],
       sources: reduced.sources,
-      tool: { href: "/calculadoras/cuota-autonomos", label: "Ver mi cuota ordinaria de 2026" },
+      tool: {
+        href: "/calculadoras/cuota-autonomos",
+        label: es ? "Ver mi cuota ordinaria de 2026" : "See my ordinary 2026 contribution",
+      },
     },
     {
       slug: "declaracion-renta-autonomos-obligacion",
-      title: "¿Tiene que presentar la Renta un autónomo? Sí, siempre",
-      description: "Desde 2023 todos los autónomos deben presentar la declaración de la Renta, ganen lo que ganen. Modelo, últimas fechas publicadas y qué cifras preparar.",
       checkedOn: yearly.version,
-      intro: "Muchos autónomos con pocos ingresos creen que no tienen que declarar. Desde 2023 la regla es la misma para todos.",
+      title: es
+        ? "¿Tiene que presentar la Renta un autónomo? Sí, siempre"
+        : "Does a self-employed person in Spain have to file the yearly return? Always",
+      description: es
+        ? "Desde 2023 todos los autónomos deben presentar la declaración de la Renta, ganen lo que ganen. Modelo, últimas fechas publicadas y qué cifras preparar."
+        : "Since 2023 every self-employed person in Spain must file the yearly income tax return, whatever they earn. The form, the last published dates and the figures to prepare.",
+      intro: es
+        ? "Muchos autónomos con pocos ingresos creen que no tienen que declarar. Desde 2023 la regla es la misma para todos."
+        : "Many self-employed people with little income believe they do not have to file. Since 2023 the rule is the same for everyone.",
       sections: [
         {
-          heading: "La obligación",
+          heading: es ? "La obligación" : "The obligation",
           paragraphs: [
-            "Desde 2023, quien haya estado de alta como autónomo en algún momento del año debe presentar la declaración de la Renta, sea cual sea la cuantía de sus rendimientos.",
+            es
+              ? "Desde 2023, quien haya estado de alta como autónomo en algún momento del año debe presentar la declaración de la Renta, sea cual sea la cuantía de sus rendimientos."
+              : "Since 2023, anyone registered as self-employed at any time in the year must file the yearly income tax return, whatever the amount of their income.",
           ],
         },
         {
-          heading: "Modelo y fechas",
+          heading: es ? "Modelo y fechas" : "Form and dates",
           paragraphs: [
-            `La declaración se presenta con el modelo ${yearly.value.form}. La Renta ${yearly.value.lastCampaign.fiscalYear} se presentó del ${day(yearly.value.lastCampaign.from)} al ${day(yearly.value.lastCampaign.to)}.`,
-            "Las fechas de la Renta 2026, que se presenta en 2027, aún no están publicadas.",
+            es
+              ? `La declaración se presenta con el modelo ${yearly.value.form}. La Renta ${yearly.value.lastCampaign.fiscalYear} se presentó del ${day(yearly.value.lastCampaign.from)} al ${day(yearly.value.lastCampaign.to)}.`
+              : `The return is filed with form ${yearly.value.form}. The ${yearly.value.lastCampaign.fiscalYear} return was filed from ${day(yearly.value.lastCampaign.from)} to ${day(yearly.value.lastCampaign.to)}.`,
+            es
+              ? "Las fechas de la Renta 2026, que se presenta en 2027, aún no están publicadas."
+              : "The dates of the 2026 return, filed in 2027, are not published yet.",
           ],
         },
         {
-          heading: "Qué conviene tener preparado",
+          heading: es ? "Qué conviene tener preparado" : "What to have ready",
           paragraphs: [
-            "Los ingresos de tu actividad sin IVA, tus gastos sin IVA, el IRPF que te han retenido tus clientes y los pagos del Modelo 130 que hayas hecho durante el año. Comprueba cada cifra con los datos fiscales que te muestra la Agencia Tributaria.",
+            es
+              ? "Los ingresos de tu actividad sin IVA, tus gastos sin IVA, el IRPF que te han retenido tus clientes y los pagos del Modelo 130 que hayas hecho durante el año. Comprueba cada cifra con los datos fiscales que te muestra la Agencia Tributaria."
+              : "The income of your activity without VAT, your expenses without VAT, the income tax your clients withheld and the Modelo 130 payments you made during the year. Check every figure against the tax data the tax agency shows you.",
           ],
         },
       ],
-      limits: [
-        "NEVIO suma las cifras de tu actividad, pero no calcula el impuesto de la declaración anual.",
-        "No conoce tus otras rentas, tu situación familiar ni tus deducciones.",
-        "No es asesoramiento fiscal.",
-      ],
+      limits: es
+        ? [
+            "NEVIO suma las cifras de tu actividad, pero no calcula el impuesto de la declaración anual.",
+            "No conoce tus otras rentas, tu situación familiar ni tus deducciones.",
+            "No es asesoramiento fiscal.",
+          ]
+        : [
+            "NEVIO adds up the figures of your activity, but computes no tax for the yearly return.",
+            "It does not know your other income, your family situation or your deductions.",
+            "This is not tax advice.",
+          ],
       sources: yearly.sources,
-      tool: { href: "/calculadoras/modelo-130", label: "Calcular mi Modelo 130 del cuarto trimestre" },
+      tool: {
+        href: "/calculadoras/modelo-130",
+        label: es ? "Calcular mi Modelo 130 del cuarto trimestre" : "Estimate my fourth-quarter Modelo 130",
+      },
     },
     {
       slug: "plazos-modelo-130-303-2026",
-      title: "Plazos del Modelo 130 y del Modelo 303 en 2026",
-      description: "Las fechas para presentar el Modelo 130 y el Modelo 303 de cada trimestre de 2026, con el último día de cada plazo y un fichero para tu calendario.",
       checkedOn: deadlines[0]?.ruleVersion ?? refund.version,
-      intro: "Las declaraciones trimestrales de IVA e IRPF se presentan después de cada trimestre. Estas son las fechas de 2026.",
+      title: es ? "Plazos del Modelo 130 y del Modelo 303 en 2026" : "Filing dates for Modelo 130 and Modelo 303 in 2026",
+      description: es
+        ? "Las fechas para presentar el Modelo 130 y el Modelo 303 de cada trimestre de 2026, con el último día de cada plazo y un fichero para tu calendario."
+        : "The dates to file Modelo 130 and Modelo 303 for each quarter of 2026, with the last day of each window and a file for your calendar.",
+      intro: es
+        ? "Las declaraciones trimestrales de IVA e IRPF se presentan después de cada trimestre. Estas son las fechas de 2026."
+        : "The quarterly VAT and income tax returns are filed after each quarter. These are the 2026 dates.",
       sections: [
-        { heading: "Las fechas, trimestre a trimestre", paragraphs: deadlineLines },
+        { heading: es ? "Las fechas, trimestre a trimestre" : "The dates, quarter by quarter", paragraphs: deadlineLines },
         {
-          heading: "Si el último día cae en fin de semana",
-          paragraphs: ["Cuando el último día del plazo es sábado o domingo, el plazo termina el siguiente día hábil. Las fechas de arriba ya lo tienen en cuenta."],
+          heading: es ? "Si el último día cae en fin de semana" : "When the last day falls on a weekend",
+          paragraphs: [
+            es
+              ? "Cuando el último día del plazo es sábado o domingo, el plazo termina el siguiente día hábil. Las fechas de arriba ya lo tienen en cuenta."
+              : "When the last day of the window is a Saturday or a Sunday, the window closes on the next working day. The dates above already take that into account.",
+          ],
         },
       ],
-      limits: [
-        "Son los plazos generales de presentación. El plazo para domiciliar el pago es distinto y esta guía no lo cubre: compruébalo en el calendario de la Agencia Tributaria.",
-        "No se tienen en cuenta los festivos locales ni autonómicos.",
-        "Esta guía cubre 2026.",
-      ],
+      limits: es
+        ? [
+            "Son los plazos generales de presentación. El plazo para domiciliar el pago es distinto y esta guía no lo cubre: compruébalo en el calendario de la Agencia Tributaria.",
+            "No se tienen en cuenta los festivos locales ni autonómicos.",
+            "Esta guía cubre 2026.",
+          ]
+        : [
+            "These are the general filing windows. The window to set up a direct debit for the payment is a different one and this guide does not cover it: check the tax agency's calendar.",
+            "Local and regional public holidays are not taken into account.",
+            "This guide covers 2026.",
+          ],
       sources: deadlineSources,
-      tool: { href: "/calendario-fiscal.ics", label: "Añadir los plazos a mi calendario" },
+      tool: {
+        href: "/calendario-fiscal.ics",
+        label: es ? "Añadir los plazos a mi calendario" : "Add the dates to my calendar",
+      },
     },
     {
       slug: "iva-deducible-autonomos-limites",
-      title: "IVA deducible para autónomos: tres límites que conviene revisar",
-      description: "No todo el IVA que pagas es deducible. Tres límites frecuentes en 2026: la factura completa, el coche de uso mixto y los regalos a clientes. Con la fuente de la Agencia Tributaria.",
       checkedOn: checks.version,
-      intro: "En el Modelo 303 restas el IVA que has pagado en tus gastos del IVA que has cobrado. Pero ese IVA solo se resta si cumple ciertas condiciones.",
+      title: es
+        ? "IVA deducible para autónomos: tres límites que conviene revisar"
+        : "Deducting VAT as a self-employed person: three limits worth checking",
+      description: es
+        ? "No todo el IVA que pagas es deducible. Tres límites frecuentes en 2026: la factura completa, el coche de uso mixto y los regalos a clientes. Con la fuente de la Agencia Tributaria."
+        : "Not all the VAT you pay is deductible. Three common limits in 2026: the complete invoice, the car used for both work and private life, and gifts to clients. With the tax agency source.",
+      intro: es
+        ? "En el Modelo 303 restas el IVA que has pagado en tus gastos del IVA que has cobrado. Pero ese IVA solo se resta si cumple ciertas condiciones."
+        : "In Modelo 303 you subtract the VAT you paid on your expenses from the VAT you charged. But that VAT is only subtracted when certain conditions are met.",
       sections: [
         {
-          heading: "1. Necesitas la factura completa",
-          paragraphs: ["El IVA soportado solo se deduce si tienes la factura completa a tu nombre."],
+          heading: es ? "1. Necesitas la factura completa" : "1. You need the complete invoice",
+          paragraphs: [
+            es
+              ? "El IVA soportado solo se deduce si tienes la factura completa a tu nombre."
+              : "VAT paid is deducted only when you hold the complete invoice in your name.",
+          ],
         },
         {
-          heading: "2. El coche de uso mixto",
-          paragraphs: [`Un turismo que usas en la actividad y también en privado se presume afecto a la actividad al ${checks.value.mixedUseCarPresumedPercent} %. En ese caso solo se deduce esa parte del IVA.`],
+          heading: es ? "2. El coche de uso mixto" : "2. The car used for both work and private life",
+          paragraphs: [
+            es
+              ? `Un turismo que usas en la actividad y también en privado se presume afecto a la actividad al ${checks.value.mixedUseCarPresumedPercent} %. En ese caso solo se deduce esa parte del IVA.`
+              : `A car used both for the activity and in private is presumed used for the activity at ${checks.value.mixedUseCarPresumedPercent}%. Only that share of the VAT is then deducted.`,
+          ],
         },
         {
-          heading: "3. Los regalos a clientes",
-          paragraphs: ["El IVA de los bienes que regalas a clientes como atención no es deducible."],
+          heading: es ? "3. Los regalos a clientes" : "3. Gifts to clients",
+          paragraphs: [
+            es
+              ? "El IVA de los bienes que regalas a clientes como atención no es deducible."
+              : "VAT on goods given to clients as a courtesy is not deductible.",
+          ],
         },
       ],
-      limits: [
-        "La ley del IVA tiene otros límites que esta guía no cubre.",
-        "NEVIO trata como deducible todo el IVA de los gastos de tu actividad y te señala dónde puede ser demasiado. No cambia ninguna cifra por ti.",
-        "No es asesoramiento fiscal.",
-      ],
+      limits: es
+        ? [
+            "La ley del IVA tiene otros límites que esta guía no cubre.",
+            "NEVIO trata como deducible todo el IVA de los gastos de tu actividad y te señala dónde puede ser demasiado. No cambia ninguna cifra por ti.",
+            "No es asesoramiento fiscal.",
+          ]
+        : [
+            "The VAT law has other limits this guide does not cover.",
+            "NEVIO treats all the VAT on your business expenses as deductible and points out where that may be too much. It changes no figure for you.",
+            "This is not tax advice.",
+          ],
       sources: checks.sources,
-      tool: { href: "/calculadoras/modelo-303", label: "Calcular mi Modelo 303" },
+      tool: { href: "/calculadoras/modelo-303", label: es ? "Calcular mi Modelo 303" : "Estimate my Modelo 303" },
     },
     {
       slug: "retencion-irpf-facturas-autonomos",
-      title: `Retención de IRPF en las facturas de un profesional: ${withheld.join(" % o ")} %`,
-      description: "Qué retención de IRPF lleva la factura de un profesional autónomo en 2026, cuándo se aplica el tipo reducido y cómo se resta en el Modelo 130.",
       checkedOn: withholding.version,
-      intro: "Cuando un profesional factura a una empresa o a otro autónomo, el cliente retiene una parte de la factura y la ingresa en Hacienda a cuenta del IRPF del profesional.",
+      title: es
+        ? `Retención de IRPF en las facturas de un profesional: ${withheld.join(" % o ")} %`
+        : `Income tax withheld on a professional's invoices in Spain: ${withheld.join("% or ")}%`,
+      description: es
+        ? "Qué retención de IRPF lleva la factura de un profesional autónomo en 2026, cuándo se aplica el tipo reducido y cómo se resta en el Modelo 130."
+        : "What income tax a self-employed professional's invoice carries in 2026, when the reduced rate applies and how it is subtracted in Modelo 130.",
+      intro: es
+        ? "Cuando un profesional factura a una empresa o a otro autónomo, el cliente retiene una parte de la factura y la ingresa en Hacienda a cuenta del IRPF del profesional."
+        : "When a professional invoices a company or another self-employed person, the client keeps part of the invoice and pays it to the tax agency on account of the professional's income tax.",
       sections: [
         {
-          heading: "Los porcentajes en 2026",
+          heading: es ? "Los porcentajes en 2026" : "The percentages in 2026",
           paragraphs: [
-            "En las actividades profesionales la retención general es del 15 %.",
-            "Es del 7 % en el año en que empiezas la actividad y en los dos años siguientes.",
+            es
+              ? "En las actividades profesionales la retención general es del 15 %."
+              : "For professional activities the general rate is 15%.",
+            es
+              ? "Es del 7 % en el año en que empiezas la actividad y en los dos años siguientes."
+              : "It is 7% in the year you start the activity and in the two following years.",
           ],
         },
         {
-          heading: "Qué pasa con lo retenido",
+          heading: es ? "Qué pasa con lo retenido" : "What happens to what was withheld",
           paragraphs: [
-            "Lo que te retienen tus clientes ya está pagado a cuenta de tu IRPF. Por eso se resta en el Modelo 130 del trimestre y, al final, en la declaración de la Renta.",
+            es
+              ? "Lo que te retienen tus clientes ya está pagado a cuenta de tu IRPF. Por eso se resta en el Modelo 130 del trimestre y, al final, en la declaración de la Renta."
+              : "What your clients withhold is already paid on account of your income tax. That is why it is subtracted in the quarter's Modelo 130 and, in the end, in the yearly return.",
           ],
         },
       ],
-      limits: [
-        "NEVIO no decide qué porcentaje te corresponde: usa el que aparece en tu factura.",
-        "No se cubren otros porcentajes de retención ni las actividades que no son profesionales.",
-        "Esta guía cubre 2026.",
-      ],
+      limits: es
+        ? [
+            "NEVIO no decide qué porcentaje te corresponde: usa el que aparece en tu factura.",
+            "No se cubren otros porcentajes de retención ni las actividades que no son profesionales.",
+            "Esta guía cubre 2026.",
+          ]
+        : [
+            "NEVIO does not decide which percentage applies to you: it uses the one printed on your invoice.",
+            "Other withholding percentages and activities that are not professional ones are not covered.",
+            "This guide covers 2026.",
+          ],
       sources: withholding.sources,
-      tool: { href: "/calculadoras/cuanto-apartar", label: "Calcular cuánto apartar este trimestre" },
+      tool: {
+        href: "/calculadoras/cuanto-apartar",
+        label: es ? "Calcular cuánto apartar este trimestre" : "Work out how much to set aside",
+      },
     },
     {
       slug: "tipos-de-iva-2026",
-      title: `Tipos de IVA en 2026: ${rates.value.rate_21} %, ${rates.value.rate_10} % y ${rates.value.rate_4} %`,
-      description: "Los tipos de IVA vigentes en España en 2026 y la diferencia entre una operación sin IVA y el tipo cero. Con la fuente de la Agencia Tributaria.",
       checkedOn: rates.version,
-      intro: "En tus facturas aplicas el tipo de IVA que corresponde a lo que vendes. Estos son los tipos de 2026.",
+      title: es
+        ? `Tipos de IVA en 2026: ${rates.value.rate_21} %, ${rates.value.rate_10} % y ${rates.value.rate_4} %`
+        : `VAT rates in Spain in 2026: ${rates.value.rate_21}%, ${rates.value.rate_10}% and ${rates.value.rate_4}%`,
+      description: es
+        ? "Los tipos de IVA vigentes en España en 2026 y la diferencia entre una operación sin IVA y el tipo cero. Con la fuente de la Agencia Tributaria."
+        : "The VAT rates in force in Spain in 2026 and the difference between an operation without VAT and the zero rate. With the tax agency source.",
+      intro: es
+        ? "En tus facturas aplicas el tipo de IVA que corresponde a lo que vendes. Estos son los tipos de 2026."
+        : "On your invoices you apply the VAT rate of what you sell. These are the 2026 rates.",
       sections: [
         {
-          heading: "Los tres tipos",
-          paragraphs: [`El tipo general es el ${rates.value.rate_21} %. El tipo reducido es el ${rates.value.rate_10} % y el superreducido, el ${rates.value.rate_4} %.`],
+          heading: es ? "Los tres tipos" : "The three rates",
+          paragraphs: [
+            es
+              ? `El tipo general es el ${rates.value.rate_21} %. El tipo reducido es el ${rates.value.rate_10} % y el superreducido, el ${rates.value.rate_4} %.`
+              : `The general rate is ${rates.value.rate_21}%. The reduced rate is ${rates.value.rate_10}% and the super-reduced one is ${rates.value.rate_4}%.`,
+          ],
         },
         {
-          heading: "Facturas sin IVA",
-          paragraphs: ["Una factura sin IVA corresponde a una operación exenta o a una operación que no está sujeta al IVA español. No es lo mismo que el tipo del 0 %."],
+          heading: es ? "Facturas sin IVA" : "Invoices without VAT",
+          paragraphs: [
+            es
+              ? "Una factura sin IVA corresponde a una operación exenta o a una operación que no está sujeta al IVA español. No es lo mismo que el tipo del 0 %."
+              : "An invoice without VAT is an exempt operation or an operation outside Spanish VAT. It is not the same as the 0% rate.",
+          ],
         },
       ],
-      limits: [
-        "NEVIO no decide qué tipo se aplica a un bien o a un servicio: usas el de tu factura.",
-        "No se cubren los tipos temporales de la energía de 2026 ni el recargo de equivalencia.",
-        "Esta guía cubre 2026.",
-      ],
+      limits: es
+        ? [
+            "NEVIO no decide qué tipo se aplica a un bien o a un servicio: usas el de tu factura.",
+            "No se cubren los tipos temporales de la energía de 2026 ni el recargo de equivalencia.",
+            "Esta guía cubre 2026.",
+          ]
+        : [
+            "NEVIO does not decide which rate applies to a good or a service: you use the one on your invoice.",
+            "The temporary 2026 energy rates and the equivalence surcharge are not covered.",
+            "This guide covers 2026.",
+          ],
       sources: rates.sources,
-      tool: { href: "/calculadoras/modelo-303", label: "Calcular mi Modelo 303" },
+      tool: { href: "/calculadoras/modelo-303", label: es ? "Calcular mi Modelo 303" : "Estimate my Modelo 303" },
     },
   ];
+}
+
+export function guideBySlug(slug: string, locale: UiLocale): Guide | null {
+  return guides(locale).find((guide) => guide.slug === slug) ?? null;
 }
 
 /**
  * How to file Modelo 303 with the file NEVIO produces. NOT PUBLISHED: it is not in `guides()`,
  * has no page and is in no sitemap. The steps are those of the tax agency's own help page.
  * Nobody has yet imported a NEVIO file on the Sede from start to finish. Publish it only after
- * that test: move it into the list above and add its path to `indexedPaths` in `lib/site.ts`.
+ * that test: move it into the list above, in both languages, and add its path to `indexedPaths`.
  */
 export const importGuideDraft: Guide = {
   slug: "presentar-modelo-303-con-fichero",
   title: "Cómo presentar el Modelo 303 con el fichero de NEVIO",
   description: "Paso a paso: descarga el fichero del Modelo 303 en NEVIO, impórtalo en la Sede de la Agencia Tributaria, valídalo y preséntalo tú mismo.",
   checkedOn: "2026-12-03",
-  intro: "NEVIO prepara el fichero de tu Modelo 303 en el formato oficial. Tú lo importas en la Sede de la Agencia Tributaria, lo revisas y lo presentas con tu certificado o con Cl@ve. NEVIO no presenta nada por ti.",
+  intro:
+    "NEVIO prepara el fichero de tu Modelo 303 en el formato oficial. Tú lo importas en la Sede de la Agencia Tributaria, lo revisas y lo presentas con tu certificado o con Cl@ve. NEVIO no presenta nada por ti.",
   sections: [
     {
       heading: "Antes de empezar",
@@ -290,13 +458,13 @@ export const importGuideDraft: Guide = {
     {
       heading: "En la Sede de la Agencia Tributaria",
       paragraphs: [
-        "1. Entra en \"Modelo 303. Ejercicio 2026. Presentación y servicio de ayuda Pre303\" e identifícate.",
-        "2. Escribe tu NIF y tu nombre, elige el ejercicio y el periodo y pulsa \"Confirmar\".",
-        "3. Revisa tus datos censales y pulsa \"Continuar con la presentación del modelo 303\".",
-        "4. Pulsa \"Importar\" y elige el fichero que has descargado de NEVIO.",
-        "5. Pulsa \"Validar declaración\". Los avisos no impiden presentar. Los errores hay que corregirlos antes de seguir.",
-        "6. Elige el tipo de declaración: a ingresar, con domiciliación, a compensar o a devolver, según tu resultado. Si domicilias el pago, escribe tu IBAN. Si pagas en el momento, obtén el NRC con \"Realizar pago (NRC)\".",
-        "7. Pulsa \"Presentar declaración\", marca \"Conforme\" y pulsa \"Firmar y enviar\".",
+        '1. Entra en "Modelo 303. Ejercicio 2026. Presentación y servicio de ayuda Pre303" e identifícate.',
+        '2. Escribe tu NIF y tu nombre, elige el ejercicio y el periodo y pulsa "Confirmar".',
+        '3. Revisa tus datos censales y pulsa "Continuar con la presentación del modelo 303".',
+        '4. Pulsa "Importar" y elige el fichero que has descargado de NEVIO.',
+        '5. Pulsa "Validar declaración". Los avisos no impiden presentar. Los errores hay que corregirlos antes de seguir.',
+        '6. Elige el tipo de declaración: a ingresar, con domiciliación, a compensar o a devolver, según tu resultado. Si domicilias el pago, escribe tu IBAN. Si pagas en el momento, obtén el NRC con "Realizar pago (NRC)".',
+        '7. Pulsa "Presentar declaración", marca "Conforme" y pulsa "Firmar y enviar".',
       ],
     },
     {
@@ -321,7 +489,3 @@ export const importGuideDraft: Guide = {
   ],
   tool: { href: "/calculadoras/modelo-303", label: "Calcular mi Modelo 303" },
 };
-
-export function guideBySlug(slug: string): Guide | null {
-  return guides().find((guide) => guide.slug === slug) ?? null;
-}

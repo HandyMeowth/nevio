@@ -6,16 +6,19 @@ import { GuideShell } from "@/components/marketing/GuideShell";
 import { buttonClassName } from "@/components/ui/button";
 import { guideBySlug, guides } from "@/features/guides/guides";
 import { formatDate } from "@/lib/i18n/format";
+import { guidesText } from "@/lib/i18n/guides";
 import { requestLocale } from "@/lib/i18n/request";
 
 type Params = Promise<{ slug: string }>;
 
 export function generateStaticParams() {
-  return guides().map((guide) => ({ slug: guide.slug }));
+  // The URLs are the same in both languages, so the Spanish list holds every slug.
+  return guides("es").map((guide) => ({ slug: guide.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const guide = guideBySlug((await params).slug);
+  const locale = await requestLocale();
+  const guide = guideBySlug((await params).slug, locale);
   if (!guide) {
     return {};
   }
@@ -36,15 +39,16 @@ export default function Page({ params }: { params: Params }) {
 }
 
 async function Content({ params }: { params: Params }) {
-  const guide = guideBySlug((await params).slug);
+  const locale = await requestLocale();
+  const guide = guideBySlug((await params).slug, locale);
   if (!guide) {
     notFound();
   }
-  const locale = await requestLocale();
+  const t = guidesText[locale];
   return (
     <GuideShell locale={locale} title={guide.title}>
       <header>
-        <p className="text-sm font-medium text-muted">Guía · comprobada el {formatDate(guide.checkedOn, "es")}</p>
+        <p className="text-sm font-medium text-muted">{t.checkedOn(formatDate(guide.checkedOn, locale))}</p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">{guide.title}</h1>
         <p className="mt-3 text-lg leading-8 text-muted">{guide.intro}</p>
       </header>
@@ -62,10 +66,10 @@ async function Content({ params }: { params: Params }) {
         <Link href={guide.tool.href} className={buttonClassName("primary")}>
           {guide.tool.label}
         </Link>
-        <p className="mt-3 text-sm leading-6 text-ink">Gratis y sin cuenta. Las reglas que usa NEVIO son públicas en la página de reglas.</p>
+        <p className="mt-3 text-sm leading-6 text-ink">{t.ctaNote}</p>
       </section>
       <section>
-        <h2 className="text-lg font-semibold text-navy">Lo que esta guía no cubre</h2>
+        <h2 className="text-lg font-semibold text-navy">{t.limitsTitle}</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
           {guide.limits.map((limit) => (
             <li key={limit}>{limit}</li>
@@ -73,7 +77,7 @@ async function Content({ params }: { params: Params }) {
         </ul>
       </section>
       <section>
-        <h2 className="text-lg font-semibold text-navy">Fuentes oficiales</h2>
+        <h2 className="text-lg font-semibold text-navy">{t.sourcesTitle}</h2>
         <ul className="mt-3 space-y-2 text-sm leading-6 text-ink">
           {guide.sources.map((source) => (
             <li key={source.url}>
@@ -81,7 +85,7 @@ async function Content({ params }: { params: Params }) {
                 {source.title}
               </a>
               {" · "}
-              {source.publisher}, consultada el {formatDate(source.consultedOn, "es")}
+              {source.publisher}, {t.consulted(formatDate(source.consultedOn, locale))}
             </li>
           ))}
         </ul>

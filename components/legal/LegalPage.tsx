@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { formatDate } from "@/lib/i18n/format";
 import { legalText, type LegalSection } from "@/lib/i18n/legal";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -20,7 +21,10 @@ export function LegalPage({ locale, kind }: { locale: UiLocale; kind: "privacy" 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">
       <DocumentLocale locale={locale} title={`${title} · NEVIO`} />
-      <Wordmark />
+      <div className="flex items-center justify-between gap-3">
+        <Wordmark />
+        <LanguageSwitch locale={locale} />
+      </div>
       <main id="main" lang={locale} className="mt-12">
         <h1 className="text-4xl font-extrabold tracking-tight text-navy">{title}</h1>
         <p className="mt-3 text-sm text-muted">{t.updated(formatDate(legalUpdatedOn, locale))}</p>

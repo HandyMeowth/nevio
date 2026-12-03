@@ -3,7 +3,7 @@ import { guides } from "@/features/guides/guides";
 import { indexedPaths } from "@/lib/site";
 
 describe("guides", () => {
-  const all = guides();
+  const all = guides("es");
 
   it("has a unique slug, an official source and a check date for each guide", () => {
     expect(new Set(all.map((guide) => guide.slug)).size).toBe(all.length);

@@ -74,7 +74,7 @@ async function Content() {
   return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-5 pb-16 pt-6 sm:px-8">
       <DocumentLocale locale={locale} title={`${t.title} · NEVIO`} />
-      <MarketingHeader createAccount={header.createAccount} signIn={header.signIn} demo={header.demoTab} current="demo" />
+      <MarketingHeader createAccount={header.createAccount} signIn={header.signIn} demo={header.demoTab} current="demo" locale={locale} />
       <main id="main" lang={locale} className="mt-10 space-y-8">
         <header className="max-w-3xl">
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
