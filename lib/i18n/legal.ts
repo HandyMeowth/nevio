@@ -8,6 +8,8 @@ export type LegalText = {
   legalTitle: string;
   privacyLink: string;
   legalLink: string;
+  termsTitle: string;
+  termsLink: string;
   home: string;
   updated: (date: string) => string;
   draft: string;
@@ -15,6 +17,7 @@ export type LegalText = {
   ownerLabels: { name: string; taxId: string; address: string; email: string };
   privacy: (owner: LegalOwner) => readonly LegalSection[];
   legal: () => readonly LegalSection[];
+  terms: (owner: LegalOwner) => readonly LegalSection[];
 };
 
 export const legalText: Record<UiLocale, LegalText> = {
@@ -23,6 +26,8 @@ export const legalText: Record<UiLocale, LegalText> = {
     legalTitle: "Legal notice",
     privacyLink: "Privacy",
     legalLink: "Legal notice",
+    termsTitle: "Terms of sale",
+    termsLink: "Terms of sale",
     home: "Back to home",
     updated: (date) => `Last updated: ${date}`,
     draft: "Draft. The details of the person responsible are not filled in yet. NEVIO is in a test phase and does not accept real users.",
@@ -116,6 +121,62 @@ export const legalText: Record<UiLocale, LegalText> = {
       { title: "Minors", paragraphs: ["NEVIO is for adults who work or run an activity. It is not meant for people under 18."] },
       { title: "Changes", paragraphs: ["If this policy changes in a way that matters, the date above changes and you are told in the app."] },
     ],
+    terms: (owner) => [
+      {
+        title: "Who sells",
+        paragraphs: [`The NEVIO plan is sold by ${owner.name}, tax ID ${owner.taxId}, ${owner.address}. Contact: ${owner.email}.`],
+      },
+      {
+        title: "What you buy",
+        items: [
+          "The NEVIO plan adds four features to the free plan: the files ready to import on the AEAT site, the automatic reading of invoices and receipts, the sending of invoices by email, and NEVIO AI.",
+          "NEVIO is software. Its tax figures are estimates. It files nothing for you and gives no legal, tax or investment advice. You check every figure before you file.",
+        ],
+      },
+      {
+        title: "Price and payment",
+        items: [
+          "9.90 EUR a month, or 99 EUR a year. These prices do not include VAT, which is added at the rate that applies.",
+          "You pay in advance for each period, by the payment method you give to Stripe, our payment provider. NEVIO never sees your card number.",
+          "The subscription renews by itself at the end of each period, at the price then in force, until you cancel it.",
+          "You get an invoice for each payment, with the tax details you entered.",
+        ],
+      },
+      {
+        title: "No commitment, and how to cancel",
+        items: [
+          "You can cancel at any time from Settings, with the button that opens your subscription.",
+          "After you cancel, the paid features stay open until the end of the period you already paid for. That period is not refunded, except in the case below.",
+        ],
+      },
+      {
+        title: "Right to withdraw within 14 days",
+        items: [
+          "You can withdraw from your first subscription within 14 calendar days of buying it, without giving a reason.",
+          `Write to ${owner.email} from the address of your account and say that you withdraw. You can also cancel in Settings and then write to us.`,
+          "We refund the whole payment within 14 days of your message, by the payment method you used.",
+        ],
+      },
+      {
+        title: "Changes of price or of content",
+        items: [
+          "If the price changes, we tell you by email at least 30 days before your next renewal. You can cancel before it applies.",
+          "A feature of the plan can change. If one is removed, you can cancel and ask for the refund of the time you have not used.",
+        ],
+      },
+      {
+        title: "Availability and liability",
+        items: [
+          "We work to keep NEVIO available and correct, without promising that it never fails. Tax rules change, and a rule can be wrong or late: each one shows its source and the day it was checked.",
+          "You remain responsible for your returns, your invoices and your payments to the authorities.",
+          "As far as the law allows, our liability for the paid plan is limited to what you paid in the twelve months before the damage. Nothing here limits the rights the law gives to consumers.",
+        ],
+      },
+      {
+        title: "Law and disputes",
+        paragraphs: ["Spanish law applies. If you are a consumer, the courts of your place of residence are competent. Write to us first: most problems are settled by a message."],
+      },
+    ],
     legal: () => [
       {
         title: "What NEVIO is",
@@ -141,6 +202,8 @@ export const legalText: Record<UiLocale, LegalText> = {
     legalTitle: "Aviso legal",
     privacyLink: "Privacidad",
     legalLink: "Aviso legal",
+    termsTitle: "Condiciones de venta",
+    termsLink: "Condiciones de venta",
     home: "Volver al inicio",
     updated: (date) => `Última actualización: ${date}`,
     draft: "Borrador. Los datos del responsable aún no están completados. NEVIO está en fase de prueba y no admite usuarios reales.",
@@ -233,6 +296,62 @@ export const legalText: Record<UiLocale, LegalText> = {
       },
       { title: "Menores", paragraphs: ["NEVIO es para personas adultas que trabajan o ejercen una actividad. No está pensado para menores de 18 años."] },
       { title: "Cambios", paragraphs: ["Si esta política cambia de forma relevante, cambia la fecha de arriba y se te avisa en la aplicación."] },
+    ],
+    terms: (owner) => [
+      {
+        title: "Quién vende",
+        paragraphs: [`El plan NEVIO lo vende ${owner.name}, NIF ${owner.taxId}, ${owner.address}. Contacto: ${owner.email}.`],
+      },
+      {
+        title: "Qué contratas",
+        items: [
+          "El plan NEVIO añade cuatro funciones al plan gratuito: los ficheros listos para importar en la Sede de la AEAT, la lectura automática de facturas y tickets, el envío de facturas por email y NEVIO AI.",
+          "NEVIO es un programa. Sus cifras fiscales son estimaciones. No presenta nada por ti y no ofrece asesoramiento legal, fiscal ni de inversión. Revisas cada cifra antes de presentar.",
+        ],
+      },
+      {
+        title: "Precio y pago",
+        items: [
+          "9,90 EUR al mes, o 99 EUR al año. Estos precios no incluyen el IVA, que se añade al tipo que corresponda.",
+          "Pagas por adelantado cada periodo, con el medio de pago que indiques a Stripe, nuestro proveedor de pagos. NEVIO nunca ve el número de tu tarjeta.",
+          "La suscripción se renueva sola al final de cada periodo, al precio vigente en ese momento, hasta que la canceles.",
+          "Recibes una factura por cada pago, con los datos fiscales que hayas indicado.",
+        ],
+      },
+      {
+        title: "Sin permanencia, y cómo cancelar",
+        items: [
+          "Puedes cancelar en cualquier momento desde Ajustes, con el botón que abre tu suscripción.",
+          "Después de cancelar, las funciones de pago siguen abiertas hasta el final del periodo que ya has pagado. Ese periodo no se reembolsa, salvo en el caso siguiente.",
+        ],
+      },
+      {
+        title: "Derecho de desistimiento en 14 días",
+        items: [
+          "Puedes desistir de tu primera suscripción en los 14 días naturales siguientes a la contratación, sin dar ningún motivo.",
+          `Escribe a ${owner.email} desde la dirección de tu cuenta y di que desistes. También puedes cancelar en Ajustes y escribirnos después.`,
+          "Te devolvemos el pago completo en los 14 días siguientes a tu mensaje, por el mismo medio de pago.",
+        ],
+      },
+      {
+        title: "Cambios de precio o de contenido",
+        items: [
+          "Si cambia el precio, te avisamos por email al menos 30 días antes de tu próxima renovación. Puedes cancelar antes de que se aplique.",
+          "Una función del plan puede cambiar. Si se elimina alguna, puedes cancelar y pedir la devolución del tiempo que no hayas usado.",
+        ],
+      },
+      {
+        title: "Disponibilidad y responsabilidad",
+        items: [
+          "Trabajamos para que NEVIO esté disponible y sea correcto, sin prometer que nunca falle. Las reglas fiscales cambian, y una regla puede estar equivocada o llegar tarde: cada una muestra su fuente y el día en que se revisó.",
+          "Sigues siendo responsable de tus declaraciones, tus facturas y tus pagos a las administraciones.",
+          "En la medida en que la ley lo permita, nuestra responsabilidad por el plan de pago se limita a lo que hayas pagado en los doce meses anteriores al daño. Nada de esto limita los derechos que la ley reconoce a los consumidores.",
+        ],
+      },
+      {
+        title: "Ley aplicable y conflictos",
+        paragraphs: ["Se aplica la ley española. Si eres consumidor, son competentes los tribunales de tu lugar de residencia. Escríbenos primero: la mayoría de los problemas se resuelven con un mensaje."],
+      },
     ],
     legal: () => [
       {

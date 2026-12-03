@@ -27,7 +27,7 @@ export const legalOwner: LegalOwner = {
 };
 
 /** The date the legal texts were last changed, as YYYY-MM-DD. */
-export const legalUpdatedOn = "2026-12-02";
+export const legalUpdatedOn = "2026-12-03";
 // Later on the same day: the "Document reading" section was added to the privacy policy.
 
 export function legalOwnerReady(owner: LegalOwner): boolean {

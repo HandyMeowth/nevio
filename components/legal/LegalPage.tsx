@@ -6,10 +6,10 @@ import { legalText, type LegalSection } from "@/lib/i18n/legal";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { legalOwner, legalOwnerReady, legalUpdatedOn } from "@/lib/legal/owner";
 
-export function LegalPage({ locale, kind }: { locale: UiLocale; kind: "privacy" | "legal" }) {
+export function LegalPage({ locale, kind }: { locale: UiLocale; kind: "privacy" | "legal" | "terms" }) {
   const t = legalText[locale];
-  const title = kind === "privacy" ? t.privacyTitle : t.legalTitle;
-  const sections: readonly LegalSection[] = kind === "privacy" ? t.privacy(legalOwner) : t.legal();
+  const title = kind === "privacy" ? t.privacyTitle : kind === "terms" ? t.termsTitle : t.legalTitle;
+  const sections: readonly LegalSection[] = kind === "privacy" ? t.privacy(legalOwner) : kind === "terms" ? t.terms(legalOwner) : t.legal();
   const owner = [
     [t.ownerLabels.name, legalOwner.name],
     [t.ownerLabels.taxId, legalOwner.taxId],
@@ -58,9 +58,21 @@ export function LegalPage({ locale, kind }: { locale: UiLocale; kind: "privacy" 
           <Link href="/" className="text-navy underline decoration-line underline-offset-4">
             {t.home}
           </Link>
-          <Link href={kind === "privacy" ? "/legal" : "/privacy"} className="text-navy underline decoration-line underline-offset-4">
-            {kind === "privacy" ? t.legalTitle : t.privacyTitle}
-          </Link>
+          {kind === "privacy" ? null : (
+            <Link href="/privacy" className="text-navy underline decoration-line underline-offset-4">
+              {t.privacyTitle}
+            </Link>
+          )}
+          {kind === "legal" ? null : (
+            <Link href="/legal" className="text-navy underline decoration-line underline-offset-4">
+              {t.legalTitle}
+            </Link>
+          )}
+          {kind === "terms" ? null : (
+            <Link href="/terms" className="text-navy underline decoration-line underline-offset-4">
+              {t.termsTitle}
+            </Link>
+          )}
         </p>
       </main>
     </div>
@@ -77,6 +89,9 @@ export function LegalLinks({ locale }: { locale: UiLocale }) {
       </Link>
       <Link href="/legal" className="underline decoration-line underline-offset-4">
         {t.legalLink}
+      </Link>
+      <Link href="/terms" className="underline decoration-line underline-offset-4">
+        {t.termsLink}
       </Link>
     </span>
   );
