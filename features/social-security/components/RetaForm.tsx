@@ -1,5 +1,6 @@
 "use client";
 
+import { BaseChoiceTable } from "@/features/social-security/components/BaseChoiceTable";
 import { useActionState, useEffect, useMemo, useTransition, type FormEvent, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,8 @@ function EstimateResult({ estimate, t, locale }: { estimate: RetaEstimate; t: Re
           )}
         </p>
       </div>
+
+      <BaseChoiceTable steps={steps} locale={locale} />
 
       <div>
         <h3 className="text-2xl font-semibold text-navy">{t.incomeTitle}</h3>
