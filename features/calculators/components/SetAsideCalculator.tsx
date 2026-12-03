@@ -25,6 +25,9 @@ export function SetAsideCalculator({ locale }: { locale: UiLocale }) {
     [income, vatTreatment, withholding, expenses, vatPaid],
   );
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
+  // How the bar splits between VAT and income tax. Without a result it shows an even bar.
+  const parts = result.ok ? result.estimate.vatMinor + result.estimate.incomeTaxMinor : 0;
+  const share = parts > 0 && result.ok ? Math.round((result.estimate.vatMinor / parts) * 100) : 50;
 
   return (
     <div className="space-y-6">
@@ -60,29 +63,39 @@ export function SetAsideCalculator({ locale }: { locale: UiLocale }) {
         </Field>
       </div>
 
-      <section aria-live="polite" className="rounded-card border border-line bg-surface p-5 shadow-card">
-        <h2 className="text-lg font-semibold text-navy">{t.result}</h2>
+      <section
+        aria-live="polite"
+        className="rounded-card border border-line bg-gradient-to-br from-brand-soft/70 via-surface to-surface p-5 shadow-card sm:p-6"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-action">{t.result}</p>
         {result.ok ? (
-          <dl className="mt-3 space-y-3 text-sm leading-6">
-            <div>
-              <div className="flex justify-between gap-4 font-semibold text-navy">
-                <dt>{t.vatLabel}</dt>
-                <dd className="tabular-nums">{money(result.estimate.vatMinor)}</dd>
+          <>
+            <p className="mt-2 text-5xl font-extrabold tracking-tight text-navy tabular-nums sm:text-6xl">{money(result.estimate.totalMinor)}</p>
+            <div aria-hidden="true" className="mt-5 flex h-2 overflow-hidden rounded-pill bg-line">
+              <span className="bg-brand-action" style={{ width: `${share}%` }} />
+              <span className="flex-1 bg-accent" />
+            </div>
+            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-card border border-line bg-surface p-4">
+                <dt className="flex items-center gap-2 text-sm font-semibold text-navy">
+                  <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-brand-action" />
+                  {t.vatLabel}
+                </dt>
+                <dd className="mt-1 text-2xl font-bold tracking-tight text-navy tabular-nums">{money(result.estimate.vatMinor)}</dd>
+                <p className="mt-1 text-xs leading-5 text-muted">{t.vatLine(money(result.estimate.vatChargedMinor), money(result.estimate.vatPaidMinor))}</p>
               </div>
-              <p className="text-muted">{t.vatLine(money(result.estimate.vatChargedMinor), money(result.estimate.vatPaidMinor))}</p>
-            </div>
-            <div>
-              <div className="flex justify-between gap-4 font-semibold text-navy">
-                <dt>{t.taxLabel}</dt>
-                <dd className="tabular-nums">{money(result.estimate.incomeTaxMinor)}</dd>
+              <div className="rounded-card border border-line bg-surface p-4">
+                <dt className="flex items-center gap-2 text-sm font-semibold text-navy">
+                  <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
+                  {t.taxLabel}
+                </dt>
+                <dd className="mt-1 text-2xl font-bold tracking-tight text-navy tabular-nums">{money(result.estimate.incomeTaxMinor)}</dd>
+                <p className="mt-1 text-xs leading-5 text-muted">
+                  {t.taxLine(result.estimate.incomeTaxPercent, money(result.estimate.netMinor), money(result.estimate.withheldMinor))}
+                </p>
               </div>
-              <p className="text-muted">{t.taxLine(result.estimate.incomeTaxPercent, money(result.estimate.netMinor), money(result.estimate.withheldMinor))}</p>
-            </div>
-            <div className="flex justify-between gap-4 border-t border-line pt-3 text-xl font-extrabold text-navy">
-              <dt>{t.total}</dt>
-              <dd className="tabular-nums">{money(result.estimate.totalMinor)}</dd>
-            </div>
-          </dl>
+            </dl>
+          </>
         ) : (
           <p className="mt-2 text-sm leading-6 text-muted">{t.pending}</p>
         )}

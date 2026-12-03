@@ -25,7 +25,6 @@ export type LandingText = {
   today: readonly { title: string; text: string }[];
   /** The plain limits, in one short line under the tiles. */
   limits: readonly string[];
-  later: readonly string[];
   rulesTitle: string;
   rulesBody: string;
   rulesLink: string;
