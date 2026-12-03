@@ -143,6 +143,19 @@ Decided 3 December 2026. The Taxes page points out, for the quarter shown, the b
 
 Decided 3 December 2026 by the owner: Plus Jakarta Sans replaces Inter everywhere, for a warmer look. The brand guidelines in the brand pack still name Inter; this decision overrides them.
 
+### D26. No direct filing with the AEAT
+
+Decided 3 December 2026. NEVIO does not file returns. It produces the file in the AEAT record design and the user imports and signs it on the Sede. The claim on the site stays "files ready for the AEAT", never "connected to" or "API with" a public body.
+
+What was checked, on official AEAT documents:
+
+- The AEAT has a direct filing service for software ("Especificaciones de los servicios de Declaraciones", version 30, service `PresBasicaDos`). The sender authenticates with an electronic certificate when connecting, and the holder of that certificate is the filer. An accepted return cannot be cancelled.
+- The specification describes no way to call the service from a web page. NEVIO never holds a user's certificate, so a user cannot file through NEVIO in their own name.
+- Filing for someone else as "Colaborador" needs membership of an association of tax advisers that has an agreement with the AEAT. The one association checked (ASOCIAE) asks for a tax adviser activity code. Stackedge is not a tax adviser.
+- The service also names the capacity "Apoderado". The procedure and the obligations it brings were not checked. It is a question for the adviser, not a development item.
+
+Next steps, in order: a step-by-step import guide once the import has been tested on the Sede, then a partner gestoría that already files for third parties, as a paid option. Nothing about the Seguridad Social was checked: no promise there.
+
 ## Deferred
 
 ### D7. Banking
