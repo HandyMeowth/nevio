@@ -1,3 +1,4 @@
+import { explainBox } from "@/features/taxes/box-explanations";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -71,18 +72,44 @@ export function Modelo303Card({
           <p className="mt-2 text-sm leading-6 text-ink">
             {t.counts(estimate.counts.used, estimate.counts.missingDetails, estimate.counts.otherCurrency, money(estimate.receiptsWithoutVatMinor))}
           </p>
-          <ul className="mt-4 space-y-1 text-sm leading-6 text-ink">
-            {modelo303BoxOrder.map((box) => (
-              <li key={box} className="flex justify-between gap-4">
-                <span>
-                  <span className="font-semibold text-navy">
-                    {t.box} {box}
-                  </span>{" "}
-                  · {t.boxLabels[box]}
-                </span>
-                <span className="font-semibold text-navy tabular-nums">{money(estimate.boxes[box])}</span>
-              </li>
-            ))}
+          <ul className="mt-4 space-y-2 text-sm leading-6 text-ink">
+            {modelo303BoxOrder.map((box) => {
+              const explanation = explainBox(box, language);
+              const rule = estimate.rules.find((item) => item.id === explanation.ruleId) ?? estimate.rules[0];
+              const source = rule?.sources[0];
+              return (
+                <li key={box} className="rounded-card border border-line bg-surface">
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-3 py-2 marker:hidden">
+                      <span>
+                        <span className="font-semibold text-navy">
+                          {t.box} {box}
+                        </span>{" "}
+                        · {t.boxLabels[box]}
+                      </span>
+                      <span className="shrink-0 font-semibold text-navy tabular-nums">{money(estimate.boxes[box])}</span>
+                    </summary>
+                    <div className="border-t border-line px-3 py-3 text-sm leading-6 text-muted">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-action">{t.why}</p>
+                      <p className="mt-1 text-ink">{explanation.from}</p>
+                      {rule ? (
+                        <p className="mt-2">
+                          {t.ruleLabel}: {rule.id} · {t.version} {rule.version}
+                          {source ? (
+                            <>
+                              {" · "}
+                              <a href={source.url} rel="noopener noreferrer" className="font-semibold text-brand-action underline decoration-line underline-offset-4">
+                                {source.publisher}
+                              </a>
+                            </>
+                          ) : null}
+                        </p>
+                      ) : null}
+                    </div>
+                  </details>
+                </li>
+              );
+            })}
           </ul>
           <h3 className="mt-5 text-lg font-semibold text-navy">{t.assumptions}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-ink">

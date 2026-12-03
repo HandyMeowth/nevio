@@ -93,6 +93,8 @@ export type TaxesText = {
     counts: (used: number, missing: number, otherCurrency: number, noVat: string) => string;
     box: string;
     boxLabels: Record<string, string>;
+    why: string;
+    ruleLabel: string;
     assumptions: string;
     rules: string;
     version: string;
@@ -221,6 +223,8 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       counts: (used, missing, otherCurrency, noVat) =>
         `Movements used: ${used}. Left out for missing VAT details: ${missing}. Left out for another currency: ${otherCurrency}. Receipts stated as no VAT, in no box: ${noVat}.`,
       box: "Box",
+      why: "Why this figure",
+      ruleLabel: "Rule",
       boxLabels: {
         "01": "Base at 4%",
         "03": "VAT charged at 4%",
@@ -367,6 +371,8 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       counts: (used, missing, otherCurrency, noVat) =>
         `Movimientos usados: ${used}. No incluidos por falta de datos de IVA: ${missing}. No incluidos por estar en otra moneda: ${otherCurrency}. Cobros indicados sin IVA, en ninguna casilla: ${noVat}.`,
       box: "Casilla",
+      why: "¿Por qué esta cifra?",
+      ruleLabel: "Regla",
       boxLabels: {
         "01": "Base al 4 %",
         "03": "Cuota devengada al 4 %",
