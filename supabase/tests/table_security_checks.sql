@@ -2,10 +2,11 @@
 -- Run after each migration:
 --   npx supabase db query --read-only --remote=<project-ref> --file supabase/tests/table_security_checks.sql
 -- One row per table. Every column must read PASS.
--- Exception: ai_usage_daily is written only by record_ai_question(), so the signed-in
--- user can read it and nothing else. Its two write columns show the expected value
--- 'SELECT ONLY' instead of PASS. The same holds for invoices, written only by
--- issue_invoice() and delete_last_invoice().
+-- Exception: ai_usage_daily, invoices, invoice_emails and subscriptions are written
+-- only by a function or by the service role, so the signed-in user can read them
+-- and nothing else. Those two columns show 'SELECT ONLY' instead of PASS.
+-- subscriptions also grants select, insert and update to service_role for the
+-- Stripe webhook. That grant still reads PASS in no_other_role.
 
 WITH t AS (
   SELECT c.oid, c.relname, c.relrowsecurity, c.relacl
@@ -27,7 +28,7 @@ SELECT
     FROM pg_policies p
     WHERE p.schemaname = 'public' AND p.tablename = t.relname
   ) THEN 'PASS'
-    WHEN t.relname IN ('ai_usage_daily', 'invoices', 'invoice_emails') AND (
+    WHEN t.relname IN ('ai_usage_daily', 'invoices', 'invoice_emails', 'subscriptions') AND (
       SELECT count(*) = 1 AND bool_and(p.cmd = 'SELECT' AND p.roles = ARRAY['authenticated']::name[])
       FROM pg_policies p
       WHERE p.schemaname = 'public' AND p.tablename = t.relname
@@ -37,7 +38,7 @@ SELECT
     SELECT bool_and(has_table_privilege('authenticated', t.oid, p) = (p IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE')))
     FROM privs
   ) THEN 'PASS'
-    WHEN t.relname IN ('ai_usage_daily', 'invoices', 'invoice_emails') AND (
+    WHEN t.relname IN ('ai_usage_daily', 'invoices', 'invoice_emails', 'subscriptions') AND (
       SELECT bool_and(has_table_privilege('authenticated', t.oid, p) = (p = 'SELECT'))
       FROM privs
     ) THEN 'SELECT ONLY'
@@ -48,7 +49,15 @@ SELECT
     FROM privs
   ) AND NOT EXISTS (
     SELECT 1 FROM aclexplode(t.relacl) a WHERE a.grantee = 0
-  ) THEN 'PASS' ELSE 'FAIL' END AS no_other_role,
+  ) THEN 'PASS'
+  WHEN t.relname = 'subscriptions' AND (
+    SELECT bool_and(NOT has_table_privilege('anon', t.oid, p))
+       AND bool_and(has_table_privilege('service_role', t.oid, p) = (p IN ('SELECT', 'INSERT', 'UPDATE')))
+    FROM privs
+  ) AND NOT EXISTS (
+    SELECT 1 FROM aclexplode(t.relacl) a WHERE a.grantee = 0
+  ) THEN 'PASS'
+  ELSE 'FAIL' END AS no_other_role,
   CASE WHEN EXISTS (
     SELECT 1 FROM pg_constraint k
     WHERE k.conrelid = t.oid AND k.contype = 'f'

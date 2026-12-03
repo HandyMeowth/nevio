@@ -24,7 +24,7 @@ Empty public variables mean "unconfigured". A partial or invalid pair is reporte
 
 `robots` is `noindex` until a public launch is intentional.
 
-Changed 3 December 2026 by the owner: the landing and the free calculators are indexed (`lib/site.ts` lists them, `app/sitemap.ts` and `app/robots.ts` follow that list). Every other page keeps `noindex`.
+Changed 3 December 2026 by the owner: the landing and the free calculators are indexed (`lib/site.ts` lists them, `app/sitemap.ts` and `app/robots.ts` follow that list). The prices page is indexed as well (D10). Every other page keeps `noindex`.
 
 ### D16. Brand tokens follow the approved guidelines
 
@@ -123,17 +123,19 @@ Added later on 3 December 2026. An invoice can be linked to the bank movement th
 
 ### D22. Filing reminders, public language, domain
 
-Decided 3 December 2026. Users who turn reminders on (`profiles.filing_reminders_at`) get an email 15 and 3 days before each filing deadline of the reviewed calendar. The daily task `/api/cron/filing-reminders` books each reminder in `filing_reminders_sent` before sending, so none goes out twice. The email carries the date and the returns due, and no amount. Public pages are in Spanish unless the visitor's first language is English. The owner keeps the domain `nevio.stackedge.ai`. Subscription billing (D10) will be built with Stripe; the price is not set yet.
+Decided 3 December 2026. Users who turn reminders on (`profiles.filing_reminders_at`) get an email 15 and 3 days before each filing deadline of the reviewed calendar. The daily task `/api/cron/filing-reminders` books each reminder in `filing_reminders_sent` before sending, so none goes out twice. The email carries the date and the returns due, and no amount. Public pages are in Spanish unless the visitor's first language is English. The owner keeps the domain `nevio.stackedge.ai`. Subscription billing is D10.
+
+### D10. Subscription billing
+
+Decided 3 December 2026. One paid plan, named NEVIO: 9.90 EUR a month (990 cents) or 99 EUR a year (9900 cents). Prices are before VAT. There is no commitment. Checkout and the customer portal are Stripe. The webhook `/api/stripe/webhook` verifies the signature and writes `subscriptions` with the service role. A signed-in user can read only their own row. No feature is gated. `hasPaidPlan` is true for `active` and `trialing`, and for `canceled` while `current_period_end` is still ahead. While a subscription is still open, Settings offers the portal. After it has ended, Settings offers Checkout again and reuses the Stripe customer. Subscription billing stays separate from the user's tax payments and from payments to an authority. Stripe Tax at Checkout runs only when `STRIPE_AUTOMATIC_TAX` is `true`. The prices page `/precios` is indexed.
+
+The owner creates the NEVIO product and the two prices in the Stripe dashboard, sets the env vars, registers the webhook for `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`, and applies the migration with `supabase db push`.
 
 ## Deferred
 
 ### D7. Banking
 
 Open Banking is out of scope. CSV import stores accounts, import batches, and transactions. Category rules, corrections, cash-flow totals, and the 30-day account deletion request are in the app.
-
-### D10. Subscription billing
-
-Stripe is not integrated. If billing is added, keep it separate from user tax payments and authority payments.
 
 ## Open
 

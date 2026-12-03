@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   description:
     "NEVIO is a financial, tax and administrative copilot for self-employed people in Spain. Its tax figures are estimates. It files nothing and connects to no bank.",
-  // Every page is kept out of search engines unless it says otherwise: the landing and the calculators do (D14).
+  // Every page is kept out of search engines unless it says otherwise: the landing, the calculators and the prices page do (D14).
   robots: {
     index: false,
     follow: false,

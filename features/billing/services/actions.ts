@@ -1,0 +1,146 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { canManageSubscription } from "@/features/billing/plan";
+import { createStripeClient, stripeAutomaticTax, stripePriceId } from "@/features/billing/services/stripe";
+import { BillingStoreError, readSubscription, type SubscriptionRecord } from "@/features/billing/services/store";
+import { ProfileStoreError, readAccountSnapshot } from "@/features/profile/services/store";
+import { signInPath } from "@/lib/auth/paths";
+import { getSessionContext, type SessionContext } from "@/lib/auth/session";
+import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
+import { siteUrl } from "@/lib/site";
+
+export type BillingState = { status: "idle" } | { status: "error"; code: "unavailable" | "save" };
+
+type ReadyAccount = { context: SessionContext; locale: UiLocale };
+
+function isBillingState(value: ReadyAccount | BillingState): value is BillingState {
+  return "status" in value;
+}
+
+async function requireAccount(): Promise<ReadyAccount | BillingState> {
+  const context = await getSessionContext();
+  if (!context) {
+    redirect(signInPath("/settings"));
+  }
+  let snapshot;
+  try {
+    snapshot = await readAccountSnapshot(context.supabase, context.user.id);
+  } catch (error) {
+    if (error instanceof ProfileStoreError) {
+      return { status: "error", code: "save" };
+    }
+    throw error;
+  }
+  if (!snapshot?.profile.onboardingCompletedAt) {
+    redirect("/onboarding");
+  }
+  return { context, locale: uiLocale(snapshot.profile.preferredLanguage) };
+}
+
+async function ownSubscription(context: SessionContext): Promise<SubscriptionRecord | null | BillingState> {
+  try {
+    return await readSubscription(context.supabase, context.user.id);
+  } catch (error) {
+    if (error instanceof BillingStoreError) {
+      return { status: "error", code: "save" };
+    }
+    throw error;
+  }
+}
+
+function isReadError(value: SubscriptionRecord | null | BillingState): value is BillingState {
+  return value !== null && "code" in value;
+}
+
+/** Starts Stripe Checkout for the monthly or yearly price. The browser is sent to Stripe. */
+export async function startCheckoutAction(_previous: BillingState, form: FormData): Promise<BillingState> {
+  const interval = form.get("interval");
+  if (interval !== "month" && interval !== "year") {
+    return { status: "error", code: "save" };
+  }
+  const ready = await requireAccount();
+  if (isBillingState(ready)) {
+    return ready;
+  }
+  const price = stripePriceId(interval);
+  if (!price) {
+    return { status: "error", code: "unavailable" };
+  }
+  const existing = await ownSubscription(ready.context);
+  if (isReadError(existing)) {
+    return existing;
+  }
+  if (canManageSubscription(existing, new Date())) {
+    return { status: "error", code: "save" };
+  }
+  const customerId = existing?.stripeCustomerId ?? null;
+  const email = ready.context.user.email.trim();
+  if (!customerId && !email.includes("@")) {
+    return { status: "error", code: "unavailable" };
+  }
+
+  let url: string | null;
+  try {
+    const stripe = createStripeClient();
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      client_reference_id: ready.context.user.id,
+      locale: ready.locale,
+      line_items: [{ price, quantity: 1 }],
+      success_url: `${siteUrl}/settings?billing=success`,
+      cancel_url: `${siteUrl}/settings?billing=cancel`,
+      metadata: { user_id: ready.context.user.id },
+      subscription_data: { metadata: { user_id: ready.context.user.id } },
+      // The shape of this integration, as set by the Stripe implementation plan: hosted Checkout, on the web.
+      ui_mode: "hosted_page",
+      origin_context: "web",
+      integration_identifier: "hosted_web_0001",
+      // The buyers are self-employed and deduct the expense: the invoice needs their address and their NIF.
+      billing_address_collection: "required",
+      tax_id_collection: { enabled: true },
+      ...(stripeAutomaticTax() ? { automatic_tax: { enabled: true } } : {}),
+      // With an existing customer, Stripe saves the name and address typed at Checkout only when told to.
+      ...(customerId ? { customer: customerId, customer_update: { name: "auto", address: "auto" } } : { customer_email: email }),
+    });
+    url = session.url;
+  } catch {
+    return { status: "error", code: "save" };
+  }
+  if (!url) {
+    return { status: "error", code: "save" };
+  }
+  redirect(url);
+}
+
+/** Opens the Stripe customer portal, where the person can change or cancel the subscription. */
+export async function openPortalAction(_previous: BillingState, form: FormData): Promise<BillingState> {
+  if (form.get("portal") !== "1") {
+    return { status: "error", code: "save" };
+  }
+  const ready = await requireAccount();
+  if (isBillingState(ready)) {
+    return ready;
+  }
+  const existing = await ownSubscription(ready.context);
+  if (isReadError(existing)) {
+    return existing;
+  }
+  if (!existing) {
+    return { status: "error", code: "save" };
+  }
+
+  let url: string;
+  try {
+    const stripe = createStripeClient();
+    const session = await stripe.billingPortal.sessions.create({
+      customer: existing.stripeCustomerId,
+      return_url: `${siteUrl}/settings`,
+      locale: ready.locale,
+    });
+    url = session.url;
+  } catch {
+    return { status: "error", code: "unavailable" };
+  }
+  redirect(url);
+}

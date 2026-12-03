@@ -4,10 +4,10 @@ import sitemap from "@/app/sitemap";
 import { indexedPaths, siteUrl } from "@/lib/site";
 
 describe("what search engines may see", () => {
-  it("lists only the landing and the calculators", () => {
+  it("lists the landing, the calculators and the prices", () => {
     expect(sitemap().map((entry) => entry.url)).toEqual([siteUrl, ...indexedPaths.slice(1).map((path) => `${siteUrl}${path}`)]);
     for (const path of indexedPaths) {
-      expect(path === "/" || path.startsWith("/calculadoras")).toBe(true);
+      expect(path === "/" || path.startsWith("/calculadoras") || path === "/precios").toBe(true);
     }
   });
 
