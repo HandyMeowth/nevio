@@ -6,6 +6,25 @@ import { translateMessage } from "@/lib/i18n/messages";
  * The English line is the key. A line without an entry is shown in English, never dropped.
  */
 const spanish: Record<string, string> = {
+  // VAT deduction checks and reduced contribution
+  "NEVIO treats all VAT paid on business expenses as deductible. These checks point out where that may be too much. They change no figure.":
+    "NEVIO trata como deducible todo el IVA pagado en los gastos de la actividad. Estos avisos señalan dónde puede ser demasiado. No cambian ninguna cifra.",
+  "VAT paid is deducted only when you hold the complete invoice. NEVIO points out business expenses with VAT and no attached document.":
+    "El IVA soportado solo se deduce si tienes la factura completa. NEVIO señala los gastos de la actividad con IVA y sin documento asociado.",
+  "A car used both for the activity and in private is presumed used for the activity at 50%. NEVIO points out transport expenses with VAT. It does not know which car they belong to.":
+    "Un turismo usado en la actividad y en privado se presume afecto a la actividad al 50 %. NEVIO señala los gastos de transporte con IVA. No sabe a qué vehículo corresponden.",
+  "VAT on goods given to clients as a courtesy is not deductible. NEVIO cannot recognise these expenses: you check them yourself.":
+    "El IVA de los bienes regalados a clientes como atención no es deducible. NEVIO no puede reconocer estos gastos: los revisas tú.",
+  "Other limits of the VAT law are not covered.":
+    "No se cubren otros límites de la ley del IVA.",
+  "A reduced contribution of 80 EUR a month applies in the first 12 months of a registration as self-employed, and for 24 months when the yearly net income is below the minimum wage (SMI).":
+    "Se aplica una cuota reducida de 80 EUR al mes durante los 12 primeros meses de alta como autónomo, y durante 24 meses si los rendimientos netos anuales son inferiores al salario mínimo (SMI).",
+  "NEVIO states this next to the contribution estimate. It does not apply it: the estimate shows the ordinary range.":
+    "NEVIO lo indica junto a la estimación de la cuota. No lo aplica: la estimación muestra la horquilla ordinaria.",
+  "NEVIO does not check who is entitled to it, how to ask for it, or the amount of the minimum wage. Other amounts that may be added to the 80 EUR are not covered.":
+    "NEVIO no comprueba quién tiene derecho, cómo se solicita ni el importe del salario mínimo. No se cubren otros importes que puedan sumarse a los 80 EUR.",
+  "The longer periods for people with a disability and for victims of gender violence or terrorism are not covered.":
+    "No se cubren los periodos más largos para personas con discapacidad y víctimas de violencia de género o de terrorismo.",
   // Modelo 130
   "Box 04 is 20% of box 03 when box 03 is positive, and zero when box 03 is not positive.":
     "La casilla 04 es el 20 % de la casilla 03 cuando esta es positiva, y cero cuando no lo es.",

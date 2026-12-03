@@ -5,6 +5,7 @@ import { modelo130PercentageRegistry } from "@/features/taxes/rules/es/modelo-13
 import { modelo303GeneralRegistry } from "@/features/taxes/rules/es/modelo-303-general";
 import { retaBracketsRegistry } from "@/features/taxes/rules/es/reta-brackets";
 import { retaNetIncomeRegistry } from "@/features/taxes/rules/es/reta-net-income";
+import { retaReducedContributionRegistry } from "@/features/taxes/rules/es/reta-reduced-contribution";
 import { retaRatesRegistry } from "@/features/taxes/rules/es/reta-rates";
 import { simplifiedFlatExpensesRegistry } from "@/features/taxes/rules/es/simplified-flat-expenses";
 import { vatDeductionChecksRegistry } from "@/features/taxes/rules/es/vat-deduction-checks";
@@ -40,6 +41,7 @@ const registries = [
   { topic: "contributions", registry: retaBracketsRegistry },
   { topic: "contributions", registry: retaRatesRegistry },
   { topic: "contributions", registry: retaNetIncomeRegistry },
+  { topic: "contributions", registry: retaReducedContributionRegistry },
   { topic: "deadlines", registry: spainFilingRegistry },
 ] as const;
 

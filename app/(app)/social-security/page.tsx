@@ -1,3 +1,4 @@
+import { ReducedContributionNote } from "@/features/social-security/components/ReducedContributionNote";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -71,6 +72,7 @@ async function SocialSecurityContent() {
           </ul>
         </Card>
         <RetaForm locale={language} />
+        <ReducedContributionNote locale={language} onDate="2026-12-31" />
       </div>
     </AppShell>
   );
