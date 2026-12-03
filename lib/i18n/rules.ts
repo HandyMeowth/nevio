@@ -8,6 +8,9 @@ export type RulesText = {
   intro: string;
   howTitle: string;
   how: readonly string[];
+  changesTitle: string;
+  changesIntro: string;
+  changesEffect: string;
   topics: Record<RuleTopic, string>;
   /** Keyed by the rule subject. A test checks that every subject in the catalog has a name. */
   subjects: Record<string, string>;
@@ -28,6 +31,9 @@ export const rulesText: Record<UiLocale, RulesText> = {
     eyebrow: "Rules",
     title: "The rules behind every NEVIO figure",
     intro: "Each number NEVIO shows comes from a rule listed here, with its official source, the period it covers and the day it was last checked.",
+    changesTitle: "Recent changes",
+    changesIntro: "What changed in the rules NEVIO uses, newest first, with its official source.",
+    changesEffect: "What NEVIO did",
     howTitle: "How NEVIO keeps them",
     how: [
       "Only the Agencia Tributaria, the Seguridad Social and the BOE count as sources.",
@@ -68,6 +74,9 @@ export const rulesText: Record<UiLocale, RulesText> = {
     eyebrow: "Reglas",
     title: "Las reglas detrás de cada cifra de NEVIO",
     intro: "Cada número que muestra NEVIO sale de una regla de esta lista, con su fuente oficial, el periodo que cubre y el día en que se revisó por última vez.",
+    changesTitle: "Cambios recientes",
+    changesIntro: "Lo que ha cambiado en las reglas que usa NEVIO, lo más reciente primero, con su fuente oficial.",
+    changesEffect: "Qué ha hecho NEVIO",
     howTitle: "Cómo las mantiene NEVIO",
     how: [
       "Solo cuentan como fuente la Agencia Tributaria, la Seguridad Social y el BOE.",

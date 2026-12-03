@@ -1,3 +1,4 @@
+import { emailHtml } from "@/lib/email/layout";
 import { legalOwner } from "@/lib/legal/owner";
 
 export type OutgoingEmail = {
@@ -5,6 +6,8 @@ export type OutgoingEmail = {
   replyTo?: string;
   subject: string;
   text: string;
+  /** Built from the text when it is not given, so every email carries the brand. */
+  html?: string;
   attachments?: readonly { fileName: string; content: Uint8Array }[];
 };
 
@@ -33,6 +36,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
         reply_to: email.replyTo || undefined,
         subject: email.subject,
         text: email.text,
+        html: email.html ?? emailHtml(email.text),
         attachments: email.attachments?.map((file) => ({ filename: file.fileName, content: Buffer.from(file.content).toString("base64") })),
       }),
       signal: AbortSignal.timeout(20_000),

@@ -1,3 +1,4 @@
+import { ruleChanges } from "@/features/taxes/rules/changes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -46,6 +47,32 @@ async function Content() {
           <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">{t.title}</h1>
           <p className="mt-3 text-lg leading-8 text-muted">{t.intro}</p>
         </header>
+
+        <section aria-labelledby="changes-heading">
+          <h2 id="changes-heading" className="text-2xl font-bold tracking-tight text-navy">
+            {t.changesTitle}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-muted">{t.changesIntro}</p>
+          <ol className="mt-5 space-y-4">
+            {ruleChanges().map((change) => (
+              <li key={`${change.date}-${change.title.en}`} className="rounded-card border border-line bg-surface p-5 shadow-card">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-action">{date(change.date)}</p>
+                <h3 className="mt-2 text-lg font-bold tracking-tight text-navy">{change.title[locale]}</h3>
+                <p className="mt-2 text-sm leading-6 text-ink">{change.body[locale]}</p>
+                <p className="mt-3 text-sm leading-6 text-muted">
+                  <span className="font-semibold text-navy">{t.changesEffect}:</span> {change.effect[locale]}
+                </p>
+                <a
+                  href={change.source.url}
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-block text-sm font-semibold text-brand-action underline decoration-line underline-offset-4"
+                >
+                  {change.source.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         <section>
           <h2 className="text-lg font-semibold text-navy">{t.howTitle}</h2>
