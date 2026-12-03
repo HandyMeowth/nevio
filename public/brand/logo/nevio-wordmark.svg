@@ -1,4 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 32" role="img" aria-labelledby="nevio-wordmark-title">
-  <title id="nevio-wordmark-title">NEVIO</title>
-  <text x="0" y="24" fill="#17152F" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.6">NEVIO</text>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NEVIO" viewBox="0 0 440 180">
+<text x="0" y="140" font-family="Sora, Inter, Arial, sans-serif" font-size="142" font-weight="650" letter-spacing="-8" fill="#0B0B2B">nevio</text>
 </svg>

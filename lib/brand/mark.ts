@@ -1,21 +1,20 @@
 /**
- * The NEVIO ribbon: a flowing N drawn as one thick rounded stroke, as on the approved brand board.
- * It is a vector redraw, not a crop of the board. Every logo file, the favicon and the in-app
- * mark share this path.
+ * The NEVIO mark of Direction D: a rounded speech bubble holding a rising N line.
+ * The paths are those of the brand kit. Every logo file, the favicon and the in-app mark share them.
  */
-export const nevioMarkPath = "M6.25 19.9L13.2 12.1L18.8 19.9L25.75 12.1";
+export const nevioMarkPath =
+  "M40 25 Q40 12 55 12 H215 Q242 12 242 39 V173 Q242 200 215 200 H91 L39 243 Q29 251 29 235 V200 Q14 193 14 174 V40 Q14 25 40 25Z";
 
-/** The middle stroke, shaded where it passes under the last one. */
-export const nevioMarkFoldPath = "M13.2 12.1L18.8 19.9";
+/** The N line drawn inside the bubble. */
+export const nevioMarkLinePath = "M65 145 L103 77 Q109 66 119 75 L145 106 Q151 113 158 104 L190 57";
 
-/** The last stroke, drawn again on top of the fold. */
-export const nevioMarkRisePath = "M18.8 19.9L25.75 12.1";
+export const nevioMarkLineWidth = 20;
 
-export const nevioMarkStrokeWidth = 6.5;
+export const nevioMarkViewBox = "0 0 256 256";
 
-/** Square box, for tiles and the favicon. */
-export const nevioMarkViewBox = "0 0 32 32";
-
-/** Tight box around the ribbon, for the lockup beside the wordmark. */
-export const nevioMarkTightViewBox = "2.5 8.35 27 15.3";
-export const nevioMarkTightRatio = 27 / 15.3;
+/** The gradient of the bubble, from its top left to its bottom right. */
+export const nevioMarkGradient = [
+  { offset: 0, color: "#A78BFA" },
+  { offset: 0.52, color: "#6A3FF2" },
+  { offset: 1, color: "#5125D8" },
+] as const;

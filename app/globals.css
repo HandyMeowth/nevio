@@ -5,12 +5,12 @@
   Semantic names are what components should use.
 */
 :root {
-  --color-brand-500: #7b5cff;
-  --color-brand-100: #e9e3ff;
-  --color-brand-action: #6938e8;
-  --color-brand-action-hover: #4d22c7;
-  --color-navy-950: #17152f;
-  --color-navy-hover: #2a2752;
+  --color-brand-500: #6a3ff2;
+  --color-brand-100: #ede9ff;
+  --color-brand-action: #6a3ff2;
+  --color-brand-action-hover: #5125d8;
+  --color-navy-950: #0b0b2b;
+  --color-navy-hover: #1f1f4d;
   --color-sage-500: #10b981;
   --color-sage-ink: #047857;
   --color-coral-500: #f97373;
@@ -23,7 +23,9 @@
   --color-focus-on-dark: #e4d8ff;
   --color-lavender-50: #f8f6fe;
   --color-lavender-200: #f1ecff;
-  --color-indigo-900: #1e1c3d;
+  --color-indigo-900: #0b0b2b;
+  --color-lavender-400: #a78bfa;
+  --gradient-brand: linear-gradient(135deg, #a78bfa 0%, #6a3ff2 55%, #5125d8 100%);
   --sage-soft: color-mix(in srgb, var(--color-sage-500) 14%, white);
   --coral-soft: color-mix(in srgb, var(--color-coral-500) 16%, white);
 
@@ -55,8 +57,8 @@
   --shape-card: 16px;
   --shape-control: 10px;
   --shape-pill: 999px;
-  --elevation-card: 0 10px 30px rgba(77, 34, 199, 0.08);
-  --elevation-popover: 0 14px 40px rgba(77, 34, 199, 0.16);
+  --elevation-card: 0 10px 30px rgba(81, 37, 216, 0.08);
+  --elevation-popover: 0 14px 40px rgba(81, 37, 216, 0.16);
 }
 
 @theme inline {
@@ -87,7 +89,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-focus-on-dark: var(--focus-on-dark);
-  --font-sans: var(--font-brand), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: var(--font-brand), "Inter", system-ui, sans-serif;
+  --font-display: var(--font-heading), "Sora", var(--font-brand), system-ui, sans-serif;
+  --color-accent: var(--color-lavender-400);
 }
 
 @layer utilities {
@@ -114,7 +118,14 @@
 
 @layer base {
   html {
-    font-family: var(--font-brand), "Plus Jakarta Sans", system-ui, sans-serif;
+    font-family: var(--font-brand), "Inter", system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading), "Sora", var(--font-brand), system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
 
   body {

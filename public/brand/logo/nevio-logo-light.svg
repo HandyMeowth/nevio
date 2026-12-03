@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 40" role="img" aria-labelledby="nevio-logo-light-title">
-  <title id="nevio-logo-light-title">NEVIO</title>
-  <path d="M6.25 19.9L13.2 12.1L18.8 19.9L25.75 12.1" stroke="#FFFFFF" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 4)"/>
-  <text x="40" y="29" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.6">NEVIO</text>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NEVIO" viewBox="0 0 760 220">
+<defs>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#A78BFA"/><stop offset="0.52" stop-color="#6A3FF2"/><stop offset="1" stop-color="#5125D8"/>
+ </linearGradient>
+</defs>
+<g transform="translate(0 0) scale(.82)">
+ <path d="M40 25 Q40 12 55 12 H215 Q242 12 242 39 V173 Q242 200 215 200 H91 L39 243 Q29 251 29 235 V200 Q14 193 14 174 V40 Q14 25 40 25Z" fill="url(#g)"/>
+ <path d="M65 145 L103 77 Q109 66 119 75 L145 106 Q151 113 158 104 L190 57" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="235" y="160" font-family="Sora, Inter, Arial, sans-serif" font-size="142" font-weight="650" letter-spacing="-8" fill="#FFFFFF">nevio</text>
 </svg>

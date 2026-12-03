@@ -1,18 +1,17 @@
 /**
- * NEVIO brand tokens. Hex values here are the source of truth.
+ * NEVIO brand tokens, Direction D (D27). Hex values here are the source of truth.
  * `app/globals.css` must carry the same literals. `lib/brand/tokens.test.ts` checks that.
  *
- * Contrast (D16): `#7B5CFF` is the brand violet, and button fills use `#6938E8`
- * so white label text clears WCAG AA. `#64748B` is the guideline slate, and
- * secondary text on cream uses `#655F80`.
+ * `#6A3FF2` is the brand purple and the button fill: white text on it clears WCAG AA.
+ * `#A78BFA` is the lavender of gradients and accents. `#0B0B2B` is the midnight navy of text.
  */
 export const brandPalette = {
-  brand500: "#7B5CFF",
-  brand100: "#E9E3FF",
-  brandAction: "#6938E8",
-  brandActionHover: "#4D22C7",
-  navy950: "#17152F",
-  navyHover: "#2A2752",
+  brand500: "#6A3FF2",
+  brand100: "#EDE9FF",
+  brandAction: "#6A3FF2",
+  brandActionHover: "#5125D8",
+  navy950: "#0B0B2B",
+  navyHover: "#1F1F4D",
   sage500: "#10B981",
   sageInk: "#047857",
   coral500: "#F97373",
@@ -25,7 +24,8 @@ export const brandPalette = {
   focusOnDark: "#E4D8FF",
   lavender50: "#F8F6FE",
   lavender200: "#F1ECFF",
-  indigo900: "#1E1C3D",
+  indigo900: "#0B0B2B",
+  lavender400: "#A78BFA",
 } as const;
 
 export const brandRadii = {
@@ -35,12 +35,13 @@ export const brandRadii = {
 } as const;
 
 export const brandShadows = {
-  card: "0 10px 30px rgba(77, 34, 199, 0.08)",
-  popover: "0 14px 40px rgba(77, 34, 199, 0.16)",
+  card: "0 10px 30px rgba(81, 37, 216, 0.08)",
+  popover: "0 14px 40px rgba(81, 37, 216, 0.16)",
 } as const;
 
 export const brandType = {
-  family: "Plus Jakarta Sans",
+  family: "Inter",
+  displayFamily: "Sora",
   fallback: "sans-serif",
   roles: {
     display: { weight: 700, lineHeight: 1.05, case: "sentence" },

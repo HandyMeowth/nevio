@@ -44,5 +44,8 @@ next-env.d.ts
 # supabase CLI local state (project ref, pooler URL)
 supabase/.temp/
 
+# brand kit handed over by the owner: source files, not shipped
+/NEVIO_DIRECTION_D_BRAND_KIT/
+
 # one-off SQL scratch scripts
 /tmp-*.sql

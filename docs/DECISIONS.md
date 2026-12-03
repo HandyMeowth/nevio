@@ -143,6 +143,12 @@ Decided 3 December 2026. The Taxes page points out, for the quarter shown, the b
 
 Decided 3 December 2026 by the owner: Plus Jakarta Sans replaces Inter everywhere, for a warmer look. The brand guidelines in the brand pack still name Inter; this decision overrides them.
 
+### D27. Direction D identity
+
+Decided 3 December 2026 by the owner: the Direction D brand kit replaces the ribbon identity. The mark is a rounded speech bubble holding a rising N line, with the lowercase wordmark `nevio`. Palette: purple `#6A3FF2` (brand and buttons), lavender `#A78BFA` (gradients and accents), pale lavender `#EDE9FF` (soft surfaces), midnight navy `#0B0B2B` (text and dark surfaces). Headings are in Sora, the interface and body text in Inter. This supersedes D25 (Plus Jakarta Sans).
+
+The mark paths live in `lib/brand/mark.ts` and every logo file shares them. The favicon bitmaps are copied from the kit. The kit folder is not committed. The beaver stays the mascot: the kit's mascot image has a checkerboard baked into its background, so the earlier cut-out is kept until a clean one exists.
+
 ### D26. No direct filing with the AEAT
 
 Decided 3 December 2026. NEVIO does not file returns. It produces the file in the AEAT record design and the user imports and signs it on the Sede. The claim on the site stays "files ready for the AEAT", never "connected to" or "API with" a public body.

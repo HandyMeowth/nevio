@@ -1,13 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Sora } from "next/font/google";
 import { brandPalette } from "@/lib/brand/tokens";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-// The owner chose a warmer, rounder face than the Inter of the first guidelines (D25).
-const brandFont = Plus_Jakarta_Sans({
+// Direction D (D27): Sora for headings, Inter for the interface and body text.
+const brandFont = Inter({
   subsets: ["latin"],
   variable: "--font-brand",
+  display: "swap",
+});
+
+const headingFont = Sora({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -44,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${brandFont.variable} h-full antialiased`}
+      className={`${brandFont.variable} ${headingFont.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         <a
