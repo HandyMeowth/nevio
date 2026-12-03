@@ -431,6 +431,45 @@ export async function setInvoiceTransaction(supabase: SupabaseClient, invoiceId:
   return result.data === true;
 }
 
+export type InvoiceEmailRecord = { recipient: string; sentAt: string };
+
+/** The times this invoice was sent by email, newest first. */
+export async function listInvoiceEmails(supabase: SupabaseClient, userId: string, invoiceId: string): Promise<InvoiceEmailRecord[]> {
+  const result = await supabase
+    .from("invoice_emails")
+    .select("recipient, sent_at")
+    .eq("user_id", userId)
+    .eq("invoice_id", invoiceId)
+    .not("sent_at", "is", null)
+    .order("sent_at", { ascending: false })
+    .limit(10);
+  const rows = z.array(z.object({ recipient: z.string(), sent_at: z.string() })).safeParse(result.data ?? []);
+  if (result.error || !rows.success) {
+    throw new InvoiceStoreError("read");
+  }
+  return rows.data.map((row) => ({ recipient: row.recipient, sentAt: row.sent_at }));
+}
+
+/** Books one sending. Null when the invoice is not the user's or a daily limit is reached. */
+export async function recordInvoiceEmail(supabase: SupabaseClient, invoiceId: string, recipient: string): Promise<string | null> {
+  const result = await supabase.rpc("record_invoice_email", { p_invoice_id: invoiceId, p_recipient: recipient });
+  if (result.error) {
+    throw new InvoiceStoreError("save");
+  }
+  const id = z.string().uuid().nullable().safeParse(result.data);
+  if (!id.success) {
+    throw new InvoiceStoreError("save");
+  }
+  return id.data;
+}
+
+export async function markInvoiceEmailSent(supabase: SupabaseClient, emailId: string): Promise<void> {
+  const result = await supabase.rpc("mark_invoice_email_sent", { p_email_id: emailId });
+  if (result.error) {
+    throw new InvoiceStoreError("save");
+  }
+}
+
 /** True when the invoice was the last of its series and is now deleted. */
 export async function deleteLastInvoice(supabase: SupabaseClient, invoiceId: string): Promise<boolean> {
   const result = await supabase.rpc("delete_last_invoice", { p_invoice_id: invoiceId });

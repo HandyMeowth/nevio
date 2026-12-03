@@ -9,8 +9,9 @@ import { isUuid } from "@/features/documents/files";
 import { formatQuantity, groupVat, invoiceNumberLabel } from "@/features/invoices/amounts";
 import { DeleteInvoiceForm, PrintButton } from "@/features/invoices/components/InvoiceActions";
 import { PaymentButton } from "@/features/invoices/components/PaymentForms";
+import { SendInvoiceForm } from "@/features/invoices/components/SendInvoiceForm";
 import type { Inflow } from "@/features/invoices/payments";
-import { InvoiceStoreError, listRectifications, readInflows, readInvoice, type InvoiceRecord } from "@/features/invoices/services/store";
+import { InvoiceStoreError, listInvoiceEmails, listRectifications, readInflows, readInvoice, type InvoiceEmailRecord, type InvoiceRecord } from "@/features/invoices/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
@@ -71,12 +72,16 @@ async function InvoiceContent({ params }: { params: Params }) {
   let original: InvoiceRecord | null = null;
   let rectifications: InvoiceRecord[] = [];
   let payment: Inflow | null = null;
+  let emails: InvoiceEmailRecord[] = [];
   try {
     invoice = isUuid(id) ? await readInvoice(context.supabase, context.user.id, id) : null;
     if (invoice?.rectifiesInvoiceId) {
       original = await readInvoice(context.supabase, context.user.id, invoice.rectifiesInvoiceId);
     } else if (invoice) {
       rectifications = await listRectifications(context.supabase, context.user.id, invoice.id);
+    }
+    if (invoice) {
+      emails = await listInvoiceEmails(context.supabase, context.user.id, invoice.id);
     }
     if (invoice?.transactionId) {
       payment = (await readInflows(context.supabase, context.user.id, [invoice.transactionId])).get(invoice.transactionId) ?? null;
@@ -107,6 +112,9 @@ async function InvoiceContent({ params }: { params: Params }) {
       <div className="min-w-0 space-y-6">
         <div className="flex flex-wrap gap-3 print:hidden">
           <PrintButton label={t.print} />
+          <a href={`/invoices/${invoice.id}/pdf`} className={buttonClassName("secondary")}>
+            {invoicesText[language].email.downloadPdf}
+          </a>
           {invoice.rectifiesInvoiceId === null ? (
             <Link href={`/invoices/${invoice.id}/rectify`} className={buttonClassName("secondary")}>
               {t.rectify}
@@ -230,6 +238,15 @@ async function InvoiceContent({ params }: { params: Params }) {
           {invoice.legalNote ? <p className="mt-8 break-words text-sm leading-6 text-ink">{invoice.legalNote}</p> : null}
           {invoice.issuer.payment_note ? <p className="mt-4 break-words text-sm leading-6 text-muted">{invoice.issuer.payment_note}</p> : null}
         </article>
+
+        <div className="print:hidden">
+          <SendInvoiceForm
+            locale={locale}
+            invoiceId={invoice.id}
+            lastRecipient={emails[0]?.recipient ?? ""}
+            sent={emails.map((email) => invoicesText[language].email.sentTo(email.recipient, formatDate(email.sentAt, language)))}
+          />
+        </div>
 
         <div className="print:hidden">
           <DeleteInvoiceForm locale={locale} invoiceId={invoice.id} />

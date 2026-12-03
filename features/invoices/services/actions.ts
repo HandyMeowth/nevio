@@ -3,8 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isUuid } from "@/features/documents/files";
-import { computeInvoice, invoiceDateAllowed, type InvoiceProblem } from "@/features/invoices/amounts";
+import { computeInvoice, invoiceDateAllowed, invoiceNumberLabel, type InvoiceProblem } from "@/features/invoices/amounts";
+import { invoiceFileName, invoicePdfInput } from "@/features/invoices/document";
+import { buildInvoicePdf } from "@/features/invoices/pdf";
 import { readClientForm, readIssuerForm, type PartyField } from "@/features/invoices/schema";
+import { invoiceEmailConfigured, sendInvoiceEmail } from "@/features/invoices/services/email";
 import {
   createClient,
   deleteClient,
@@ -13,14 +16,19 @@ import {
   issueInvoice,
   issueRectifyingInvoice,
   listClients,
+  markInvoiceEmailSent,
   readInvoice,
   readIssuer,
+  recordInvoiceEmail,
   saveIssuer,
   setInvoiceTransaction,
 } from "@/features/invoices/services/store";
 import { ProfileStoreError, readAccountSnapshot } from "@/features/profile/services/store";
 import { signInPath } from "@/lib/auth/paths";
 import { getSessionContext } from "@/lib/auth/session";
+import { formatMoney } from "@/lib/i18n/format";
+import { invoicesText } from "@/lib/i18n/invoices";
+import { uiLocale } from "@/lib/i18n/locale";
 
 export type PartyState = { status: "idle" | "saved" } | { status: "error"; code: PartyField | "duplicate" | "save" };
 
@@ -29,6 +37,8 @@ export type InvoiceFormState =
   | { status: "error"; code: InvoiceProblem | "client" | "issuer" | "note" | "order" | "reason" | "original" | "save"; line?: number };
 
 export type PaymentState = { status: "idle" | "saved" } | { status: "error"; code: "mismatch" | "taken" | "save" };
+
+export type InvoiceEmailState = { status: "idle" | "sent" } | { status: "error"; code: "recipient" | "unavailable" | "limit" | "send" | "save" };
 
 export type InvoiceDeleteState = { status: "idle" } | { status: "error"; code: "not-last" | "save" };
 
@@ -257,6 +267,68 @@ export async function linkPaymentsAction(_previous: PaymentState, form: FormData
     revalidatePath(`/invoices/${invoiceId}`);
   }
   return refused ? { status: "error", code: "mismatch" } : { status: "saved" };
+}
+
+/**
+ * Sends an invoice as a PDF to the address the user typed. The PDF is built here from the
+ * stored invoice. The sending is booked first, so the daily limit holds even if the mail fails.
+ */
+export async function sendInvoiceEmailAction(_previous: InvoiceEmailState, form: FormData): Promise<InvoiceEmailState> {
+  const invoiceId = form.get("invoiceId");
+  const recipient = (typeof form.get("recipient") === "string" ? String(form.get("recipient")) : "").trim().toLowerCase();
+  const message = (typeof form.get("message") === "string" ? String(form.get("message")) : "").replace(/\r\n?/g, "\n").trim().slice(0, 500);
+  if (typeof invoiceId !== "string" || !isUuid(invoiceId)) {
+    return { status: "error", code: "save" };
+  }
+  if (recipient.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recipient)) {
+    return { status: "error", code: "recipient" };
+  }
+  if (!invoiceEmailConfigured()) {
+    return { status: "error", code: "unavailable" };
+  }
+  try {
+    const context = await getSessionContext();
+    if (!context) {
+      redirect(signInPath("/invoices"));
+    }
+    const snapshot = await readAccountSnapshot(context.supabase, context.user.id);
+    if (!snapshot?.profile.onboardingCompletedAt) {
+      redirect("/onboarding");
+    }
+    const language = uiLocale(snapshot.profile.preferredLanguage);
+    const invoice = await readInvoice(context.supabase, context.user.id, invoiceId);
+    if (!invoice) {
+      return { status: "error", code: "save" };
+    }
+    const original = invoice.rectifiesInvoiceId ? await readInvoice(context.supabase, context.user.id, invoice.rectifiesInvoiceId) : null;
+    const emailId = await recordInvoiceEmail(context.supabase, invoiceId, recipient);
+    if (!emailId) {
+      return { status: "error", code: "limit" };
+    }
+    const t = invoicesText[language];
+    const label = invoiceNumberLabel(invoice.series, invoice.number);
+    const kind = invoice.rectifiesInvoiceId ? t.doc.rectifying : t.doc.invoice;
+    const pdf = await buildInvoicePdf(invoicePdfInput(invoice, original, language));
+    const accepted = await sendInvoiceEmail({
+      to: recipient,
+      replyTo: context.user.email,
+      subject: t.email.subject(kind, label, invoice.issuer.legal_name),
+      text: t.email.body({ kind, label, issuer: invoice.issuer.legal_name, payable: formatMoney(invoice.payableMinor, "EUR", language), message }),
+      fileName: invoiceFileName(invoice, language),
+      pdf,
+    });
+    if (!accepted) {
+      return { status: "error", code: "send" };
+    }
+    await markInvoiceEmailSent(context.supabase, emailId);
+  } catch (error) {
+    if (known(error)) {
+      return { status: "error", code: "save" };
+    }
+    throw error;
+  }
+  revalidatePath(`/invoices/${invoiceId}`);
+  return { status: "sent" };
 }
 
 export async function deleteInvoiceAction(_previous: InvoiceDeleteState, form: FormData): Promise<InvoiceDeleteState> {

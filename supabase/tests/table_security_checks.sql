@@ -27,7 +27,7 @@ SELECT
     FROM pg_policies p
     WHERE p.schemaname = 'public' AND p.tablename = t.relname
   ) THEN 'PASS'
-    WHEN t.relname IN ('ai_usage_daily', 'invoices') AND (
+    WHEN t.relname IN ('ai_usage_daily', 'invoices', 'invoice_emails') AND (
       SELECT count(*) = 1 AND bool_and(p.cmd = 'SELECT' AND p.roles = ARRAY['authenticated']::name[])
       FROM pg_policies p
       WHERE p.schemaname = 'public' AND p.tablename = t.relname
@@ -37,7 +37,7 @@ SELECT
     SELECT bool_and(has_table_privilege('authenticated', t.oid, p) = (p IN ('SELECT', 'INSERT', 'UPDATE', 'DELETE')))
     FROM privs
   ) THEN 'PASS'
-    WHEN t.relname IN ('ai_usage_daily', 'invoices') AND (
+    WHEN t.relname IN ('ai_usage_daily', 'invoices', 'invoice_emails') AND (
       SELECT bool_and(has_table_privilege('authenticated', t.oid, p) = (p = 'SELECT'))
       FROM privs
     ) THEN 'SELECT ONLY'

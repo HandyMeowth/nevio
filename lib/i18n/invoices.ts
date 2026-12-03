@@ -30,6 +30,21 @@ export type InvoicesText = {
   thTotal: string;
   thPayable: string;
   rectifyingTag: string;
+  email: {
+    title: string;
+    intro: string;
+    recipient: string;
+    message: string;
+    messageHint: string;
+    send: string;
+    sending: string;
+    done: string;
+    sentTo: (recipient: string, date: string) => string;
+    downloadPdf: string;
+    subject: (kind: string, label: string, issuer: string) => string;
+    body: (parts: { kind: string; label: string; issuer: string; payable: string; message: string }) => string;
+    errors: Record<"recipient" | "unavailable" | "limit" | "send" | "save", string>;
+  };
   payments: {
     thStatus: string;
     paid: (date: string) => string;
@@ -157,6 +172,28 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     thTotal: "Total",
     thPayable: "To receive",
     rectifyingTag: "Rectifying",
+    email: {
+      title: "Send by email",
+      intro: "NEVIO sends the invoice as a PDF to the address you write. The message goes out from NEVIO in your name, and your client's reply comes to your own address.",
+      recipient: "Your client's email",
+      message: "Message",
+      messageHint: "Optional. Added to the email, above your name.",
+      send: "Send the invoice",
+      sending: "Sending…",
+      done: "Sent.",
+      sentTo: (recipient, date) => `Sent to ${recipient} on ${date}`,
+      downloadPdf: "Download the PDF",
+      subject: (kind, label, issuer) => `${kind} ${label} from ${issuer}`,
+      body: ({ kind, label, issuer, payable, message }) =>
+        [`Hello,`, `Please find attached ${kind.toLowerCase()} ${label} from ${issuer}, for ${payable}.`, ...(message ? [message] : []), `Kind regards,\n${issuer}`, `--\nSent with NEVIO on behalf of ${issuer}. Reply to this email to write to them directly.`].join("\n\n"),
+      errors: {
+        recipient: "That email address is not valid.",
+        unavailable: "Sending by email is not available yet. Download the PDF and send it yourself.",
+        limit: "You reached the limit of emails for today. Try again tomorrow, or download the PDF.",
+        send: "The email could not be sent. Check the address and try again.",
+        save: "The email could not be sent. Try again.",
+      },
+    },
     payments: {
       thStatus: "Payment",
       paid: (date) => `Paid on ${date}`,
@@ -303,6 +340,28 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     thTotal: "Total",
     thPayable: "A cobrar",
     rectifyingTag: "Rectificativa",
+    email: {
+      title: "Enviar por email",
+      intro: "NEVIO envía la factura en PDF a la dirección que escribas. El mensaje sale desde NEVIO en tu nombre, y la respuesta de tu cliente llega a tu propia dirección.",
+      recipient: "Email de tu cliente",
+      message: "Mensaje",
+      messageHint: "Opcional. Se añade al correo, encima de tu nombre.",
+      send: "Enviar la factura",
+      sending: "Enviando…",
+      done: "Enviada.",
+      sentTo: (recipient, date) => `Enviada a ${recipient} el ${date}`,
+      downloadPdf: "Descargar el PDF",
+      subject: (kind, label, issuer) => `${kind} ${label} de ${issuer}`,
+      body: ({ kind, label, issuer, payable, message }) =>
+        [`Hola:`, `Adjunto la ${kind.toLowerCase()} ${label} de ${issuer}, por un importe de ${payable}.`, ...(message ? [message] : []), `Un saludo,\n${issuer}`, `--\nEnviado con NEVIO en nombre de ${issuer}. Responde a este correo para escribirle directamente.`].join("\n\n"),
+      errors: {
+        recipient: "Esa dirección de email no es válida.",
+        unavailable: "El envío por email aún no está disponible. Descarga el PDF y envíalo tú.",
+        limit: "Has alcanzado el límite de envíos de hoy. Inténtalo mañana, o descarga el PDF.",
+        send: "No se ha podido enviar el correo. Revisa la dirección e inténtalo de nuevo.",
+        save: "No se ha podido enviar el correo. Inténtalo de nuevo.",
+      },
+    },
     payments: {
       thStatus: "Cobro",
       paid: (date) => `Cobrada el ${date}`,
