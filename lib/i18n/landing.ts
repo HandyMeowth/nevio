@@ -56,6 +56,7 @@ export const landingText: Record<UiLocale, LandingText> = {
     demoOthers: [
       { label: "Self-employed contribution 2026", href: "/calculadoras/cuota-autonomos" },
       { label: "Modelo 130, fourth quarter", href: "/calculadoras/modelo-130" },
+      { label: "Modelo 303", href: "/calculadoras/modelo-303" },
     ],
     stepsTitle: "How it works",
     steps: [
@@ -112,6 +113,7 @@ export const landingText: Record<UiLocale, LandingText> = {
     demoOthers: [
       { label: "Cuota de autónomos 2026", href: "/calculadoras/cuota-autonomos" },
       { label: "Modelo 130 del cuarto trimestre", href: "/calculadoras/modelo-130" },
+      { label: "Modelo 303", href: "/calculadoras/modelo-303" },
     ],
     stepsTitle: "Cómo funciona",
     steps: [

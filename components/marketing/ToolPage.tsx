@@ -22,7 +22,7 @@ export function ToolCta({ locale }: { locale: UiLocale }) {
 }
 
 /** A public page for one calculator: title, the tool, what the figure does not cover. */
-export function ToolPage({ locale, tool, children }: { locale: UiLocale; tool: "reta" | "m130" | "setAside" | null; children: ReactNode }) {
+export function ToolPage({ locale, tool, children }: { locale: UiLocale; tool: "reta" | "m130" | "m303" | "setAside" | null; children: ReactNode }) {
   const t = calculatorsText[locale];
   const text = tool ? t.tools[tool] : null;
   const title = text?.title ?? t.indexTitle;
