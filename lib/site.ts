@@ -2,7 +2,7 @@
 export const siteUrl = "https://nevio.stackedge.ai";
 
 /**
- * The only pages search engines may index: the landing, the free calculators and the prices.
+ * The only pages search engines may index: the landing, the free calculators, the prices and the rules.
  * Everything else, the app and the account pages included, stays out (D14).
  */
-export const indexedPaths = ["/", "/calculadoras", "/calculadoras/cuota-autonomos", "/calculadoras/modelo-130", "/calculadoras/cuanto-apartar", "/precios"] as const;
+export const indexedPaths = ["/", "/calculadoras", "/calculadoras/cuota-autonomos", "/calculadoras/modelo-130", "/calculadoras/cuanto-apartar", "/precios", "/reglas"] as const;

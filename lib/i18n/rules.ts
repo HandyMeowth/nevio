@@ -1,0 +1,99 @@
+import type { RuleTopic } from "@/features/taxes/rules/catalog";
+import type { RuleStatus } from "@/features/taxes/rules/types";
+import type { UiLocale } from "@/lib/i18n/locale";
+
+export type RulesText = {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  howTitle: string;
+  how: readonly string[];
+  topics: Record<RuleTopic, string>;
+  /** Keyed by the rule subject. A test checks that every subject in the catalog has a name. */
+  subjects: Record<string, string>;
+  status: Record<RuleStatus, string>;
+  validity: (from: string, to: string | null) => string;
+  checked: (date: string) => string;
+  sources: string;
+  scope: string;
+  pending: (reason: string, date: string) => string;
+  checksTitle: string;
+  checksIntro: string;
+  checkLine: (date: string, count: number) => string;
+  cta: string;
+};
+
+export const rulesText: Record<UiLocale, RulesText> = {
+  en: {
+    eyebrow: "Rules",
+    title: "The rules behind every NEVIO figure",
+    intro: "Each number NEVIO shows comes from a rule listed here, with its official source, the period it covers and the day it was last checked.",
+    howTitle: "How NEVIO keeps them",
+    how: [
+      "Only the Agencia Tributaria, the Seguridad Social and the BOE count as sources.",
+      "A rule has a start date and an end date. A figure for a period uses the rule in force in that period.",
+      "A rule marked as draft is never used in a calculation.",
+      "NEVIO estimates. It files nothing and gives no tax advice.",
+    ],
+    topics: { vat: "VAT (IVA)", "income-tax": "Income tax (IRPF)", contributions: "Self-employed contributions (RETA)", deadlines: "Filing deadlines" },
+    subjects: {
+      "vat.rates": "VAT rates",
+      "modelo-303.general-regime": "Modelo 303, general regime",
+      "modelo-130.percentage": "Modelo 130, instalment percentage",
+      "modelo-130.low-income-reduction": "Modelo 130, reduction for low income",
+      "simplified-direct-estimation.flat-expenses": "Simplified direct estimation, flat expenses",
+      "irpf.professional-withholding": "Income tax withheld on professional invoices",
+      "reta.brackets": "Contribution brackets by net income",
+      "reta.rates": "Contribution rates",
+      "reta.net-income": "Net income used for the bracket",
+      "modelo-130.quarterly-filing-window": "Modelo 130, quarterly filing window",
+      "modelo-303.quarterly-filing-window": "Modelo 303, quarterly filing window",
+    },
+    status: { draft: "Draft, not used", reviewed: "Reviewed", active: "In force", superseded: "Replaced" },
+    validity: (from, to) => (to ? `Applies from ${from} to ${to}` : `Applies from ${from}`),
+    checked: (date) => `Last checked on ${date}`,
+    sources: "Official sources",
+    scope: "What the rule covers, and what it leaves out",
+    pending: (reason, date) => `Waiting for the legal text: ${reason} To check again on ${date}.`,
+    checksTitle: "Check log",
+    checksIntro: "The days on which the rules were checked against their sources, newest first.",
+    checkLine: (date, count) => `${date}: ${count} ${count === 1 ? "rule" : "rules"} checked`,
+    cta: "Try the free calculators",
+  },
+  es: {
+    eyebrow: "Reglas",
+    title: "Las reglas detrás de cada cifra de NEVIO",
+    intro: "Cada número que muestra NEVIO sale de una regla de esta lista, con su fuente oficial, el periodo que cubre y el día en que se revisó por última vez.",
+    howTitle: "Cómo las mantiene NEVIO",
+    how: [
+      "Solo cuentan como fuente la Agencia Tributaria, la Seguridad Social y el BOE.",
+      "Una regla tiene fecha de inicio y de fin. La cifra de un periodo usa la regla vigente en ese periodo.",
+      "Una regla marcada como borrador nunca se usa en un cálculo.",
+      "NEVIO estima. No presenta nada y no da asesoramiento fiscal.",
+    ],
+    topics: { vat: "IVA", "income-tax": "IRPF", contributions: "Cuota de autónomos (RETA)", deadlines: "Plazos de presentación" },
+    subjects: {
+      "vat.rates": "Tipos de IVA",
+      "modelo-303.general-regime": "Modelo 303, régimen general",
+      "modelo-130.percentage": "Modelo 130, porcentaje del pago fraccionado",
+      "modelo-130.low-income-reduction": "Modelo 130, reducción por rendimientos bajos",
+      "simplified-direct-estimation.flat-expenses": "Estimación directa simplificada, gastos a tanto alzado",
+      "irpf.professional-withholding": "Retención de IRPF en facturas de profesionales",
+      "reta.brackets": "Tramos de cotización por rendimientos netos",
+      "reta.rates": "Tipos de cotización",
+      "reta.net-income": "Rendimiento neto que determina el tramo",
+      "modelo-130.quarterly-filing-window": "Modelo 130, plazo trimestral de presentación",
+      "modelo-303.quarterly-filing-window": "Modelo 303, plazo trimestral de presentación",
+    },
+    status: { draft: "Borrador, no se usa", reviewed: "Revisada", active: "En vigor", superseded: "Sustituida" },
+    validity: (from, to) => (to ? `Se aplica del ${from} al ${to}` : `Se aplica desde el ${from}`),
+    checked: (date) => `Última revisión: ${date}`,
+    sources: "Fuentes oficiales",
+    scope: "Qué cubre la regla y qué deja fuera",
+    pending: (reason, date) => `A la espera del texto legal: ${reason} Se vuelve a revisar el ${date}.`,
+    checksTitle: "Registro de revisiones",
+    checksIntro: "Los días en que las reglas se contrastaron con sus fuentes, del más reciente al más antiguo.",
+    checkLine: (date, count) => `${date}: ${count} ${count === 1 ? "regla revisada" : "reglas revisadas"}`,
+    cta: "Probar las calculadoras gratuitas",
+  },
+};

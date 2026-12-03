@@ -137,6 +137,15 @@ async function HomeContent() {
           </Link>
         </p>
         <p className="mt-1">
+          <Link href="/reglas" className="font-semibold text-navy underline decoration-line underline-offset-4">
+            {t.rules}
+          </Link>
+          {" · "}
+          <Link href="/precios" className="font-semibold text-navy underline decoration-line underline-offset-4">
+            {t.prices}
+          </Link>
+        </p>
+        <p className="mt-1">
           <LegalLinks locale={locale} />
         </p>
       </footer>

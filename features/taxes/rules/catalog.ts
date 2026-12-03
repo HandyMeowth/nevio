@@ -1,0 +1,69 @@
+import { spainFilingRegistry } from "@/features/taxes/rules/es/filing-deadlines";
+import { professionalWithholdingRegistry, vatRatesRegistry } from "@/features/taxes/rules/es/invoice-rates";
+import { modelo130LowIncomeRegistry } from "@/features/taxes/rules/es/modelo-130-low-income-reduction";
+import { modelo130PercentageRegistry } from "@/features/taxes/rules/es/modelo-130-percentage";
+import { modelo303GeneralRegistry } from "@/features/taxes/rules/es/modelo-303-general";
+import { retaBracketsRegistry } from "@/features/taxes/rules/es/reta-brackets";
+import { retaNetIncomeRegistry } from "@/features/taxes/rules/es/reta-net-income";
+import { retaRatesRegistry } from "@/features/taxes/rules/es/reta-rates";
+import { simplifiedFlatExpensesRegistry } from "@/features/taxes/rules/es/simplified-flat-expenses";
+import type { PendingLegalBasis, RuleSource, RuleStatus } from "@/features/taxes/rules/types";
+
+export const ruleTopics = ["vat", "income-tax", "contributions", "deadlines"] as const;
+
+export type RuleTopic = (typeof ruleTopics)[number];
+
+/** A rule as the public page shows it: where it comes from and since when, never its internal value. */
+export type CatalogRule = {
+  id: string;
+  subject: string;
+  topic: RuleTopic;
+  /** The day NEVIO last checked the rule against its sources. */
+  version: string;
+  validFrom: string;
+  validTo: string | null;
+  status: RuleStatus;
+  sources: readonly RuleSource[];
+  assumptions: readonly string[];
+  pendingLegalBasis: PendingLegalBasis | null;
+};
+
+const registries = [
+  { topic: "vat", registry: vatRatesRegistry },
+  { topic: "vat", registry: modelo303GeneralRegistry },
+  { topic: "income-tax", registry: modelo130PercentageRegistry },
+  { topic: "income-tax", registry: modelo130LowIncomeRegistry },
+  { topic: "income-tax", registry: simplifiedFlatExpensesRegistry },
+  { topic: "income-tax", registry: professionalWithholdingRegistry },
+  { topic: "contributions", registry: retaBracketsRegistry },
+  { topic: "contributions", registry: retaRatesRegistry },
+  { topic: "contributions", registry: retaNetIncomeRegistry },
+  { topic: "deadlines", registry: spainFilingRegistry },
+] as const;
+
+/** Every rule the calculations can use, read from the registries themselves, so the page cannot drift from the code. */
+export function ruleCatalog(): CatalogRule[] {
+  return registries.flatMap(({ topic, registry }) =>
+    registry.rules.map((rule) => ({
+      id: rule.id,
+      subject: rule.subject,
+      topic,
+      version: rule.version,
+      validFrom: rule.validFrom,
+      validTo: rule.validTo,
+      status: rule.status,
+      sources: rule.sources,
+      assumptions: rule.assumptions,
+      pendingLegalBasis: rule.pendingLegalBasis ?? null,
+    })),
+  );
+}
+
+/** The days on which rules were checked, newest first, with the rules checked that day. */
+export function ruleChecks(rules: readonly CatalogRule[]): { date: string; ruleIds: string[] }[] {
+  const byDate = new Map<string, string[]>();
+  for (const rule of rules) {
+    byDate.set(rule.version, [...(byDate.get(rule.version) ?? []), rule.id]);
+  }
+  return [...byDate.entries()].map(([date, ruleIds]) => ({ date, ruleIds })).sort((a, b) => b.date.localeCompare(a.date));
+}
