@@ -1,6 +1,9 @@
+import { deadlinesForYear, filingSourceNotes } from "@/features/taxes/calendar";
 import { annualReturn2026 } from "@/features/taxes/rules/es/annual-return";
+import { professionalWithholding2026, vatRates2026 } from "@/features/taxes/rules/es/invoice-rates";
 import { retaMultiActivityRefund2026 } from "@/features/taxes/rules/es/reta-multi-activity-refund";
 import { retaReducedContribution2026 } from "@/features/taxes/rules/es/reta-reduced-contribution";
+import { vatDeductionChecks2026 } from "@/features/taxes/rules/es/vat-deduction-checks";
 import type { RuleSource } from "@/features/taxes/rules/types";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 
@@ -29,6 +32,35 @@ export function guides(): Guide[] {
   const refund = retaMultiActivityRefund2026;
   const reduced = retaReducedContribution2026;
   const yearly = annualReturn2026;
+  const checks = vatDeductionChecks2026;
+  const withholding = professionalWithholding2026;
+  const rates = vatRates2026;
+
+  // One line per quarter and closing day, naming every model due that day.
+  const deadlines = deadlinesForYear(2026);
+  const byQuarter = new Map<string, { models: string[]; quarter: number; opensOn: string; dueOn: string; shifted: boolean }>();
+  for (const deadline of deadlines) {
+    const key = `${deadline.period.quarter}|${deadline.opensOn}|${deadline.dueOn}`;
+    const entry = byQuarter.get(key) ?? { models: [], quarter: deadline.period.quarter, opensOn: deadline.opensOn, dueOn: deadline.dueOn, shifted: deadline.shiftedToNextWorkingDay };
+    entry.models.push(deadline.model);
+    byQuarter.set(key, entry);
+  }
+  const deadlineLines = [...byQuarter.values()]
+    .sort((left, right) => left.quarter - right.quarter || left.dueOn.localeCompare(right.dueOn))
+    .map(
+      (entry) =>
+        `${entry.quarter}.º trimestre (Modelo ${entry.models.sort().join(" y ")}): del ${day(entry.opensOn)} al ${day(entry.dueOn)}${entry.shifted ? ", porque el último día del plazo cae en fin de semana" : ""}.`,
+    );
+  const deadlineSources: RuleSource[] = [];
+  for (const note of filingSourceNotes()) {
+    for (const source of note.sources) {
+      if (!deadlineSources.some((item) => item.url === source.url)) {
+        deadlineSources.push(source);
+      }
+    }
+  }
+  const withheld = withholding.value.allowedPercents.filter((percent) => percent > 0).sort((left, right) => right - left);
+
   return [
     {
       slug: "pluriactividad-autonomo-y-asalariado",
@@ -129,6 +161,108 @@ export function guides(): Guide[] {
       ],
       sources: yearly.sources,
       tool: { href: "/calculadoras/modelo-130", label: "Calcular mi Modelo 130 del cuarto trimestre" },
+    },
+    {
+      slug: "plazos-modelo-130-303-2026",
+      title: "Plazos del Modelo 130 y del Modelo 303 en 2026",
+      description: "Las fechas para presentar el Modelo 130 y el Modelo 303 de cada trimestre de 2026, con el último día de cada plazo y un fichero para tu calendario.",
+      checkedOn: deadlines[0]?.ruleVersion ?? refund.version,
+      intro: "Las declaraciones trimestrales de IVA e IRPF se presentan después de cada trimestre. Estas son las fechas de 2026.",
+      sections: [
+        { heading: "Las fechas, trimestre a trimestre", paragraphs: deadlineLines },
+        {
+          heading: "Si el último día cae en fin de semana",
+          paragraphs: ["Cuando el último día del plazo es sábado o domingo, el plazo termina el siguiente día hábil. Las fechas de arriba ya lo tienen en cuenta."],
+        },
+      ],
+      limits: [
+        "Son los plazos generales de presentación. El plazo para domiciliar el pago es distinto y esta guía no lo cubre: compruébalo en el calendario de la Agencia Tributaria.",
+        "No se tienen en cuenta los festivos locales ni autonómicos.",
+        "Esta guía cubre 2026.",
+      ],
+      sources: deadlineSources,
+      tool: { href: "/calendario-fiscal.ics", label: "Añadir los plazos a mi calendario" },
+    },
+    {
+      slug: "iva-deducible-autonomos-limites",
+      title: "IVA deducible para autónomos: tres límites que conviene revisar",
+      description: "No todo el IVA que pagas es deducible. Tres límites frecuentes en 2026: la factura completa, el coche de uso mixto y los regalos a clientes. Con la fuente de la Agencia Tributaria.",
+      checkedOn: checks.version,
+      intro: "En el Modelo 303 restas el IVA que has pagado en tus gastos del IVA que has cobrado. Pero ese IVA solo se resta si cumple ciertas condiciones.",
+      sections: [
+        {
+          heading: "1. Necesitas la factura completa",
+          paragraphs: ["El IVA soportado solo se deduce si tienes la factura completa a tu nombre."],
+        },
+        {
+          heading: "2. El coche de uso mixto",
+          paragraphs: [`Un turismo que usas en la actividad y también en privado se presume afecto a la actividad al ${checks.value.mixedUseCarPresumedPercent} %. En ese caso solo se deduce esa parte del IVA.`],
+        },
+        {
+          heading: "3. Los regalos a clientes",
+          paragraphs: ["El IVA de los bienes que regalas a clientes como atención no es deducible."],
+        },
+      ],
+      limits: [
+        "La ley del IVA tiene otros límites que esta guía no cubre.",
+        "NEVIO trata como deducible todo el IVA de los gastos de tu actividad y te señala dónde puede ser demasiado. No cambia ninguna cifra por ti.",
+        "No es asesoramiento fiscal.",
+      ],
+      sources: checks.sources,
+      tool: { href: "/calculadoras/modelo-303", label: "Calcular mi Modelo 303" },
+    },
+    {
+      slug: "retencion-irpf-facturas-autonomos",
+      title: `Retención de IRPF en las facturas de un profesional: ${withheld.join(" % o ")} %`,
+      description: "Qué retención de IRPF lleva la factura de un profesional autónomo en 2026, cuándo se aplica el tipo reducido y cómo se resta en el Modelo 130.",
+      checkedOn: withholding.version,
+      intro: "Cuando un profesional factura a una empresa o a otro autónomo, el cliente retiene una parte de la factura y la ingresa en Hacienda a cuenta del IRPF del profesional.",
+      sections: [
+        {
+          heading: "Los porcentajes en 2026",
+          paragraphs: [
+            "En las actividades profesionales la retención general es del 15 %.",
+            "Es del 7 % en el año en que empiezas la actividad y en los dos años siguientes.",
+          ],
+        },
+        {
+          heading: "Qué pasa con lo retenido",
+          paragraphs: [
+            "Lo que te retienen tus clientes ya está pagado a cuenta de tu IRPF. Por eso se resta en el Modelo 130 del trimestre y, al final, en la declaración de la Renta.",
+          ],
+        },
+      ],
+      limits: [
+        "NEVIO no decide qué porcentaje te corresponde: usa el que aparece en tu factura.",
+        "No se cubren otros porcentajes de retención ni las actividades que no son profesionales.",
+        "Esta guía cubre 2026.",
+      ],
+      sources: withholding.sources,
+      tool: { href: "/calculadoras/cuanto-apartar", label: "Calcular cuánto apartar este trimestre" },
+    },
+    {
+      slug: "tipos-de-iva-2026",
+      title: `Tipos de IVA en 2026: ${rates.value.rate_21} %, ${rates.value.rate_10} % y ${rates.value.rate_4} %`,
+      description: "Los tipos de IVA vigentes en España en 2026 y la diferencia entre una operación sin IVA y el tipo cero. Con la fuente de la Agencia Tributaria.",
+      checkedOn: rates.version,
+      intro: "En tus facturas aplicas el tipo de IVA que corresponde a lo que vendes. Estos son los tipos de 2026.",
+      sections: [
+        {
+          heading: "Los tres tipos",
+          paragraphs: [`El tipo general es el ${rates.value.rate_21} %. El tipo reducido es el ${rates.value.rate_10} % y el superreducido, el ${rates.value.rate_4} %.`],
+        },
+        {
+          heading: "Facturas sin IVA",
+          paragraphs: ["Una factura sin IVA corresponde a una operación exenta o a una operación que no está sujeta al IVA español. No es lo mismo que el tipo del 0 %."],
+        },
+      ],
+      limits: [
+        "NEVIO no decide qué tipo se aplica a un bien o a un servicio: usas el de tu factura.",
+        "No se cubren los tipos temporales de la energía de 2026 ni el recargo de equivalencia.",
+        "Esta guía cubre 2026.",
+      ],
+      sources: rates.sources,
+      tool: { href: "/calculadoras/modelo-303", label: "Calcular mi Modelo 303" },
     },
   ];
 }
