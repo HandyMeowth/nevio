@@ -16,6 +16,7 @@ import {
   readInvoice,
   readIssuer,
   saveIssuer,
+  setInvoiceTransaction,
 } from "@/features/invoices/services/store";
 import { ProfileStoreError, readAccountSnapshot } from "@/features/profile/services/store";
 import { signInPath } from "@/lib/auth/paths";
@@ -26,6 +27,8 @@ export type PartyState = { status: "idle" | "saved" } | { status: "error"; code:
 export type InvoiceFormState =
   | { status: "idle" }
   | { status: "error"; code: InvoiceProblem | "client" | "issuer" | "note" | "order" | "reason" | "original" | "save"; line?: number };
+
+export type PaymentState = { status: "idle" | "saved" } | { status: "error"; code: "mismatch" | "taken" | "save" };
 
 export type InvoiceDeleteState = { status: "idle" } | { status: "error"; code: "not-last" | "save" };
 
@@ -217,6 +220,43 @@ export async function issueRectifyingAction(_previous: InvoiceFormState, form: F
   }
   revalidatePath("/invoices");
   redirect(`/invoices/${invoiceId}`);
+}
+
+/**
+ * Links invoices to the movements that paid them. The form sends pairs "invoice:movement";
+ * a pair with nothing after the colon removes the link. The database checks each pair again.
+ */
+export async function linkPaymentsAction(_previous: PaymentState, form: FormData): Promise<PaymentState> {
+  const pairs = texts(form, "pair")
+    .map((value) => value.split(":"))
+    .filter((parts): parts is [string, string] => parts.length === 2)
+    .slice(0, 100);
+  if (pairs.length === 0 || pairs.some(([invoiceId, transactionId]) => !isUuid(invoiceId) || (transactionId !== "" && !isUuid(transactionId)))) {
+    return { status: "error", code: "save" };
+  }
+  let refused = false;
+  try {
+    const context = await requireAccount();
+    for (const [invoiceId, transactionId] of pairs) {
+      if (!(await setInvoiceTransaction(context.supabase, invoiceId, transactionId === "" ? null : transactionId))) {
+        refused = true;
+      }
+    }
+  } catch (error) {
+    revalidatePath("/invoices");
+    if (error instanceof InvoiceStoreError) {
+      return { status: "error", code: error.reason === "taken" ? "taken" : "save" };
+    }
+    if (error instanceof ProfileStoreError) {
+      return { status: "error", code: "save" };
+    }
+    throw error;
+  }
+  revalidatePath("/invoices");
+  for (const [invoiceId] of pairs) {
+    revalidatePath(`/invoices/${invoiceId}`);
+  }
+  return refused ? { status: "error", code: "mismatch" } : { status: "saved" };
 }
 
 export async function deleteInvoiceAction(_previous: InvoiceDeleteState, form: FormData): Promise<InvoiceDeleteState> {

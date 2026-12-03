@@ -8,7 +8,9 @@ import { buttonClassName } from "@/components/ui/button";
 import { isUuid } from "@/features/documents/files";
 import { formatQuantity, groupVat, invoiceNumberLabel } from "@/features/invoices/amounts";
 import { DeleteInvoiceForm, PrintButton } from "@/features/invoices/components/InvoiceActions";
-import { InvoiceStoreError, listRectifications, readInvoice, type InvoiceRecord } from "@/features/invoices/services/store";
+import { PaymentButton } from "@/features/invoices/components/PaymentForms";
+import type { Inflow } from "@/features/invoices/payments";
+import { InvoiceStoreError, listRectifications, readInflows, readInvoice, type InvoiceRecord } from "@/features/invoices/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
@@ -68,12 +70,16 @@ async function InvoiceContent({ params }: { params: Params }) {
   let invoice: InvoiceRecord | null = null;
   let original: InvoiceRecord | null = null;
   let rectifications: InvoiceRecord[] = [];
+  let payment: Inflow | null = null;
   try {
     invoice = isUuid(id) ? await readInvoice(context.supabase, context.user.id, id) : null;
     if (invoice?.rectifiesInvoiceId) {
       original = await readInvoice(context.supabase, context.user.id, invoice.rectifiesInvoiceId);
     } else if (invoice) {
       rectifications = await listRectifications(context.supabase, context.user.id, invoice.id);
+    }
+    if (invoice?.transactionId) {
+      payment = (await readInflows(context.supabase, context.user.id, [invoice.transactionId])).get(invoice.transactionId) ?? null;
     }
   } catch (error) {
     if (!(error instanceof InvoiceStoreError)) {
@@ -123,6 +129,13 @@ async function InvoiceContent({ params }: { params: Params }) {
               </span>
             ))}
           </p>
+        ) : null}
+
+        {payment ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-brand-soft px-3 py-3 print:hidden">
+            <p className="min-w-0 break-words text-sm leading-6 text-navy">{invoicesText[language].payments.paidBy(formatDate(payment.bookingDate, language), payment.description)}</p>
+            <PaymentButton locale={locale} variant="secondary" label={invoicesText[language].payments.unlink} pairs={[`${invoice.id}:`]} />
+          </div>
         ) : null}
 
         <article className="mx-auto max-w-3xl rounded-card border border-line bg-surface p-8 shadow-card print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">

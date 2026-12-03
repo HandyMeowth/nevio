@@ -30,6 +30,22 @@ export type InvoicesText = {
   thTotal: string;
   thPayable: string;
   rectifyingTag: string;
+  payments: {
+    thStatus: string;
+    paid: (date: string) => string;
+    pending: string;
+    title: string;
+    intro: string;
+    sure: string;
+    choose: string;
+    movement: (date: string, description: string) => string;
+    confirm: string;
+    confirmAll: (count: number) => string;
+    working: string;
+    paidBy: (date: string, description: string) => string;
+    unlink: string;
+    errors: Record<"mismatch" | "taken" | "save", string>;
+  };
   open: string;
   form: {
     title: string;
@@ -141,6 +157,26 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     thTotal: "Total",
     thPayable: "To receive",
     rectifyingTag: "Rectifying",
+    payments: {
+      thStatus: "Payment",
+      paid: (date) => `Paid on ${date}`,
+      pending: "Pending",
+      title: "Payments found in your movements",
+      intro: "NEVIO compares each pending invoice with the money received in your imported movements: same amount to the cent, dated on or after the invoice. Nothing is linked until you confirm.",
+      sure: "One movement fits, and it fits no other invoice.",
+      choose: "Several movements fit, or the movement fits several invoices. Choose.",
+      movement: (date, description) => `${date} · ${description}`,
+      confirm: "Confirm the payment",
+      confirmAll: (count) => `Confirm the ${count} sure payments`,
+      working: "Saving…",
+      paidBy: (date, description) => `Paid by the movement of ${date}: ${description}`,
+      unlink: "Remove the link",
+      errors: {
+        mismatch: "A movement no longer fits its invoice (amount or date). Nothing was linked for it.",
+        taken: "That movement already pays another invoice.",
+        save: "The payment could not be saved. Try again.",
+      },
+    },
     open: "Open",
     form: {
       title: "New invoice",
@@ -267,6 +303,26 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     thTotal: "Total",
     thPayable: "A cobrar",
     rectifyingTag: "Rectificativa",
+    payments: {
+      thStatus: "Cobro",
+      paid: (date) => `Cobrada el ${date}`,
+      pending: "Pendiente",
+      title: "Cobros encontrados en tus movimientos",
+      intro: "NEVIO compara cada factura pendiente con el dinero recibido en tus movimientos importados: mismo importe al céntimo, con fecha igual o posterior a la factura. No se vincula nada hasta que lo confirmas.",
+      sure: "Encaja un solo movimiento, y no encaja con ninguna otra factura.",
+      choose: "Encajan varios movimientos, o el movimiento encaja con varias facturas. Elige.",
+      movement: (date, description) => `${date} · ${description}`,
+      confirm: "Confirmar el cobro",
+      confirmAll: (count) => `Confirmar los ${count} cobros seguros`,
+      working: "Guardando…",
+      paidBy: (date, description) => `Cobrada con el movimiento del ${date}: ${description}`,
+      unlink: "Quitar el vínculo",
+      errors: {
+        mismatch: "Un movimiento ya no encaja con su factura (importe o fecha). No se ha vinculado.",
+        taken: "Ese movimiento ya cobra otra factura.",
+        save: "No se ha podido guardar el cobro. Inténtalo de nuevo.",
+      },
+    },
     open: "Abrir",
     form: {
       title: "Nueva factura",

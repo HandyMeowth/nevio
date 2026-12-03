@@ -2,9 +2,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { vatTreatments, type VatTreatment } from "@/features/finance/invoice-amounts";
 import type { InvoiceTotals, InvoiceVatTreatment } from "@/features/invoices/amounts";
+import type { Inflow } from "@/features/invoices/payments";
 import type { ClientInput, IssuerInput } from "@/features/invoices/schema";
+import { decimalToMinor } from "@/features/finance/money";
 
-export type InvoiceFailure = "read" | "save" | "client" | "date" | "duplicate" | "missing";
+export type InvoiceFailure = "read" | "save" | "client" | "date" | "duplicate" | "missing" | "taken";
 
 export class InvoiceStoreError extends Error {
   constructor(public readonly reason: InvoiceFailure) {
@@ -73,6 +75,7 @@ const invoiceRow = z.object({
   client_snapshot: partySnapshot,
   rectifies_invoice_id: z.string().uuid().nullable(),
   rectification_reason: z.string(),
+  transaction_id: z.string().uuid().nullable(),
 });
 
 export type InvoiceRecord = {
@@ -94,10 +97,12 @@ export type InvoiceRecord = {
   /** Set on a rectifying invoice: the invoice it corrects, and why. */
   rectifiesInvoiceId: string | null;
   rectificationReason: string;
+  /** The bank movement that paid it, when the user linked one. */
+  transactionId: string | null;
 };
 
 const invoiceColumns =
-  "id, series, number, issue_date, vat_treatment, withholding_percent, lines, base_minor, vat_minor, withholding_minor, total_minor, payable_minor, legal_note, issuer_snapshot, client_snapshot, rectifies_invoice_id, rectification_reason";
+  "id, series, number, issue_date, vat_treatment, withholding_percent, lines, base_minor, vat_minor, withholding_minor, total_minor, payable_minor, legal_note, issuer_snapshot, client_snapshot, rectifies_invoice_id, rectification_reason, transaction_id";
 
 function toInvoice(row: z.infer<typeof invoiceRow>): InvoiceRecord {
   return {
@@ -124,6 +129,7 @@ function toInvoice(row: z.infer<typeof invoiceRow>): InvoiceRecord {
     client: row.client_snapshot,
     rectifiesInvoiceId: row.rectifies_invoice_id,
     rectificationReason: row.rectification_reason,
+    transactionId: row.transaction_id,
   };
 }
 
@@ -354,6 +360,75 @@ export async function issueInvoice(
     },
   });
   return issuedId(result);
+}
+
+const inflowRow = z.object({
+  id: z.string().uuid(),
+  booking_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  amount: z.string(),
+  original_description: z.string(),
+});
+
+function toInflows(data: unknown): Inflow[] {
+  const rows = z.array(inflowRow).safeParse(data ?? []);
+  if (!rows.success) {
+    throw new InvoiceStoreError("read");
+  }
+  return rows.data.map((row) => {
+    const amountMinor = decimalToMinor(row.amount);
+    if (amountMinor === null) {
+      throw new InvoiceStoreError("read");
+    }
+    return { id: row.id, bookingDate: row.booking_date, amountMinor, description: row.original_description };
+  });
+}
+
+const inflowColumns = "id, booking_date, amount::text, original_description";
+
+/** Money received since a date, newest first. The candidates for the invoices issued since then. */
+export async function listInflowsSince(supabase: SupabaseClient, userId: string, from: string): Promise<Inflow[]> {
+  const result = await supabase
+    .from("transactions")
+    .select(inflowColumns)
+    .eq("user_id", userId)
+    .gt("amount", 0)
+    .gte("booking_date", from)
+    .order("booking_date", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(1000);
+  if (result.error) {
+    throw new InvoiceStoreError("read");
+  }
+  return toInflows(result.data);
+}
+
+/** The movements linked to invoices, by id. */
+export async function readInflows(supabase: SupabaseClient, userId: string, transactionIds: readonly string[]): Promise<Map<string, Inflow>> {
+  const found = new Map<string, Inflow>();
+  if (transactionIds.length === 0) {
+    return found;
+  }
+  const result = await supabase.from("transactions").select(inflowColumns).eq("user_id", userId).in("id", [...transactionIds]);
+  if (result.error) {
+    throw new InvoiceStoreError("read");
+  }
+  for (const inflow of toInflows(result.data)) {
+    found.set(inflow.id, inflow);
+  }
+  return found;
+}
+
+/**
+ * Links an invoice to the movement that paid it, or removes the link with null.
+ * The database checks the owner, the amount to the cent and the date. False when it refuses.
+ */
+export async function setInvoiceTransaction(supabase: SupabaseClient, invoiceId: string, transactionId: string | null): Promise<boolean> {
+  const result = await supabase.rpc("set_invoice_transaction", { p_invoice_id: invoiceId, p_transaction_id: transactionId });
+  if (result.error) {
+    // 23505: that movement already pays another invoice.
+    throw new InvoiceStoreError(result.error.code === "23505" ? "taken" : "save");
+  }
+  return result.data === true;
 }
 
 /** True when the invoice was the last of its series and is now deleted. */

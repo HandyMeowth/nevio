@@ -9,7 +9,9 @@ import { Card } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
 import { invoiceNumberLabel } from "@/features/invoices/amounts";
 import { ClientForm, DeleteClientButton, IssuerForm } from "@/features/invoices/components/PartyForms";
-import { InvoiceStoreError, listClients, listInvoices, readIssuer, type InvoiceClient, type InvoiceRecord, type Issuer } from "@/features/invoices/services/store";
+import { PaymentButton } from "@/features/invoices/components/PaymentForms";
+import { proposePayments, type Inflow, type PaymentProposal } from "@/features/invoices/payments";
+import { InvoiceStoreError, listClients, listInflowsSince, listInvoices, readInflows, readIssuer, type InvoiceClient, type InvoiceRecord, type Issuer } from "@/features/invoices/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
@@ -49,6 +51,8 @@ async function InvoicesContent() {
   let issuer: Issuer | null = null;
   let clients: InvoiceClient[] = [];
   let invoices: InvoiceRecord[] = [];
+  let proposals: PaymentProposal[] = [];
+  let paidWith = new Map<string, Inflow>();
   let failed = false;
   try {
     [issuer, clients, invoices] = await Promise.all([
@@ -56,6 +60,15 @@ async function InvoicesContent() {
       listClients(context.supabase, context.user.id),
       listInvoices(context.supabase, context.user.id),
     ]);
+    const linked = invoices.flatMap((invoice) => (invoice.transactionId ? [invoice.transactionId] : []));
+    const pending = invoices.filter((invoice) => invoice.rectifiesInvoiceId === null && invoice.transactionId === null && invoice.payableMinor > 0);
+    const earliest = pending.reduce<string | null>((first, invoice) => (first === null || invoice.issueDate < first ? invoice.issueDate : first), null);
+    const [inflows, linkedInflows] = await Promise.all([
+      earliest ? listInflowsSince(context.supabase, context.user.id, earliest) : Promise.resolve([]),
+      readInflows(context.supabase, context.user.id, linked),
+    ]);
+    paidWith = linkedInflows;
+    proposals = proposePayments(pending, inflows, new Set(linked));
   } catch (error) {
     if (!(error instanceof InvoiceStoreError)) {
       throw error;
@@ -63,6 +76,9 @@ async function InvoicesContent() {
     failed = true;
   }
   const ready = issuer !== null && clients.length > 0;
+  const labelOf = new Map(invoices.map((invoice) => [invoice.id, invoiceNumberLabel(invoice.series, invoice.number)]));
+  const sure = proposals.filter((proposal) => proposal.sure);
+  const p = t.payments;
 
   return (
     <AppShell current="invoices" pathname="/invoices" locale={locale}>
@@ -102,6 +118,7 @@ async function InvoicesContent() {
                       <Th>{t.thClient}</Th>
                       <Th numeric>{t.thTotal}</Th>
                       <Th numeric>{t.thPayable}</Th>
+                      <Th>{p.thStatus}</Th>
                       <Th>
                         <span className="sr-only">{t.open}</span>
                       </Th>
@@ -121,6 +138,15 @@ async function InvoicesContent() {
                         <Td numeric>{money(invoice.totalMinor)}</Td>
                         <Td numeric>{money(invoice.payableMinor)}</Td>
                         <Td>
+                          {invoice.rectifiesInvoiceId !== null ? (
+                            "—"
+                          ) : invoice.transactionId ? (
+                            <span className="font-medium text-sage-ink">{p.paid(formatDate(paidWith.get(invoice.transactionId)?.bookingDate ?? invoice.issueDate, language))}</span>
+                          ) : (
+                            <span className="text-muted">{p.pending}</span>
+                          )}
+                        </Td>
+                        <Td>
                           <Link href={`/invoices/${invoice.id}`} className={buttonClassName("secondary")}>
                             {t.open}
                           </Link>
@@ -131,6 +157,33 @@ async function InvoicesContent() {
                 </Table>
               )}
             </section>
+
+            {proposals.length > 0 ? (
+              <Card className="space-y-4 p-5">
+                <h2 className="text-xl font-bold tracking-tight text-navy">{p.title}</h2>
+                <p className="max-w-2xl text-sm leading-6 text-muted">{p.intro}</p>
+                {sure.length > 1 ? (
+                  <PaymentButton locale={locale} label={p.confirmAll(sure.length)} pairs={sure.map((proposal) => `${proposal.invoiceId}:${proposal.candidates[0]?.id ?? ""}`)} />
+                ) : null}
+                <ul className="divide-y divide-line">
+                  {proposals.map((proposal) => (
+                    <li key={proposal.invoiceId} className="space-y-2 py-4">
+                      <p className="text-sm leading-6">
+                        <span className="font-semibold text-navy tabular-nums">{labelOf.get(proposal.invoiceId)}</span>
+                        <span className="text-muted"> · {money(proposal.candidates[0]?.amountMinor ?? 0)} · </span>
+                        <span className="text-muted">{proposal.sure ? p.sure : p.choose}</span>
+                      </p>
+                      {proposal.candidates.map((candidate) => (
+                        <div key={candidate.id} className="flex flex-wrap items-center justify-between gap-3">
+                          <span className="min-w-0 break-words text-sm leading-6 text-ink">{p.movement(formatDate(candidate.bookingDate, language), candidate.description)}</span>
+                          <PaymentButton locale={locale} label={p.confirm} pairs={[`${proposal.invoiceId}:${candidate.id}`]} />
+                        </div>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ) : null}
 
             <div className="grid gap-5 xl:grid-cols-2">
               <Card className="space-y-4 p-5">
