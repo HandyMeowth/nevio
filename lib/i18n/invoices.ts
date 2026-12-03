@@ -68,8 +68,9 @@ export type InvoicesText = {
     unitPrice: string;
     amount: string;
     base: string;
-    vat: (percent: number) => string;
-    noVat: string;
+    vatColumn: string;
+    vatOn: (percent: number, base: string) => string;
+    noVatOn: (base: string) => string;
     withholding: (percent: number) => string;
     total: string;
     payable: string;
@@ -143,7 +144,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       vat: "VAT",
       withholding: "Income tax withholding (IRPF)",
       legalNote: "Legal mention",
-      legalNoteHint: "Required without VAT: write why, for example the article of the exemption. Optional otherwise.",
+      legalNoteHint: "Required when a line has no VAT: write why, for example the article of the exemption. Optional otherwise.",
       preview: "Totals",
       previewPending: "Fill in a line to see the totals.",
       issue: "Issue the invoice",
@@ -156,13 +157,13 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
         description: "write a description of 2 to 200 characters.",
         quantity: "write a quantity above zero, with at most two decimals.",
         price: "write a unit price above zero, such as 1234,56.",
-        vat: "Choose the VAT.",
+        vat: "choose the VAT.",
         withholding: "Choose the withholding.",
         date: "Choose an issue date in 2026.",
         amount: "The invoice amount is too large.",
         client: "Choose one of your clients.",
         issuer: "Save your details first.",
-        note: "Without VAT, write the legal mention that explains why.",
+        note: "A line has no VAT: write the legal mention that explains why.",
         order: "The date is before your last invoice of the year. Invoices must follow in date order.",
         save: "The invoice could not be issued. Try again.",
       },
@@ -180,8 +181,9 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       unitPrice: "Unit price",
       amount: "Amount",
       base: "Taxable base",
-      vat: (percent) => `VAT ${percent} %`,
-      noVat: "VAT not charged",
+      vatColumn: "VAT",
+      vatOn: (percent, base) => `VAT ${percent} % on ${base}`,
+      noVatOn: (base) => `No VAT on ${base}`,
       withholding: (percent) => `IRPF withholding ${percent} %`,
       total: "Invoice total",
       payable: "To receive",
@@ -253,7 +255,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       vat: "IVA",
       withholding: "Retención de IRPF",
       legalNote: "Mención legal",
-      legalNoteHint: "Obligatoria sin IVA: indica el motivo, por ejemplo el artículo de la exención. Opcional en los demás casos.",
+      legalNoteHint: "Obligatoria si una línea va sin IVA: indica el motivo, por ejemplo el artículo de la exención. Opcional en los demás casos.",
       preview: "Totales",
       previewPending: "Rellena una línea para ver los totales.",
       issue: "Emitir la factura",
@@ -266,13 +268,13 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
         description: "escribe una descripción de 2 a 200 caracteres.",
         quantity: "escribe una cantidad mayor que cero, con dos decimales como máximo.",
         price: "escribe un precio unitario mayor que cero, como 1234,56.",
-        vat: "Elige el IVA.",
+        vat: "elige el IVA.",
         withholding: "Elige la retención.",
         date: "Elige una fecha de expedición de 2026.",
         amount: "El importe de la factura es demasiado alto.",
         client: "Elige uno de tus clientes.",
         issuer: "Guarda primero tus datos.",
-        note: "Sin IVA, escribe la mención legal que explica el motivo.",
+        note: "Hay una línea sin IVA: escribe la mención legal que explica el motivo.",
         order: "La fecha es anterior a tu última factura del año. Las facturas deben seguir el orden de fechas.",
         save: "No se ha podido emitir la factura. Inténtalo de nuevo.",
       },
@@ -290,8 +292,9 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       unitPrice: "Precio unitario",
       amount: "Importe",
       base: "Base imponible",
-      vat: (percent) => `IVA ${percent} %`,
-      noVat: "IVA no repercutido",
+      vatColumn: "IVA",
+      vatOn: (percent, base) => `IVA ${percent} % sobre ${base}`,
+      noVatOn: (base) => `Sin IVA sobre ${base}`,
       withholding: (percent) => `Retención IRPF ${percent} %`,
       total: "Total factura",
       payable: "A cobrar",

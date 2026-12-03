@@ -15,7 +15,7 @@ import { transactionsText } from "@/lib/i18n/transactions";
 
 const idle: InvoiceFormState = { status: "idle" };
 
-type Row = { key: number; description: string; quantity: string; unitPrice: string };
+type Row = { key: number; description: string; quantity: string; unitPrice: string; vatTreatment: string };
 
 export function InvoiceForm({ locale, today, clients }: { locale: string; today: string; clients: readonly { id: string; label: string }[] }) {
   const language = uiLocale(locale);
@@ -23,9 +23,8 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
   const f = t.form;
   const vatLabels = transactionsText[language].vat;
   const withholdingLabel = transactionsText[language].editors.withholding;
-  const [rows, setRows] = useState<Row[]>([{ key: 1, description: "", quantity: "1", unitPrice: "" }]);
+  const [rows, setRows] = useState<Row[]>([{ key: 1, description: "", quantity: "1", unitPrice: "", vatTreatment: "rate_21" }]);
   const [nextKey, setNextKey] = useState(2);
-  const [vatTreatment, setVatTreatment] = useState("rate_21");
   const [withholding, setWithholding] = useState("15");
   const [state, action, pending] = useActionState(issueInvoiceAction, idle);
   const [, startTransition] = useTransition();
@@ -34,10 +33,10 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
   // The same function the server uses, so the preview shows what will be issued.
   const preview = useMemo(() => {
     const filled = rows.filter((row) => row.description.trim() !== "" || row.unitPrice.trim() !== "");
-    return computeInvoice({ lines: filled, vatTreatment, withholdingPercent: Number(withholding) });
-  }, [rows, vatTreatment, withholding]);
+    return computeInvoice({ lines: filled, withholdingPercent: Number(withholding) });
+  }, [rows, withholding]);
 
-  function change(key: number, field: "description" | "quantity" | "unitPrice", value: string) {
+  function change(key: number, field: "description" | "quantity" | "unitPrice" | "vatTreatment", value: string) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, [field]: value } : row)));
   }
 
@@ -74,7 +73,7 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
       <fieldset className="space-y-3">
         <legend className="text-lg font-semibold text-navy">{f.linesTitle}</legend>
         {rows.map((row, index) => (
-          <div key={row.key} className="grid gap-3 rounded-card border border-line bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_7rem_10rem_auto] sm:items-end">
+          <div key={row.key} className="grid gap-3 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_6rem_9rem_8rem_auto] lg:items-end">
             <label className="block text-sm font-medium text-navy" htmlFor={`description-${row.key}`}>
               {f.description} {index + 1}
               <Input id={`description-${row.key}`} name="description" value={row.description} onChange={(event) => change(row.key, "description", event.target.value)} maxLength={200} autoComplete="off" className="mt-2" />
@@ -86,6 +85,16 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
             <label className="block text-sm font-medium text-navy" htmlFor={`unitPrice-${row.key}`}>
               {f.unitPrice}
               <Input id={`unitPrice-${row.key}`} name="unitPrice" inputMode="decimal" value={row.unitPrice} onChange={(event) => change(row.key, "unitPrice", event.target.value)} autoComplete="off" className="mt-2" />
+            </label>
+            <label className="block text-sm font-medium text-navy" htmlFor={`vatTreatment-${row.key}`}>
+              {f.vat}
+              <Select id={`vatTreatment-${row.key}`} name="vatTreatment" value={row.vatTreatment} onChange={(event) => change(row.key, "vatTreatment", event.target.value)} className="mt-2">
+                {(["rate_21", "rate_10", "rate_4", "no_vat"] as const).map((value) => (
+                  <option key={value} value={value}>
+                    {vatLabels[value]}
+                  </option>
+                ))}
+              </Select>
             </label>
             {rows.length > 1 ? (
               <Button type="button" variant="secondary" onClick={() => setRows((current) => current.filter((item) => item.key !== row.key))}>
@@ -101,7 +110,7 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
             type="button"
             variant="secondary"
             onClick={() => {
-              setRows((current) => [...current, { key: nextKey, description: "", quantity: "1", unitPrice: "" }]);
+              setRows((current) => [...current, { key: nextKey, description: "", quantity: "1", unitPrice: "", vatTreatment: current[current.length - 1]?.vatTreatment ?? "rate_21" }]);
               setNextKey((value) => value + 1);
             }}
           >
@@ -110,16 +119,7 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
         ) : null}
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="vatTreatment" label={f.vat}>
-          <Select id="vatTreatment" name="vatTreatment" value={vatTreatment} onChange={(event) => setVatTreatment(event.target.value)}>
-            {(["rate_21", "rate_10", "rate_4", "no_vat"] as const).map((value) => (
-              <option key={value} value={value}>
-                {vatLabels[value]}
-              </option>
-            ))}
-          </Select>
-        </Field>
+      <div className="max-w-sm">
         <Field id="withholdingPercent" label={f.withholding}>
           <Select id="withholdingPercent" name="withholdingPercent" value={withholding} onChange={(event) => setWithholding(event.target.value)}>
             {[15, 7, 0].map((value) => (
@@ -143,10 +143,12 @@ export function InvoiceForm({ locale, today, clients }: { locale: string; today:
               <dt>{t.doc.base}</dt>
               <dd className="tabular-nums">{money(preview.totals.baseMinor)}</dd>
             </div>
-            <div className="flex justify-between gap-4">
-              <dt>{vatTreatment === "no_vat" ? t.doc.noVat : t.doc.vat(preview.totals.vatPercent)}</dt>
-              <dd className="tabular-nums">{money(preview.totals.vatMinor)}</dd>
-            </div>
+            {preview.totals.vat.map((group) => (
+              <div key={group.treatment} className="flex justify-between gap-4">
+                <dt>{group.treatment === "no_vat" ? t.doc.noVatOn(money(group.baseMinor)) : t.doc.vatOn(group.percent, money(group.baseMinor))}</dt>
+                <dd className="tabular-nums">{money(group.vatMinor)}</dd>
+              </div>
+            ))}
             <div className="flex justify-between gap-4 font-semibold text-navy">
               <dt>{t.doc.total}</dt>
               <dd className="tabular-nums">{money(preview.totals.totalMinor)}</dd>

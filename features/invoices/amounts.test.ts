@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeInvoice, formatQuantity, invoiceDateAllowed, invoiceNumberLabel, parseQuantity } from "@/features/invoices/amounts";
 
-const line = (description: string, quantity: string, unitPrice: string) => ({ description, quantity, unitPrice });
+const line = (description: string, quantity: string, unitPrice: string, vatTreatment = "rate_21") => ({ description, quantity, unitPrice, vatTreatment });
 
 describe("parseQuantity", () => {
   it("reads whole and decimal quantities with a comma or a dot", () => {
@@ -19,13 +19,14 @@ describe("parseQuantity", () => {
 
 describe("computeInvoice", () => {
   it("computes a professional invoice with VAT and withholding", () => {
-    const result = computeInvoice({ lines: [line("Consultoría noviembre", "1", "1000,00")], vatTreatment: "rate_21", withholdingPercent: 15 });
+    const result = computeInvoice({ lines: [line("Consultoría noviembre", "1", "1000,00")], withholdingPercent: 15 });
     expect(result).toEqual({
       ok: true,
       totals: {
-        lines: [{ description: "Consultoría noviembre", quantityHundredths: 100, unitMinor: 100_000, amountMinor: 100_000 }],
+        lines: [{ description: "Consultoría noviembre", quantityHundredths: 100, unitMinor: 100_000, amountMinor: 100_000, vatTreatment: "rate_21" }],
         baseMinor: 100_000,
-        vatPercent: 21,
+        vatTreatment: "rate_21",
+        vat: [{ treatment: "rate_21", percent: 21, baseMinor: 100_000, vatMinor: 21_000 }],
         vatMinor: 21_000,
         withholdingPercent: 15,
         withholdingMinor: 15_000,
@@ -36,7 +37,7 @@ describe("computeInvoice", () => {
   });
 
   it("rounds each line and each tax half up, to the cent", () => {
-    const result = computeInvoice({ lines: [line("Horas", "1,5", "33,33"), line("Material", "3", "0,05")], vatTreatment: "rate_10", withholdingPercent: 7 });
+    const result = computeInvoice({ lines: [line("Horas", "1,5", "33,33", "rate_10"), line("Material", "3", "0,05", "rate_10")], withholdingPercent: 7 });
     expect(result.ok && result.totals).toMatchObject({
       // 1.5 x 33.33 = 49.995, rounded to 50.00. 3 x 0.05 = 0.15.
       baseMinor: 5_015,
@@ -49,17 +50,40 @@ describe("computeInvoice", () => {
   });
 
   it("charges no VAT when the user states there is none", () => {
-    const result = computeInvoice({ lines: [line("Servicio exento", "2", "50")], vatTreatment: "no_vat", withholdingPercent: 0 });
+    const result = computeInvoice({ lines: [line("Servicio exento", "2", "50", "no_vat")], withholdingPercent: 0 });
     expect(result.ok && result.totals).toMatchObject({ baseMinor: 10_000, vatMinor: 0, withholdingMinor: 0, payableMinor: 10_000 });
   });
 
+  it("applies each VAT rate to the sum of its own lines", () => {
+    const result = computeInvoice({
+      lines: [line("Servicio", "1", "100,05"), line("Libro", "1", "10,05", "rate_4"), line("Otro servicio", "1", "0,05"), line("Formación exenta", "1", "50", "no_vat")],
+      withholdingPercent: 15,
+    });
+    expect(result.ok && result.totals).toMatchObject({
+      baseMinor: 16_015,
+      vatTreatment: "mixed",
+      vat: [
+        // 21 % of 100.10 = 21.021, rounded to 21.02: the rate is applied to the sum, not line by line.
+        { treatment: "rate_21", percent: 21, baseMinor: 10_010, vatMinor: 2_102 },
+        // 4 % of 10.05 = 0.402, rounded to 0.40.
+        { treatment: "rate_4", percent: 4, baseMinor: 1_005, vatMinor: 40 },
+        { treatment: "no_vat", percent: 0, baseMinor: 5_000, vatMinor: 0 },
+      ],
+      vatMinor: 2_142,
+      // 15 % of 160.15 = 24.0225, rounded to 24.02.
+      withholdingMinor: 2_402,
+      totalMinor: 18_157,
+      payableMinor: 15_755,
+    });
+  });
+
   it("says which line is wrong and refuses choices outside the rules", () => {
-    expect(computeInvoice({ lines: [], vatTreatment: "rate_21", withholdingPercent: 0 })).toEqual({ ok: false, problem: "no-lines" });
-    expect(computeInvoice({ lines: [line("ok", "1", "10"), line("x", "1", "10")], vatTreatment: "rate_21", withholdingPercent: 0 })).toEqual({ ok: false, problem: "description", line: 2 });
-    expect(computeInvoice({ lines: [line("Servicio", "0", "10")], vatTreatment: "rate_21", withholdingPercent: 0 })).toEqual({ ok: false, problem: "quantity", line: 1 });
-    expect(computeInvoice({ lines: [line("Servicio", "1", "-5")], vatTreatment: "rate_21", withholdingPercent: 0 })).toEqual({ ok: false, problem: "price", line: 1 });
-    expect(computeInvoice({ lines: [line("Servicio", "1", "10")], vatTreatment: "rate_5", withholdingPercent: 0 })).toEqual({ ok: false, problem: "vat" });
-    expect(computeInvoice({ lines: [line("Servicio", "1", "10")], vatTreatment: "rate_21", withholdingPercent: 19 })).toEqual({ ok: false, problem: "withholding" });
+    expect(computeInvoice({ lines: [], withholdingPercent: 0 })).toEqual({ ok: false, problem: "no-lines" });
+    expect(computeInvoice({ lines: [line("ok", "1", "10"), line("x", "1", "10")], withholdingPercent: 0 })).toEqual({ ok: false, problem: "description", line: 2 });
+    expect(computeInvoice({ lines: [line("Servicio", "0", "10")], withholdingPercent: 0 })).toEqual({ ok: false, problem: "quantity", line: 1 });
+    expect(computeInvoice({ lines: [line("Servicio", "1", "-5")], withholdingPercent: 0 })).toEqual({ ok: false, problem: "price", line: 1 });
+    expect(computeInvoice({ lines: [line("Servicio", "1", "10", "rate_5")], withholdingPercent: 0 })).toEqual({ ok: false, problem: "vat", line: 1 });
+    expect(computeInvoice({ lines: [line("Servicio", "1", "10")], withholdingPercent: 19 })).toEqual({ ok: false, problem: "withholding" });
   });
 });
 

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { vatTreatments, type VatTreatment } from "@/features/finance/invoice-amounts";
-import type { InvoiceTotals } from "@/features/invoices/amounts";
+import type { InvoiceTotals, InvoiceVatTreatment } from "@/features/invoices/amounts";
 import type { ClientInput, IssuerInput } from "@/features/invoices/schema";
 
 export type InvoiceFailure = "read" | "save" | "client" | "date" | "duplicate" | "missing";
@@ -50,6 +50,8 @@ const lineRow = z.object({
   quantity_hundredths: z.number().int().positive(),
   unit_minor: z.number().int().positive(),
   amount_minor: z.number().int().positive(),
+  // Missing on invoices issued when an invoice had one rate: the rate of the invoice applies.
+  vat_treatment: z.enum(vatTreatments).optional(),
 });
 
 const invoiceRow = z.object({
@@ -57,7 +59,7 @@ const invoiceRow = z.object({
   series: z.string(),
   number: z.number().int().positive(),
   issue_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  vat_treatment: z.enum(vatTreatments),
+  vat_treatment: z.enum([...vatTreatments, "mixed"]),
   withholding_percent: z.number().int(),
   lines: z.array(lineRow),
   base_minor: z.number().int(),
@@ -75,9 +77,9 @@ export type InvoiceRecord = {
   series: string;
   number: number;
   issueDate: string;
-  vatTreatment: VatTreatment;
+  vatTreatment: InvoiceVatTreatment;
   withholdingPercent: number;
-  lines: { description: string; quantityHundredths: number; unitMinor: number; amountMinor: number }[];
+  lines: { description: string; quantityHundredths: number; unitMinor: number; amountMinor: number; vatTreatment: VatTreatment }[];
   baseMinor: number;
   vatMinor: number;
   withholdingMinor: number;
@@ -104,6 +106,7 @@ function toInvoice(row: z.infer<typeof invoiceRow>): InvoiceRecord {
       quantityHundredths: line.quantity_hundredths,
       unitMinor: line.unit_minor,
       amountMinor: line.amount_minor,
+      vatTreatment: line.vat_treatment ?? (row.vat_treatment === "mixed" ? "no_vat" : row.vat_treatment),
     })),
     baseMinor: row.base_minor,
     vatMinor: row.vat_minor,
@@ -244,7 +247,6 @@ export async function issueInvoice(
     client: InvoiceClient;
     issuer: Issuer;
     issueDate: string;
-    vatTreatment: VatTreatment;
     totals: InvoiceTotals;
     legalNote: string;
   },
@@ -252,13 +254,14 @@ export async function issueInvoice(
   const result = await supabase.rpc("issue_invoice", {
     p_client_id: input.client.id,
     p_issue_date: input.issueDate,
-    p_vat_treatment: input.vatTreatment,
+    p_vat_treatment: input.totals.vatTreatment,
     p_withholding_percent: input.totals.withholdingPercent,
     p_lines: input.totals.lines.map((line) => ({
       description: line.description,
       quantity_hundredths: line.quantityHundredths,
       unit_minor: line.unitMinor,
       amount_minor: line.amountMinor,
+      vat_treatment: line.vatTreatment,
     })),
     p_base_minor: input.totals.baseMinor,
     p_vat_minor: input.totals.vatMinor,

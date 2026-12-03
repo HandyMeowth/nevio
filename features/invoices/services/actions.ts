@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isUuid } from "@/features/documents/files";
-import { isVatTreatment } from "@/features/finance/invoice-amounts";
 import { computeInvoice, invoiceDateAllowed, type InvoiceProblem } from "@/features/invoices/amounts";
 import { readClientForm, readIssuerForm, type PartyField } from "@/features/invoices/schema";
 import {
@@ -106,7 +105,6 @@ function texts(form: FormData, name: string): string[] {
 export async function issueInvoiceAction(_previous: InvoiceFormState, form: FormData): Promise<InvoiceFormState> {
   const clientId = form.get("clientId");
   const issueDate = form.get("issueDate");
-  const vatTreatment = form.get("vatTreatment");
   const withholding = Number(form.get("withholdingPercent"));
   const legalNote = (typeof form.get("legalNote") === "string" ? String(form.get("legalNote")) : "").replace(/\s+/g, " ").trim().slice(0, 300);
   if (typeof clientId !== "string" || !isUuid(clientId)) {
@@ -118,19 +116,17 @@ export async function issueInvoiceAction(_previous: InvoiceFormState, form: Form
   const descriptions = texts(form, "description");
   const quantities = texts(form, "quantity");
   const prices = texts(form, "unitPrice");
+  const treatments = texts(form, "vatTreatment");
   // A row left completely empty is ignored. A row filled in part is checked and refused.
   const lines = descriptions
-    .map((description, index) => ({ description, quantity: quantities[index] ?? "", unitPrice: prices[index] ?? "" }))
+    .map((description, index) => ({ description, quantity: quantities[index] ?? "", unitPrice: prices[index] ?? "", vatTreatment: treatments[index] ?? "" }))
     .filter((line) => line.description.trim() !== "" || line.quantity.trim() !== "" || line.unitPrice.trim() !== "");
-  const computed = computeInvoice({ lines, vatTreatment: typeof vatTreatment === "string" ? vatTreatment : "", withholdingPercent: withholding });
+  const computed = computeInvoice({ lines, withholdingPercent: withholding });
   if (!computed.ok) {
     return { status: "error", code: computed.problem, line: computed.line };
   }
-  if (typeof vatTreatment !== "string" || !isVatTreatment(vatTreatment)) {
-    return { status: "error", code: "vat" };
-  }
-  // An invoice without VAT has to say why: the user writes the legal mention.
-  if (vatTreatment === "no_vat" && legalNote.length < 5) {
+  // A line without VAT has to say why: the user writes the legal mention.
+  if (computed.totals.vat.some((group) => group.treatment === "no_vat") && legalNote.length < 5) {
     return { status: "error", code: "note" };
   }
 
@@ -145,7 +141,7 @@ export async function issueInvoiceAction(_previous: InvoiceFormState, form: Form
     if (!client) {
       return { status: "error", code: "client" };
     }
-    invoiceId = await issueInvoice(context.supabase, { client, issuer, issueDate, vatTreatment, totals: computed.totals, legalNote });
+    invoiceId = await issueInvoice(context.supabase, { client, issuer, issueDate, totals: computed.totals, legalNote });
   } catch (error) {
     if (error instanceof InvoiceStoreError) {
       return { status: "error", code: error.reason === "date" ? "order" : error.reason === "client" ? "client" : "save" };

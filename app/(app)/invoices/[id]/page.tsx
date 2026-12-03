@@ -6,7 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { buttonClassName } from "@/components/ui/button";
 import { isUuid } from "@/features/documents/files";
-import { formatQuantity, invoiceNumberLabel } from "@/features/invoices/amounts";
+import { formatQuantity, groupVat, invoiceNumberLabel } from "@/features/invoices/amounts";
 import { DeleteInvoiceForm, PrintButton } from "@/features/invoices/components/InvoiceActions";
 import { InvoiceStoreError, readInvoice, type InvoiceRecord } from "@/features/invoices/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
@@ -86,7 +86,8 @@ async function InvoiceContent({ params }: { params: Params }) {
   }
 
   const label = invoiceNumberLabel(invoice.series, invoice.number);
-  const vatPercent = invoice.vatTreatment === "rate_21" ? 21 : invoice.vatTreatment === "rate_10" ? 10 : invoice.vatTreatment === "rate_4" ? 4 : 0;
+  const vatGroups = groupVat(invoice.lines);
+  const percentOf = new Map(vatGroups.map((group) => [group.treatment, group.percent]));
 
   return (
     <AppShell current="invoices" pathname="/invoices" locale={locale}>
@@ -130,6 +131,9 @@ async function InvoiceContent({ params }: { params: Params }) {
                 <th scope="col" className="py-2 pr-3 text-right">
                   {t.unitPrice}
                 </th>
+                <th scope="col" className="py-2 pr-3 text-right">
+                  {t.vatColumn}
+                </th>
                 <th scope="col" className="py-2 text-right">
                   {t.amount}
                 </th>
@@ -141,21 +145,24 @@ async function InvoiceContent({ params }: { params: Params }) {
                   <td className="break-words py-2 pr-3 text-ink">{line.description}</td>
                   <td className="py-2 pr-3 text-right tabular-nums text-ink">{formatQuantity(line.quantityHundredths, language === "es" ? "," : ".")}</td>
                   <td className="py-2 pr-3 text-right tabular-nums text-ink">{money(line.unitMinor)}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">{line.vatTreatment === "no_vat" ? "—" : `${percentOf.get(line.vatTreatment) ?? 0} %`}</td>
                   <td className="py-2 text-right tabular-nums text-ink">{money(line.amountMinor)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
 
-          <dl className="ml-auto mt-6 max-w-xs space-y-1 text-sm leading-6">
+          <dl className="ml-auto mt-6 max-w-sm space-y-1 text-sm leading-6">
             <div className="flex justify-between gap-6">
               <dt className="text-ink">{t.base}</dt>
               <dd className="tabular-nums text-ink">{money(invoice.baseMinor)}</dd>
             </div>
-            <div className="flex justify-between gap-6">
-              <dt className="text-ink">{invoice.vatTreatment === "no_vat" ? t.noVat : t.vat(vatPercent)}</dt>
-              <dd className="tabular-nums text-ink">{money(invoice.vatMinor)}</dd>
-            </div>
+            {vatGroups.map((group) => (
+              <div key={group.treatment} className="flex justify-between gap-6">
+                <dt className="text-ink">{group.treatment === "no_vat" ? t.noVatOn(money(group.baseMinor)) : t.vatOn(group.percent, money(group.baseMinor))}</dt>
+                <dd className="tabular-nums text-ink">{money(group.vatMinor)}</dd>
+              </div>
+            ))}
             <div className="flex justify-between gap-6 font-semibold text-navy">
               <dt>{t.total}</dt>
               <dd className="tabular-nums">{money(invoice.totalMinor)}</dd>

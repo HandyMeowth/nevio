@@ -1,10 +1,10 @@
 import { parseAmount } from "@/features/finance/csv/amount";
-import { isVatTreatment, isWithholdingPercent, type VatTreatment } from "@/features/finance/invoice-amounts";
+import { isVatTreatment, isWithholdingPercent, vatTreatments, type VatTreatment } from "@/features/finance/invoice-amounts";
 import { vatRates2026 } from "@/features/taxes/rules/es/invoice-rates";
 
 export const maxInvoiceLines = 50;
 
-export type InvoiceLineInput = { description: string; quantity: string; unitPrice: string };
+export type InvoiceLineInput = { description: string; quantity: string; unitPrice: string; vatTreatment: string };
 
 export type InvoiceLine = {
   description: string;
@@ -12,12 +12,21 @@ export type InvoiceLine = {
   quantityHundredths: number;
   unitMinor: number;
   amountMinor: number;
+  vatTreatment: VatTreatment;
 };
+
+/** The lines of one VAT rate, added up. */
+export type VatGroup = { treatment: VatTreatment; percent: number; baseMinor: number; vatMinor: number };
+
+/** What the invoice as a whole carries: one treatment, or "mixed" when its lines differ. */
+export type InvoiceVatTreatment = VatTreatment | "mixed";
 
 export type InvoiceTotals = {
   lines: InvoiceLine[];
   baseMinor: number;
-  vatPercent: number;
+  vatTreatment: InvoiceVatTreatment;
+  /** One entry per VAT rate used, in the order 21, 10, 4, none. */
+  vat: VatGroup[];
   vatMinor: number;
   withholdingPercent: number;
   withholdingMinor: number;
@@ -50,15 +59,32 @@ export function invoiceDateAllowed(isoDate: string): boolean {
 }
 
 /**
+ * VAT by rate: the lines of each rate are added up, then the rate is applied once to that sum
+ * and rounded half up. The rates come from the versioned rule.
+ */
+export function groupVat(lines: readonly { vatTreatment: VatTreatment; amountMinor: number }[]): VatGroup[] {
+  const groups: VatGroup[] = [];
+  for (const treatment of vatTreatments) {
+    const own = lines.filter((line) => line.vatTreatment === treatment);
+    if (own.length === 0) {
+      continue;
+    }
+    const baseMinor = own.reduce((sum, line) => sum + line.amountMinor, 0);
+    const percent = vatRates2026.value[treatment];
+    groups.push({ treatment, percent, baseMinor, vatMinor: divideHalfUp(baseMinor * percent, 100) });
+  }
+  return groups;
+}
+
+/**
  * The amounts of an invoice, by fixed rules:
  * line = quantity x unit price, rounded to the cent half up;
- * base = sum of the lines; VAT = base x rate; withholding = base x percentage, both rounded half up;
+ * base = sum of the lines; VAT = for each rate, sum of its lines x rate; withholding = base x percentage; all rounded half up;
  * total = base + VAT; payable = total - withholding.
- * One VAT rate per invoice. The rate comes from the versioned rule, the choice from the user.
+ * Each line has its own VAT rate. The rates come from the versioned rule, the choice from the user.
  */
 export function computeInvoice(input: {
   lines: readonly InvoiceLineInput[];
-  vatTreatment: string;
   withholdingPercent: number;
 }): InvoiceComputation {
   if (input.lines.length === 0) {
@@ -66,9 +92,6 @@ export function computeInvoice(input: {
   }
   if (input.lines.length > maxInvoiceLines) {
     return { ok: false, problem: "too-many-lines" };
-  }
-  if (!isVatTreatment(input.vatTreatment)) {
-    return { ok: false, problem: "vat" };
   }
   if (!isWithholdingPercent(input.withholdingPercent)) {
     return { ok: false, problem: "withholding" };
@@ -88,19 +111,23 @@ export function computeInvoice(input: {
     if (!price.ok || price.minor <= 0 || price.minor > 100_000_000) {
       return { ok: false, problem: "price", line: index + 1 };
     }
+    if (!isVatTreatment(raw.vatTreatment)) {
+      return { ok: false, problem: "vat", line: index + 1 };
+    }
     const amountMinor = divideHalfUp(quantityHundredths * price.minor, 100);
     if (amountMinor <= 0) {
       return { ok: false, problem: "price", line: index + 1 };
     }
-    lines.push({ description, quantityHundredths, unitMinor: price.minor, amountMinor });
+    lines.push({ description, quantityHundredths, unitMinor: price.minor, amountMinor, vatTreatment: raw.vatTreatment });
     baseMinor += amountMinor;
   }
   if (!Number.isSafeInteger(baseMinor) || baseMinor > 10_000_000_000) {
     return { ok: false, problem: "amount" };
   }
-  const treatment: VatTreatment = input.vatTreatment;
-  const vatPercent = vatRates2026.value[treatment];
-  const vatMinor = divideHalfUp(baseMinor * vatPercent, 100);
+  const vat = groupVat(lines);
+  const vatMinor = vat.reduce((sum, group) => sum + group.vatMinor, 0);
+  const first = vat[0];
+  const vatTreatment: InvoiceVatTreatment = vat.length === 1 && first ? first.treatment : "mixed";
   const withholdingMinor = divideHalfUp(baseMinor * input.withholdingPercent, 100);
   const totalMinor = baseMinor + vatMinor;
   return {
@@ -108,7 +135,8 @@ export function computeInvoice(input: {
     totals: {
       lines,
       baseMinor,
-      vatPercent,
+      vatTreatment,
+      vat,
       vatMinor,
       withholdingPercent: input.withholdingPercent,
       withholdingMinor,
