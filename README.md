@@ -1,8 +1,8 @@
 # NEVIO
 
-Financial, tax and administrative copilot for independent professionals and people with more than one source of income. A Stackedge product. The first jurisdiction under research is Spain. Filing dates for Modelo 130 and Modelo 303 are reviewed and listed. No Spanish tax rule is active.
+Tax copilot for self-employed people (autónomos) in Spain. A Stackedge product, live at https://nevio.stackedge.ai. Every figure comes from a versioned rule with an official source, listed on the public page `/reglas`. The figures are estimates: NEVIO files nothing and gives no tax advice.
 
-This repository has the product shell, the Sprint 2 account journey, bank accounts with CSV import, category corrections, overview cash-flow totals, a data export, a 30-day account deletion request, a Spain filing calendar, an unsaved Modelo 130 estimate for the fourth quarter of 2026, and an unsaved RETA contribution range for 2026. It does not delete inactive accounts, read documents, or call a model.
+This repository has accounts, bank accounts with CSV import, category rules, estimates for Modelo 303 and Modelo 130 with files in the AEAT import format, a RETA contribution range, the amount to set aside, VAT deduction checks, invoicing (numbered invoices, rectifying invoices, PDF, email), document storage with optional reading by a model, NEVIO AI (explains figures, computes none), a filing calendar with email reminders, public calculators, a subscription through Stripe, a data export and a 30-day account deletion request. It covers tax year 2026. It does not connect to banks, file returns, compute the yearly income tax return, or delete inactive accounts.
 
 ## Requirements
 

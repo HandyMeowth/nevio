@@ -1,6 +1,6 @@
 # Tax engine
 
-Two estimates exist. Modelo 130 for the fourth quarter of 2026, and a RETA contribution range for 2026. Neither is stored. Neither reads bank data. There is no migration. Modelo 100, Modelo 390, any other Modelo 130 quarter, annual IRPF, IVA, pluriactividad, and the 2027 RETA tables are not calculated.
+Three estimates exist, all for 2026: Modelo 303 for any quarter (`features/taxes/modelo303.ts`), Modelo 130 for the fourth quarter, and a RETA contribution range. None is stored. Modelo 303 and the figures proposed for Modelo 130 read the business movements the user marked. Both models can be downloaded as a file in the AEAT import format (`features/taxes/aeat`). Three rules are stated and not applied to any figure: the VAT deduction checks, the reduced contribution for new registrations, and the refund for people who are also employees. The yearly return card adds up the year's activity figures and computes no tax. Modelo 100, Modelo 390, other Modelo 130 quarters and the 2027 tables are not calculated. The public list of rules is `features/taxes/rules/catalog.ts`, shown on `/reglas`.
 
 ## What exists
 

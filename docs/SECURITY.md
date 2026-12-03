@@ -1,6 +1,6 @@
 # Security
 
-NEVIO will hold financial, employment, and tax information. Sprint 2 can store a profile once a development database is configured. The controls below are the baseline.
+NEVIO holds financial, employment, and tax information of real users. The controls below are the baseline.
 
 ## In place
 
@@ -9,9 +9,12 @@ NEVIO will hold financial, employment, and tax information. Sprint 2 can store a
 - Admin and server clients import `server-only`.
 - Client factories throw when configuration is missing or invalid.
 - Status and health payloads contain booleans and states, not secret values.
-- The preview sends `noindex`.
+- Every page sends `noindex` except the public pages listed in `lib/site.ts`.
 - The sign-in screen asks for an account email and password. It does not ask for a bank password, a portal password, or a one-time code.
-- Profile, employment, and business activity tables enable row level security. Policies allow the authenticated owner only.
+- Every table in `public` enables row level security. Policies allow the authenticated owner only. Invoices, invoice emails, subscriptions and the AI quota are read-only for the owner and written by a function or the server. The reminders log is closed to users. `supabase/tests/table_security_checks.sql` checks this on the remote database, read-only. Last run on production on 2026-12-03: no failure.
+- Paid features are checked on the server (`features/billing/services/access.ts`). The Stripe webhook verifies the signature. Keys live in the host's environment, never in the repository.
+- NEVIO AI, document reading and invoice emails have a daily limit per user, enforced in the database.
+- Server logs contain states and codes, no personal data.
 - Protected pages check the session on the server. A proxy redirect is only a first filter.
 - Account deletion asks for the current password on a Supabase client that does not write cookies. A wrong password does not change the profile.
 - The purge route accepts only `Authorization: Bearer <CRON_SECRET>`, compared in constant time. It is the only use of the admin client. That client reads `profiles.id` and `profiles.deletion_requested_at`, then deletes the auth user. Logs and the response contain counts only.
