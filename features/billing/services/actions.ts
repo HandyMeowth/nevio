@@ -12,6 +12,16 @@ import { siteUrl } from "@/lib/site";
 
 export type BillingState = { status: "idle" } | { status: "error"; code: "unavailable" | "save" };
 
+/**
+ * Why Stripe refused, for the server log: the kind of error, its code and the HTTP status.
+ * Never the message, which can quote a key or an email address.
+ */
+function logStripeFailure(step: "checkout" | "portal", error: unknown) {
+  const detail = typeof error === "object" && error !== null ? (error as { type?: unknown; code?: unknown; statusCode?: unknown; param?: unknown }) : {};
+  const text = (value: unknown) => (typeof value === "string" || typeof value === "number" ? value : null);
+  console.error(JSON.stringify({ source: "stripe", step, type: text(detail.type), code: text(detail.code), status: text(detail.statusCode), param: text(detail.param) }));
+}
+
 type ReadyAccount = { context: SessionContext; locale: UiLocale };
 
 function isBillingState(value: ReadyAccount | BillingState): value is BillingState {
@@ -104,7 +114,8 @@ export async function startCheckoutAction(_previous: BillingState, form: FormDat
       ...(customerId ? { customer: customerId, customer_update: { name: "auto", address: "auto" } } : { customer_email: email }),
     });
     url = session.url;
-  } catch {
+  } catch (error) {
+    logStripeFailure("checkout", error);
     return { status: "error", code: "save" };
   }
   if (!url) {
@@ -139,7 +150,8 @@ export async function openPortalAction(_previous: BillingState, form: FormData):
       locale: ready.locale,
     });
     url = session.url;
-  } catch {
+  } catch (error) {
+    logStripeFailure("portal", error);
     return { status: "error", code: "unavailable" };
   }
   redirect(url);
