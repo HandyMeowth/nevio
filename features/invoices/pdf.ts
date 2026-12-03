@@ -20,7 +20,8 @@ export type InvoicePdfInput = {
 const pageWidth = 595.28;
 const pageHeight = 841.89;
 const margin = 48;
-const navy = rgb(0.09, 0.082, 0.184);
+// Midnight navy of the brand, #0B0B2B.
+const navy = rgb(0.043, 0.043, 0.169);
 const ink = rgb(0.2, 0.19, 0.3);
 const muted = rgb(0.4, 0.37, 0.5);
 const line = rgb(0.85, 0.83, 0.92);

@@ -267,6 +267,61 @@ export function guides(): Guide[] {
   ];
 }
 
+/**
+ * How to file Modelo 303 with the file NEVIO produces. NOT PUBLISHED: it is not in `guides()`,
+ * has no page and is in no sitemap. The steps are those of the tax agency's own help page.
+ * Nobody has yet imported a NEVIO file on the Sede from start to finish. Publish it only after
+ * that test: move it into the list above and add its path to `indexedPaths` in `lib/site.ts`.
+ */
+export const importGuideDraft: Guide = {
+  slug: "presentar-modelo-303-con-fichero",
+  title: "Cómo presentar el Modelo 303 con el fichero de NEVIO",
+  description: "Paso a paso: descarga el fichero del Modelo 303 en NEVIO, impórtalo en la Sede de la Agencia Tributaria, valídalo y preséntalo tú mismo.",
+  checkedOn: "2026-12-03",
+  intro: "NEVIO prepara el fichero de tu Modelo 303 en el formato oficial. Tú lo importas en la Sede de la Agencia Tributaria, lo revisas y lo presentas con tu certificado o con Cl@ve. NEVIO no presenta nada por ti.",
+  sections: [
+    {
+      heading: "Antes de empezar",
+      paragraphs: [
+        "Necesitas un certificado electrónico, el DNI electrónico o Cl@ve.",
+        "En NEVIO, abre Impuestos, elige el trimestre del Modelo 303 y descarga el fichero para la AEAT. Revisa antes las casillas en pantalla.",
+      ],
+    },
+    {
+      heading: "En la Sede de la Agencia Tributaria",
+      paragraphs: [
+        "1. Entra en \"Modelo 303. Ejercicio 2026. Presentación y servicio de ayuda Pre303\" e identifícate.",
+        "2. Escribe tu NIF y tu nombre, elige el ejercicio y el periodo y pulsa \"Confirmar\".",
+        "3. Revisa tus datos censales y pulsa \"Continuar con la presentación del modelo 303\".",
+        "4. Pulsa \"Importar\" y elige el fichero que has descargado de NEVIO.",
+        "5. Pulsa \"Validar declaración\". Los avisos no impiden presentar. Los errores hay que corregirlos antes de seguir.",
+        "6. Elige el tipo de declaración: a ingresar, con domiciliación, a compensar o a devolver, según tu resultado. Si domicilias el pago, escribe tu IBAN. Si pagas en el momento, obtén el NRC con \"Realizar pago (NRC)\".",
+        "7. Pulsa \"Presentar declaración\", marca \"Conforme\" y pulsa \"Firmar y enviar\".",
+      ],
+    },
+    {
+      heading: "Guarda el justificante",
+      paragraphs: [
+        "La Sede te muestra un PDF con el número de justificante, el Código Seguro de Verificación, la fecha y la hora, y la copia completa de la declaración. Guárdalo.",
+      ],
+    },
+  ],
+  limits: [
+    "Presentas tú. Comprueba cada casilla en el formulario de la Agencia Tributaria antes de firmar: una declaración presentada no se puede anular.",
+    "NEVIO no elige la forma de pago ni conoce tu IBAN.",
+    "Los nombres de los botones son los de la ayuda de la Agencia Tributaria en la fecha indicada y pueden cambiar.",
+  ],
+  sources: [
+    {
+      title: "Modelo 303, ayuda técnica: presentación electrónica mediante formulario web",
+      publisher: "Agencia Tributaria",
+      url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/presentacion-declaraciones-ayuda-tecnica/modelo-303.html",
+      consultedOn: "2026-12-03",
+    },
+  ],
+  tool: { href: "/calculadoras/modelo-303", label: "Calcular mi Modelo 303" },
+};
+
 export function guideBySlug(slug: string): Guide | null {
   return guides().find((guide) => guide.slug === slug) ?? null;
 }
