@@ -1,3 +1,4 @@
+import { MultiActivityNote } from "@/features/social-security/components/MultiActivityNote";
 import { ReducedContributionNote } from "@/features/social-security/components/ReducedContributionNote";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -73,6 +74,7 @@ async function SocialSecurityContent() {
         </Card>
         <RetaForm locale={language} />
         <ReducedContributionNote locale={language} onDate="2026-12-31" />
+      <MultiActivityNote locale={language} onDate="2026-12-31" />
       </div>
     </AppShell>
   );

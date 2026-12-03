@@ -7,6 +7,14 @@ import { translateMessage } from "@/lib/i18n/messages";
  */
 const spanish: Record<string, string> = {
   // VAT deduction checks and reduced contribution
+  "People who contribute in 2026 both as self-employed and as employees are entitled to a refund of 50% of the amount by which their contributions for common contingencies exceed 17,323.68 EUR.":
+    "Quienes coticen en 2026 como autónomos y como asalariados tienen derecho al reintegro del 50 % del exceso en que sus cotizaciones por contingencias comunes superen 17.323,68 EUR.",
+  "The contributions counted are those of the self-employed scheme and those of the employee scheme, including the employer's share. The refund cannot exceed 50% of the contributions paid in the self-employed scheme for common contingencies.":
+    "Se cuentan las cotizaciones del régimen de autónomos y las del régimen por cuenta ajena, incluida la aportación de la empresa. El reintegro no puede superar el 50 % de las cuotas ingresadas en el régimen de autónomos por contingencias comunes.",
+  "The Seguridad Social pays the refund within four months of the yearly regularisation, or later when it needs data from the person.":
+    "La Seguridad Social abona el reintegro en un plazo máximo de cuatro meses desde la regularización anual, o más tarde si necesita datos del interesado.",
+  "NEVIO states this next to the contribution estimate. It does not compute the refund: it does not know the contributions of the employment.":
+    "NEVIO lo indica junto a la estimación de la cuota. No calcula el reintegro: no conoce las cotizaciones del empleo.",
   "NEVIO treats all VAT paid on business expenses as deductible. These checks point out where that may be too much. They change no figure.":
     "NEVIO trata como deducible todo el IVA pagado en los gastos de la actividad. Estos avisos señalan dónde puede ser demasiado. No cambian ninguna cifra.",
   "VAT paid is deducted only when you hold the complete invoice. NEVIO points out business expenses with VAT and no attached document.":
