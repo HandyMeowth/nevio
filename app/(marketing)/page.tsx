@@ -8,6 +8,7 @@ import { LegalLinks } from "@/components/legal/LegalPage";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
 import { PageLoading } from "@/components/layout/PageLoading";
+import { CalendarClock, Calculator, FileDown, FileText, Paperclip, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
 import { buttonClassName } from "@/components/ui/button";
 import { SetAsideCalculator } from "@/features/calculators/components/SetAsideCalculator";
 import { landingText } from "@/lib/i18n/landing";
@@ -24,6 +25,9 @@ export const metadata: Metadata = {
 };
 
 const tileIcons = [BarChart3, Coins, FileText, Sparkles] as const;
+
+// One icon per tile of "what you get", in the order of the list.
+const featureIcons = [Calculator, PiggyBank, FileDown, FileText, Paperclip, CalendarClock, ShieldCheck, Sparkles];
 
 export default function HomePage() {
   return (
@@ -132,29 +136,25 @@ async function HomeContent() {
           </ol>
         </section>
 
-        <section className="mt-16 grid gap-5 md:grid-cols-2">
-          <div className="rounded-3xl border border-line bg-surface p-6 shadow-card">
-            <h2 className="text-2xl font-bold tracking-tight text-navy">{t.todayTitle}</h2>
-            <ul className="mt-4 space-y-3 text-sm leading-6 text-ink">
-              {t.today.map((line) => (
-                <li key={line} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-sage" />
-                  {line}
+        <section aria-labelledby="today-heading" className="mt-16">
+          <h2 id="today-heading" className="text-3xl font-bold tracking-tight text-navy">
+            {t.todayTitle}
+          </h2>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {t.today.map((item, index) => {
+              const Icon = featureIcons[index % featureIcons.length] ?? Sparkles;
+              return (
+                <li key={item.title} className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+                  <span aria-hidden="true" className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-soft text-brand-action">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 text-base font-bold tracking-tight text-navy">{item.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-muted">{item.text}</p>
                 </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-3xl bg-sidebar p-6 text-white shadow-card">
-            <h2 className="text-2xl font-bold tracking-tight">{t.laterTitle}</h2>
-            <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
-              {t.later.map((line) => (
-                <li key={line} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-white/40" />
-                  {line}
-                </li>
-              ))}
-            </ul>
-          </div>
+              );
+            })}
+          </ul>
+          <p className="mt-6 text-sm leading-6 text-muted">{t.limits.join(" · ")}.</p>
         </section>
 
         <section className="mt-5 grid gap-5 md:grid-cols-2">

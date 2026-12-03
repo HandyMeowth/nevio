@@ -73,6 +73,11 @@ export type OverviewText = {
     note: string;
     leftOut: string;
     link: string;
+    vatLabel: string;
+    incomeTaxLabel: string;
+    quarterLabel: (quarter: number) => string;
+    sinceLabel: string;
+    how: string;
   };
 };
 
@@ -215,6 +220,11 @@ export const overviewText: Record<UiLocale, OverviewText> = {
       note: "A rough figure from the business movements with VAT details. It does not subtract what you already paid for earlier quarters, VAT credits or reductions, and it leaves out your monthly social contribution.",
       leftOut: "Business movements without VAT details, left out:",
       link: "See the full estimates",
+      vatLabel: "VAT",
+      incomeTaxLabel: "Income tax",
+      quarterLabel: (quarter) => `Quarter ${quarter}`,
+      sinceLabel: "Since 1 January",
+      how: "How this is worked out",
     },
   },
   es: {
@@ -312,6 +322,11 @@ export const overviewText: Record<UiLocale, OverviewText> = {
       note: "Cifra orientativa a partir de los movimientos de actividad con datos de IVA. No resta lo que ya pagaste en trimestres anteriores, ni las cuotas de IVA a compensar, ni las reducciones, y no incluye tu cuota mensual de autónomos.",
       leftOut: "Movimientos de actividad sin datos de IVA, no incluidos:",
       link: "Ver las estimaciones completas",
+      vatLabel: "IVA",
+      incomeTaxLabel: "IRPF",
+      quarterLabel: (quarter) => `${quarter}.º trimestre`,
+      sinceLabel: "Desde el 1 de enero",
+      how: "Cómo se calcula",
     },
   },
 };

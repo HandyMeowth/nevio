@@ -22,8 +22,9 @@ export type LandingText = {
   stepsTitle: string;
   steps: readonly { title: string; text: string }[];
   todayTitle: string;
-  today: readonly string[];
-  laterTitle: string;
+  today: readonly { title: string; text: string }[];
+  /** The plain limits, in one short line under the tiles. */
+  limits: readonly string[];
   later: readonly string[];
   rulesTitle: string;
   rulesBody: string;
@@ -71,21 +72,20 @@ export const landingText: Record<UiLocale, LandingText> = {
     ],
     todayTitle: "What you get",
     today: [
-      "Estimates for Modelo 303, Modelo 130 and the self-employed contribution, for 2026",
-      "The amount to set aside for your next returns",
-      "Files in the official format to import on the AEAT site",
-      "Numbered invoices with PDF, rectifying invoices, and sending by email",
-      "Receipts attached to your movements, read automatically if you want",
-      "Filing dates, and an email before each deadline",
-      "Reminders of what limits your VAT deduction, with the official source",
-      "NEVIO AI, which explains your figures and calculates none",
+      { title: "VAT and income tax", text: "Estimates for Modelo 303, Modelo 130 and your contribution, for 2026." },
+      { title: "How much to set aside", text: "The amount to keep apart for your next returns." },
+      { title: "Files for the AEAT", text: "In the official format, ready to import on the Sede." },
+      { title: "Invoices", text: "Numbered, with PDF, rectifying invoices and sending by email." },
+      { title: "Receipts", text: "Attached to your movements, read automatically if you want." },
+      { title: "Dates and reminders", text: "Filing dates, and an email before each deadline." },
+      { title: "VAT limits", text: "What limits your deduction, with the official source." },
+      { title: "NEVIO AI", text: "It explains your figures and calculates none." },
     ],
-    laterTitle: "What NEVIO does not do",
-    later: [
-      "It does not file for you. You file on the AEAT site.",
-      "It does not connect to your bank. You import a file.",
-      "It gives no tax advice. Its figures are estimates.",
-      "It covers the 2026 tax year. For the annual return, it gathers the figures of your activity and computes no tax.",
+    limits: [
+      "NEVIO does not file for you",
+      "it does not connect to your bank",
+      "it gives no tax advice",
+      "it covers the 2026 tax year",
     ],
     rulesTitle: "Every figure has a source",
     rulesBody: "Each rule NEVIO uses is public: its official source, the period it covers and the day it was last checked. No black box.",
@@ -131,21 +131,20 @@ export const landingText: Record<UiLocale, LandingText> = {
     ],
     todayTitle: "Lo que tienes",
     today: [
-      "Estimaciones del Modelo 303, del Modelo 130 y de la cuota de autónomos, para 2026",
-      "El importe que conviene apartar para tus próximas declaraciones",
-      "Ficheros en el formato oficial para importar en la Sede de la AEAT",
-      "Facturas numeradas con PDF, facturas rectificativas y envío por email",
-      "Justificantes asociados a tus movimientos, con lectura automática si quieres",
-      "Fechas de presentación y un email antes de cada plazo",
-      "Avisos de lo que limita tu deducción de IVA, con la fuente oficial",
-      "NEVIO AI, que explica tus cifras y no calcula ninguna",
+      { title: "IVA e IRPF", text: "Estimaciones del Modelo 303, del Modelo 130 y de tu cuota, para 2026." },
+      { title: "Cuánto apartar", text: "El importe que conviene reservar para tus próximas declaraciones." },
+      { title: "Ficheros para la AEAT", text: "En el formato oficial, listos para importar en la Sede." },
+      { title: "Facturas", text: "Numeradas, con PDF, rectificativas y envío por email." },
+      { title: "Justificantes", text: "Asociados a tus movimientos, con lectura automática si quieres." },
+      { title: "Plazos y avisos", text: "Fechas de presentación y un email antes de cada plazo." },
+      { title: "Límites del IVA", text: "Lo que limita tu deducción, con la fuente oficial." },
+      { title: "NEVIO AI", text: "Explica tus cifras y no calcula ninguna." },
     ],
-    laterTitle: "Lo que NEVIO no hace",
-    later: [
-      "No presenta por ti. Presentas tú en la Sede de la AEAT.",
-      "No se conecta a tu banco. Importas un fichero.",
-      "No da asesoramiento fiscal. Sus cifras son estimaciones.",
-      "Cubre el ejercicio 2026. Para la declaración de la Renta, reúne las cifras de tu actividad y no calcula el impuesto.",
+    limits: [
+      "NEVIO no presenta por ti",
+      "no se conecta a tu banco",
+      "no da asesoramiento fiscal",
+      "cubre el ejercicio 2026",
     ],
     rulesTitle: "Cada cifra tiene su fuente",
     rulesBody: "Cada regla que usa NEVIO es pública: su fuente oficial, el periodo que cubre y el día en que se revisó. Sin caja negra.",

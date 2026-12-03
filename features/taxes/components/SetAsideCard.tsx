@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -6,6 +7,7 @@ import { translateMessage } from "@/lib/i18n/messages";
 import { overviewText } from "@/lib/i18n/overview";
 import type { SetAsideEstimate } from "@/features/taxes/set-aside";
 
+/** One figure, read at a glance: the total, how it splits, and the long explanation out of the way. */
 export function SetAsideCard({
   estimate,
   message,
@@ -21,21 +23,56 @@ export function SetAsideCard({
   const language = uiLocale(locale);
   const t = overviewText[language].setAside;
   const money = (minor: number) => formatMoney(minor, "EUR", language);
+  // The share of each part of the bar. A total of zero shows an even, muted bar.
+  const total = estimate ? estimate.vatMinor + estimate.incomeTaxMinor : 0;
+  const vatShare = total > 0 && estimate ? Math.round((estimate.vatMinor / total) * 100) : 50;
+
   return (
-    <Card className="p-5">
-      <p className="text-sm font-medium text-muted">{t.estimate}</p>
-      <h2 className="mt-1 text-2xl font-semibold text-navy">{t.title}</h2>
-      {message ? (
-        <p className="mt-3 text-sm leading-6 text-danger" role="alert">
-          {translateMessage(message, language)}
-        </p>
-      ) : null}
+    <Card className="overflow-hidden p-0">
+      <div className="bg-gradient-to-br from-brand-soft/70 via-surface to-surface p-5 sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-action">{t.estimate}</p>
+        <h2 className="mt-2 text-lg font-semibold text-muted">{t.title}</h2>
+        {message ? (
+          <p className="mt-3 text-sm leading-6 text-danger" role="alert">
+            {translateMessage(message, language)}
+          </p>
+        ) : null}
+        {estimate ? (
+          <>
+            <p className="mt-1 text-5xl font-extrabold tracking-tight text-navy tabular-nums sm:text-6xl">{money(estimate.totalMinor)}</p>
+
+            <div aria-hidden="true" className="mt-5 flex h-2 overflow-hidden rounded-pill bg-line">
+              <span className="bg-brand-action" style={{ width: `${vatShare}%` }} />
+              <span className="flex-1 bg-accent" />
+            </div>
+
+            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+              {[
+                { key: "vat", label: t.vatLabel, when: t.quarterLabel(estimate.period.quarter), value: estimate.vatMinor, dot: "bg-brand-action" },
+                { key: "tax", label: t.incomeTaxLabel, when: t.sinceLabel, value: estimate.incomeTaxMinor, dot: "bg-accent" },
+              ].map((part) => (
+                <div key={part.key} className="rounded-card border border-line bg-surface p-4">
+                  <dt className="flex items-center gap-2 text-sm font-semibold text-navy">
+                    <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${part.dot}`} />
+                    {part.label}
+                    <span className="font-normal text-muted">· {part.when}</span>
+                  </dt>
+                  <dd className="mt-1 text-2xl font-bold tracking-tight text-navy tabular-nums">{money(part.value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        ) : null}
+      </div>
+
       {estimate ? (
-        <>
-          <p className="mt-2 text-4xl font-extrabold tracking-tight text-navy tabular-nums">{money(estimate.totalMinor)}</p>
-          <ul className="mt-4 space-y-2 text-sm leading-6 text-ink">
-            <li className="flex justify-between gap-4">
-              <span>
+        <div className="border-t border-line px-5 py-4 sm:px-6">
+          <details className="group">
+            <summary className="cursor-pointer list-none text-sm font-semibold text-navy underline decoration-line underline-offset-4 marker:hidden">
+              {t.how}
+            </summary>
+            <div className="mt-3 space-y-2 text-sm leading-6 text-muted">
+              <p>
                 {t.vat(
                   estimate.period.quarter,
                   formatDate(estimate.period.quarterFrom, language),
@@ -43,28 +80,27 @@ export function SetAsideCard({
                   money(estimate.detail.vatChargedMinor),
                   money(estimate.detail.vatPaidMinor),
                 )}
-              </span>
-              <span className="font-semibold text-navy tabular-nums">{money(estimate.vatMinor)}</span>
-            </li>
-            <li className="flex justify-between gap-4">
-              <span>
+                .
+              </p>
+              <p>
                 {t.incomeTax(
                   estimate.incomeTaxPercent,
                   money(estimate.detail.incomeMinor),
                   money(estimate.detail.expensesMinor),
                   money(estimate.detail.withholdingsMinor),
                 )}
-              </span>
-              <span className="font-semibold text-navy tabular-nums">{money(estimate.incomeTaxMinor)}</span>
-            </li>
-          </ul>
-          <p className="mt-4 text-sm leading-6 text-ink">
-            {t.note} {t.leftOut} <span className="font-semibold tabular-nums">{estimate.missingDetails}</span>.{" "}
-            <Link href="/taxes" className="font-semibold text-navy underline decoration-line underline-offset-4">
-              {t.link}
-            </Link>
-          </p>
-        </>
+                .
+              </p>
+              <p>
+                {t.note} {t.leftOut} <span className="font-semibold tabular-nums">{estimate.missingDetails}</span>.
+              </p>
+            </div>
+          </details>
+          <Link href="/taxes" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-action underline decoration-line underline-offset-4">
+            {t.link}
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        </div>
       ) : null}
     </Card>
   );
