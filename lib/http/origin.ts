@@ -13,6 +13,12 @@ export async function requestOrigin(): Promise<string> {
   return `${proto}://${host}`;
 }
 
+/**
+ * Where an authentication email should send the reader back to. In production a localhost
+ * origin would print a link nobody can open, so the public site is used instead. Supabase
+ * only honours this when its email template carries {{ .ConfirmationURL }}; the sign-up
+ * template uses {{ .SiteURL }}, which the project's own setting decides.
+ */
 export async function authRedirectOrigin(): Promise<string> {
   const origin = await requestOrigin();
   const hostname = new URL(origin).hostname;

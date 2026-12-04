@@ -5,8 +5,8 @@ import { productModules } from "@/lib/modules";
 
 describe("demo modules", () => {
   it("covers every module of the product, so the rail is fully clickable in the demo", () => {
-    for (const module of productModules) {
-      expect(isDemoModule(module.id), module.id).toBe(true);
+    for (const item of productModules) {
+      expect(isDemoModule(item.id), item.id).toBe(true);
     }
   });
 

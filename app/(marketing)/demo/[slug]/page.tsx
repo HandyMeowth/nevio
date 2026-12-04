@@ -40,8 +40,8 @@ export function generateStaticParams() {
 }
 
 /** The eyebrow, intro and banner of a module, taken from the same dictionaries the signed-in page uses. */
-function moduleText(module: DemoModuleId, locale: UiLocale): { eyebrow: string; intro: string; banner?: string } {
-  switch (module) {
+function moduleText(moduleId: DemoModuleId, locale: UiLocale): { eyebrow: string; intro: string; banner?: string } {
+  switch (moduleId) {
     case "activity":
       return { eyebrow: activityText[locale].eyebrow, intro: activityText[locale].intro };
     case "transactions":
@@ -146,32 +146,32 @@ export default function Page({ params }: { params: Params }) {
 
 async function Content({ params }: { params: Params }) {
   const { slug } = await params;
-  const module = moduleOfSlug(slug);
-  if (!module || module === "overview") {
+  const moduleId = moduleOfSlug(slug);
+  if (!moduleId || moduleId === "overview") {
     notFound();
   }
   const locale = await requestLocale();
   const today = demoDay(todayIso(new Date(), "Europe/Madrid"));
-  const text = moduleText(module, locale);
-  const title = shellText[locale].modules[module] ?? module;
+  const text = moduleText(moduleId, locale);
+  const title = shellText[locale].modules[moduleId] ?? moduleId;
   return (
     <DemoShell
-      current={module}
+      current={moduleId}
       locale={locale}
       eyebrow={text.eyebrow}
       title={title}
       intro={`${text.intro} ${locale === "es" ? `Datos de ${demoPerson}.` : `${demoPerson}'s figures.`}`}
       banner={text.banner}
     >
-      {module === "activity" ? <DemoActivity locale={locale} today={today} /> : null}
-      {module === "transactions" ? <DemoTransactions locale={locale} today={today} /> : null}
-      {module === "invoices" ? <DemoInvoices locale={locale} today={today} /> : null}
-      {module === "taxes" ? <DemoTaxes locale={locale} today={today} /> : null}
-      {module === "social-security" ? <DemoSocialSecurity locale={locale} today={today} /> : null}
-      {module === "calendar" ? <DemoCalendar locale={locale} today={today} /> : null}
-      {module === "documents" ? <DemoDocuments locale={locale} today={today} /> : null}
-      {module === "copilot" ? <DemoCopilot locale={locale} today={today} /> : null}
-      {module === "settings" ? <DemoSettings locale={locale} today={today} /> : null}
+      {moduleId === "activity" ? <DemoActivity locale={locale} today={today} /> : null}
+      {moduleId === "transactions" ? <DemoTransactions locale={locale} today={today} /> : null}
+      {moduleId === "invoices" ? <DemoInvoices locale={locale} today={today} /> : null}
+      {moduleId === "taxes" ? <DemoTaxes locale={locale} today={today} /> : null}
+      {moduleId === "social-security" ? <DemoSocialSecurity locale={locale} today={today} /> : null}
+      {moduleId === "calendar" ? <DemoCalendar locale={locale} today={today} /> : null}
+      {moduleId === "documents" ? <DemoDocuments locale={locale} today={today} /> : null}
+      {moduleId === "copilot" ? <DemoCopilot locale={locale} today={today} /> : null}
+      {moduleId === "settings" ? <DemoSettings locale={locale} today={today} /> : null}
     </DemoShell>
   );
 }
