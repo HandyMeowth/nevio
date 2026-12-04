@@ -9,7 +9,9 @@ import { isFileLevelCsvFailure, maxCsvBytes, readCsvRows } from "@/features/fina
 import { previewCsv } from "@/features/finance/csv/preview";
 import { columnMappingSchema } from "@/features/finance/csv/mapping";
 import { ProfileStoreError, readAccountSnapshot } from "@/features/profile/services/store";
+import { readManualExpense, type ManualExpenseField } from "@/features/finance/manual-expense";
 import {
+  addManualExpense,
   createBankAccount,
   deleteCategorizationRule,
   deleteImportBatch,
@@ -236,6 +238,38 @@ export async function importCsvAction(_state: ImportState, formData: FormData): 
     };
   } catch (error) {
     return { status: "error", message: storeFailure(error, "The import could not be saved."), ...empty };
+  }
+}
+
+export type ManualExpenseState = {
+  status: "idle" | "error" | "success";
+  message: string;
+  /** The field to fix, so the form can point at it. */
+  field?: ManualExpenseField;
+};
+
+/** Saves an expense the user typed. The quarterly models read it like any other business movement. */
+export async function addManualExpenseAction(_state: ManualExpenseState, formData: FormData): Promise<ManualExpenseState> {
+  const session = await requireFinance("/transactions");
+  if (!session.ok) {
+    return { status: "error", message: session.message };
+  }
+  const read = readManualExpense({
+    bookingDate: fieldText(formData, "bookingDate"),
+    description: fieldText(formData, "description"),
+    amount: fieldText(formData, "amount"),
+    category: fieldText(formData, "category"),
+    vatTreatment: fieldText(formData, "vatTreatment"),
+  });
+  if (!read.ok) {
+    return { status: "error", message: "Check this field.", field: read.field };
+  }
+  try {
+    await addManualExpense(session.supabase, session.userId, read.expense);
+    refreshFinance();
+    return { status: "success", message: "Expense saved." };
+  } catch (error) {
+    return { status: "error", message: storeFailure(error, "The expense could not be saved.") };
   }
 }
 

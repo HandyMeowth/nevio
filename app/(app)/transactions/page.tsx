@@ -17,12 +17,14 @@ import { TaxDetailsEditor } from "@/features/finance/components/TaxDetailsEditor
 import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
 import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions, readReviewQueue } from "@/features/finance/services/store";
+import { ManualExpenseForm } from "@/features/finance/components/ManualExpenseForm";
 import { ReviewQueueCard } from "@/features/finance/components/ReviewQueueCard";
 import type { ReviewQueue } from "@/features/finance/review-queue";
 import { activityScopes, parseTransactionQuery, transactionPageHref, transactionPageSize } from "@/features/finance/schema";
 import { countDocumentsByTransaction, DocumentStoreError } from "@/features/documents/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { todayIso } from "@/features/taxes/calendar";
 import { documentsText } from "@/lib/i18n/documents";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -161,6 +163,10 @@ async function TransactionsContent({
             <ReviewQueueCard queue={queue} locale={locale} />
           </div>
         ) : null}
+
+        <div className="mt-8">
+          <ManualExpenseForm locale={locale} today={todayIso(new Date(), snapshot.profile.timezone)} />
+        </div>
 
         <form method="get" action="/transactions" className="mt-8 grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-5">
           <Field id="account" label={t.account}>

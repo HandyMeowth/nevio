@@ -6,6 +6,9 @@ import type { AcceptedCsvRow, RejectedCsvRow } from "@/features/finance/csv/rows
 import type { ColumnMapping } from "@/features/finance/csv/mapping";
 import { isAssignableCategory } from "@/features/finance/categories";
 import { decimalToMinor, minorToDecimal } from "@/features/finance/money";
+import { normalizeDescription } from "@/features/finance/csv/normalize";
+import { transactionFingerprint } from "@/features/finance/csv/fingerprint";
+import type { ManualExpense } from "@/features/finance/manual-expense";
 import type { ActivityRow } from "@/features/activity/monthly";
 import { categorize, containsLikeFilter, rulePatternFromDescription, type UserCategorizationRule } from "@/features/finance/rules";
 import { summarizeBusinessTotals, type BusinessPeriodSummary } from "@/features/finance/business-totals";
@@ -755,6 +758,106 @@ export async function readBusinessInvoiceSummary(
     throw new FinanceStoreError("The VAT totals could not be read.");
   }
   return { summary, suggestion };
+}
+
+/** The name of the account that holds what the user types by hand, in each language. */
+export const manualAccountName = "NEVIO";
+
+/** The import batch that holds the hand-typed movements of that account. */
+const manualFileName = "manual";
+
+/**
+ * Saves one business expense the user typed, with no bank file involved. It lands in a
+ * dedicated account and import batch so it is told apart from an imported movement, and
+ * it is marked as activity with its VAT, which is what the quarterly models read.
+ */
+export async function addManualExpense(
+  supabase: SupabaseClient,
+  userId: string,
+  expense: ManualExpense,
+): Promise<void> {
+  const failure = "The expense could not be saved.";
+  const accountRow = await supabase
+    .from("bank_accounts")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("name", manualAccountName)
+    .maybeSingle();
+  raise(accountRow.error, failure);
+  let accountId = z.object({ id: z.string().uuid() }).safeParse(accountRow.data).data?.id ?? null;
+  if (!accountId) {
+    const created = await supabase
+      .from("bank_accounts")
+      .insert({ user_id: userId, name: manualAccountName, currency: "EUR" })
+      .select("id")
+      .single();
+    raise(created.error, failure);
+    accountId = z.object({ id: z.string().uuid() }).parse(created.data).id;
+  }
+
+  const batchRow = await supabase
+    .from("import_batches")
+    .select("id, imported_count, row_count")
+    .eq("user_id", userId)
+    .eq("account_id", accountId)
+    .eq("file_name", manualFileName)
+    .maybeSingle();
+  raise(batchRow.error, failure);
+  const batch = z.object({ id: z.string().uuid(), imported_count: z.number().int(), row_count: z.number().int() }).safeParse(batchRow.data);
+  let batchId: string;
+  if (batch.success) {
+    batchId = batch.data.id;
+    const bumped = await supabase
+      .from("import_batches")
+      .update({ row_count: batch.data.row_count + 1, imported_count: batch.data.imported_count + 1 })
+      .eq("id", batchId)
+      .eq("user_id", userId);
+    raise(bumped.error, failure);
+  } else {
+    const created = await supabase
+      .from("import_batches")
+      .insert({ user_id: userId, account_id: accountId, file_name: manualFileName, row_count: 1, imported_count: 1, duplicate_count: 0, rejected_count: 0 })
+      .select("id")
+      .single();
+    raise(created.error, failure);
+    batchId = z.object({ id: z.string().uuid() }).parse(created.data).id;
+  }
+
+  const normalized = normalizeDescription(expense.description);
+  // The occurrence keeps two identical expenses of the same day apart.
+  const sameDay = await supabase
+    .from("transactions")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("account_id", accountId)
+    .eq("booking_date", expense.bookingDate);
+  raise(sameDay.error, failure);
+  const inserted = await supabase.from("transactions").insert({
+    user_id: userId,
+    account_id: accountId,
+    import_batch_id: batchId,
+    booking_date: expense.bookingDate,
+    value_date: null,
+    amount: minorToDecimal(-expense.paidMinor),
+    currency: "EUR",
+    original_description: expense.description,
+    normalized_description: normalized === "" ? expense.description.toLowerCase() : normalized,
+    balance_after: null,
+    original_row: { source: "manual" },
+    fingerprint: transactionFingerprint({
+      accountId,
+      bookingDate: expense.bookingDate,
+      amountMinor: -expense.paidMinor,
+      normalizedDescription: normalized,
+      occurrence: (sameDay.count ?? 0) + 1,
+    }),
+    category: expense.category,
+    category_status: "confirmed",
+    activity_scope: "business",
+    vat_treatment: expense.vatTreatment,
+    withholding_percent: null,
+  });
+  raise(inserted.error, failure);
 }
 
 export async function markUnreviewedAccountScope(

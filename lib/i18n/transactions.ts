@@ -6,6 +6,23 @@ export type TransactionsText = {
   kinds: Record<string, string>;
   scopes: Record<"unreviewed" | "business" | "personal", string>;
   vat: Record<"rate_21" | "rate_10" | "rate_4" | "no_vat", string>;
+  manual: {
+    title: string;
+    intro: string;
+    date: string;
+    description: string;
+    descriptionHint: string;
+    amount: string;
+    amountHint: string;
+    category: string;
+    chooseCategory: string;
+    vat: string;
+    chooseVat: string;
+    submit: string;
+    saving: string;
+    saved: string;
+    errors: Record<"date" | "description" | "amount" | "category" | "vat", string>;
+  };
   review: {
     title: string;
     intro: string;
@@ -131,6 +148,29 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
     },
     scopes: { unreviewed: "Not reviewed", business: "Business", personal: "Personal" },
     vat: { rate_21: "VAT 21%", rate_10: "VAT 10%", rate_4: "VAT 4%", no_vat: "No VAT" },
+    manual: {
+      title: "Add an expense",
+      intro: "For an expense that is not in a bank file: your self-employed contribution, a receipt, a bill you paid in cash. It counts in the quarterly estimates like any imported movement.",
+      date: "Date",
+      description: "What it was",
+      descriptionHint: "As you would write it on the receipt, for example Office rent.",
+      amount: "Amount paid, VAT included",
+      amountHint: "European format 1.234,56 or English 1,234.56.",
+      category: "Category",
+      chooseCategory: "Choose a category",
+      vat: "VAT on this expense",
+      chooseVat: "Choose an answer",
+      submit: "Save the expense",
+      saving: "Saving…",
+      saved: "Expense saved. It is in your movements.",
+      errors: {
+        date: "Give a day of 2026, as 2026-11-12.",
+        description: "Write what the expense was, up to 200 characters.",
+        amount: "Give the amount paid as a positive figure, such as 181,50.",
+        category: "Choose an expense category.",
+        vat: "Say which VAT the expense carried.",
+      },
+    },
     review: {
       title: "Left to settle",
       intro: "Until these are settled, your estimates leave them out.",
@@ -255,6 +295,29 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
     },
     scopes: { unreviewed: "Sin revisar", business: "Actividad", personal: "Personal" },
     vat: { rate_21: "IVA 21 %", rate_10: "IVA 10 %", rate_4: "IVA 4 %", no_vat: "Sin IVA" },
+    manual: {
+      title: "Añadir un gasto",
+      intro: "Para un gasto que no está en ningún fichero del banco: tu cuota de autónomos, un ticket, una factura que pagaste en efectivo. Cuenta en las estimaciones trimestrales como cualquier movimiento importado.",
+      date: "Fecha",
+      description: "Qué fue",
+      descriptionHint: "Como lo escribirías en el justificante, por ejemplo Alquiler del despacho.",
+      amount: "Importe pagado, con IVA",
+      amountHint: "Formato europeo 1.234,56 o inglés 1,234.56.",
+      category: "Categoría",
+      chooseCategory: "Elige una categoría",
+      vat: "IVA de este gasto",
+      chooseVat: "Elige una respuesta",
+      submit: "Guardar el gasto",
+      saving: "Guardando…",
+      saved: "Gasto guardado. Ya está en tus movimientos.",
+      errors: {
+        date: "Indica un día de 2026, como 2026-11-12.",
+        description: "Escribe qué fue el gasto, hasta 200 caracteres.",
+        amount: "Indica el importe pagado en positivo, por ejemplo 181,50.",
+        category: "Elige una categoría de gasto.",
+        vat: "Indica qué IVA llevaba el gasto.",
+      },
+    },
     review: {
       title: "Lo que falta por completar",
       intro: "Mientras no los completes, tus estimaciones los dejan fuera.",
