@@ -9,6 +9,7 @@ import { decimalToMinor, minorToDecimal } from "@/features/finance/money";
 import type { ActivityRow } from "@/features/activity/monthly";
 import { categorize, containsLikeFilter, rulePatternFromDescription, type UserCategorizationRule } from "@/features/finance/rules";
 import { summarizeBusinessTotals, type BusinessPeriodSummary } from "@/features/finance/business-totals";
+import type { ReviewQueue } from "@/features/finance/review-queue";
 import { transactionImportUpsert } from "@/features/finance/import-scope";
 import {
   summarizeBusinessInvoices,
@@ -228,6 +229,9 @@ export async function listTransactions(
   if (query.scope) {
     request = request.eq("activity_scope", query.scope);
   }
+  if (query.missingVatOnly) {
+    request = request.is("vat_treatment", null);
+  }
   const result = await request.range(from, from + transactionPageSize - 1);
   raise(result.error, "The transactions could not be read.");
   const rows = z.array(transactionRowSchema).safeParse(result.data ?? []);
@@ -362,6 +366,30 @@ export async function readBusinessPeriodTotals(supabase: SupabaseClient, userId:
     throw new FinanceStoreError("The business totals could not be read.");
   }
   return summary;
+}
+
+/**
+ * The three counts the Transactions screen leads with: what still keeps a movement
+ * out of the estimates. Three head counts, so no row is read.
+ */
+export async function readReviewQueue(supabase: SupabaseClient, userId: string): Promise<ReviewQueue> {
+  const base = () => supabase.from("transactions").select("id", { count: "exact", head: true }).eq("user_id", userId);
+  const [uncategorized, unreviewed, missingVat] = await Promise.all([
+    base().eq("category", "uncategorized"),
+    base().eq("activity_scope", "unreviewed"),
+    base().eq("activity_scope", "business").is("vat_treatment", null),
+  ]);
+  for (const result of [uncategorized, unreviewed, missingVat]) {
+    raise(result.error, "The movements left to review could not be counted.");
+    if (typeof result.count !== "number") {
+      throw new FinanceStoreError("The movements left to review could not be counted.");
+    }
+  }
+  return {
+    uncategorized: uncategorized.count ?? 0,
+    unreviewed: unreviewed.count ?? 0,
+    missingVat: missingVat.count ?? 0,
+  };
 }
 
 async function userRulesForImport(supabase: SupabaseClient, userId: string): Promise<UserCategorizationRule[]> {

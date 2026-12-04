@@ -16,7 +16,9 @@ import { ActivityScopeEditor } from "@/features/finance/components/ActivityScope
 import { TaxDetailsEditor } from "@/features/finance/components/TaxDetailsEditor";
 import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
-import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions } from "@/features/finance/services/store";
+import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions, readReviewQueue } from "@/features/finance/services/store";
+import { ReviewQueueCard } from "@/features/finance/components/ReviewQueueCard";
+import type { ReviewQueue } from "@/features/finance/review-queue";
 import { activityScopes, parseTransactionQuery, transactionPageHref, transactionPageSize } from "@/features/finance/schema";
 import { countDocumentsByTransaction, DocumentStoreError } from "@/features/documents/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
@@ -88,6 +90,8 @@ async function TransactionsContent({
   let transactions;
   let imports;
   let rules;
+  // A failed count only hides the queue: the movements below are still listed.
+  let queue: ReviewQueue | null = null;
   let failure: string | null = null;
   try {
     [accounts, transactions, imports, rules] = await Promise.all([
@@ -96,6 +100,7 @@ async function TransactionsContent({
       listImportBatches(context.supabase, context.user.id),
       listCategorizationRules(context.supabase, context.user.id),
     ]);
+    queue = await readReviewQueue(context.supabase, context.user.id).catch(() => null);
   } catch (error) {
     if (!(error instanceof FinanceStoreError)) {
       throw error;
@@ -151,6 +156,12 @@ async function TransactionsContent({
           </Link>
         </header>
 
+        {queue && accounts.length > 0 ? (
+          <div className="mt-8">
+            <ReviewQueueCard queue={queue} locale={locale} />
+          </div>
+        ) : null}
+
         <form method="get" action="/transactions" className="mt-8 grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-5">
           <Field id="account" label={t.account}>
             <Select id="account" name="account" defaultValue={query.accountId ?? ""}>
@@ -191,6 +202,7 @@ async function TransactionsContent({
           <Field id="q" label={t.search}>
             <Input id="q" name="q" type="search" defaultValue={query.search ?? ""} maxLength={80} />
           </Field>
+          {query.missingVatOnly ? <input type="hidden" name="vat" value="missing" /> : null}
           <label className="flex min-h-11 items-center gap-2 text-sm text-ink sm:col-span-2 lg:col-span-5">
             <input type="checkbox" name="uncategorized" value="1" defaultChecked={query.uncategorizedOnly} />
             {t.uncategorizedOnly}

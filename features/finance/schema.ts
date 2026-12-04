@@ -96,6 +96,8 @@ export type TransactionQuery = {
   accountId: string | null;
   category: string | null;
   uncategorizedOnly: boolean;
+  /** Activity movements with no VAT detail: the ones the estimates leave out. */
+  missingVatOnly: boolean;
   scope: ActivityScope | null;
   from: string | null;
   to: string | null;
@@ -110,6 +112,7 @@ export function parseTransactionQuery(input: {
   account?: string | string[];
   category?: string | string[];
   uncategorized?: string | string[];
+  vat?: string | string[];
   scope?: string | string[];
   from?: string | string[];
   to?: string | string[];
@@ -121,6 +124,7 @@ export function parseTransactionQuery(input: {
   const categoryText = one(input.category).trim();
   const category = isCategoryId(categoryText) ? categoryText : null;
   const uncategorizedOnly = one(input.uncategorized).trim() === "1";
+  const missingVatOnly = one(input.vat).trim() === "missing";
   const scopeText = one(input.scope).trim();
   const scope = isActivityScope(scopeText) ? scopeText : null;
   const fromText = one(input.from).trim();
@@ -139,6 +143,7 @@ export function parseTransactionQuery(input: {
     accountId,
     category,
     uncategorizedOnly,
+    missingVatOnly,
     scope,
     from: message ? null : from,
     to: message ? null : to,
@@ -149,7 +154,7 @@ export function parseTransactionQuery(input: {
 }
 
 export function transactionPageHref(
-  query: Pick<TransactionQuery, "accountId" | "category" | "uncategorizedOnly" | "scope" | "from" | "to" | "search">,
+  query: Pick<TransactionQuery, "accountId" | "category" | "uncategorizedOnly" | "missingVatOnly" | "scope" | "from" | "to" | "search">,
   page: number,
 ): string {
   const params = new URLSearchParams();
@@ -161,6 +166,9 @@ export function transactionPageHref(
   }
   if (query.uncategorizedOnly) {
     params.set("uncategorized", "1");
+  }
+  if (query.missingVatOnly) {
+    params.set("vat", "missing");
   }
   if (query.scope) {
     params.set("scope", query.scope);

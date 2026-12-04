@@ -47,6 +47,10 @@ describe("finance schema", () => {
     expect(categorized.uncategorizedOnly).toBe(true);
     expect(transactionPageHref(categorized, 1)).toBe("/transactions?category=rent&uncategorized=1");
     expect(parseTransactionQuery({ category: "not-real" }).category).toBeNull();
+    const missingVat = parseTransactionQuery({ scope: "business", vat: "missing", page: "1" });
+    expect(missingVat.missingVatOnly).toBe(true);
+    expect(transactionPageHref(missingVat, 1)).toBe("/transactions?vat=missing&scope=business");
+    expect(parseTransactionQuery({ vat: "21" }).missingVatOnly).toBe(false);
     const scoped = parseTransactionQuery({ scope: "business", page: "1" });
     expect(scoped.scope).toBe("business");
     expect(transactionPageHref(scoped, 1)).toBe("/transactions?scope=business");

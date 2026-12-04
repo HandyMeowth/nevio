@@ -6,6 +6,19 @@ export type TransactionsText = {
   kinds: Record<string, string>;
   scopes: Record<"unreviewed" | "business" | "personal", string>;
   vat: Record<"rate_21" | "rate_10" | "rate_4" | "no_vat", string>;
+  review: {
+    title: string;
+    intro: string;
+    uncategorized: string;
+    uncategorizedNote: string;
+    unreviewed: string;
+    unreviewedNote: string;
+    missingVat: string;
+    missingVatNote: string;
+    open: string;
+    clear: string;
+    allDone: string;
+  };
   page: {
     loadFailedTitle: string;
     loadFailed: string;
@@ -118,6 +131,19 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
     },
     scopes: { unreviewed: "Not reviewed", business: "Business", personal: "Personal" },
     vat: { rate_21: "VAT 21%", rate_10: "VAT 10%", rate_4: "VAT 4%", no_vat: "No VAT" },
+    review: {
+      title: "Left to settle",
+      intro: "Until these are settled, your estimates leave them out.",
+      uncategorized: "With no category",
+      uncategorizedNote: "NEVIO does not know what they are.",
+      unreviewed: "Activity or personal, undecided",
+      unreviewedNote: "They count in no estimate.",
+      missingVat: "Activity with no VAT detail",
+      missingVatNote: "The Modelo 303 and the Modelo 130 leave them out.",
+      open: "Review them",
+      clear: "See every movement",
+      allDone: "Nothing left: every movement carries its category, its activity and its VAT.",
+    },
     page: {
       loadFailedTitle: "Transactions could not be loaded",
       loadFailed: "The transactions could not be read.",
@@ -229,6 +255,19 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
     },
     scopes: { unreviewed: "Sin revisar", business: "Actividad", personal: "Personal" },
     vat: { rate_21: "IVA 21 %", rate_10: "IVA 10 %", rate_4: "IVA 4 %", no_vat: "Sin IVA" },
+    review: {
+      title: "Lo que falta por completar",
+      intro: "Mientras no los completes, tus estimaciones los dejan fuera.",
+      uncategorized: "Sin categoría",
+      uncategorizedNote: "NEVIO no sabe qué son.",
+      unreviewed: "Sin decidir si son de la actividad",
+      unreviewedNote: "No cuentan en ninguna estimación.",
+      missingVat: "De la actividad, sin datos de IVA",
+      missingVatNote: "El Modelo 303 y el Modelo 130 los dejan fuera.",
+      open: "Revisarlos",
+      clear: "Ver todos los movimientos",
+      allDone: "No queda nada: todos tus movimientos tienen categoría, actividad e IVA.",
+    },
     page: {
       loadFailedTitle: "No se han podido cargar los movimientos",
       loadFailed: "No se han podido leer los movimientos.",

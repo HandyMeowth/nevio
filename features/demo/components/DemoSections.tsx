@@ -5,6 +5,7 @@ import { summarizeYear } from "@/features/activity/monthly";
 import { YearGlance } from "@/features/dashboard/components/YearGlance";
 import { demoCategoryLines, demoInvoices, demoMovements, demoQuarterRows, demoSnapshot, type DemoMovement } from "@/features/demo/sample";
 import { summarizeBusinessTotals } from "@/features/finance/business-totals";
+import { ReviewQueueCard } from "@/features/finance/components/ReviewQueueCard";
 import { BusinessTotalsCard } from "@/features/finance/components/BusinessTotalsCard";
 import { summarizeBusinessInvoices } from "@/features/finance/invoice-amounts";
 import { InvoiceTotalsCard } from "@/features/invoices/components/InvoiceTotalsCard";
@@ -105,8 +106,15 @@ export function DemoTransactions({ locale, today }: Props) {
   const all = transactionsText[locale];
   const t = all.page;
   const rows = demoQuarterRows(today).slice().reverse();
+  const year = demoMovements(today);
+  const queue = {
+    uncategorized: year.filter((row) => row.category === "uncategorized").length,
+    unreviewed: year.filter((row) => row.activityScope === "unreviewed").length,
+    missingVat: year.filter((row) => row.activityScope === "business" && row.vatTreatment === null).length,
+  };
   return (
     <div className="space-y-6">
+      <ReviewQueueCard queue={queue} locale={locale} interactive={false} />
       <Card className="p-5">
         <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>
         <p className="mt-2 text-sm leading-6 text-muted">{t.scopeNote}</p>
