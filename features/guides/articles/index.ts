@@ -1,10 +1,14 @@
 import { autonomoInSpainAsAForeigner } from "@/features/guides/articles/autonomo-in-spain-as-a-foreigner";
 import { deductibleExpensesAutonomoSpain2026 } from "@/features/guides/articles/deductible-expenses-autonomo-spain-2026";
+import { invoicingEuClientsFromSpain } from "@/features/guides/articles/invoicing-eu-clients-from-spain";
 import { howToRegisterAsAutonomoInSpain } from "@/features/guides/articles/how-to-register-as-autonomo-in-spain";
 import { modelo390AnnualVatSummary } from "@/features/guides/articles/modelo-390-annual-vat-summary";
 import { movingToSpainFromFranceAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-france-as-autonomo";
+import { movingToSpainFromGermanyAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-germany-as-autonomo";
+import { movingToSpainFromItalyAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-italy-as-autonomo";
 import type { Article } from "@/features/guides/articles/types";
 import { verifactuDelayedToOctober2028 } from "@/features/guides/articles/verifactu-delayed-to-october-2028";
+import { whoMustFileModelo130 } from "@/features/guides/articles/who-must-file-modelo-130";
 
 export { articleCategories, type Article, type ArticleCategory } from "@/features/guides/articles/types";
 
@@ -15,8 +19,12 @@ export { articleCategories, type Article, type ArticleCategory } from "@/feature
 export const articles: readonly Article[] = [
   autonomoInSpainAsAForeigner,
   movingToSpainFromFranceAsAutonomo,
+  movingToSpainFromGermanyAsAutonomo,
+  movingToSpainFromItalyAsAutonomo,
   howToRegisterAsAutonomoInSpain,
   modelo390AnnualVatSummary,
+  whoMustFileModelo130,
+  invoicingEuClientsFromSpain,
   deductibleExpensesAutonomoSpain2026,
   verifactuDelayedToOctober2028,
 ];
