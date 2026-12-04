@@ -1,6 +1,7 @@
 import "server-only";
 
 import { headers } from "next/headers";
+import { siteUrl } from "@/lib/site";
 
 export async function requestOrigin(): Promise<string> {
   const headerList = await headers();
@@ -10,4 +11,13 @@ export async function requestOrigin(): Promise<string> {
     throw new Error("The request origin is not usable.");
   }
   return `${proto}://${host}`;
+}
+
+export async function authRedirectOrigin(): Promise<string> {
+  const origin = await requestOrigin();
+  const hostname = new URL(origin).hostname;
+  if (process.env.NODE_ENV === "production" && (hostname === "localhost" || hostname === "127.0.0.1")) {
+    return siteUrl;
+  }
+  return origin;
 }

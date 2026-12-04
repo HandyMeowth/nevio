@@ -7,7 +7,7 @@ import { issueMap } from "@/features/profile/schema";
 import { readAccountSnapshot } from "@/features/profile/services/store";
 import { ProfileStoreError } from "@/features/profile/services/store";
 import { readSupabasePublicConfig } from "@/lib/env/parse";
-import { requestOrigin } from "@/lib/http/origin";
+import { authRedirectOrigin } from "@/lib/http/origin";
 import { resolvePostAuthPath } from "@/lib/auth/paths";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -102,7 +102,7 @@ export async function signUpAction(_state: AuthFormState, formData: FormData): P
 
   let origin: string;
   try {
-    origin = await requestOrigin();
+    origin = await authRedirectOrigin();
   } catch {
     return { status: "error", message: "The sign-up request could not be completed." };
   }
@@ -143,7 +143,7 @@ export async function forgotPasswordAction(_state: AuthFormState, formData: Form
 
   let origin: string;
   try {
-    origin = await requestOrigin();
+    origin = await authRedirectOrigin();
   } catch {
     return { status: "error", message: "The reset request could not be completed." };
   }
