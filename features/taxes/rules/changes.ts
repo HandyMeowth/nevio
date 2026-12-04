@@ -2,6 +2,8 @@ import type { RuleSource } from "@/features/taxes/rules/types";
 import type { UiLocale } from "@/lib/i18n/locale";
 
 export type RuleChange = {
+  /** Stable key of the change. It is what an alert records as sent. */
+  id: string;
   /** The day the change was published. */
   date: string;
   title: Record<UiLocale, string>;
@@ -25,6 +27,7 @@ const decree: RuleSource = {
 export function ruleChanges(): RuleChange[] {
   return [
     {
+      id: "2026-11-25-verifactu",
       date: "2026-11-25",
       title: {
         es: "Los sistemas de facturación (Veri*Factu) se aplazan a octubre de 2028",
@@ -41,6 +44,7 @@ export function ruleChanges(): RuleChange[] {
       source: decree,
     },
     {
+      id: "2026-11-25-flat-expenses",
       date: "2026-11-25",
       title: {
         es: "Los gastos de difícil justificación suben del 5 % al 10 % en 2026",
@@ -57,6 +61,7 @@ export function ruleChanges(): RuleChange[] {
       source: decree,
     },
     {
+      id: "2026-11-25-instalment-19",
       date: "2026-11-25",
       title: {
         es: "El pago fraccionado del IRPF baja al 19 % en 2027",
@@ -73,6 +78,7 @@ export function ruleChanges(): RuleChange[] {
       source: decree,
     },
     {
+      id: "2026-11-25-yearly-vat",
       date: "2026-11-25",
       title: {
         es: "Una declaración anual de IVA para quien factura menos de 85.000 EUR",

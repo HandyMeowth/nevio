@@ -7,7 +7,7 @@
 -- and nothing else. Those two columns show 'SELECT ONLY' instead of PASS.
 -- subscriptions also grants select, insert and update to service_role for the
 -- Stripe webhook. That grant still reads PASS in no_other_role.
--- filing_reminders_sent is read and written by the reminder cron only, through the
+-- filing_reminders_sent and rule_alerts_sent are read and written by the email crons only, through the
 -- service role (select, insert, delete). The signed-in user has no policy and no
 -- privilege on it. Those two columns show 'SERVER ONLY', and no_other_role reads PASS.
 
@@ -36,7 +36,7 @@ SELECT
       FROM pg_policies p
       WHERE p.schemaname = 'public' AND p.tablename = t.relname
     ) THEN 'SELECT ONLY'
-    WHEN t.relname = 'filing_reminders_sent' AND NOT EXISTS (
+    WHEN t.relname IN ('filing_reminders_sent', 'rule_alerts_sent') AND NOT EXISTS (
       SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = t.relname
     ) THEN 'SERVER ONLY'
     ELSE 'FAIL' END AS four_owner_policies,
@@ -48,7 +48,7 @@ SELECT
       SELECT bool_and(has_table_privilege('authenticated', t.oid, p) = (p = 'SELECT'))
       FROM privs
     ) THEN 'SELECT ONLY'
-    WHEN t.relname = 'filing_reminders_sent' AND (
+    WHEN t.relname IN ('filing_reminders_sent', 'rule_alerts_sent') AND (
       SELECT bool_and(NOT has_table_privilege('authenticated', t.oid, p))
       FROM privs
     ) THEN 'SERVER ONLY'
@@ -67,7 +67,7 @@ SELECT
   ) AND NOT EXISTS (
     SELECT 1 FROM aclexplode(t.relacl) a WHERE a.grantee = 0
   ) THEN 'PASS'
-  WHEN t.relname = 'filing_reminders_sent' AND (
+  WHEN t.relname IN ('filing_reminders_sent', 'rule_alerts_sent') AND (
     SELECT bool_and(NOT has_table_privilege('anon', t.oid, p))
        AND bool_and(has_table_privilege('service_role', t.oid, p) = (p IN ('SELECT', 'INSERT', 'DELETE')))
     FROM privs
