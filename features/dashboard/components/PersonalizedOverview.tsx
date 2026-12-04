@@ -27,7 +27,7 @@ function amountClass(minor: number): string {
 
 function EmptyAmount({ label }: { label: string }) {
   return (
-    <dd className="mt-3 text-4xl font-extrabold tracking-tight text-navy tabular-nums">
+    <dd className="mt-3 text-4xl font-semibold tracking-tight text-navy tabular-nums">
       <span aria-hidden="true">—</span>
       <span className="sr-only">{label}</span>
     </dd>
@@ -67,7 +67,7 @@ export function PersonalizedOverview({
     <div className="min-w-0 space-y-8">
       <header className="max-w-2xl">
         <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy sm:text-5xl">{t.hello(snapshot.profile.displayName)}</h1>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy sm:text-5xl">{t.hello(snapshot.profile.displayName)}</h1>
         <p className="mt-3 text-lg leading-8 text-muted">
           {t.country(snapshot.profile.countryOfResidence)} · {t.taxJurisdiction} {t.country(snapshot.profile.taxJurisdiction)} · {t.situation({ salaried, selfEmployed })}
         </p>

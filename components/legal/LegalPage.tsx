@@ -26,7 +26,7 @@ export function LegalPage({ locale, kind }: { locale: UiLocale; kind: "privacy" 
         <LanguageSwitch locale={locale} />
       </div>
       <main id="main" lang={locale} className="mt-12">
-        <h1 className="text-4xl font-extrabold tracking-tight text-navy">{title}</h1>
+        <h1 className="text-4xl font-semibold tracking-tight text-navy">{title}</h1>
         <p className="mt-3 text-sm text-muted">{t.updated(formatDate(legalUpdatedOn, locale))}</p>
         {legalOwnerReady(legalOwner) ? null : (
           <p className="mt-6 rounded-card border border-line bg-coral-soft p-4 text-sm leading-6 text-coral-ink" role="note">

@@ -34,7 +34,7 @@ function EstimateResult({ estimate, t, locale }: { estimate: Modelo130Estimate; 
     <section id="modelo-130-result" aria-labelledby="modelo-130-result-heading" className="space-y-6">
       <div>
         <Badge variant="brand">{t.estimate}</Badge>
-        <h2 id="modelo-130-result-heading" className="mt-3 text-4xl font-extrabold tracking-tight text-navy tabular-nums">
+        <h2 id="modelo-130-result-heading" className="mt-3 text-4xl font-semibold tracking-tight text-navy tabular-nums">
           {formatMoney(estimate.amountMinor, estimate.currency, locale)}
         </h2>
         <p className="mt-2 text-lg text-navy">

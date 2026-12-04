@@ -91,7 +91,7 @@ async function Content() {
         <div className="min-w-0 space-y-8">
           <header className="max-w-2xl">
             <p className="text-sm font-medium text-muted">{overview.eyebrow}</p>
-            <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy sm:text-5xl">{overview.hello(person)}</h1>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy sm:text-5xl">{overview.hello(person)}</h1>
             <p className="mt-3 text-lg leading-8 text-muted">
               {overview.country("ES")} · {overview.taxJurisdiction} {overview.country("ES")} · {overview.situation({ salaried: false, selfEmployed: true })}
             </p>

@@ -85,7 +85,7 @@ async function InvoicesContent() {
       <div className="min-w-0 space-y-8">
         <header className="max-w-2xl">
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">{t.title}</h1>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{t.title}</h1>
           <p className="mt-3 text-lg leading-8 text-muted">{t.intro}</p>
           <p className="mt-3 rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink">{t.notVerifactu}</p>
         </header>

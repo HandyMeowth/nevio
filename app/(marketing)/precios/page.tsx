@@ -44,18 +44,18 @@ async function Content() {
       <main id="main" lang={locale} className="mt-12 space-y-8">
         <header>
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">{t.title}</h1>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{t.title}</h1>
           <p className="mt-3 text-lg leading-8 text-muted">{t.intro}</p>
         </header>
         <div className="grid gap-4 sm:grid-cols-2">
           <article className="rounded-card border border-line bg-surface p-5 shadow-card">
             <h2 className="text-xl font-bold tracking-tight text-navy">{t.freeName}</h2>
-            <p className="mt-3 text-3xl font-extrabold tracking-tight text-navy">{t.freePrice}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight text-navy">{t.freePrice}</p>
             <p className="mt-3 text-sm leading-6 text-ink">{t.freeBody}</p>
           </article>
           <article className="rounded-card border border-line bg-surface p-5 shadow-card">
             <h2 className="text-xl font-bold tracking-tight text-navy">{t.paidName}</h2>
-            <p className="mt-3 text-3xl font-extrabold tracking-tight text-navy">{monthly}</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight text-navy">{monthly}</p>
             <p className="text-sm text-muted">{t.perMonth}</p>
             <p className="mt-3 text-xl font-bold text-navy">{yearly}</p>
             <p className="text-sm text-muted">{t.perYear}</p>

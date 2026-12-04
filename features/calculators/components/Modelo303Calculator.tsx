@@ -70,7 +70,7 @@ export function Modelo303Calculator({ locale, today }: { locale: UiLocale; today
         <h2 className="text-lg font-semibold text-navy">{t.result}</h2>
         {result.ok ? (
           <>
-            <p className="mt-2 text-2xl font-extrabold text-navy">
+            <p className="mt-2 text-2xl font-semibold text-navy">
               {boxText.meaning[result.estimate.meaning]}: <span className="tabular-nums">{money(result.estimate.boxes["71"])}</span>
             </p>
             <ul className="mt-4 space-y-1 text-sm leading-6 text-ink">

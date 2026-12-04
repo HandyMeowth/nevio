@@ -49,7 +49,7 @@ async function Content({ params }: { params: Params }) {
     <GuideShell locale={locale} title={guide.title}>
       <header>
         <p className="text-sm font-medium text-muted">{t.checkedOn(formatDate(guide.checkedOn, locale))}</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">{guide.title}</h1>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{guide.title}</h1>
         <p className="mt-3 text-lg leading-8 text-muted">{guide.intro}</p>
       </header>
       {guide.sections.map((section) => (

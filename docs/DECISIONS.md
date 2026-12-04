@@ -143,6 +143,15 @@ Decided 3 December 2026. The Taxes page points out, for the quarter shown, the b
 
 Decided 3 December 2026 by the owner: Plus Jakarta Sans replaces Inter everywhere, for a warmer look. The brand guidelines in the brand pack still name Inter; this decision overrides them.
 
+### D28. One typeface, set quietly
+
+Decided 4 December 2026 by the owner, looking at stackedge.ai: Inter everywhere, headings
+included, with tight letter spacing and no heavy weight. Sora is dropped. Headings that were
+`font-extrabold` are now `font-semibold`. This supersedes the typography of D27.
+
+Emails name a system stack (`-apple-system`, Segoe UI, Roboto, Helvetica, Arial): mail clients
+do not load web fonts, and without a stack they fall back to a serif.
+
 ### D27. Direction D identity
 
 Decided 3 December 2026 by the owner: the Direction D brand kit replaces the ribbon identity. The mark is a rounded speech bubble holding a rising N line, with the lowercase wordmark `nevio`. Palette: purple `#6A3FF2` (brand and buttons), lavender `#A78BFA` (gradients and accents), pale lavender `#EDE9FF` (soft surfaces), midnight navy `#0B0B2B` (text and dark surfaces). Headings are in Sora, the interface and body text in Inter. This supersedes D25 (Plus Jakarta Sans).

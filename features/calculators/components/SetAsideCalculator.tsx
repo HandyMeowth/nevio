@@ -82,7 +82,7 @@ export function SetAsideCalculator({ locale }: { locale: UiLocale }) {
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-action">{t.result}</p>
         {result.ok ? (
           <>
-            <p className="mt-2 text-5xl font-extrabold tracking-tight text-navy tabular-nums sm:text-6xl">{money(result.estimate.totalMinor)}</p>
+            <p className="mt-2 text-5xl font-semibold tracking-tight text-navy tabular-nums sm:text-6xl">{money(result.estimate.totalMinor)}</p>
             <div aria-hidden="true" className="mt-5 flex h-2 overflow-hidden rounded-pill bg-line">
               <span className="bg-brand-action" style={{ width: `${share}%` }} />
               <span className="flex-1 bg-accent" />
@@ -148,7 +148,7 @@ export function SetAsideCalculator({ locale }: { locale: UiLocale }) {
             ) : (
               <>
                 <p className="text-sm font-medium text-muted">{t.after}</p>
-                <p className="mt-1 text-3xl font-extrabold tracking-tight text-navy tabular-nums">{money(simulated.afterMinor)}</p>
+                <p className="mt-1 text-3xl font-semibold tracking-tight text-navy tabular-nums">{money(simulated.afterMinor)}</p>
                 <p className="mt-1 text-sm font-semibold text-brand-action">
                   {simulated.deltaMinor >= 0 ? "+" : "-"} {t.delta(money(Math.abs(simulated.deltaMinor)))}
                 </p>

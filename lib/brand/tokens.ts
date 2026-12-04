@@ -41,7 +41,7 @@ export const brandShadows = {
 
 export const brandType = {
   family: "Inter",
-  displayFamily: "Sora",
+  displayFamily: "Inter",
   fallback: "sans-serif",
   roles: {
     display: { weight: 700, lineHeight: 1.05, case: "sentence" },

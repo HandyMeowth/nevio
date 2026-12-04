@@ -43,7 +43,7 @@ async function ProfessionalSettingsContent() {
     <AppShell current="settings" pathname="/settings/professional" locale={snapshot.profile.preferredLanguage}>
       <header className="max-w-2xl">
         <p className="text-sm font-medium text-muted">{text.eyebrow}</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">{text.professional.title}</h1>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{text.professional.title}</h1>
         <p className="mt-3 text-lg text-muted">{text.professional.lede}</p>
       </header>
       <div className="mt-8 max-w-xl">

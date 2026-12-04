@@ -39,7 +39,7 @@ export function SetAsideCard({
         ) : null}
         {estimate ? (
           <>
-            <p className="mt-1 text-5xl font-extrabold tracking-tight text-navy tabular-nums sm:text-6xl">{money(estimate.totalMinor)}</p>
+            <p className="mt-1 text-5xl font-semibold tracking-tight text-navy tabular-nums sm:text-6xl">{money(estimate.totalMinor)}</p>
 
             <div aria-hidden="true" className="mt-5 flex h-2 overflow-hidden rounded-pill bg-line">
               <span className="bg-brand-action" style={{ width: `${vatShare}%` }} />

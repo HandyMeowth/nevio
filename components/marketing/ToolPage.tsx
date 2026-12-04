@@ -37,7 +37,7 @@ export function ToolPage({ locale, tool, children }: { locale: UiLocale; tool: "
       <main id="main" lang={locale} className="mt-12 space-y-8">
         <header>
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">{title}</h1>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{title}</h1>
           <p className="mt-3 text-lg leading-8 text-muted">{text?.intro ?? t.indexIntro}</p>
         </header>
         {children}

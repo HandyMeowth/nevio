@@ -28,7 +28,7 @@ async function Content() {
     <GuideShell locale={locale} title={title}>
       <header>
         <p className="text-sm font-medium text-muted">Guías</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-navy">{title}</h1>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{title}</h1>
         <p className="mt-3 text-lg leading-8 text-muted">Cortas y fechadas. Cada cifra sale de una regla pública de NEVIO, con su fuente oficial.</p>
       </header>
       <ul className="space-y-4">

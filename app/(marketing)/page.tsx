@@ -64,7 +64,7 @@ async function HomeContent() {
             <div className="mt-5 hidden sm:block">
               <Logo markSize={64} />
             </div>
-            <h1 className="mt-5 max-w-xl text-[1.75rem] font-extrabold leading-[1.12] tracking-tight text-navy sm:mt-6 sm:text-5xl">{t.title}</h1>
+            <h1 className="mt-5 max-w-xl text-[1.75rem] font-semibold leading-[1.12] tracking-tight text-navy sm:mt-6 sm:text-5xl">{t.title}</h1>
             <p className="mt-4 max-w-xl text-base leading-7 text-muted sm:mt-5 sm:text-lg sm:leading-8">{t.lede}</p>
             <ul className="mt-7 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
               {t.tiles.map((label, index) => {
@@ -96,7 +96,7 @@ async function HomeContent() {
 
         <section id="demo" aria-labelledby="demo-heading" className="mt-12 scroll-mt-6 rounded-[2rem] border border-line bg-surface p-6 shadow-card sm:p-10">
           <p className="inline-flex rounded-pill bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-action">{t.demoEyebrow}</p>
-          <h2 id="demo-heading" className="mt-4 text-3xl font-extrabold tracking-tight text-navy">
+          <h2 id="demo-heading" className="mt-4 text-3xl font-semibold tracking-tight text-navy">
             {t.demoTitle}
           </h2>
           <p className="mt-3 max-w-2xl text-base leading-7 text-muted">{t.demoIntro}</p>

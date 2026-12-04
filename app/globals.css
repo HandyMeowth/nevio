@@ -90,7 +90,7 @@
   --color-foreground: var(--foreground);
   --color-focus-on-dark: var(--focus-on-dark);
   --font-sans: var(--font-brand), "Inter", system-ui, sans-serif;
-  --font-display: var(--font-heading), "Sora", var(--font-brand), system-ui, sans-serif;
+  --font-display: var(--font-brand), "Inter", system-ui, sans-serif;
   --color-accent: var(--color-lavender-400);
 }
 
@@ -124,8 +124,7 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-heading), "Sora", var(--font-brand), system-ui, sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
 
   body {

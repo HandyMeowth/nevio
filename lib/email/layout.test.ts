@@ -7,8 +7,8 @@ describe("emailHtml", () => {
     expect(html).toContain("Hola:");
     expect(html).toContain("Tu factura va adjunta.");
     expect(html).toContain("Este correo es automático.");
-    expect(html.match(/<p style="margin:0 0 16px/g)).toHaveLength(2);
-    expect(html).toContain('<p style="margin:0 0 18px;font-size:13px');
+    expect(html.match(/margin:0 0 16px/g)).toHaveLength(2);
+    expect(html).toContain("margin:0 0 18px;font-size:13px");
   });
 
   it("carries the brand: the mark, the name and the purple", () => {
@@ -32,6 +32,12 @@ describe("emailHtml", () => {
     expect(html).toContain("&lt;b&gt;Ana &amp; Co&lt;/b&gt;");
     expect(html).not.toContain("<b>Ana");
     expect(html).toContain('<a href="https://nevio.stackedge.ai/x"');
+  });
+
+  it("names a system typeface, because mail clients load no web font", () => {
+    const html = emailHtml("Hola:", { label: "Ver", url: "https://nevio.stackedge.ai" });
+    expect(html).not.toMatch(/font-family:\s*(serif|Georgia|Times)/i);
+    expect(html.match(/font-family:-apple-system/g)?.length ?? 0).toBeGreaterThan(2);
   });
 
   it("turns a single line break into a break inside the paragraph", () => {

@@ -215,7 +215,7 @@ async function InvoiceContent({ params }: { params: Params }) {
 
         <article className="mx-auto max-w-3xl rounded-card border border-line bg-surface p-8 shadow-card print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
           <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
-            <h1 className="text-3xl font-extrabold tracking-tight text-navy">
+            <h1 className="text-3xl font-semibold tracking-tight text-navy">
               {invoice.rectifiesInvoiceId ? t.rectifying : t.invoice}
             </h1>
             <dl className="text-right text-sm leading-6">
@@ -339,7 +339,7 @@ async function InvoiceContent({ params }: { params: Params }) {
                 </dd>
               </div>
             ) : null}
-            <div className="flex justify-between gap-6 border-t-2 border-navy pt-2 text-base font-extrabold text-navy">
+            <div className="flex justify-between gap-6 border-t-2 border-navy pt-2 text-base font-semibold text-navy">
               <dt>{t.payable}</dt>
               <dd className="tabular-nums">{money(invoice.payableMinor)}</dd>
             </div>
