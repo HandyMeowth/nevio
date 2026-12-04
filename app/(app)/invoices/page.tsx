@@ -10,7 +10,9 @@ import { Table, Td, Th } from "@/components/ui/table";
 import { invoiceNumberLabel } from "@/features/invoices/amounts";
 import { ClientForm, DeleteClientButton, IssuerForm } from "@/features/invoices/components/PartyForms";
 import { PaymentButton } from "@/features/invoices/components/PaymentForms";
+import { InvoiceTotalsCard } from "@/features/invoices/components/InvoiceTotalsCard";
 import { proposePayments, type Inflow, type PaymentProposal } from "@/features/invoices/payments";
+import { invoiceTotals } from "@/features/invoices/totals";
 import { InvoiceStoreError, listClients, listInflowsSince, listInvoices, readInflows, readIssuer, type InvoiceClient, type InvoiceRecord, type Issuer } from "@/features/invoices/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
@@ -79,6 +81,17 @@ async function InvoicesContent() {
   const labelOf = new Map(invoices.map((invoice) => [invoice.id, invoiceNumberLabel(invoice.series, invoice.number)]));
   const sure = proposals.filter((proposal) => proposal.sure);
   const p = t.payments;
+  // What is invoiced, collected and still owed this year: a count of the invoices, not a tax figure.
+  const year = Number(new Date().toLocaleDateString("en-CA", { timeZone: snapshot.profile.timezone }).slice(0, 4));
+  const totals = invoiceTotals(
+    invoices.map((invoice) => ({
+      issueDate: invoice.issueDate,
+      payableMinor: invoice.payableMinor,
+      paid: invoice.transactionId !== null,
+      rectifying: invoice.rectifiesInvoiceId !== null,
+    })),
+    year,
+  );
 
   return (
     <AppShell current="invoices" pathname="/invoices" locale={locale}>
@@ -96,6 +109,7 @@ async function InvoicesContent() {
           </p>
         ) : (
           <>
+            {invoices.length > 0 ? <InvoiceTotalsCard totals={totals} locale={language} /> : null}
             <section className="space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-2xl font-bold tracking-tight text-navy">{t.listTitle}</h2>

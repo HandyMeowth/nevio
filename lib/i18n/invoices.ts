@@ -20,6 +20,15 @@ export type InvoicesText = {
   saved: string;
   delete: string;
   partyErrors: Record<Field | "duplicate" | "save", string>;
+  totals: {
+    title: (year: number) => string;
+    invoiced: string;
+    collected: string;
+    pending: string;
+    note: string;
+    pendingNote: (count: number, since: string) => string;
+    allPaid: string;
+  };
   listTitle: string;
   listEmpty: string;
   newInvoice: string;
@@ -161,6 +170,16 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       paymentNote: "The payment details are too long.",
       duplicate: "You already have a client with that tax number.",
       save: "It could not be saved. Try again.",
+    },
+    totals: {
+      title: (year) => `Your invoices in ${year}`,
+      invoiced: "Invoiced",
+      collected: "Collected",
+      pending: "Still owed",
+      note: "Amounts to collect: with VAT and minus the withholding. Counting only, not a tax figure.",
+      pendingNote: (count, since) =>
+        count === 1 ? `1 invoice is still unpaid, the oldest issued on ${since}.` : `${count} invoices are still unpaid, the oldest issued on ${since}.`,
+      allPaid: "Every invoice of the year is paid.",
     },
     listTitle: "Issued invoices",
     listEmpty: "No invoice yet.",
@@ -330,6 +349,16 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       paymentNote: "Los datos de pago son demasiado largos.",
       duplicate: "Ya tienes un cliente con ese número fiscal.",
       save: "No se ha podido guardar. Inténtalo de nuevo.",
+    },
+    totals: {
+      title: (year) => `Tus facturas en ${year}`,
+      invoiced: "Facturado",
+      collected: "Cobrado",
+      pending: "Pendiente de cobro",
+      note: "Importes a cobrar: con el IVA y menos la retención. Es un recuento, no una cifra fiscal.",
+      pendingNote: (count, since) =>
+        count === 1 ? `Queda 1 factura sin cobrar, la más antigua emitida el ${since}.` : `Quedan ${count} facturas sin cobrar, la más antigua emitida el ${since}.`,
+      allPaid: "Todas las facturas del año están cobradas.",
     },
     listTitle: "Facturas emitidas",
     listEmpty: "Aún no hay facturas.",

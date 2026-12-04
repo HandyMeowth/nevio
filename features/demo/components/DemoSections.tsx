@@ -3,10 +3,12 @@ import { Card } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
 import { summarizeYear } from "@/features/activity/monthly";
 import { YearGlance } from "@/features/dashboard/components/YearGlance";
-import { demoBusinessLines, demoInvoices, demoMovements, demoQuarterRows, demoSnapshot, type DemoMovement } from "@/features/demo/sample";
+import { demoCategoryLines, demoInvoices, demoMovements, demoQuarterRows, demoSnapshot, type DemoMovement } from "@/features/demo/sample";
 import { summarizeBusinessTotals } from "@/features/finance/business-totals";
 import { BusinessTotalsCard } from "@/features/finance/components/BusinessTotalsCard";
 import { summarizeBusinessInvoices } from "@/features/finance/invoice-amounts";
+import { InvoiceTotalsCard } from "@/features/invoices/components/InvoiceTotalsCard";
+import { invoiceTotals } from "@/features/invoices/totals";
 import { resolvePeriod } from "@/features/finance/periods";
 import { totalsByCurrency } from "@/features/finance/totals";
 import { PersonalizedOverview } from "@/features/dashboard/components/PersonalizedOverview";
@@ -152,8 +154,13 @@ export function DemoInvoices({ locale, today }: Props) {
   const t = invoicesText[locale];
   const rows = demoInvoices(today);
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
+  const totals = invoiceTotals(
+    rows.map((invoice) => ({ issueDate: invoice.issuedOn, payableMinor: invoice.totalMinor, paid: invoice.paidOn !== null, rectifying: false })),
+    2026,
+  );
   return (
     <div className="space-y-6">
+      <InvoiceTotalsCard totals={totals} locale={locale} />
       <Card className="p-5">
         <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>
         <p className="mt-2 text-sm leading-6 text-muted">{t.notVerifactu}</p>
@@ -202,7 +209,8 @@ export function DemoTaxes({ locale, today }: Props) {
     .map((row, index) => ({ category: row.category, hasDocument: index !== 0 }));
   const checks = period ? deductionChecks(expenses, period.to) : null;
   const suggestion = suggestModelo130(rows);
-  const totals = summarizeBusinessTotals(demoBusinessLines(rows), 1);
+  const unreviewed = demoMovements(today).filter((row) => row.activityScope === "unreviewed").length;
+  const totals = summarizeBusinessTotals(demoCategoryLines(rows, { businessOnly: true }), unreviewed);
   const invoices = summarizeBusinessInvoices(rows);
   return (
     <div className="space-y-6">
@@ -276,7 +284,7 @@ export function DemoOverview({ locale, today }: Props) {
   // The same period and the same totals the signed-in overview builds, over Ana's movements.
   const period = resolvePeriod({ preset: "this-year", timeZone: "Europe/Madrid", now: new Date() });
   const inPeriod = rows.filter((row) => (!period.from || row.bookingDate >= period.from) && (!period.to || row.bookingDate <= period.to));
-  const totals = totalsByCurrency(demoBusinessLines(inPeriod)) ?? [];
+  const totals = totalsByCurrency(demoCategoryLines(inPeriod)) ?? [];
   return (
     <>
       <PersonalizedOverview

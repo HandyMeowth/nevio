@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { summarizeYear } from "@/features/activity/monthly";
-import { demoBusinessLines, demoDay, demoInvoices, demoMovements, demoQuarterRows } from "@/features/demo/sample";
+import { demoCategoryLines, demoDay, demoInvoices, demoMovements, demoQuarterRows } from "@/features/demo/sample";
 import { estimateSetAside, setAsidePeriods } from "@/features/taxes/set-aside";
 
 describe("demo data", () => {
@@ -56,10 +56,10 @@ describe("demo invoices", () => {
   });
 });
 
-describe("demo business lines", () => {
-  it("groups the business movements by category and leaves the personal ones out", () => {
+describe("demo category lines", () => {
+  it("groups the movements by category, one line each", () => {
     const rows = demoMovements("2026-12-04");
-    const lines = demoBusinessLines(rows);
+    const lines = demoCategoryLines(rows);
     expect(lines.length).toBeGreaterThan(0);
     const categories = new Set(lines.map((line) => line.category));
     expect(categories.size).toBe(lines.length);
@@ -67,5 +67,15 @@ describe("demo business lines", () => {
       expect(line.currency).toBe("EUR");
       expect(line.movements).toBeGreaterThan(0);
     }
+  });
+
+  it("drops the movements that are not activity when asked for the business ones", () => {
+    const rows = demoMovements("2026-12-04");
+    const all = demoCategoryLines(rows);
+    const onlyBusiness = demoCategoryLines(rows, { businessOnly: true });
+    expect(onlyBusiness.length).toBeLessThan(all.length);
+    const sum = (lines: readonly { total: string }[]) => lines.reduce((total, line) => total + Number(line.total), 0);
+    // The net of every movement and the net of the activity rows cannot be the same number.
+    expect(sum(onlyBusiness)).not.toBe(sum(all));
   });
 });

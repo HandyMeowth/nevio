@@ -44,11 +44,18 @@ export function demoQuarterRows(today: string): DemoMovement[] {
   return demoMovements(day).filter((row) => row.bookingDate >= from);
 }
 
-/** Business expense and income lines of 2026, grouped by category, for the business totals card. */
-export function demoBusinessLines(rows: readonly DemoMovement[]): { category: string; currency: string; total: string; movements: number }[] {
+/**
+ * Movements grouped by category, as the store returns them.
+ * businessOnly keeps the activity rows, for the business totals of the Taxes screen;
+ * without it every movement counts, as the financial position of the overview does.
+ */
+export function demoCategoryLines(
+  rows: readonly DemoMovement[],
+  options: { businessOnly?: boolean } = {},
+): { category: string; currency: string; total: string; movements: number }[] {
   const byCategory = new Map<string, { minor: number; movements: number }>();
   for (const row of rows) {
-    if (row.activityScope !== "business" || row.currency !== "EUR") {
+    if (row.currency !== "EUR" || (options.businessOnly && row.activityScope !== "business")) {
       continue;
     }
     const seen = byCategory.get(row.category) ?? { minor: 0, movements: 0 };
