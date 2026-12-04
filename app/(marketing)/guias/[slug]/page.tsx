@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GuideShell } from "@/components/marketing/GuideShell";
 import { buttonClassName } from "@/components/ui/button";
-import { guideBySlug, guides } from "@/features/guides/guides";
+import { articleBySlug, articles } from "@/features/guides/articles";
+import { guideBySlug, guides, type Guide } from "@/features/guides/guides";
 import { formatDate } from "@/lib/i18n/format";
 import { guidesText } from "@/lib/i18n/guides";
 import { requestLocale } from "@/lib/i18n/request";
@@ -12,13 +13,15 @@ import { requestLocale } from "@/lib/i18n/request";
 type Params = Promise<{ slug: string }>;
 
 export function generateStaticParams() {
-  // The URLs are the same in both languages, so the Spanish list holds every slug.
-  return guides("es").map((guide) => ({ slug: guide.slug }));
+  // The URLs are the same in both languages, so the Spanish list holds every guide slug.
+  // Articles exist once, in English.
+  return [...guides("es"), ...articles].map((item) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const locale = await requestLocale();
-  const guide = guideBySlug((await params).slug, locale);
+  const slug = (await params).slug;
+  const guide = guideBySlug(slug, locale) ?? articleBySlug(slug);
   if (!guide) {
     return {};
   }
@@ -40,56 +43,74 @@ export default function Page({ params }: { params: Params }) {
 
 async function Content({ params }: { params: Params }) {
   const locale = await requestLocale();
-  const guide = guideBySlug((await params).slug, locale);
+  const slug = (await params).slug;
+  const article = articleBySlug(slug);
+  const guide: Guide | null = guideBySlug(slug, locale) ?? article;
   if (!guide) {
     notFound();
   }
-  const t = guidesText[locale];
+  // An article is written once, in English: its labels and dates follow its language.
+  const lang = article ? "en" : locale;
+  const t = guidesText[lang];
   return (
     <GuideShell locale={locale} title={guide.title}>
-      <header>
-        <p className="text-sm font-medium text-muted">{t.checkedOn(formatDate(guide.checkedOn, locale))}</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{guide.title}</h1>
-        <p className="mt-3 text-lg leading-8 text-muted">{guide.intro}</p>
-      </header>
-      {guide.sections.map((section) => (
-        <section key={section.heading}>
-          <h2 className="text-2xl font-bold tracking-tight text-navy">{section.heading}</h2>
-          {section.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mt-3 text-base leading-7 text-ink">
-              {paragraph}
+      <div lang={lang} className="space-y-8">
+        <header>
+          {article ? (
+            <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted">
+              <span className="font-semibold text-brand-action">{t.categories[article.category]}</span>
+              {locale !== "en" ? (
+                <span lang={locale} className="rounded-pill bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-action">
+                  {guidesText[locale].englishTag}
+                </span>
+              ) : null}
+              <span>{t.articleCheckedOn(formatDate(guide.checkedOn, "en"))}</span>
             </p>
-          ))}
+          ) : (
+            <p className="text-sm font-medium text-muted">{t.checkedOn(formatDate(guide.checkedOn, locale))}</p>
+          )}
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{guide.title}</h1>
+          <p className="mt-3 text-lg leading-8 text-muted">{guide.intro}</p>
+        </header>
+        {guide.sections.map((section) => (
+          <section key={section.heading}>
+            <h2 className="text-2xl font-bold tracking-tight text-navy">{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="mt-3 text-base leading-7 text-ink">
+                {paragraph}
+              </p>
+            ))}
+          </section>
+        ))}
+        <section className="rounded-card border border-line bg-brand-soft/50 p-5">
+          <Link href={guide.tool.href} className={buttonClassName("primary")}>
+            {guide.tool.label}
+          </Link>
+          <p className="mt-3 text-sm leading-6 text-ink">{t.ctaNote}</p>
         </section>
-      ))}
-      <section className="rounded-card border border-line bg-brand-soft/50 p-5">
-        <Link href={guide.tool.href} className={buttonClassName("primary")}>
-          {guide.tool.label}
-        </Link>
-        <p className="mt-3 text-sm leading-6 text-ink">{t.ctaNote}</p>
-      </section>
-      <section>
-        <h2 className="text-lg font-semibold text-navy">{t.limitsTitle}</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
-          {guide.limits.map((limit) => (
-            <li key={limit}>{limit}</li>
-          ))}
-        </ul>
-      </section>
-      <section>
-        <h2 className="text-lg font-semibold text-navy">{t.sourcesTitle}</h2>
-        <ul className="mt-3 space-y-2 text-sm leading-6 text-ink">
-          {guide.sources.map((source) => (
-            <li key={source.url}>
-              <a href={source.url} rel="noopener noreferrer" className="font-semibold text-brand-action underline decoration-line underline-offset-4">
-                {source.title}
-              </a>
-              {" · "}
-              {source.publisher}, {t.consulted(formatDate(source.consultedOn, locale))}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section>
+          <h2 className="text-lg font-semibold text-navy">{t.limitsTitle}</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
+            {guide.limits.map((limit) => (
+              <li key={limit}>{limit}</li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-navy">{t.sourcesTitle}</h2>
+          <ul className="mt-3 space-y-2 text-sm leading-6 text-ink">
+            {guide.sources.map((source) => (
+              <li key={source.url}>
+                <a href={source.url} rel="noopener noreferrer" className="font-semibold text-brand-action underline decoration-line underline-offset-4">
+                  {source.title}
+                </a>
+                {" · "}
+                {source.publisher}, {t.consulted(formatDate(source.consultedOn, lang))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </GuideShell>
   );
 }
