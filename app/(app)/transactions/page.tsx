@@ -276,7 +276,7 @@ async function TransactionsContent({
                   <tbody>
                     {transactions.items.map((item) => (
                       <tr key={item.id}>
-                        <Td>{formatDate(item.bookingDate, locale)}</Td>
+                        <Td nowrap>{formatDate(item.bookingDate, locale)}</Td>
                         <Td>
                           <span className="block max-w-md break-words">{item.description}</span>
                           <Link href={`/documents?transaction=${item.id}`} className="mt-1 inline-block text-sm font-medium text-sage-ink underline underline-offset-2">

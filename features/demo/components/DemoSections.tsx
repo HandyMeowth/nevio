@@ -105,7 +105,10 @@ export function DemoActivity({ locale, today }: Props) {
 export function DemoTransactions({ locale, today }: Props) {
   const all = transactionsText[locale];
   const t = all.page;
-  const rows = demoQuarterRows(today).slice().reverse();
+  // Newest first, as the signed-in list orders them.
+  const rows = demoQuarterRows(today)
+    .slice()
+    .sort((left, right) => (left.bookingDate === right.bookingDate ? 0 : left.bookingDate < right.bookingDate ? 1 : -1));
   const year = demoMovements(today);
   const queue = {
     uncategorized: year.filter((row) => row.category === "uncategorized").length,
@@ -117,7 +120,7 @@ export function DemoTransactions({ locale, today }: Props) {
       <ReviewQueueCard queue={queue} locale={locale} interactive={false} />
       <Card className="p-5">
         <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">{t.scopeNote}</p>
+        <p className="mt-2 text-sm leading-6 text-muted">{t.showing(1, rows.length, rows.length)}</p>
         <div className="mt-4">
           <Table>
             <thead>
@@ -132,7 +135,7 @@ export function DemoTransactions({ locale, today }: Props) {
             <tbody>
               {rows.map((row, index) => (
                 <tr key={`${row.bookingDate}-${index}`}>
-                  <Td>{formatDate(row.bookingDate, locale)}</Td>
+                  <Td nowrap>{formatDate(row.bookingDate, locale)}</Td>
                   <Td>
                     <span className="font-medium text-navy">{row.description}</span>
                     {row.vatTreatment && row.vatTreatment !== "no_vat" ? (
@@ -188,7 +191,7 @@ export function DemoInvoices({ locale, today }: Props) {
               {rows.map((invoice) => (
                 <tr key={invoice.number}>
                   <Td>{invoice.number}</Td>
-                  <Td>{formatDate(invoice.issuedOn, locale)}</Td>
+                  <Td nowrap>{formatDate(invoice.issuedOn, locale)}</Td>
                   <Td>{invoice.client}</Td>
                   <Td numeric>{money(invoice.baseMinor + invoice.vatMinor)}</Td>
                   <Td numeric>{money(invoice.totalMinor)}</Td>
@@ -342,7 +345,7 @@ export function DemoDocuments({ locale }: Props) {
               {d.docs.rows.map((row) => (
                 <tr key={row.file}>
                   <Td>{row.file}</Td>
-                  <Td>{formatDate(row.added, locale)}</Td>
+                  <Td nowrap>{formatDate(row.added, locale)}</Td>
                   <Td>{row.attached === "" ? <span className="text-muted">{t.notAttached}</span> : row.attached}</Td>
                 </tr>
               ))}

@@ -168,7 +168,7 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
                             {t.types[item.mimeType]} · {sizeText(item.sizeBytes, language)}
                           </span>
                         </Td>
-                        <Td>{formatDate(item.createdAt.slice(0, 10), language)}</Td>
+                        <Td nowrap>{formatDate(item.createdAt.slice(0, 10), language)}</Td>
                         <Td>
                           <span className="block max-w-sm break-words">{item.transaction ? transactionText(item.transaction, language) : t.notAttached}</span>
                           <AttachForm
