@@ -1,4 +1,5 @@
 import { FiscalYearStrip } from "@/features/taxes/components/FiscalYearStrip";
+import { deadlinesForYear } from "@/features/taxes/calendar";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { buttonClassName } from "@/components/ui/button";
@@ -11,6 +12,18 @@ import { glanceText } from "@/lib/i18n/glance";
 import { uiLocale } from "@/lib/i18n/locale";
 
 const box = { width: 640, height: 220, padding: 18 };
+
+/**
+ * Every filing date of the year, so the strip can show the quarters that are over too.
+ * A year with no filing rule falls back to the dates the page already has.
+ */
+function yearDeadlines(year: number, upcoming: readonly FilingDeadline[]): readonly FilingDeadline[] {
+  try {
+    return deadlinesForYear(year);
+  } catch {
+    return upcoming;
+  }
+}
 
 /** The year in three figures, a line of monthly income and the next filing dates, as on the brand board. */
 export function YearGlance({
@@ -70,7 +83,7 @@ export function YearGlance({
         </Card>
       )}
 
-      {deadlines.length > 0 ? <FiscalYearStrip year={year} today={today} deadlines={deadlines} locale={language} /> : null}
+      {deadlines.length > 0 ? <FiscalYearStrip year={year} today={today} deadlines={yearDeadlines(year, deadlines)} locale={language} /> : null}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {activity ? (

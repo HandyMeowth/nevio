@@ -20,7 +20,7 @@ export function ModuleNav({
   interactive?: boolean;
 }) {
   return (
-    <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-x-visible md:px-0 md:pb-0">
+    <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] md:mx-0 md:flex-col md:overflow-x-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
       {modules.map((module) => {
         const Icon = domainIcons[module.id as keyof typeof domainIcons];
         const currentItem = module.id === current;

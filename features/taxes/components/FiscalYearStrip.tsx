@@ -44,7 +44,7 @@ const text: Record<
 };
 
 const fills: Record<QuarterState, string> = {
-  past: "bg-brand-soft",
+  past: "bg-lavender",
   current: "bg-brand-action",
   ahead: "bg-line",
 };
