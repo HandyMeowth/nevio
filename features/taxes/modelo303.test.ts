@@ -38,7 +38,7 @@ describe("estimateModelo303", () => {
       "110": 0, "78": 0, "87": 0, "69": 30_800, "71": 30_800,
     });
     expect(estimate.meaning).toBe("to-pay");
-    expect(estimate.counts).toEqual({ used: 7, missingDetails: 0, otherCurrency: 0 });
+    expect(estimate.counts).toEqual({ used: 7, missingDetails: 0, otherCurrency: 0, fromInvoices: 0 });
   });
 
   it("uses earlier credits up to the result and keeps the rest", () => {
@@ -66,7 +66,7 @@ describe("estimateModelo303", () => {
         { amountMinor: 50_000, currency: eur, vatTreatment: "no_vat", withholdingPercent: 0 },
       ],
     });
-    expect(estimate.counts).toEqual({ used: 1, missingDetails: 2, otherCurrency: 1 });
+    expect(estimate.counts).toEqual({ used: 1, missingDetails: 2, otherCurrency: 1, fromInvoices: 0 });
     expect(estimate.receiptsWithoutVatMinor).toBe(50_000);
     expect(estimate.boxes["27"]).toBe(0);
     expect(estimate.meaning).toBe("zero");
@@ -79,5 +79,53 @@ describe("estimateModelo303", () => {
     expect(estimateModelo303({ ...base, year: 2027, rows: [] })).toEqual({ ok: false, message: modelo303UnsupportedPeriodMessage });
     expect(estimateModelo303({ ...base, quarter: 5, rows: [] })).toEqual({ ok: false, message: modelo303UnsupportedPeriodMessage });
     expect(estimateModelo303({ ...base, rows: [], earlierCreditsMinor: -1 }).ok).toBe(false);
+  });
+});
+
+describe("issued invoices in the Modelo 303", () => {
+  const quarterInput = { year: 2026, quarter: 4 as const, rows: [], earlierCreditsMinor: 0, calculatedOn: "2026-12-31" };
+
+  it("charges the VAT of an invoice issued in the quarter, at its own rate", () => {
+    const result = estimateModelo303({
+      ...quarterInput,
+      issued: [{ issueDate: "2026-12-28", vatTreatment: "rate_21", baseMinor: 300_000, vatMinor: 63_000 }],
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.estimate.boxes["07"]).toBe(300_000);
+    expect(result.estimate.boxes["09"]).toBe(63_000);
+    expect(result.estimate.boxes["71"]).toBe(63_000);
+    expect(result.estimate.counts.fromInvoices).toBe(1);
+  });
+
+  it("keeps an exempt invoice out of every box and counts it apart", () => {
+    const result = estimateModelo303({
+      ...quarterInput,
+      issued: [{ issueDate: "2026-11-02", vatTreatment: "no_vat", baseMinor: 50_000, vatMinor: 0 }],
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.estimate.boxes["71"]).toBe(0);
+    expect(result.estimate.receiptsWithoutVatMinor).toBe(50_000);
+  });
+
+  it("adds the invoices to the movements instead of replacing them", () => {
+    const result = estimateModelo303({
+      ...quarterInput,
+      rows: [{ amountMinor: -12_100, currency: "EUR", vatTreatment: "rate_21", withholdingPercent: null }],
+      issued: [{ issueDate: "2026-12-28", vatTreatment: "rate_21", baseMinor: 100_000, vatMinor: 21_000 }],
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.estimate.boxes["09"]).toBe(21_000);
+    expect(result.estimate.boxes["29"]).toBe(2_100);
+    expect(result.estimate.boxes["71"]).toBe(18_900);
+    expect(result.estimate.counts.used).toBe(2);
   });
 });

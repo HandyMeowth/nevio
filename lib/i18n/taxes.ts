@@ -208,7 +208,7 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       submit: "Estimate Modelo 130",
     },
     m303: {
-      intro: "A VAT estimate for one quarter of 2026, from the business movements with the VAT details you stated. Nothing is saved.",
+      intro: "A VAT estimate for one quarter of 2026, from the invoices you issued in that quarter and from the business movements with the VAT details you stated. VAT falls due on the invoice date, so an invoice counts in the quarter it was issued, whatever day the client paid. Nothing is saved.",
       quarterOf: "Quarter of 2026",
       quarter: (quarter) => `Quarter ${quarter}`,
       credits: "Credits from earlier periods (box 110)",
@@ -356,7 +356,7 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       submit: "Estimar el Modelo 130",
     },
     m303: {
-      intro: "Una estimación del IVA de un trimestre de 2026, a partir de los movimientos de actividad con los datos de IVA que indicaste. No se guarda nada.",
+      intro: "Una estimación del IVA de un trimestre de 2026, a partir de las facturas que emitiste en ese trimestre y de los movimientos de actividad con los datos de IVA que indicaste. El IVA se devenga en la fecha de la factura, así que una factura cuenta en el trimestre en que la emitiste, aunque el cliente la pague después. No se guarda nada.",
       quarterOf: "Trimestre de 2026",
       quarter: (quarter) => `Trimestre ${quarter}`,
       credits: "Cuotas a compensar de periodos anteriores (casilla 110)",

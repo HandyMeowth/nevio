@@ -632,6 +632,7 @@ export async function updateTransactionTaxDetails(
 }
 
 const businessInvoiceRowSchema = z.object({
+  id: z.string(),
   amount: z.string(),
   currency: z.string(),
   category: z.string(),
@@ -696,6 +697,8 @@ export async function readBusinessInvoiceRows(
   supabase: SupabaseClient,
   userId: string,
   period: { from: string; to: string },
+  /** Movement ids an issued invoice already carries: counting them again would double the quarter. */
+  paidInvoices: ReadonlySet<string> = new Set(),
 ): Promise<(BusinessInvoiceRow & { category: string })[]> {
   const failure = "The VAT totals could not be read.";
   const rows: (BusinessInvoiceRow & { category: string })[] = [];
@@ -703,7 +706,7 @@ export async function readBusinessInvoiceRows(
   for (let from = 0; ; from += businessInvoicePageSize) {
     const page = await supabase
       .from("transactions")
-      .select("amount::text, currency, category, vat_treatment, withholding_percent")
+      .select("id, amount::text, currency, category, vat_treatment, withholding_percent")
       .eq("user_id", userId)
       .eq("activity_scope", "business")
       .gte("booking_date", period.from)
@@ -716,6 +719,9 @@ export async function readBusinessInvoiceRows(
       throw new FinanceStoreError(failure);
     }
     for (const row of parsed.data) {
+      if (paidInvoices.has(row.id)) {
+        continue;
+      }
       const amountMinor = decimalToMinor(row.amount);
       if (amountMinor === null) {
         throw new FinanceStoreError(failure);
@@ -739,10 +745,12 @@ export async function readBusinessInvoiceRows(
 export async function readBusinessInvoiceSummary(
   supabase: SupabaseClient,
   userId: string,
+  /** Movements already carried by an issued invoice, and what those invoices bring to the Modelo 130. */
+  issued: { paid?: ReadonlySet<string>; totals?: { baseMinor: number; withholdingMinor: number; invoices: number } } = {},
 ): Promise<{ summary: BusinessInvoiceSummary; suggestion: Modelo130Suggestion }> {
-  const rows = await readBusinessInvoiceRows(supabase, userId, { from: "2026-01-01", to: "2026-12-31" });
+  const rows = await readBusinessInvoiceRows(supabase, userId, { from: "2026-01-01", to: "2026-12-31" }, issued.paid ?? new Set());
   const summary = summarizeBusinessInvoices(rows);
-  const suggestion = suggestModelo130(rows);
+  const suggestion = suggestModelo130(rows, issued.totals);
   if (!summary || !suggestion) {
     throw new FinanceStoreError("The VAT totals could not be read.");
   }

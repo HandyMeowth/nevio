@@ -55,3 +55,17 @@ describe("suggestModelo130", () => {
     ).toEqual({ used: 0, missingDetails: 1, otherCurrency: 1, otherLabel: 0 });
   });
 });
+
+describe("issued invoices in the Modelo 130 suggestion", () => {
+  it("adds the income and the withholdings of the invoices to the movements", () => {
+    const suggestion = suggestModelo130([], { baseMinor: 300_000, withholdingMinor: 45_000, invoices: 2 });
+    expect(suggestion).not.toBeNull();
+    expect(suggestion?.incomeMinor).toBe(300_000);
+    expect(suggestion?.withholdingsMinor).toBe(45_000);
+    expect(suggestion?.counts.used).toBe(2);
+  });
+
+  it("changes nothing when no invoice is given", () => {
+    expect(suggestModelo130([])).toEqual(suggestModelo130([], { baseMinor: 0, withholdingMinor: 0, invoices: 0 }));
+  });
+});

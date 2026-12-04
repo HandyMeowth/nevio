@@ -1,4 +1,5 @@
 import { deriveInvoiceAmounts, type BusinessInvoiceRow } from "@/features/finance/invoice-amounts";
+import type { IssuedVatLine } from "@/features/invoices/tax-rows";
 import { isIsoDate } from "@/features/taxes/rules/dates";
 import { professionalWithholding2026, vatRates2026 } from "@/features/taxes/rules/es/invoice-rates";
 import { modelo303General2026 } from "@/features/taxes/rules/es/modelo-303-general";
@@ -21,8 +22,10 @@ export type Modelo303Meaning = "to-pay" | "zero" | "carry-forward" | "refund-or-
 export type Modelo303Input = {
   year: number;
   quarter: number;
-  /** Business movements booked in the quarter. */
+  /** Business movements booked in the quarter. Receipts already carried by an issued invoice are left out upstream. */
   rows: readonly BusinessInvoiceRow[];
+  /** VAT charged by the invoices issued in the quarter. VAT falls due on the invoice date, not on payment. */
+  issued?: readonly IssuedVatLine[];
   /** Box 110: VAT credits left from earlier periods, zero or positive. */
   earlierCreditsMinor: number;
   calculatedOn: string;
@@ -36,8 +39,8 @@ export type Modelo303Estimate = {
   calculatedOn: string;
   boxes: Modelo303Boxes;
   meaning: Modelo303Meaning;
-  /** Movements used, and movements left out because a detail is missing or the currency is not EUR. */
-  counts: { used: number; missingDetails: number; otherCurrency: number };
+  /** Movements and invoice lines used, and movements left out because a detail is missing or the currency is not EUR. */
+  counts: { used: number; missingDetails: number; otherCurrency: number; fromInvoices: number };
   /** Receipts stated as "No VAT". They are in no box of this estimate. */
   receiptsWithoutVatMinor: number;
   rules: { id: string; version: string; status: RuleStatus; sources: RuleSource[] }[];
@@ -82,7 +85,7 @@ export function estimateModelo303(input: Modelo303Input): Modelo303Result {
     "01": 0, "03": 0, "04": 0, "06": 0, "07": 0, "09": 0, "27": 0, "28": 0, "29": 0,
     "45": 0, "46": 0, "64": 0, "66": 0, "110": input.earlierCreditsMinor, "78": 0, "87": 0, "69": 0, "71": 0,
   };
-  const counts = { used: 0, missingDetails: 0, otherCurrency: 0 };
+  const counts = { used: 0, missingDetails: 0, otherCurrency: 0, fromInvoices: 0 };
   let receiptsWithoutVatMinor = 0;
 
   for (const row of input.rows) {
@@ -108,6 +111,19 @@ export function estimateModelo303(input: Modelo303Input): Modelo303Result {
       boxes[map.deductibleCurrent.base] += amounts.baseMinor;
       boxes[map.deductibleCurrent.amount] += amounts.vatMinor;
     }
+  }
+
+  // The invoices issued in the quarter, at their own date. Their VAT is already worked out line by line.
+  for (const line of input.issued ?? []) {
+    counts.used += 1;
+    counts.fromInvoices += 1;
+    if (line.vatTreatment === "no_vat") {
+      receiptsWithoutVatMinor += line.baseMinor;
+      continue;
+    }
+    const target = map.charged[line.vatTreatment];
+    boxes[target.base] += line.baseMinor;
+    boxes[target.amount] += line.vatMinor;
   }
 
   boxes["27"] = boxes["03"] + boxes["06"] + boxes["09"];

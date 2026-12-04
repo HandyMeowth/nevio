@@ -13,6 +13,8 @@ import type { BusinessPeriodSummary } from "@/features/finance/business-totals";
 import type { BusinessInvoiceSummary } from "@/features/finance/invoice-amounts";
 import { parseAmount } from "@/features/finance/csv/amount";
 import { FinanceStoreError, readBusinessInvoiceRows, readBusinessInvoiceSummary, readBusinessPeriodTotals } from "@/features/finance/services/store";
+import { InvoiceStoreError, listInvoices, type InvoiceRecord } from "@/features/invoices/services/store";
+import { issuedIncomeTotals, issuedVatLines } from "@/features/invoices/tax-rows";
 import { Modelo303Card } from "@/features/taxes/components/Modelo303Card";
 import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
 import { minorToDecimal } from "@/features/finance/money";
@@ -79,11 +81,27 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   let businessTotals: BusinessPeriodSummary | null = null;
   let invoiceSummary: BusinessInvoiceSummary | null = null;
   let suggestion: Modelo130Suggestion | null = null;
+  // The invoices issued by the user. VAT falls due on the invoice date, so they are the source of
+  // the VAT charged, and the movements that paid them are left out to avoid counting a quarter twice.
+  let issuedInvoices: InvoiceRecord[] = [];
+  try {
+    issuedInvoices = await listInvoices(context.supabase, context.user.id);
+  } catch (error) {
+    if (!(error instanceof InvoiceStoreError)) {
+      throw error;
+    }
+  }
+  const paidInvoices = new Set(issuedInvoices.flatMap((invoice) => (invoice.transactionId ? [invoice.transactionId] : [])));
+  const issuedForTax = issuedInvoices.map((invoice) => ({ issueDate: invoice.issueDate, withholdingMinor: invoice.withholdingMinor, lines: invoice.lines }));
+
   let businessTotalsMessage: string | null = null;
   try {
     const [totals, invoices] = await Promise.all([
       readBusinessPeriodTotals(context.supabase, context.user.id),
-      readBusinessInvoiceSummary(context.supabase, context.user.id),
+      readBusinessInvoiceSummary(context.supabase, context.user.id, {
+        paid: paidInvoices,
+        totals: issuedIncomeTotals(issuedForTax, { from: "2026-01-01", to: "2026-12-31" }),
+      }),
     ]);
     businessTotals = totals;
     invoiceSummary = invoices.summary;
@@ -118,12 +136,13 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
     } else {
       vatQuarter = quarter;
       try {
-        const rows = await readBusinessInvoiceRows(context.supabase, context.user.id, modelo303Period(quarter));
+        const rows = await readBusinessInvoiceRows(context.supabase, context.user.id, modelo303Period(quarter), paidInvoices);
         vatChecks = deductionChecks(await readDeductibleExpenses(context.supabase, context.user.id, modelo303Period(quarter)), modelo303Period(quarter).to);
         const result = estimateModelo303({
           year: 2026,
           quarter,
           rows,
+          issued: issuedVatLines(issuedForTax, modelo303Period(quarter)),
           earlierCreditsMinor: credits.minor,
           calculatedOn: todayIso(new Date(), snapshot.profile.timezone),
         });

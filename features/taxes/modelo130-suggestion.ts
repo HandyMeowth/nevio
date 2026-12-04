@@ -25,7 +25,11 @@ const incomeLabels = new Set(["client_receipt", "other_income"]);
  * Figures proposed for the Modelo 130 form, from the business movements of the year.
  * It only adds what the user stated. It does not decide whether an expense is deductible.
  */
-export function suggestModelo130(rows: readonly (BusinessInvoiceRow & { category: string })[]): Modelo130Suggestion | null {
+export function suggestModelo130(
+  rows: readonly (BusinessInvoiceRow & { category: string })[],
+  /** Invoices issued in the period: income is counted at the invoice date, not at the day it was paid. */
+  issued: { baseMinor: number; withholdingMinor: number; invoices: number } = { baseMinor: 0, withholdingMinor: 0, invoices: 0 },
+): Modelo130Suggestion | null {
   const suggestion: Modelo130Suggestion = {
     incomeMinor: 0,
     expensesMinor: 0,
@@ -53,6 +57,9 @@ export function suggestModelo130(rows: readonly (BusinessInvoiceRow & { category
       suggestion.counts.otherLabel += 1;
     }
   }
+  suggestion.incomeMinor += issued.baseMinor;
+  suggestion.withholdingsMinor += issued.withholdingMinor;
+  suggestion.counts.used += issued.invoices;
   const totals = [suggestion.incomeMinor, suggestion.expensesMinor, suggestion.withholdingsMinor];
   return totals.every((value) => Number.isSafeInteger(value)) ? suggestion : null;
 }
