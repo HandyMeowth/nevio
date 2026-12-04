@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArrowRight, BarChart3, CalendarClock, Calculator, Coins, FileDown, FileText, Paperclip, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LegalLinks } from "@/components/legal/LegalPage";
+import { legalOwner } from "@/lib/legal/owner";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
 import { PageLoading } from "@/components/layout/PageLoading";
@@ -181,7 +182,24 @@ async function HomeContent() {
             {t.countriesTitle}
           </h2>
           <p className="mt-3 max-w-2xl text-lg leading-8 text-white/85">{t.countriesBody}</p>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/60">{t.countriesNote}</p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {t.countries.map((country) => (
+              <li
+                key={country.name}
+                className={`rounded-2xl border px-4 py-3 ${country.live ? "border-white/25 bg-white/10" : "border-white/10"}`}
+              >
+                <p className="text-base font-semibold text-white">{country.name}</p>
+                <p className={`mt-0.5 text-xs font-medium ${country.live ? "text-sage" : "text-white/55"}`}>{country.state}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 max-w-2xl text-sm leading-6 text-white/60">{t.countriesNote}</p>
+          <p className="mt-2 text-sm leading-6 text-white/80">
+            {t.countriesAsk}{" "}
+            <a href={`mailto:${legalOwner.email}?subject=NEVIO`} className="font-semibold text-white underline decoration-white/40 underline-offset-4">
+              {t.countriesAskLink}
+            </a>
+          </p>
         </section>
 
         <section className="mt-5 grid gap-5 md:grid-cols-2">

@@ -39,7 +39,11 @@ export type LandingText = {
   rights: readonly { title: string; text: string; href: string; link: string }[];
   countriesTitle: string;
   countriesBody: string;
+  /** One line per country. `live` is the one NEVIO covers today. */
+  countries: readonly { name: string; state: string; live?: boolean }[];
   countriesNote: string;
+  countriesAsk: string;
+  countriesAskLink: string;
   guides: string;
   rules: string;
   prices: string;
@@ -99,8 +103,16 @@ export const landingText: Record<UiLocale, LandingText> = {
       },
     ],
     countriesTitle: "Today, Spain",
-    countriesBody: "NEVIO covers the 2026 tax year in Spain. France and Italy come next.",
-    countriesNote: "They are being studied, with no date yet. Nothing is promised until the rules are written and sourced.",
+    countriesBody: "NEVIO covers the 2026 tax year in Spain. These are the countries being studied, in no fixed order.",
+    countries: [
+      { name: "Spain", state: "Available", live: true },
+      { name: "Portugal", state: "Being studied" },
+      { name: "France", state: "Being studied" },
+      { name: "Italy", state: "Being studied" },
+    ],
+    countriesNote: "No date yet, and nothing is promised: a country opens once its rules are written, sourced and checked, as Spain's are.",
+    countriesAsk: "Your country is not here?",
+    countriesAskLink: "Tell us which one",
     stepsTitle: "How it works",
     steps: [
       { title: "Import your movements", text: "Download a CSV file from your bank and import it. NEVIO never asks for your bank password." },
@@ -189,8 +201,16 @@ export const landingText: Record<UiLocale, LandingText> = {
       },
     ],
     countriesTitle: "Hoy, España",
-    countriesBody: "NEVIO cubre el ejercicio 2026 en España. Después, Francia e Italia.",
-    countriesNote: "Están en estudio, sin fecha todavía. No se promete nada hasta que las reglas estén escritas y con su fuente.",
+    countriesBody: "NEVIO cubre el ejercicio 2026 en España. Estos son los países en estudio, sin un orden fijo.",
+    countries: [
+      { name: "España", state: "Disponible", live: true },
+      { name: "Portugal", state: "En estudio" },
+      { name: "Francia", state: "En estudio" },
+      { name: "Italia", state: "En estudio" },
+    ],
+    countriesNote: "Sin fecha todavía, y no se promete nada: un país se abre cuando sus reglas están escritas, con su fuente y revisadas, como las de España.",
+    countriesAsk: "¿Tu país no está?",
+    countriesAskLink: "Dinos cuál",
     stepsTitle: "Cómo funciona",
     steps: [
       { title: "Importa tus movimientos", text: "Descarga un fichero CSV de tu banco e impórtalo. NEVIO nunca te pide la contraseña del banco." },
