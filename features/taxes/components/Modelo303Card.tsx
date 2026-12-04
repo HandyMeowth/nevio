@@ -21,6 +21,7 @@ export function Modelo303Card({
   locale,
   checks = null,
   fileError = null,
+  demo = false,
 }: {
   quarter: number | null;
   credits: string;
@@ -30,6 +31,8 @@ export function Modelo303Card({
   /** The expense checks of the same period, when they were read. */
   checks?: DeductionChecks | null;
   fileError?: "taxid" | "name" | "input" | "read" | "plan" | null;
+  /** True on the public demo: the quarter form and the AEAT file need an account, so they are left out. */
+  demo?: boolean;
 }) {
   const language = uiLocale(locale);
   const t = taxesText[language].m303;
@@ -42,6 +45,7 @@ export function Modelo303Card({
       <p className="mt-2 text-sm leading-6 text-ink">
         {t.intro}
       </p>
+      {demo ? null : (
       <form method="get" action="/taxes#modelo-303" className="mt-4 grid gap-4 sm:grid-cols-3 sm:items-end">
         <label className="block text-sm font-medium text-navy" htmlFor="vatQuarter">
           {t.quarterOf}
@@ -61,6 +65,7 @@ export function Modelo303Card({
           {t.submit}
         </Button>
       </form>
+      )}
       {message ? (
         <p className="mt-4 text-sm leading-6 text-danger" role="alert">
           {message}
@@ -145,6 +150,8 @@ export function Modelo303Card({
           <div className="mb-5">
             <FilingChecksCard estimate={estimate} deduction={checks} locale={language} />
           </div>
+          {demo ? null : (
+          <>
           <h3 className="text-lg font-semibold text-navy">{a.title}</h3>
           <p className="mt-2 text-sm leading-6 text-ink">{a.intro}</p>
           <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-6 text-ink">
@@ -183,6 +190,8 @@ export function Modelo303Card({
               </Button>
             </div>
           </form>
+          </>
+          )}
         </div>
       ) : null}
     </Card>

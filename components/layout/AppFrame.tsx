@@ -14,6 +14,7 @@ export function AppFrame({
   laterLabel,
   banner,
   interactive = true,
+  hrefs,
   asideFooter,
   topBanner,
   children,
@@ -25,6 +26,8 @@ export function AppFrame({
   banner: ReactNode;
   /** False in the demo: the rail is shown, nothing is clickable. */
   interactive?: boolean;
+  /** Replaces the rail links, by module id. The demo points them at its own pages. */
+  hrefs?: Partial<Record<string, string | null>>;
   asideFooter?: ReactNode;
   /** A line above the banner, for a notice that is not the app's own. */
   topBanner?: ReactNode;
@@ -35,7 +38,7 @@ export function AppFrame({
       <aside className="print:hidden border-b border-white/10 bg-sidebar px-4 py-4 text-white md:flex md:min-h-screen md:flex-col md:border-b-0 md:border-r md:px-4 md:py-6">
         <Wordmark tone="light" />
         <nav aria-label="Application" className="mt-4 md:mt-6">
-          <ModuleNav modules={productModules} current={current} labels={labels} laterLabel={laterLabel} interactive={interactive} />
+          <ModuleNav modules={productModules} current={current} labels={labels} laterLabel={laterLabel} interactive={interactive} hrefs={hrefs} />
         </nav>
         {asideFooter}
       </aside>

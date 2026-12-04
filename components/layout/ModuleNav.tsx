@@ -9,6 +9,7 @@ export function ModuleNav({
   labels,
   laterLabel = "Later",
   interactive = true,
+  hrefs,
 }: {
   modules: readonly ProductModule[];
   current?: ProductModule["id"];
@@ -16,19 +17,22 @@ export function ModuleNav({
   /** Translated names by module id. A missing id keeps the module's own label. */
   labels?: Partial<Record<string, string>>;
   laterLabel?: string;
-  /** False shows the rail without links, for the public demo. */
+  /** False shows the rail without links. */
   interactive?: boolean;
+  /** Replaces a module's link, by module id. A module missing here keeps its own. */
+  hrefs?: Partial<Record<string, string | null>>;
 }) {
   return (
     <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] md:mx-0 md:flex-col md:overflow-x-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
       {modules.map((module) => {
         const Icon = domainIcons[module.id as keyof typeof domainIcons];
         const currentItem = module.id === current;
-        if (module.href && interactive) {
+        const href = hrefs ? hrefs[module.id] ?? null : module.href;
+        if (href && interactive) {
           return (
             <li key={module.id} className="shrink-0">
               <Link
-                href={module.href}
+                href={href}
                 aria-current={currentItem ? "page" : undefined}
                 className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold md:gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   tone === "dark" ? "focus-visible:outline-focus-on-dark" : "focus-visible:outline-brand"
@@ -50,7 +54,8 @@ export function ModuleNav({
         }
 
         return (
-          <li key={module.id} className={module.href ? "shrink-0" : "hidden md:block"}>
+          <li key={module.id} className={href ? "shrink-0" : "hidden md:block"}>
+            {/* Shown without a link: a module that is not built, or not in the demo. */}
             <span
               className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm md:gap-3 ${
                 module.href && module.id === current ? (tone === "dark" ? "bg-brand-action text-white" : "bg-brand-soft text-navy") : tone === "dark" ? "text-white/75" : "text-muted"
