@@ -57,14 +57,16 @@ async function HomeContent() {
         <section className="relative mt-6 overflow-hidden rounded-[2rem] bg-gradient-to-br from-white via-lavender to-brand-soft px-5 py-8 shadow-card sm:mt-8 sm:px-10 sm:py-10 lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-8 lg:py-12">
           <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-brand-soft blur-2xl" />
           <div className="relative mx-auto w-32 sm:w-56 lg:mx-0 lg:w-full lg:max-w-sm">
+            {/* A soft ground shadow drawn in CSS: a filter on the image itself shows the image box on iOS Safari. */}
+            <div aria-hidden="true" className="absolute inset-x-[12%] bottom-[-2%] h-[7%] rounded-full bg-brand-action/20 blur-md" />
             <Image
               src="/brand/mascot/nevio-beaver-confident.png"
               alt={t.mascotAlt}
-              width={584}
-              height={900}
+              width={574}
+              height={870}
               priority
               sizes="(min-width: 1024px) 24rem, 8rem"
-              className="h-auto w-full drop-shadow-[0_24px_30px_rgba(77,34,199,0.22)]"
+              className="relative h-auto w-full"
             />
           </div>
           <div className="relative mt-6 lg:mt-0">
