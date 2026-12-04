@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BarChart3, CalendarClock, Calculator, Coins, FileDown, FileText, Paperclip, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarClock, Calculator, Coins, FileDown, FileText, Paperclip, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LegalLinks } from "@/components/legal/LegalPage";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
@@ -15,10 +15,10 @@ import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "NEVIO: tus impuestos de autónomo, bajo control",
+    absolute: "NEVIO: tus impuestos de autónomo, sin pagar de más",
   },
   description:
-    "NEVIO es un copiloto financiero y fiscal para autónomos en España: estimaciones del Modelo 130 y 303, cuota de autónomos, ficheros para la AEAT y facturas. Sus cifras son estimaciones y no presenta nada por ti.",
+    "Importa los movimientos de tu banco y NEVIO prepara tu Modelo 303 y tu Modelo 130, te dice cuánto apartar y te señala a qué puedes tener derecho. Cada cifra con su fuente oficial. Tú presentas en la Sede de la AEAT.",
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
 };
@@ -121,6 +121,25 @@ async function HomeContent() {
           </div>
         </section>
 
+        <section aria-labelledby="rights-heading" className="mt-16">
+          <h2 id="rights-heading" className="text-3xl font-bold tracking-tight text-navy">
+            {t.rightsTitle}
+          </h2>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{t.rightsIntro}</p>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+            {t.rights.map((right) => (
+              <li key={right.title} className="rounded-3xl border border-line bg-surface p-6 shadow-card">
+                <h3 className="text-xl font-bold tracking-tight text-navy">{right.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{right.text}</p>
+                <Link href={right.href} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-action underline decoration-line underline-offset-4">
+                  {right.link}
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section aria-labelledby="steps-heading" className="mt-16">
           <h2 id="steps-heading" className="text-3xl font-bold tracking-tight text-navy">
             {t.stepsTitle}
@@ -155,6 +174,14 @@ async function HomeContent() {
             })}
           </ul>
           <p className="mt-6 text-sm leading-6 text-muted">{t.limits.join(" · ")}.</p>
+        </section>
+
+        <section aria-labelledby="countries-heading" className="mt-16 overflow-hidden rounded-3xl bg-sidebar p-6 text-white shadow-card sm:p-8">
+          <h2 id="countries-heading" className="text-2xl font-bold tracking-tight">
+            {t.countriesTitle}
+          </h2>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-white/85">{t.countriesBody}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/60">{t.countriesNote}</p>
         </section>
 
         <section className="mt-5 grid gap-5 md:grid-cols-2">

@@ -33,6 +33,13 @@ export type LandingText = {
   pricesLink: string;
   footerProduct: string;
   calculators: string;
+  /** What NEVIO watches for you: the rights and limits it points out, each with its guide. */
+  rightsTitle: string;
+  rightsIntro: string;
+  rights: readonly { title: string; text: string; href: string; link: string }[];
+  countriesTitle: string;
+  countriesBody: string;
+  countriesNote: string;
   guides: string;
   rules: string;
   prices: string;
@@ -41,7 +48,7 @@ export type LandingText = {
 
 export const landingText: Record<UiLocale, LandingText> = {
   en: {
-    tabTitle: "NEVIO: your self-employed taxes, under control",
+    tabTitle: "NEVIO: self-employed taxes in Spain, without paying more than you owe",
     createAccount: "Create account",
     createAnAccount: "Create a free account",
     signIn: "Sign in",
@@ -52,8 +59,8 @@ export const landingText: Record<UiLocale, LandingText> = {
     product: "For the self-employed in Spain",
     mascotAlt: "The NEVIO beaver, arms crossed, in a violet hoodie",
     tiles: ["VAT and income tax", "Self-employed contribution", "Invoices and receipts", "Deadlines and reminders"],
-    title: "Your quarterly taxes, ready to file, with the rule behind every figure.",
-    lede: "Import your bank movements. NEVIO estimates your Modelo 303, your Modelo 130 and your contribution, tells you how much to set aside, and prepares the file for the AEAT site. You check it and file it yourself.",
+    title: "Your self-employed taxes, automatic, clear, and without paying more than you owe.",
+    lede: "Import your bank movements. NEVIO prepares your quarterly returns, tells you how much to set aside, warns you before every deadline and points out what you may be entitled to. You check it and file it yourself.",
     demoEyebrow: "Live demo",
     demoTitle: "How much should you set aside this quarter?",
     demoIntro: "Type what you invoiced. The answer is calculated here, with the same rules as the app. Nothing is sent or saved.",
@@ -63,6 +70,37 @@ export const landingText: Record<UiLocale, LandingText> = {
       { label: "Modelo 130, fourth quarter", href: "/calculadoras/modelo-130" },
       { label: "Modelo 303", href: "/calculadoras/modelo-303" },
     ],
+    rightsTitle: "What NEVIO watches for you",
+    rightsIntro: "Rules that are easy to miss. NEVIO points them out, with the official source, and leaves the decision to you.",
+    rights: [
+      {
+        title: "Working a job as well?",
+        text: "When you contribute twice over a year, the Seguridad Social may owe you part of it back.",
+        href: "/guias/pluriactividad-autonomo-y-asalariado",
+        link: "How the refund works",
+      },
+      {
+        title: "Just registered?",
+        text: "A reduced contribution applies in your first months, and for longer when your income stays low.",
+        href: "/guias/cuota-reducida-nuevos-autonomos",
+        link: "How long it lasts",
+      },
+      {
+        title: "Deducting VAT",
+        text: "Not every euro of VAT you pay can be deducted. NEVIO shows you where it may be too much, before you file.",
+        href: "/guias/iva-deducible-autonomos-limites",
+        link: "The three limits",
+      },
+      {
+        title: "Every rule, in the open",
+        text: "Each figure comes from a public rule with its official source and the day it was last checked.",
+        href: "/reglas",
+        link: "See the rules",
+      },
+    ],
+    countriesTitle: "Today, Spain",
+    countriesBody: "NEVIO covers the 2026 tax year in Spain. France and Italy come next.",
+    countriesNote: "They are being studied, with no date yet. Nothing is promised until the rules are written and sourced.",
     stepsTitle: "How it works",
     steps: [
       { title: "Import your movements", text: "Download a CSV file from your bank and import it. NEVIO never asks for your bank password." },
@@ -100,7 +138,7 @@ export const landingText: Record<UiLocale, LandingText> = {
     footerEstimates: "Figures are estimates. Check with your asesor before you file.",
   },
   es: {
-    tabTitle: "NEVIO: tus impuestos de autónomo, bajo control",
+    tabTitle: "NEVIO: tus impuestos de autónomo, sin pagar de más",
     createAccount: "Crear cuenta",
     createAnAccount: "Crear una cuenta gratis",
     signIn: "Iniciar sesión",
@@ -111,8 +149,8 @@ export const landingText: Record<UiLocale, LandingText> = {
     product: "Para autónomos en España",
     mascotAlt: "El castor de NEVIO, con los brazos cruzados y una sudadera violeta",
     tiles: ["IVA e IRPF", "Cuota de autónomos", "Facturas y tickets", "Plazos y avisos"],
-    title: "Tus impuestos trimestrales, listos para presentar, con la regla detrás de cada cifra.",
-    lede: "Importa tus movimientos bancarios. NEVIO estima tu Modelo 303, tu Modelo 130 y tu cuota, te dice cuánto apartar y prepara el fichero para la Sede de la AEAT. Tú lo revisas y lo presentas.",
+    title: "Tus impuestos de autónomo: automáticos, claros y sin pagar de más.",
+    lede: "Importa tus movimientos bancarios. NEVIO prepara tus declaraciones trimestrales, te dice cuánto apartar, te avisa antes de cada plazo y te señala a qué puedes tener derecho. Tú lo revisas y lo presentas.",
     demoEyebrow: "Demo en vivo",
     demoTitle: "¿Cuánto deberías apartar este trimestre?",
     demoIntro: "Escribe lo que has facturado. La respuesta se calcula aquí mismo, con las mismas reglas que la aplicación. No se envía ni se guarda nada.",
@@ -122,6 +160,37 @@ export const landingText: Record<UiLocale, LandingText> = {
       { label: "Modelo 130 del cuarto trimestre", href: "/calculadoras/modelo-130" },
       { label: "Modelo 303", href: "/calculadoras/modelo-303" },
     ],
+    rightsTitle: "Lo que NEVIO vigila por ti",
+    rightsIntro: "Reglas que es fácil pasar por alto. NEVIO te las señala, con su fuente oficial, y la decisión la tomas tú.",
+    rights: [
+      {
+        title: "¿Trabajas también por cuenta ajena?",
+        text: "Si cotizas dos veces durante el año, la Seguridad Social puede deberte una parte.",
+        href: "/guias/pluriactividad-autonomo-y-asalariado",
+        link: "Cómo funciona el reintegro",
+      },
+      {
+        title: "¿Acabas de darte de alta?",
+        text: "Hay una cuota reducida en tus primeros meses, y más tiempo si tus rendimientos siguen bajos.",
+        href: "/guias/cuota-reducida-nuevos-autonomos",
+        link: "Cuánto dura",
+      },
+      {
+        title: "Deducir el IVA",
+        text: "No todo el IVA que pagas se puede deducir. NEVIO te enseña dónde puede ser demasiado, antes de presentar.",
+        href: "/guias/iva-deducible-autonomos-limites",
+        link: "Los tres límites",
+      },
+      {
+        title: "Todas las reglas, a la vista",
+        text: "Cada cifra sale de una regla pública con su fuente oficial y el día en que se revisó.",
+        href: "/reglas",
+        link: "Ver las reglas",
+      },
+    ],
+    countriesTitle: "Hoy, España",
+    countriesBody: "NEVIO cubre el ejercicio 2026 en España. Después, Francia e Italia.",
+    countriesNote: "Están en estudio, sin fecha todavía. No se promete nada hasta que las reglas estén escritas y con su fuente.",
     stepsTitle: "Cómo funciona",
     steps: [
       { title: "Importa tus movimientos", text: "Descarga un fichero CSV de tu banco e impórtalo. NEVIO nunca te pide la contraseña del banco." },

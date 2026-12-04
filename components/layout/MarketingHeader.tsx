@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlayCircle } from "lucide-react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -23,16 +24,18 @@ export function MarketingHeader({
       <Wordmark />
       <nav aria-label="Marketing" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
         <LanguageSwitch locale={locale} />
-        <Link href="/demo" aria-current={current === "demo" ? "page" : undefined} className={`${tab} border border-brand/40 bg-white text-brand-action`}>
+        <Link
+          href="/demo"
+          aria-current={current === "demo" ? "page" : undefined}
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-control bg-brand-action px-4 py-2 text-white shadow-[0_6px_16px_rgba(106,63,242,0.30)] hover:bg-brand-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          <PlayCircle aria-hidden="true" className="h-4 w-4" />
           {demo}
         </Link>
         <Link href="/sign-up" className={`hidden sm:inline-flex ${tab}`}>
           {createAccount}
         </Link>
-        <Link
-          href="/sign-in"
-          className="whitespace-nowrap rounded-control bg-navy px-4 py-2 text-white hover:bg-navy-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
+        <Link href="/sign-in" className={`whitespace-nowrap border border-line bg-surface ${tab}`}>
           {signIn}
         </Link>
       </nav>
