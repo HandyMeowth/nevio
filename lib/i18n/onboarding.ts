@@ -63,9 +63,12 @@ export type OnboardingText = {
     activity: string;
     name: string;
     status: string;
+    statusHint: string;
     selectStatus: string;
     startDate: string;
+    startDateHint: string;
     vat: string;
+    vatHint: string;
     selectAnswer: string;
     currency: string;
   };
@@ -175,9 +178,12 @@ export const onboardingText: Record<UiLocale, OnboardingText> = {
       activity: "Activity",
       name: "Business name",
       status: "Registration status",
+      statusHint: "Whether you are registered as self-employed with the tax office and the Social Security, not whether you have clients.",
       selectStatus: "Select a status",
       startDate: "Registration start date",
+      startDateHint: "The day you registered as self-employed (forms 036 or 037 and the RETA), not the day you started with a client.",
       vat: "VAT registered",
+      vatHint: "Whether your activity charges VAT on its invoices. Some activities, such as healthcare, are exempt.",
       selectAnswer: "Select an answer",
       currency: "Activity currency",
     },
@@ -265,9 +271,12 @@ export const onboardingText: Record<UiLocale, OnboardingText> = {
       activity: "Actividad",
       name: "Nombre comercial",
       status: "Situación de alta",
+      statusHint: "Si estás dada de alta como autónoma en Hacienda y en la Seguridad Social, no si tienes clientes.",
       selectStatus: "Elige una situación",
       startDate: "Fecha de alta",
+      startDateHint: "El día en que te diste de alta como autónoma (modelo 036 o 037 y el RETA), no el día en que empezaste a trabajar con un cliente.",
       vat: "Registrado en IVA",
+      vatHint: "Si tu actividad lleva IVA en las facturas. Algunas actividades, como la sanitaria, están exentas.",
       selectAnswer: "Elige una respuesta",
       currency: "Moneda de la actividad",
     },

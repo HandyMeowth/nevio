@@ -297,7 +297,7 @@ export function OnboardingWizard({
             <Field id="businessName" label={t.business.name} hint={t.optional} error={errors["business.businessName"]}>
               <Input id="businessName" value={draft.businessName} onChange={(event) => update("businessName", event.target.value)} />
             </Field>
-            <Field id="registrationStatus" label={t.business.status} error={errors["business.registrationStatus"]}>
+            <Field id="registrationStatus" label={t.business.status} hint={t.business.statusHint} error={errors["business.registrationStatus"]}>
               <Select id="registrationStatus" value={draft.registrationStatus} aria-invalid={Boolean(errors["business.registrationStatus"])} onChange={(event) => update("registrationStatus", event.target.value)}>
                 <option value="">{t.business.selectStatus}</option>
                 {registrationStatuses.map((status) => (
@@ -305,10 +305,10 @@ export function OnboardingWizard({
                 ))}
               </Select>
             </Field>
-            <Field id="registrationStartDate" label={t.business.startDate} hint={t.optionalDate} error={errors["business.registrationStartDate"]}>
+            <Field id="registrationStartDate" label={t.business.startDate} hint={`${t.business.startDateHint} ${t.optionalDate}`} error={errors["business.registrationStartDate"]}>
               <Input id="registrationStartDate" value={draft.registrationStartDate} inputMode="numeric" placeholder="YYYY-MM-DD" onChange={(event) => update("registrationStartDate", event.target.value)} />
             </Field>
-            <Field id="vatRegistered" label={t.business.vat} error={errors["business.vatRegistered"]}>
+            <Field id="vatRegistered" label={t.business.vat} hint={t.business.vatHint} error={errors["business.vatRegistered"]}>
               <Select id="vatRegistered" value={draft.vatRegistered} aria-invalid={Boolean(errors["business.vatRegistered"])} onChange={(event) => update("vatRegistered", event.target.value)}>
                 <option value="">{t.business.selectAnswer}</option>
                 <option value="yes">{t.yes}</option>
