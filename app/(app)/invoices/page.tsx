@@ -161,9 +161,16 @@ async function InvoicesContent() {
                           )}
                         </Td>
                         <Td>
-                          <Link href={`/invoices/${invoice.id}`} className={buttonClassName("secondary")}>
-                            {t.open}
-                          </Link>
+                          <div className="flex flex-wrap gap-2">
+                            <Link href={`/invoices/${invoice.id}`} className={buttonClassName("secondary")}>
+                              {t.open}
+                            </Link>
+                            {invoice.rectifiesInvoiceId === null && ready ? (
+                              <Link href={`/invoices/new?from=${invoice.id}`} title={t.duplicateHint} className={buttonClassName("secondary")}>
+                                {t.duplicate}
+                              </Link>
+                            ) : null}
+                          </div>
                         </Td>
                       </tr>
                     ))}

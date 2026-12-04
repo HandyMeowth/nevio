@@ -161,6 +161,16 @@ export function computeInvoice(input: {
   };
 }
 
+/** The lines of an invoice, as the starting point of the next one for the same client. */
+export function sameLines(lines: readonly InvoiceLine[]): InvoiceLineInput[] {
+  return lines.map((line) => ({
+    description: line.description,
+    quantity: formatQuantity(line.quantityHundredths, ","),
+    unitPrice: minorToInput(line.unitMinor),
+    vatTreatment: line.vatTreatment,
+  }));
+}
+
 /** The lines of an invoice, reversed, as the starting point of the invoice that rectifies it in full. */
 export function reversedLines(lines: readonly InvoiceLine[]): InvoiceLineInput[] {
   return lines.map((line) => ({

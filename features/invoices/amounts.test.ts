@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeInvoice, formatQuantity, invoiceDateAllowed, invoiceNumberLabel, parseQuantity, reversedLines } from "@/features/invoices/amounts";
+import { computeInvoice, formatQuantity, invoiceDateAllowed, invoiceNumberLabel, parseQuantity, reversedLines, sameLines } from "@/features/invoices/amounts";
 
 const line = (description: string, quantity: string, unitPrice: string, vatTreatment = "rate_21") => ({ description, quantity, unitPrice, vatTreatment });
 
@@ -142,5 +142,24 @@ describe("labels and dates", () => {
     expect(invoiceDateAllowed("2027-01-01")).toBe(false);
     expect(invoiceDateAllowed("2025-12-31")).toBe(false);
     expect(invoiceDateAllowed("03/12/2026")).toBe(false);
+  });
+});
+
+describe("sameLines", () => {
+  it("keeps the lines as they are, ready for the next invoice", () => {
+    const lines = [
+      { description: "Sesión", quantityHundredths: 250, unitMinor: 40_000, amountMinor: 100_000, vatTreatment: "rate_21" as const },
+      { description: "Licencia", quantityHundredths: 100, unitMinor: 25_000, amountMinor: 25_000, vatTreatment: "no_vat" as const },
+    ];
+    expect(sameLines(lines)).toEqual([
+      { description: "Sesión", quantity: "2,5", unitPrice: "400,00", vatTreatment: "rate_21" },
+      { description: "Licencia", quantity: "1", unitPrice: "250,00", vatTreatment: "no_vat" },
+    ]);
+  });
+
+  it("is the mirror of reversedLines on the price", () => {
+    const lines = [{ description: "x", quantityHundredths: 100, unitMinor: 1_000, amountMinor: 1_000, vatTreatment: "rate_21" as const }];
+    expect(sameLines(lines)[0]?.unitPrice).toBe("10,00");
+    expect(reversedLines(lines)[0]?.unitPrice).toBe("-10,00");
   });
 });

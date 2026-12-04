@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import type { DeductionChecks } from "@/features/taxes/deduction-checks";
-import { filingChecks, type FilingCheckId } from "@/features/taxes/filing-checks";
+import { filingChecks, type FilingCheckId, type ReceiptLinkCheck } from "@/features/taxes/filing-checks";
 import type { Modelo303Estimate } from "@/features/taxes/modelo303";
 import { formatMoney } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -21,6 +21,8 @@ const text: Record<
       receiptsWithoutVat: (count) => `${count} of receipts are marked "No VAT". They are in no box: check that is right.`,
       withoutDocument: (count) => `${count} expense(s) have VAT and no attached invoice. The invoice is needed to deduct it.`,
       transport: (count, carPercent) => `${count} transport expense(s). A car used in private too is presumed used for the activity at ${carPercent}%.`,
+      unlinkedReceipts: (count) =>
+        `${count} client receipt(s) belong to no invoice of yours. If you already invoiced them in NEVIO, link them on the Billing screen: otherwise the quarter counts them twice.`,
     },
     note: "NEVIO counts what it can see. It does not know whether an expense is deductible: you decide.",
   },
@@ -36,6 +38,8 @@ const text: Record<
       receiptsWithoutVat: (count) => `${count} de cobros están marcados como "Sin IVA". No están en ninguna casilla: comprueba que es correcto.`,
       withoutDocument: (count) => `${count} gasto(s) con IVA no tienen factura asociada. La factura es necesaria para deducirlo.`,
       transport: (count, carPercent) => `${count} gasto(s) de transporte. Un turismo usado también en privado se presume afecto a la actividad al ${carPercent} %.`,
+      unlinkedReceipts: (count) =>
+        `${count} cobro(s) de cliente no pertenecen a ninguna factura tuya. Si ya los facturaste en NEVIO, asócialos en Facturación: si no, el trimestre los cuenta dos veces.`,
     },
     note: "NEVIO cuenta lo que puede ver. No sabe si un gasto es deducible: lo decides tú.",
   },
@@ -45,13 +49,16 @@ const text: Record<
 export function FilingChecksCard({
   estimate,
   deduction,
+  links = null,
   locale,
 }: {
   estimate: Modelo303Estimate;
   deduction: DeductionChecks | null;
+  /** Receipts of the quarter that belong to no issued invoice. */
+  links?: ReceiptLinkCheck | null;
   locale: UiLocale;
 }) {
-  const checks = filingChecks(estimate, deduction);
+  const checks = filingChecks(estimate, deduction, links);
   const t = text[locale];
   const carPercent = deduction?.carPercent ?? 50;
 

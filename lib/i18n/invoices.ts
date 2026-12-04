@@ -71,6 +71,8 @@ export type InvoicesText = {
     errors: Record<"mismatch" | "taken" | "save", string>;
   };
   open: string;
+  duplicate: string;
+  duplicateHint: string;
   form: {
     title: string;
     intro: string;
@@ -235,6 +237,8 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       },
     },
     open: "Open",
+    duplicate: "New one like this",
+    duplicateHint: "Starts a new invoice with the same client, lines and note. Today's date, its own number.",
     form: {
       title: "New invoice",
       intro: "The number is assigned when you issue it. An issued invoice cannot be edited.",
@@ -414,6 +418,8 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       },
     },
     open: "Abrir",
+    duplicate: "Nueva igual que esta",
+    duplicateHint: "Empieza una factura nueva con el mismo cliente, las mismas líneas y la misma nota. Con la fecha de hoy y su propio número.",
     form: {
       title: "Nueva factura",
       intro: "El número se asigna al emitirla. Una factura emitida no se puede modificar.",

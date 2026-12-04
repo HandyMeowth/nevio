@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { InvoiceForm } from "@/features/invoices/components/InvoiceForm";
-import { InvoiceStoreError, listClients, readIssuer } from "@/features/invoices/services/store";
+import { sameLines } from "@/features/invoices/amounts";
+import type { InvoiceTemplate } from "@/features/invoices/components/InvoiceForm";
+import { InvoiceStoreError, listClients, readInvoice, readIssuer } from "@/features/invoices/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { todayIso } from "@/features/taxes/calendar";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
@@ -15,15 +17,17 @@ export const metadata: Metadata = {
   title: "New invoice",
 };
 
-export default function NewInvoicePage() {
+type NewInvoiceSearchParams = Promise<{ from?: string | string[] }>;
+
+export default function NewInvoicePage({ searchParams }: { searchParams: NewInvoiceSearchParams }) {
   return (
     <Suspense fallback={<PageLoading />}>
-      <NewInvoiceContent />
+      <NewInvoiceContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function NewInvoiceContent() {
+async function NewInvoiceContent({ searchParams }: { searchParams: NewInvoiceSearchParams }) {
   const context = await requireSession("/invoices/new");
   const snapshot = await loadSnapshot(context);
   if (isStoreError(snapshot)) {
@@ -53,6 +57,29 @@ async function NewInvoiceContent() {
     redirect("/invoices");
   }
 
+  // ?from=<invoice>: the next invoice starts from an earlier one, with today's date and its own number.
+  const params = await searchParams;
+  const fromId = (Array.isArray(params.from) ? params.from[0] : params.from) ?? "";
+  let template: InvoiceTemplate | undefined;
+  if (/^[0-9a-f-]{36}$/i.test(fromId)) {
+    try {
+      const earlier = await readInvoice(context.supabase, context.user.id, fromId);
+      if (earlier && earlier.rectifiesInvoiceId === null) {
+        const client = clients.find((item) => item.legalName === earlier.client.legal_name && item.taxId === earlier.client.tax_id);
+        template = {
+          clientId: client?.id ?? "",
+          withholdingPercent: earlier.withholdingPercent,
+          legalNote: earlier.legalNote,
+          lines: sameLines(earlier.lines),
+        };
+      }
+    } catch (error) {
+      if (!(error instanceof InvoiceStoreError)) {
+        throw error;
+      }
+    }
+  }
+
   return (
     <AppShell current="invoices" pathname="/invoices/new" locale={locale}>
       <div className="min-w-0 space-y-8">
@@ -65,6 +92,7 @@ async function NewInvoiceContent() {
           locale={locale}
           today={todayIso(new Date(), snapshot.profile.timezone)}
           clients={clients.map((client) => ({ id: client.id, label: `${client.legalName} · ${client.taxId}` }))}
+          template={template}
         />
       </div>
     </AppShell>

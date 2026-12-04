@@ -1,5 +1,6 @@
 import { FilingChecksCard } from "@/features/taxes/components/FilingChecksCard";
 import type { DeductionChecks } from "@/features/taxes/deduction-checks";
+import type { ReceiptLinkCheck } from "@/features/taxes/filing-checks";
 import { explainBox } from "@/features/taxes/box-explanations";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -20,6 +21,7 @@ export function Modelo303Card({
   message,
   locale,
   checks = null,
+  links = null,
   fileError = null,
   demo = false,
 }: {
@@ -30,6 +32,8 @@ export function Modelo303Card({
   locale: string;
   /** The expense checks of the same period, when they were read. */
   checks?: DeductionChecks | null;
+  /** Receipts of the quarter that belong to no issued invoice. */
+  links?: ReceiptLinkCheck | null;
   fileError?: "taxid" | "name" | "input" | "read" | "plan" | null;
   /** True on the public demo: the quarter form and the AEAT file need an account, so they are left out. */
   demo?: boolean;
@@ -148,7 +152,7 @@ export function Modelo303Card({
       {estimate ? (
         <div id="aeat-file" className="mt-6 scroll-mt-6 border-t border-line pt-5">
           <div className="mb-5">
-            <FilingChecksCard estimate={estimate} deduction={checks} locale={language} />
+            <FilingChecksCard estimate={estimate} deduction={checks} links={links} locale={language} />
           </div>
           {demo ? null : (
           <>

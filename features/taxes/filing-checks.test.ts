@@ -40,3 +40,20 @@ describe("filingChecks", () => {
     expect(filingChecks(estimate([sale]), { expenses: 1, withoutDocument: 0, transport: 0, carPercent: 50, ruleId: "r", sourceUrl: "https://x" })).toEqual([]);
   });
 });
+
+describe("receipts that belong to no invoice", () => {
+  it("stops the file when the user issues invoices and a receipt is unlinked", () => {
+    const checks = filingChecks(estimate([sale]), null, { issuesInvoices: true, unlinkedReceipts: 2 });
+    expect(checks.find((check) => check.id === "unlinkedReceipts")).toEqual({ id: "unlinkedReceipts", level: "stop", count: 2 });
+  });
+
+  it("says nothing when the user issues no invoice in NEVIO", () => {
+    const checks = filingChecks(estimate([sale]), null, { issuesInvoices: false, unlinkedReceipts: 5 });
+    expect(checks.some((check) => check.id === "unlinkedReceipts")).toBe(false);
+  });
+
+  it("says nothing when every receipt is linked", () => {
+    const checks = filingChecks(estimate([sale]), null, { issuesInvoices: true, unlinkedReceipts: 0 });
+    expect(checks.some((check) => check.id === "unlinkedReceipts")).toBe(false);
+  });
+});

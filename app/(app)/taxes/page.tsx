@@ -125,6 +125,8 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   let vatEstimate: Modelo303Estimate | null = null;
   let vatMessage: string | null = null;
   let vatChecks: DeductionChecks | null = null;
+  // Receipts of the quarter that no issued invoice claims: they would be counted twice.
+  let unlinkedReceipts = 0;
   if (quarterText !== "") {
     const quarter = /^[1-4]$/.test(quarterText) ? Number(quarterText) : 0;
     const credits = parseAmount(creditsText === "" ? "0" : creditsText);
@@ -138,6 +140,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
       try {
         const rows = await readBusinessInvoiceRows(context.supabase, context.user.id, modelo303Period(quarter), paidInvoices);
         vatChecks = deductionChecks(await readDeductibleExpenses(context.supabase, context.user.id, modelo303Period(quarter)), modelo303Period(quarter).to);
+        unlinkedReceipts = rows.filter((row) => row.category === "client_receipt" && row.amountMinor > 0).length;
         const result = estimateModelo303({
           year: 2026,
           quarter,
@@ -207,6 +210,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           message={vatMessage ? translateMessage(vatMessage, language) : null}
           locale={language}
           checks={vatChecks}
+          links={{ issuesInvoices: issuedInvoices.length > 0, unlinkedReceipts }}
           fileError={fileError}
         />
         {vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (

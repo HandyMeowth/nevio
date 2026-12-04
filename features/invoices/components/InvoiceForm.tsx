@@ -20,27 +20,33 @@ type Row = { key: number; description: string; quantity: string; unitPrice: stri
 /** Set to issue a rectifying invoice: the invoice it corrects, its withholding, and its lines reversed. */
 export type RectifyTarget = { originalId: string; minDate: string; withholdingPercent: number; lines: readonly InvoiceLineInput[] };
 
+/** An earlier invoice the form starts from: the same client, lines and note, with today's date and the next number. */
+export type InvoiceTemplate = { clientId: string; withholdingPercent: number; legalNote: string; lines: readonly InvoiceLineInput[] };
+
 export function InvoiceForm({
   locale,
   today,
   clients,
   rectify,
+  template,
 }: {
   locale: string;
   today: string;
   clients: readonly { id: string; label: string }[];
   rectify?: RectifyTarget;
+  template?: InvoiceTemplate;
 }) {
   const language = uiLocale(locale);
   const t = invoicesText[language];
   const f = t.form;
   const vatLabels = transactionsText[language].vat;
   const withholdingLabel = transactionsText[language].editors.withholding;
+  const start = rectify ?? template;
   const [rows, setRows] = useState<Row[]>(() =>
-    rectify ? rectify.lines.map((line, index) => ({ key: index + 1, ...line })) : [{ key: 1, description: "", quantity: "1", unitPrice: "", vatTreatment: "rate_21" }],
+    start ? start.lines.map((line, index) => ({ key: index + 1, ...line })) : [{ key: 1, description: "", quantity: "1", unitPrice: "", vatTreatment: "rate_21" }],
   );
-  const [nextKey, setNextKey] = useState((rectify?.lines.length ?? 1) + 1);
-  const [withholding, setWithholding] = useState(String(rectify?.withholdingPercent ?? 15));
+  const [nextKey, setNextKey] = useState((start?.lines.length ?? 1) + 1);
+  const [withholding, setWithholding] = useState(String(start?.withholdingPercent ?? 15));
   const [state, action, pending] = useActionState(rectify ? issueRectifyingAction : issueInvoiceAction, idle);
   const [, startTransition] = useTransition();
   const money = (minor: number) => formatMoney(minor, "EUR", language);
@@ -78,7 +84,7 @@ export function InvoiceForm({
           </>
         ) : (
           <Field id="clientId" label={f.client}>
-            <Select id="clientId" name="clientId" defaultValue="" required>
+            <Select id="clientId" name="clientId" defaultValue={template?.clientId ?? ""} required>
               <option value="" disabled>
                 {f.chooseClient}
               </option>
@@ -167,7 +173,7 @@ export function InvoiceForm({
       </div>
 
       <Field id="legalNote" label={f.legalNote} hint={f.legalNoteHint}>
-        <Input id="legalNote" name="legalNote" maxLength={300} autoComplete="off" aria-describedby={describedBy("legalNote", f.legalNoteHint)} />
+        <Input id="legalNote" name="legalNote" maxLength={300} defaultValue={template?.legalNote ?? ""} autoComplete="off" aria-describedby={describedBy("legalNote", f.legalNoteHint)} />
       </Field>
 
       <section aria-live="polite" className="max-w-md rounded-card border border-line bg-brand-soft/40 p-5">
