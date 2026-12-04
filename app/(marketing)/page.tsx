@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, BarChart3, CalendarClock, Calculator, Coins, FileDown, FileText, Paperclip, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarClock, Calculator, Check, Coins, FileText, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LegalLinks } from "@/components/legal/LegalPage";
 import { legalOwner } from "@/lib/legal/owner";
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 
 const tileIcons = [BarChart3, Coins, FileText, Sparkles] as const;
 
-// One icon per tile of "what you get", in the order of the list.
-const featureIcons = [Calculator, PiggyBank, FileDown, FileText, Paperclip, CalendarClock, ShieldCheck, Sparkles];
+// One icon per group of "everything NEVIO does", in the order of the list.
+const groupIcons = [Calculator, Coins, FileText, CalendarClock, ShieldCheck] as const;
 
 export default function HomePage() {
   return (
@@ -40,6 +40,15 @@ export default function HomePage() {
 async function HomeContent() {
   const locale = await requestLocale();
   const t = landingText[locale];
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: t.faq.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
   return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-5 pb-16 pt-6 sm:px-8">
       <DocumentLocale locale={locale} title={t.tabTitle} />
@@ -87,9 +96,6 @@ async function HomeContent() {
               <Link href="/demo" className={buttonClassName("secondary", "h-12 px-7 text-base")}>
                 {t.seeDemo}
               </Link>
-              <a href="#demo" className="text-sm font-semibold text-navy underline decoration-line underline-offset-4">
-                {t.tryNow}
-              </a>
             </div>
             <p className="mt-4 text-sm font-medium text-muted">{t.priceLine}</p>
           </div>
@@ -122,6 +128,56 @@ async function HomeContent() {
           </div>
         </section>
 
+        <section aria-labelledby="everything-heading" className="mt-16">
+          <h2 id="everything-heading" className="text-3xl font-bold tracking-tight text-navy">
+            {t.everythingTitle}
+          </h2>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{t.everythingIntro}</p>
+          <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {t.everything.map((group, index) => {
+              const Icon = groupIcons[index] ?? Sparkles;
+              return (
+                <li key={group.title} className="rounded-3xl border border-line bg-surface p-6 shadow-card">
+                  <span aria-hidden="true" className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-soft text-brand-action">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{group.title}</h3>
+                  <ul className="mt-3 space-y-2">
+                    {group.items.map((item) => (
+                      <li key={item.text} className="flex gap-2 text-sm leading-6 text-ink">
+                        <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-brand-action" />
+                        <span>
+                          {item.text}
+                          {item.paid ? (
+                            <span className="ml-2 inline-flex rounded-pill bg-brand-soft px-2 py-0.5 align-middle text-[0.7rem] font-semibold text-brand-action">
+                              {t.paidTag}
+                            </span>
+                          ) : null}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section aria-labelledby="steps-heading" className="mt-16">
+          <h2 id="steps-heading" className="text-3xl font-bold tracking-tight text-navy">
+            {t.stepsTitle}
+          </h2>
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {t.steps.map((step, index) => (
+              <li key={step.title} className="rounded-3xl border border-line bg-surface p-6 shadow-card">
+                <p className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-sm font-bold text-brand-action">0{index + 1}</p>
+                <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{step.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <section aria-labelledby="rights-heading" className="mt-16">
           <h2 id="rights-heading" className="text-3xl font-bold tracking-tight text-navy">
             {t.rightsTitle}
@@ -141,68 +197,37 @@ async function HomeContent() {
           </ul>
         </section>
 
-        <section aria-labelledby="steps-heading" className="mt-16">
-          <h2 id="steps-heading" className="text-3xl font-bold tracking-tight text-navy">
-            {t.stepsTitle}
+        <section aria-labelledby="compare-heading" className="mt-16">
+          <h2 id="compare-heading" className="text-3xl font-bold tracking-tight text-navy">
+            {t.compareTitle}
           </h2>
-          <ol className="mt-8 grid gap-4 md:grid-cols-3">
-            {t.steps.map((step, index) => (
-              <li key={step.title} className="rounded-3xl border border-line bg-surface p-6 shadow-card">
-                <p className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-sm font-bold text-brand-action">0{index + 1}</p>
-                <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{step.text}</p>
-              </li>
-            ))}
-          </ol>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{t.compareIntro}</p>
+          <div className="mt-8 overflow-x-auto rounded-3xl border border-line bg-surface shadow-card">
+            <table className="w-full min-w-[36rem] text-left text-sm">
+              <thead>
+                <tr className="border-b border-line">
+                  <th scope="col" className="p-4 font-semibold text-muted">
+                    <span className="sr-only">{t.compareHead[0]}</span>
+                  </th>
+                  <th scope="col" className="bg-brand-soft/60 p-4 text-base font-bold text-navy">{t.compareHead[1]}</th>
+                  <th scope="col" className="p-4 text-base font-bold text-navy">{t.compareHead[2]}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.compareRows.map((row) => (
+                  <tr key={row.label} className="border-b border-line last:border-0">
+                    <th scope="row" className="p-4 font-semibold text-navy">{row.label}</th>
+                    <td className="bg-brand-soft/60 p-4 text-ink">{row.nevio}</td>
+                    <td className="p-4 text-muted">{row.other}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs leading-5 text-muted">{t.compareNote}</p>
         </section>
 
-        <section aria-labelledby="today-heading" className="mt-16">
-          <h2 id="today-heading" className="text-3xl font-bold tracking-tight text-navy">
-            {t.todayTitle}
-          </h2>
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {t.today.map((item, index) => {
-              const Icon = featureIcons[index % featureIcons.length] ?? Sparkles;
-              return (
-                <li key={item.title} className="rounded-3xl border border-line bg-surface p-5 shadow-card">
-                  <span aria-hidden="true" className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-soft text-brand-action">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 text-base font-bold tracking-tight text-navy">{item.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-muted">{item.text}</p>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-6 text-sm leading-6 text-muted">{t.limits.join(" · ")}.</p>
-        </section>
-
-        <section aria-labelledby="countries-heading" className="mt-16 overflow-hidden rounded-3xl bg-sidebar p-6 text-white shadow-card sm:p-8">
-          <h2 id="countries-heading" className="text-2xl font-bold tracking-tight">
-            {t.countriesTitle}
-          </h2>
-          <p className="mt-3 max-w-2xl text-lg leading-8 text-white/85">{t.countriesBody}</p>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {t.countries.map((country) => (
-              <li
-                key={country.name}
-                className={`rounded-2xl border px-4 py-3 ${country.live ? "border-white/25 bg-white/10" : "border-white/10"}`}
-              >
-                <p className="text-base font-semibold text-white">{country.name}</p>
-                <p className={`mt-0.5 text-xs font-medium ${country.live ? "text-sage" : "text-white/55"}`}>{country.state}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 max-w-2xl text-sm leading-6 text-white/60">{t.countriesNote}</p>
-          <p className="mt-2 text-sm leading-6 text-white/80">
-            {t.countriesAsk}{" "}
-            <a href={`mailto:${legalOwner.email}?subject=NEVIO`} className="font-semibold text-white underline decoration-white/40 underline-offset-4">
-              {t.countriesAskLink}
-            </a>
-          </p>
-        </section>
-
-        <section className="mt-5 grid gap-5 md:grid-cols-2">
+        <section className="mt-16 grid gap-5 md:grid-cols-2">
           <div className="rounded-3xl border border-line bg-surface p-6 shadow-card">
             <h2 className="text-2xl font-bold tracking-tight text-navy">{t.rulesTitle}</h2>
             <p className="mt-3 text-sm leading-6 text-ink">{t.rulesBody}</p>
@@ -218,11 +243,41 @@ async function HomeContent() {
             </Link>
           </div>
         </section>
+
+        <section aria-labelledby="faq-heading" className="mt-16">
+          <h2 id="faq-heading" className="text-3xl font-bold tracking-tight text-navy">
+            {t.faqTitle}
+          </h2>
+          <div className="mt-8 divide-y divide-line rounded-3xl border border-line bg-surface shadow-card">
+            {t.faq.map((item) => (
+              <details key={item.q} className="group p-5 sm:p-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-navy">
+                  {item.q}
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-action transition-transform group-open:rotate-90" />
+                </summary>
+                <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">{item.a}</p>
+                {item.href && item.link ? (
+                  <Link href={item.href} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-action underline decoration-line underline-offset-4">
+                    {item.link}
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </Link>
+                ) : null}
+              </details>
+            ))}
+          </div>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+        </section>
       </main>
 
       <footer lang={locale} className="mt-16 border-t border-line pt-6 text-sm leading-6 text-muted">
         <p>{t.footerProduct}</p>
         <p className="mt-1">{t.footerEstimates}</p>
+        <p className="mt-1">
+          {t.footerCountries}{" "}
+          <a href={`mailto:${legalOwner.email}?subject=NEVIO`} className="font-semibold text-navy underline decoration-line underline-offset-4">
+            {t.footerCountriesAsk}
+          </a>
+        </p>
         <p className="mt-1">
           <Link href="/calculadoras" className="font-semibold text-navy underline decoration-line underline-offset-4">
             {t.calculators}
