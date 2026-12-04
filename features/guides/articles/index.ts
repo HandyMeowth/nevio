@@ -1,0 +1,26 @@
+import { autonomoInSpainAsAForeigner } from "@/features/guides/articles/autonomo-in-spain-as-a-foreigner";
+import { deductibleExpensesAutonomoSpain2026 } from "@/features/guides/articles/deductible-expenses-autonomo-spain-2026";
+import { howToRegisterAsAutonomoInSpain } from "@/features/guides/articles/how-to-register-as-autonomo-in-spain";
+import { modelo390AnnualVatSummary } from "@/features/guides/articles/modelo-390-annual-vat-summary";
+import { movingToSpainFromFranceAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-france-as-autonomo";
+import type { Article } from "@/features/guides/articles/types";
+import { verifactuDelayedToOctober2028 } from "@/features/guides/articles/verifactu-delayed-to-october-2028";
+
+export { articleCategories, type Article, type ArticleCategory } from "@/features/guides/articles/types";
+
+/**
+ * The published articles, in English only. One file per article. To publish one, add it here
+ * and add its path to `indexedPaths` in `lib/site.ts`: a test checks that both lists agree.
+ */
+export const articles: readonly Article[] = [
+  autonomoInSpainAsAForeigner,
+  movingToSpainFromFranceAsAutonomo,
+  howToRegisterAsAutonomoInSpain,
+  modelo390AnnualVatSummary,
+  deductibleExpensesAutonomoSpain2026,
+  verifactuDelayedToOctober2028,
+];
+
+export function articleBySlug(slug: string): Article | null {
+  return articles.find((article) => article.slug === slug) ?? null;
+}

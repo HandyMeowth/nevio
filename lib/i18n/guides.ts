@@ -13,6 +13,13 @@ export type GuidesText = {
   home: string;
   all: string;
   calculators: string;
+  guidesHeading: string;
+  articlesHeading: string;
+  articlesIntro: string;
+  /** Shown on an article when the reader's language is not English. */
+  englishTag: string;
+  categories: Record<"moving" | "start" | "filing" | "saving" | "news", string>;
+  articleCheckedOn: (date: string) => string;
 };
 
 export const guidesText: Record<UiLocale, GuidesText> = {
@@ -30,6 +37,18 @@ export const guidesText: Record<UiLocale, GuidesText> = {
     home: "NEVIO home",
     all: "All guides",
     calculators: "Calculators",
+    guidesHeading: "Guides",
+    articlesHeading: "Articles",
+    articlesIntro: "Longer reads on settling in, filing and paying the right amount. Each one with its official sources and the day they were read.",
+    englishTag: "In English",
+    categories: {
+      moving: "Moving to Spain",
+      start: "Getting started",
+      filing: "Filing",
+      saving: "Paying the right amount",
+      news: "Law changes",
+    },
+    articleCheckedOn: (date) => `Article · sources checked on ${date}`,
   },
   es: {
     eyebrow: "Guías",
@@ -45,5 +64,17 @@ export const guidesText: Record<UiLocale, GuidesText> = {
     home: "Inicio de NEVIO",
     all: "Todas las guías",
     calculators: "Calculadoras",
+    guidesHeading: "Guías",
+    articlesHeading: "Artículos (en inglés)",
+    articlesIntro: "Lecturas más largas para instalarte, declarar y pagar lo justo, escritas en inglés. Cada una con sus fuentes oficiales y la fecha en que se consultaron.",
+    englishTag: "En inglés",
+    categories: {
+      moving: "Venir a España",
+      start: "Empezar",
+      filing: "Declarar",
+      saving: "Pagar lo justo",
+      news: "Cambios de ley",
+    },
+    articleCheckedOn: (date) => `Article · sources checked on ${date}`,
   },
 };

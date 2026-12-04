@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { articleCategories, articles } from "@/features/guides/articles";
 import { guides } from "@/features/guides/guides";
 import { indexedPaths } from "@/lib/site";
 
@@ -17,9 +18,9 @@ describe("guides", () => {
     }
   });
 
-  it("lists every guide, and no other, in the pages open to search engines", () => {
+  it("lists every guide and article, and no other, in the pages open to search engines", () => {
     const listed = indexedPaths.filter((path) => path.startsWith("/guias/")).map((path) => path.slice("/guias/".length));
-    expect([...listed].sort()).toEqual(all.map((guide) => guide.slug).sort());
+    expect([...listed].sort()).toEqual([...all, ...articles].map((item) => item.slug).sort());
   });
 
   it("reads its figures from the rules", () => {
@@ -31,5 +32,28 @@ describe("guides", () => {
 
   it("uses no long dash", () => {
     expect(JSON.stringify(all)).not.toMatch(/[–—]/);
+  });
+});
+
+describe("articles", () => {
+  it("has a unique slug, a known category, official sources and a check date for each article", () => {
+    const slugs = [...guides("es"), ...articles].map((item) => item.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const article of articles) {
+      expect(article.language).toBe("en");
+      expect(articleCategories).toContain(article.category);
+      expect(article.sources.length, article.slug).toBeGreaterThan(0);
+      for (const source of article.sources) {
+        expect(source.url.startsWith("https://"), article.slug).toBe(true);
+        expect(source.consultedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
+      expect(article.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(article.limits.length, article.slug).toBeGreaterThan(0);
+      expect(article.slug).toMatch(/^[a-z0-9-]+$/);
+    }
+  });
+
+  it("uses no long dash", () => {
+    expect(JSON.stringify(articles)).not.toMatch(/[–—]/);
   });
 });
