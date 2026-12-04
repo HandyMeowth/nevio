@@ -143,6 +143,14 @@ Decided 3 December 2026. The Taxes page points out, for the quarter shown, the b
 
 Decided 3 December 2026 by the owner: Plus Jakarta Sans replaces Inter everywhere, for a warmer look. The brand guidelines in the brand pack still name Inter; this decision overrides them.
 
+### D29. The demo is the panel, with invented movements
+
+Decided 4 December 2026. The public demo had a single page and a dead rail. It now has a page per module (`/demo/<slug>`, `features/demo/modules.ts`), and every page renders the components the signed-in screen renders, through `AppFrame` and `features/demo/components/DemoShell.tsx`. The data is the only difference: `features/demo/sample.ts` instead of the person's rows. A test asserts that every module of `lib/modules.ts` has a demo page, so the two cannot drift.
+
+What needs an account is left out rather than faked: the AEAT file and the quarter form are hidden behind a `demo` flag on `Modelo303Card`, and no demo screen writes anything. The Modelo 130 and the RETA range really calculate, through the public actions the calculator pages already use.
+
+Three faults the demo exposed were fixed in the panel itself, not only in the demo: the overview defaulted to the current month, which is empty in its first days, and now defaults to the year; the year figures showed income, expenses and a net that did not follow from them, and now show taxes, contributions and other movements too; the checklist repeated "pending" for ever, and now drops the steps that are behind the person. The two estimate tiles of the financial position, which never carried an amount and pointed at the pages that do, were removed: the set-aside card above them carries the figures.
+
 ### D28. One typeface, set quietly
 
 Decided 4 December 2026 by the owner, looking at stackedge.ai: Inter everywhere, headings

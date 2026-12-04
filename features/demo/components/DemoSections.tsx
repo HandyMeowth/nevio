@@ -274,7 +274,7 @@ export function DemoOverview({ locale, today }: Props) {
   const activity = summarizeYear(rows, 2026)?.find((item) => item.currency === "EUR") ?? null;
   const t = demoText[locale];
   // The same period and the same totals the signed-in overview builds, over Ana's movements.
-  const period = resolvePeriod({ timeZone: "Europe/Madrid", now: new Date() });
+  const period = resolvePeriod({ preset: "this-year", timeZone: "Europe/Madrid", now: new Date() });
   const inPeriod = rows.filter((row) => (!period.from || row.bookingDate >= period.from) && (!period.to || row.bookingDate <= period.to));
   const totals = totalsByCurrency(demoBusinessLines(inPeriod)) ?? [];
   return (
@@ -284,6 +284,7 @@ export function DemoOverview({ locale, today }: Props) {
         period={period}
         totals={totals}
         totalsMessage={null}
+        done={["profile", "professional", "transactions", "documents", "taxes", "copilot"]}
         highlight={
           <>
             <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today)} />

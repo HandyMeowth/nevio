@@ -5,6 +5,8 @@ export type GlanceText = {
   note: string;
   income: string;
   expenses: string;
+  taxSocial: string;
+  other: string;
   net: string;
   chartTitle: string;
   chartSummary: (year: number) => string;
@@ -24,6 +26,8 @@ export const glanceText: Record<UiLocale, GlanceText> = {
     note: "From your bank movements, by bank label. Not tax figures.",
     income: "Income",
     expenses: "Expenses",
+    taxSocial: "Taxes and contributions",
+    other: "Other movements",
     net: "Net",
     chartTitle: "Income by month",
     chartSummary: (year) => `Income of each month of ${year}, from your bank movements.`,
@@ -41,6 +45,8 @@ export const glanceText: Record<UiLocale, GlanceText> = {
     note: "Según tus movimientos bancarios, por etiqueta. No son cifras fiscales.",
     income: "Ingresos",
     expenses: "Gastos",
+    taxSocial: "Impuestos y cotizaciones",
+    other: "Otros movimientos",
     net: "Neto",
     chartTitle: "Ingresos por mes",
     chartSummary: (year) => `Ingresos de cada mes de ${year}, según tus movimientos bancarios.`,

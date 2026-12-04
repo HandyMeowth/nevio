@@ -40,6 +40,7 @@ export function PersonalizedOverview({
   totals,
   totalsMessage,
   highlight,
+  done,
 }: {
   snapshot: AccountSnapshot;
   period: ResolvedPeriod;
@@ -47,12 +48,14 @@ export function PersonalizedOverview({
   totalsMessage: string | null;
   /** Shown right under the greeting, before the financial position. */
   highlight?: ReactNode;
+  /** Checklist steps already behind the person: they drop off the list instead of staying open for ever. */
+  done?: readonly string[];
 }) {
   const salaried = Boolean(snapshot.employment);
   const selfEmployed = Boolean(snapshot.business);
   const locale = uiLocale(snapshot.profile.preferredLanguage);
   const t = overviewText[locale];
-  const checklist = t.checklist({ salaried, selfEmployed });
+  const checklist = t.checklist({ salaried, selfEmployed }).filter((item) => !done?.includes(item.id));
   const money = (minor: number, currency: string) => formatMoney(minor, currency, locale);
   // English keeps the label built with the period. Spanish rebuilds it from the same dates.
   const periodText =
@@ -172,21 +175,7 @@ export function PersonalizedOverview({
                 </Card>
               ))
           )}
-          {overviewMetrics
-            .filter((metric) => metric.kind === "estimate")
-            .map((metric) => (
-              <Card key={metric.id} className="p-5">
-                <dt className="text-sm font-semibold text-muted">{t.metric(metric.id, metric).label}</dt>
-                <EmptyAmount label={t.noAmount} />
-                <p className="mt-3 text-sm text-ink">{t.metric(metric.id, metric).detail}</p>
-                {metric.href ? (
-                  <Link href={metric.href} className={buttonClassName("primary", "mt-3")}>
-                    {metric.href === "/taxes" ? t.openTaxes : t.openSocialSecurity}
-                  </Link>
-                ) : null}
-                <p className="mt-2 text-xs font-medium text-muted">{t.estimateNoAmount}</p>
-              </Card>
-            ))}
+          {/* The two estimate tiles never carried an amount: the figures are in the set-aside card above. */}
         </dl>
         {totals.length > 0 ? (
           <Card className="mt-4 p-5">
@@ -271,6 +260,7 @@ export function PersonalizedOverview({
             {t.enteredIncomeNote}
           </p>
         </Card>
+        {checklist.length > 0 ? (
         <Card className="p-5">
           <h2 className="text-2xl font-semibold text-navy">{t.nextSteps}</h2>
           <ul className="mt-4 space-y-4">
@@ -290,6 +280,7 @@ export function PersonalizedOverview({
             ))}
           </ul>
         </Card>
+        ) : null}
       </section>
 
       <div className="flex flex-col gap-3 sm:flex-row">

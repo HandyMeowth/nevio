@@ -48,12 +48,15 @@ export function YearGlance({
   const line = smoothPath(points);
   const floor = box.height - box.padding;
   const area = points.length > 0 ? `${line} L${points[points.length - 1].x} ${floor} L${points[0].x} ${floor} Z` : "";
-  const stats = activity
-    ? ([
-        [t.income, activity.total.incomeMinor, "text-navy"],
-        [t.expenses, activity.total.expensesMinor, "text-navy"],
-        [t.net, activity.total.netMinor, activity.total.netMinor < 0 ? "text-coral-ink" : "text-sage-ink"],
-      ] as const)
+  // Every outflow that moves the net is shown, so the figures add up on screen.
+  const stats: readonly (readonly [string, number, string])[] = activity
+    ? [
+        [t.income, activity.total.incomeMinor, "text-navy"] as const,
+        [t.expenses, activity.total.expensesMinor, "text-navy"] as const,
+        ...(activity.total.taxSocialMinor !== 0 ? [[t.taxSocial, activity.total.taxSocialMinor, "text-navy"] as const] : []),
+        ...(activity.total.otherMinor !== 0 ? [[t.other, activity.total.otherMinor, "text-navy"] as const] : []),
+        [t.net, activity.total.netMinor, activity.total.netMinor < 0 ? "text-coral-ink" : "text-sage-ink"] as const,
+      ]
     : [];
 
   return (
@@ -66,7 +69,7 @@ export function YearGlance({
       </div>
 
       {activity ? (
-        <dl className="grid gap-4 sm:grid-cols-3">
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {stats.map(([label, minor, tone]) => (
             <Card key={label} className="p-5">
               <dt className="text-sm font-medium text-muted">{label}</dt>

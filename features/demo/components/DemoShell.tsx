@@ -58,7 +58,7 @@ export function DemoShell({
         <div className="min-w-0 space-y-8">
           {title ? (
             <header className="max-w-2xl">
-              {eyebrow ? <p className="text-sm font-medium text-muted">{eyebrow}</p> : null}
+              {eyebrow && eyebrow !== title ? <p className="text-sm font-medium text-muted">{eyebrow}</p> : null}
               <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy sm:text-5xl">{title}</h1>
               {intro ? <p className="mt-3 text-lg leading-8 text-muted">{intro}</p> : null}
             </header>

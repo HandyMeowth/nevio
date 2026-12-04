@@ -60,8 +60,9 @@ async function OverviewContent({
   }
 
   const params = await searchParams;
+  // No period asked for: the year, not the month. A month that has just started is empty and says nothing.
   const period = resolvePeriod({
-    preset: one(params.period),
+    preset: one(params.period) === "" ? "this-year" : one(params.period),
     from: one(params.from),
     to: one(params.to),
     timeZone: snapshot.profile.timezone,
@@ -128,6 +129,7 @@ async function OverviewContent({
         period={period}
         totals={totals}
         totalsMessage={totalsMessage}
+        done={yearActivity && yearActivity.total.movements > 0 ? ["transactions", "taxes"] : []}
         highlight={
           <>
             {glanceReady ? (
