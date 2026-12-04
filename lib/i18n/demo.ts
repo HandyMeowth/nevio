@@ -19,6 +19,15 @@ export type DemoText = {
   planValue: string;
   question: string;
   answer: (vat: string, dueOn: string) => string;
+  chat: {
+    typing: string;
+    placeholder: string;
+    cta: string;
+    suggestionsTitle: string;
+    replay: string;
+    /** Questions whose answer NEVIO can write from Ana's own figures. */
+    turns: (figures: { vat: string; incomeTax: string; total: string; dueOn: string; model: string; income: string; expenses: string }) => readonly { question: string; answer: string }[];
+  };
   docs: { title: string; rows: readonly { file: string; added: string; attached: string }[] };
 };
 
@@ -38,6 +47,31 @@ export const demoText: Record<UiLocale, DemoText> = {
     fields: { name: "Name", language: "Language", country: "Country", timezone: "Time zone", plan: "Plan" },
     planValue: "Free plan",
     question: "How much should I set aside for this quarter's VAT?",
+    chat: {
+      typing: "NEVIO AI is writing",
+      placeholder: "Ask about your own figures",
+      cta: "Create a free account to ask",
+      suggestionsTitle: "Try a question",
+      replay: "Play it again",
+      turns: (figures) => [
+        {
+          question: "How much should I set aside for this quarter?",
+          answer: `${figures.total} in all: ${figures.vat} of VAT for the quarter and ${figures.incomeTax} of income tax on account since 1 January. The next filing is Modelo ${figures.model}, due ${figures.dueOn}.`,
+        },
+        {
+          question: "Why does my Modelo 303 come out at that?",
+          answer: `The VAT you charged on the invoices of the quarter, minus the deductible VAT on your expenses. You can see it box by box on the Taxes screen, with the rule and its official source under each figure.`,
+        },
+        {
+          question: "How is my year going?",
+          answer: `You have invoiced ${figures.income} and spent ${figures.expenses} on the activity since 1 January. Those are bank labels, not tax figures: the Taxes screen turns them into the boxes of each model.`,
+        },
+        {
+          question: "What do I have to file next, and when?",
+          answer: `Modelo ${figures.model}, due ${figures.dueOn}. NEVIO shows the dates and their official source; it does not know what you have already filed, and it files nothing for you.`,
+        },
+      ],
+    },
     answer: (vat, dueOn) =>
       `NEVIO works it out from your own movements: ${vat} of VAT for the quarter, to be filed by ${dueOn}. The figure comes from the invoices you issued and the expenses whose VAT is deductible, and you can see it box by box on the Taxes screen. NEVIO AI explains the figure; it does not calculate it and it files nothing.`,
     docs: {
@@ -64,6 +98,31 @@ export const demoText: Record<UiLocale, DemoText> = {
     fields: { name: "Nombre", language: "Idioma", country: "País", timezone: "Zona horaria", plan: "Plan" },
     planValue: "Plan gratuito",
     question: "¿Cuánto tengo que apartar para el IVA de este trimestre?",
+    chat: {
+      typing: "NEVIO AI está escribiendo",
+      placeholder: "Pregunta por tus propias cifras",
+      cta: "Crea una cuenta gratis para preguntar",
+      suggestionsTitle: "Prueba una pregunta",
+      replay: "Verlo otra vez",
+      turns: (figures) => [
+        {
+          question: "¿Cuánto tengo que apartar este trimestre?",
+          answer: `${figures.total} en total: ${figures.vat} de IVA del trimestre y ${figures.incomeTax} de IRPF a cuenta desde el 1 de enero. Lo siguiente que presentas es el Modelo ${figures.model}, hasta el ${figures.dueOn}.`,
+        },
+        {
+          question: "¿Por qué mi Modelo 303 da ese resultado?",
+          answer: `Es el IVA que repercutiste en las facturas del trimestre menos el IVA deducible de tus gastos. Lo puedes ver casilla a casilla en la pantalla de Impuestos, con la regla y su fuente oficial debajo de cada cifra.`,
+        },
+        {
+          question: "¿Cómo va mi año?",
+          answer: `Llevas ${figures.income} facturados y ${figures.expenses} de gastos de la actividad desde el 1 de enero. Son etiquetas del banco, no cifras fiscales: la pantalla de Impuestos las convierte en las casillas de cada modelo.`,
+        },
+        {
+          question: "¿Qué tengo que presentar próximamente y cuándo?",
+          answer: `El Modelo ${figures.model}, hasta el ${figures.dueOn}. NEVIO muestra las fechas y su fuente oficial; no sabe lo que ya has presentado y no presenta nada por ti.`,
+        },
+      ],
+    },
     answer: (vat, dueOn) =>
       `NEVIO lo calcula con tus propios movimientos: ${vat} de IVA del trimestre, a presentar antes del ${dueOn}. La cifra sale de las facturas que has emitido y de los gastos con IVA deducible, y la puedes ver casilla a casilla en la pantalla de Impuestos. NEVIO AI explica la cifra; no la calcula y no presenta nada.`,
     docs: {

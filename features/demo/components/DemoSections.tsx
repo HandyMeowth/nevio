@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
 import { summarizeYear } from "@/features/activity/monthly";
 import { YearGlance } from "@/features/dashboard/components/YearGlance";
+import { DemoChat } from "@/features/demo/components/DemoChat";
 import { demoCategoryLines, demoInvoices, demoMovements, demoQuarterRows, demoSnapshot, type DemoMovement } from "@/features/demo/sample";
 import { summarizeBusinessTotals } from "@/features/finance/business-totals";
 import { ReviewQueueCard } from "@/features/finance/components/ReviewQueueCard";
@@ -370,30 +371,24 @@ export function DemoCopilot({ locale, today }: Props) {
         yearRows: rows,
       })
     : null;
-  const due = upcomingDeadlines(today).find((deadline) => deadline.model === "303");
-  const vat = setAside ? formatMoney(setAside.vatMinor, "EUR", locale) : "—";
-  const dueOn = due ? formatDate(due.dueOn, locale) : "—";
+  const due = upcomingDeadlines(today)[0] ?? null;
+  const year = summarizeYear(demoMovements(today), 2026)?.find((item) => item.currency === "EUR") ?? null;
+  const money = (minor: number) => formatMoney(minor, "EUR", locale);
+  // Every figure below is the one the panel shows on its own screens: the chat quotes, it never computes.
+  const turns = d.chat.turns({
+    vat: setAside ? money(setAside.vatMinor) : "—",
+    incomeTax: setAside ? money(setAside.incomeTaxMinor) : "—",
+    total: setAside ? money(setAside.totalMinor) : "—",
+    dueOn: due ? formatDate(due.dueOn, locale) : "—",
+    model: due ? due.model : "130",
+    income: year ? money(year.total.incomeMinor) : "—",
+    expenses: year ? money(Math.abs(year.total.expensesMinor)) : "—",
+  });
+
   return (
     <div className="space-y-6">
-      <Card className="space-y-4 p-5">
-        <div>
-          <h2 className="text-xl font-semibold text-navy">{t.answerTitle}</h2>
-          <p className="mt-2 text-sm font-semibold text-navy">{t.yourQuestion}</p>
-          <p className="mt-1 text-sm leading-6 text-ink">{d.question}</p>
-        </div>
-        <p className="rounded-card border border-line bg-paper p-4 text-sm leading-6 text-ink">{d.answer(vat, dueOn)}</p>
-        <p className="text-sm leading-6 text-muted">{t.answerNote}</p>
-      </Card>
-      <Card className="p-5">
-        <h2 className="text-xl font-semibold text-navy">{t.examplesTitle}</h2>
-        <ul className="mt-3 space-y-2 text-sm leading-6 text-ink">
-          {t.examples.map((example) => (
-            <li key={example} className="rounded-xl bg-paper px-3 py-2">
-              {example}
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <DemoChat turns={turns} locale={locale} />
+      <p className="text-sm leading-6 text-muted">{t.answerNote}</p>
       <ReadOnlyNote locale={locale} />
     </div>
   );
