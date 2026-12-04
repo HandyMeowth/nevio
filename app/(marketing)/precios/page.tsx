@@ -4,12 +4,12 @@ import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
-import { LegalLinks } from "@/components/legal/LegalPage";
 import { buttonClassName } from "@/components/ui/button";
 import { monthlyPriceMinor, planCurrency, yearlyPriceMinor } from "@/features/billing/plan";
 import { billingText } from "@/lib/i18n/billing";
 import { formatMoney } from "@/lib/i18n/format";
 import { requestLocale } from "@/lib/i18n/request";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 
 const monthlyEs = formatMoney(monthlyPriceMinor, planCurrency, "es");
 const yearlyEs = formatMoney(yearlyPriceMinor, planCurrency, "es");
@@ -68,12 +68,7 @@ async function Content() {
           {t.cta}
         </Link>
       </main>
-      <footer lang={locale} className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-muted">
-        <Link href="/" className="font-semibold text-navy underline decoration-line underline-offset-4">
-          {t.home}
-        </Link>
-        <LegalLinks locale={locale} />
-      </footer>
+      <MarketingFooter locale={locale} />
     </div>
   );
 }

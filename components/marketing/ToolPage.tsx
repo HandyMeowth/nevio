@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
-import { LegalLinks } from "@/components/legal/LegalPage";
 import { buttonClassName } from "@/components/ui/button";
 import { calculatorsText } from "@/lib/i18n/calculators";
 import type { UiLocale } from "@/lib/i18n/locale";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 
 /** The call to open an account, shown under a result. */
 export function ToolCta({ locale }: { locale: UiLocale }) {
@@ -52,17 +52,7 @@ export function ToolPage({ locale, tool, children }: { locale: UiLocale; tool: "
           </section>
         ) : null}
       </main>
-      <footer lang={locale} className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-muted">
-        <Link href="/" className="font-semibold text-navy underline decoration-line underline-offset-4">
-          {t.home}
-        </Link>
-        {tool ? (
-          <Link href="/calculadoras" className="font-semibold text-navy underline decoration-line underline-offset-4">
-            {t.all}
-          </Link>
-        ) : null}
-        <LegalLinks locale={locale} />
-      </footer>
+      <MarketingFooter locale={locale} />
     </div>
   );
 }

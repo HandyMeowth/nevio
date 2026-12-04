@@ -4,8 +4,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, BarChart3, CalendarClock, Calculator, Check, Coins, FileText, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { LegalLinks } from "@/components/legal/LegalPage";
-import { legalOwner } from "@/lib/legal/owner";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
 import { PageLoading } from "@/components/layout/PageLoading";
@@ -13,6 +11,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { SetAsideCalculator } from "@/features/calculators/components/SetAsideCalculator";
 import { landingText } from "@/lib/i18n/landing";
 import { requestLocale } from "@/lib/i18n/request";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 
 export const metadata: Metadata = {
   title: {
@@ -269,37 +268,7 @@ async function HomeContent() {
         </section>
       </main>
 
-      <footer lang={locale} className="mt-16 border-t border-line pt-6 text-sm leading-6 text-muted">
-        <p>{t.footerProduct}</p>
-        <p className="mt-1">{t.footerEstimates}</p>
-        <p className="mt-1">
-          {t.footerCountries}{" "}
-          <a href={`mailto:${legalOwner.email}?subject=NEVIO`} className="font-semibold text-navy underline decoration-line underline-offset-4">
-            {t.footerCountriesAsk}
-          </a>
-        </p>
-        <p className="mt-1">
-          <Link href="/calculadoras" className="font-semibold text-navy underline decoration-line underline-offset-4">
-            {t.calculators}
-          </Link>
-          {" · "}
-          <Link href="/guias" className="font-semibold text-navy underline decoration-line underline-offset-4">
-            {t.guides}
-          </Link>
-        </p>
-        <p className="mt-1">
-          <Link href="/reglas" className="font-semibold text-navy underline decoration-line underline-offset-4">
-            {t.rules}
-          </Link>
-          {" · "}
-          <Link href="/precios" className="font-semibold text-navy underline decoration-line underline-offset-4">
-            {t.prices}
-          </Link>
-        </p>
-        <p className="mt-1">
-          <LegalLinks locale={locale} />
-        </p>
-      </footer>
+      <MarketingFooter locale={locale} />
     </div>
   );
 }

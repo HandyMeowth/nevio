@@ -39,19 +39,10 @@ export type LandingText = {
   pricesTitle: string;
   pricesBody: string;
   pricesLink: string;
-  footerProduct: string;
-  calculators: string;
   /** What NEVIO watches for you: the rights and limits it points out, each with its guide. */
   rightsTitle: string;
   rightsIntro: string;
   rights: readonly { title: string; text: string; href: string; link: string }[];
-  /** Countries: one line in the footer. */
-  footerCountries: string;
-  footerCountriesAsk: string;
-  guides: string;
-  rules: string;
-  prices: string;
-  footerEstimates: string;
 };
 
 export const landingText: Record<UiLocale, LandingText> = {
@@ -128,14 +119,6 @@ export const landingText: Record<UiLocale, LandingText> = {
     pricesTitle: "Free to start",
     pricesBody: "Imports, estimates, invoices and reminders are free. The NEVIO plan adds the AEAT files, document reading, invoice emails and NEVIO AI for 9.90 EUR a month before VAT, with no commitment.",
     pricesLink: "See the prices",
-    calculators: "Free calculators, no account needed",
-    guides: "Guides (in Spanish)",
-    rules: "The rules behind every figure",
-    prices: "Prices",
-    footerProduct: "A Stackedge product. NEVIO does not provide legal, tax, or investment advice.",
-    footerCountries: "Today, Spain. Portugal, France and Italy are being studied.",
-    footerCountriesAsk: "Your country is not here? Tell us which one",
-    footerEstimates: "Figures are estimates. Check with your asesor before you file.",
   },
   es: {
     tabTitle: "NEVIO: tus impuestos de autónomo, sin pagar de más",
@@ -210,13 +193,5 @@ export const landingText: Record<UiLocale, LandingText> = {
     pricesTitle: "Gratis para empezar",
     pricesBody: "La importación, las estimaciones, las facturas y los recordatorios son gratis. El plan NEVIO añade los ficheros para la AEAT, la lectura de documentos, el envío de facturas y NEVIO AI por 9,90 EUR al mes sin IVA, sin permanencia.",
     pricesLink: "Ver los precios",
-    calculators: "Calculadoras gratuitas, sin cuenta",
-    guides: "Guías con fuentes oficiales",
-    rules: "Las reglas detrás de cada cifra",
-    prices: "Precios",
-    footerProduct: "Un producto de Stackedge. NEVIO no ofrece asesoramiento legal, fiscal ni de inversión.",
-    footerCountries: "Hoy, España. Portugal, Francia e Italia, en estudio.",
-    footerCountriesAsk: "¿Tu país no está? Dinos cuál",
-    footerEstimates: "Las cifras son estimaciones. Consulta a tu asesor antes de presentar.",
   },
 };

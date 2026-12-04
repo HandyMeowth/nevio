@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
-import { LegalLinks } from "@/components/legal/LegalPage";
 import { helpText } from "@/lib/i18n/help";
 import { requestLocale } from "@/lib/i18n/request";
 import { legalOwner } from "@/lib/legal/owner";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 
 export const metadata: Metadata = {
   title: "Ayuda y contacto",
@@ -59,12 +58,7 @@ async function Content() {
           <p className="mt-2 text-sm leading-6 text-muted">{t.contactNote}</p>
         </section>
       </main>
-      <footer lang={locale} className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-muted">
-        <Link href="/" className="font-semibold text-navy underline decoration-line underline-offset-4">
-          NEVIO
-        </Link>
-        <LegalLinks locale={locale} />
-      </footer>
+      <MarketingFooter locale={locale} />
     </div>
   );
 }

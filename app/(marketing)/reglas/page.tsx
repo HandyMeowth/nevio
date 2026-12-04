@@ -5,13 +5,13 @@ import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
-import { LegalLinks } from "@/components/legal/LegalPage";
 import { buttonClassName } from "@/components/ui/button";
 import { ruleCatalog, ruleChecks, ruleTopics } from "@/features/taxes/rules/catalog";
 import { translateLine } from "@/lib/i18n/assumptions";
 import { formatDate } from "@/lib/i18n/format";
 import { requestLocale } from "@/lib/i18n/request";
 import { rulesText } from "@/lib/i18n/rules";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 
 export const metadata: Metadata = {
   title: "Las reglas fiscales detrás de cada cifra",
@@ -135,12 +135,7 @@ async function Content() {
           {t.cta}
         </Link>
       </main>
-      <footer lang={locale} className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-sm text-muted">
-        <Link href="/" className="font-semibold text-navy underline decoration-line underline-offset-4">
-          NEVIO
-        </Link>
-        <LegalLinks locale={locale} />
-      </footer>
+      <MarketingFooter locale={locale} />
     </div>
   );
 }
