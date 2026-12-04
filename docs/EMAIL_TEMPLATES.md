@@ -18,10 +18,22 @@ is sent next to the HTML, so a client that blocks HTML or images reads the same 
 Sign-up confirmation, password reset and email change are sent by Supabase with its own
 templates. They are the first email a new user sees, and they do not carry the brand yet.
 
-To change them: Supabase dashboard, project `gbxaxdnrupcyggtbnusf`, Authentication,
-Email Templates. Paste the HTML below in the matching template and keep the `{{ .ConfirmationURL }}`
-placeholder exactly as it is. Supabase sends these from its own address until an SMTP
-provider is configured there.
+To change them: Supabase dashboard, project `gbxaxdnrupcyggtbnusf`, Authentication, Emails.
+Paste the HTML below in the matching template, through the Source tab, and keep the link exactly
+as written: `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=<type>`.
+
+The link matters. `{{ .ConfirmationURL }}` would send the reader through a code exchange that
+only works in the browser the sign-up was started in, so a link opened on a phone after signing
+up on a laptop fails. The token_hash form works on any device, and `/auth/callback` reads it.
+The type decides where the reader lands: `email` for the sign-up, `recovery` for the password
+(it goes to /reset-password), `magiclink`, `email_change`.
+
+These templates cannot be edited by browser automation: the editor ignores values set from
+outside and appends instead of replacing. Paste them by hand.
+
+Supabase sends from its own address, a few emails an hour, until SMTP is set under Project
+Settings, Authentication, SMTP Settings: host `smtp.resend.com`, port 465, user `resend`,
+password the Resend API key, sender an address of the verified domain.
 
 ```html
 <!doctype html>
@@ -45,7 +57,7 @@ provider is configured there.
 <tr><td style="padding:0 28px">
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:2px 0 18px"><tr>
 <td style="background:#6A3FF2;border-radius:10px">
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none">Confirmar mi correo</a>
+<a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:700;color:#FFFFFF;text-decoration:none">Confirmar mi correo</a>
 </td></tr></table>
 </td></tr>
 <tr><td style="padding:0 28px 26px">
@@ -60,10 +72,17 @@ NEVIO · A Stackedge product · <a href="https://nevio.stackedge.ai" style="colo
 </body></html>
 ```
 
-For the password reset, change the two sentences and the button:
+The other templates are the same block with the sentence, the button and the type changed:
 
-- `Has pedido cambiar tu contraseña de NEVIO.`
-- Button: `Cambiar mi contraseña`
-- Closing note: `Si no has pedido nada, puedes ignorar este correo. Tu contraseña no cambia.`
+| Template | Subject | Sentence | Button | type |
+|---|---|---|---|---|
+| Confirm sign up | `Confirma tu correo · NEVIO` | `Confirma tu correo para empezar a usar NEVIO.` | `Confirmar mi correo` | `email` |
+| Reset password | `Cambia tu contraseña · NEVIO` | `Has pedido cambiar tu contraseña de NEVIO.` | `Cambiar mi contraseña` | `recovery` |
+| Magic link or OTP | `Tu enlace de acceso · NEVIO` | `Entra en NEVIO con este enlace. Caduca pronto y solo se puede usar una vez.` | `Entrar en NEVIO` | `magiclink` |
+| Change email address | `Confirma tu nueva dirección · NEVIO` | `Confirma tu nueva dirección de correo.` | `Confirmar la dirección` | `email_change` |
 
-For the email change: `Confirma tu nueva dirección de correo.`, button `Confirmar la dirección`.
+The closing note changes too: for the password, `Si no has pedido nada, puedes ignorar este
+correo. Tu contraseña no cambia.`
+
+Done on 4 December 2026: sign-up, password and magic link. The app uses neither the magic link
+nor the email change today, so those two carry no weight yet.
