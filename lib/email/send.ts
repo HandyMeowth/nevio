@@ -1,4 +1,4 @@
-import { emailHtml } from "@/lib/email/layout";
+import { emailHtml, type EmailAction } from "@/lib/email/layout";
 import { legalOwner } from "@/lib/legal/owner";
 
 export type OutgoingEmail = {
@@ -6,8 +6,8 @@ export type OutgoingEmail = {
   replyTo?: string;
   subject: string;
   text: string;
-  /** Built from the text when it is not given, so every email carries the brand. */
-  html?: string;
+  /** The one thing to do, as a button in the HTML and a line at the end of the text. */
+  action?: EmailAction;
   attachments?: readonly { fileName: string; content: Uint8Array }[];
 };
 
@@ -35,8 +35,8 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
         to: [email.to],
         reply_to: email.replyTo || undefined,
         subject: email.subject,
-        text: email.text,
-        html: email.html ?? emailHtml(email.text),
+        text: email.action ? `${email.text}\n\n${email.action.label}: ${email.action.url}` : email.text,
+        html: emailHtml(email.text, email.action),
         attachments: email.attachments?.map((file) => ({ filename: file.fileName, content: Buffer.from(file.content).toString("base64") })),
       }),
       signal: AbortSignal.timeout(20_000),

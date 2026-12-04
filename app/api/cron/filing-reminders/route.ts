@@ -51,9 +51,9 @@ async function remind(admin: AdminClient, profile: z.infer<typeof profileSchema>
             year: reminder.fiscalYear,
             dueOn: formatDate(reminder.dueOn, language),
             days: reminder.daysBefore,
-            taxesUrl: `${siteUrl}/taxes`,
             calendarUrl: `${siteUrl}/calendar`,
           }),
+          action: { label: t.action, url: `${siteUrl}/taxes` },
         })
       : false;
   if (!accepted) {

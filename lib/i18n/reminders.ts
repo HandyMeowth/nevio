@@ -10,7 +10,8 @@ export type RemindersText = {
   saving: string;
   failed: string;
   subject: (days: number, quarter: number, year: number, models: string) => string;
-  body: (parts: { models: string; quarter: number; year: number; dueOn: string; days: number; taxesUrl: string; calendarUrl: string }) => string;
+  body: (parts: { models: string; quarter: number; year: number; dueOn: string; days: number; calendarUrl: string }) => string;
+  action: string;
 };
 
 export const remindersText: Record<UiLocale, RemindersText> = {
@@ -24,14 +25,15 @@ export const remindersText: Record<UiLocale, RemindersText> = {
     saving: "Saving…",
     failed: "It could not be saved. Try again.",
     subject: (days, quarter, year, models) => `${days} days left to file Q${quarter} ${year} (${models})`,
-    body: ({ models, quarter, year, dueOn, days, taxesUrl, calendarUrl }) =>
+    body: ({ models, quarter, year, dueOn, days, calendarUrl }) =>
       [
         "Hello,",
         `The window to file ${models} for quarter ${quarter} of ${year} closes on ${dueOn}. ${days} days are left.`,
-        `In NEVIO you can check your estimate and download the file to import on the AEAT site:\n${taxesUrl}`,
+        "In NEVIO you can check your estimate and download the file to import on the AEAT site.",
         "NEVIO files nothing for you, and its figures are estimates. Check every box before you file.",
-        `To stop these reminders, turn them off here:\n${calendarUrl}`,
+        `To stop these reminders, turn them off here: ${calendarUrl}`,
       ].join("\n\n"),
+    action: "See my figures",
   },
   es: {
     title: "Recordatorios por email",
@@ -43,14 +45,15 @@ export const remindersText: Record<UiLocale, RemindersText> = {
     saving: "Guardando…",
     failed: "No se ha podido guardar. Inténtalo de nuevo.",
     subject: (days, quarter, year, models) => `Quedan ${days} días para presentar el ${quarter}T de ${year} (${models})`,
-    body: ({ models, quarter, year, dueOn, days, taxesUrl, calendarUrl }) =>
+    body: ({ models, quarter, year, dueOn, days, calendarUrl }) =>
       [
         "Hola:",
         `El plazo para presentar ${models} del trimestre ${quarter} de ${year} termina el ${dueOn}. Quedan ${days} días.`,
-        `En NEVIO puedes revisar tu estimación y descargar el fichero para importarlo en la Sede de la AEAT:\n${taxesUrl}`,
+        "En NEVIO puedes revisar tu estimación y descargar el fichero para importarlo en la Sede de la AEAT.",
         "NEVIO no presenta nada por ti, y sus cifras son estimaciones. Revisa cada casilla antes de presentar.",
-        `Para dejar de recibir estos recordatorios, desactívalos aquí:\n${calendarUrl}`,
+        `Para dejar de recibir estos recordatorios, desactívalos aquí: ${calendarUrl}`,
       ].join("\n\n"),
+    action: "Ver mis cifras",
   },
 };
 
@@ -64,33 +67,34 @@ export function modelsLabel(models: readonly string[], locale: UiLocale): string
 
 export type RuleAlertsText = {
   subject: (count: number) => string;
-  body: (parts: { changes: readonly { date: string; title: string; effect: string }[]; rulesUrl: string; calendarUrl: string }) => string;
+  body: (parts: { changes: readonly { date: string; title: string; effect: string }[]; calendarUrl: string }) => string;
+  action: string;
 };
 
 /** The email sent when a rule NEVIO uses has changed. The same switch as the filing reminders turns it on. */
 export const ruleAlertsText: Record<UiLocale, RuleAlertsText> = {
   en: {
     subject: (count) => (count === 1 ? "A rule NEVIO uses has changed" : `${count} rules NEVIO uses have changed`),
-    body: ({ changes, rulesUrl, calendarUrl }) =>
+    body: ({ changes, calendarUrl }) =>
       [
         "Hello,",
         changes.length === 1 ? "A rule behind your figures has changed." : "Some rules behind your figures have changed.",
         ...changes.map((change) => `${change.date} — ${change.title}\nWhat NEVIO did: ${change.effect}`),
-        `Every rule, with its official source and the day it was checked:\n${rulesUrl}`,
         "NEVIO estimates. It files nothing and gives no tax advice.",
-        `To stop these emails, turn them off here:\n${calendarUrl}`,
+        `To stop these emails, turn them off here: ${calendarUrl}`,
       ].join("\n\n"),
+    action: "See every rule",
   },
   es: {
     subject: (count) => (count === 1 ? "Ha cambiado una regla que usa NEVIO" : `Han cambiado ${count} reglas que usa NEVIO`),
-    body: ({ changes, rulesUrl, calendarUrl }) =>
+    body: ({ changes, calendarUrl }) =>
       [
         "Hola:",
         changes.length === 1 ? "Ha cambiado una regla que hay detrás de tus cifras." : "Han cambiado algunas reglas que hay detrás de tus cifras.",
         ...changes.map((change) => `${change.date} — ${change.title}\nQué ha hecho NEVIO: ${change.effect}`),
-        `Todas las reglas, con su fuente oficial y el día en que se revisaron:\n${rulesUrl}`,
         "NEVIO estima. No presenta nada y no da asesoramiento fiscal.",
-        `Para dejar de recibir estos correos, desactívalos aquí:\n${calendarUrl}`,
+        `Para dejar de recibir estos correos, desactívalos aquí: ${calendarUrl}`,
       ].join("\n\n"),
+    action: "Ver todas las reglas",
   },
 };

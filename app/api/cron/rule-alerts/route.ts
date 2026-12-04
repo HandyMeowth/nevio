@@ -65,9 +65,9 @@ async function alert(admin: AdminClient, profile: z.infer<typeof profileSchema>,
               title: change.title[language],
               effect: change.effect[language],
             })),
-            rulesUrl: `${siteUrl}/reglas`,
             calendarUrl: `${siteUrl}/calendar`,
           }),
+          action: { label: t.action, url: `${siteUrl}/reglas` },
         })
       : false;
   if (!accepted) {

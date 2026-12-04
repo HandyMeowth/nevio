@@ -2,18 +2,36 @@ import { describe, expect, it } from "vitest";
 import { emailHtml } from "@/lib/email/layout";
 
 describe("emailHtml", () => {
-  it("keeps the words, one paragraph per block, and links the addresses", () => {
-    const html = emailHtml("Hola:\n\nTu factura va adjunta.\n\nhttps://nevio.stackedge.ai/invoices");
-    expect(html.match(/<p style="margin:0 0 16px/g)).toHaveLength(3);
+  it("keeps every word, with the last block set apart as a closing note", () => {
+    const html = emailHtml("Hola:\n\nTu factura va adjunta.\n\nEste correo es automático.");
+    expect(html).toContain("Hola:");
     expect(html).toContain("Tu factura va adjunta.");
-    expect(html).toContain('<a href="https://nevio.stackedge.ai/invoices"');
-    expect(html).toContain("#6A3FF2");
+    expect(html).toContain("Este correo es automático.");
+    expect(html.match(/<p style="margin:0 0 16px/g)).toHaveLength(2);
+    expect(html).toContain('<p style="margin:0 0 18px;font-size:13px');
   });
 
-  it("escapes what a client could have typed", () => {
-    const html = emailHtml('Factura de <b>Ana & Co</b> "2026"');
+  it("carries the brand: the mark, the name and the purple", () => {
+    const html = emailHtml("Hola:");
+    expect(html).toContain("/brand/favicon/apple-touch-icon.png");
+    expect(html).toContain(">nevio<");
+    expect(html).toContain("#6A3FF2");
+    // The mark is decorative: a client that blocks it still reads the name.
+    expect(html).toContain('alt=""');
+  });
+
+  it("makes the action a button, and leaves it out when there is none", () => {
+    const withAction = emailHtml("Hola:", { label: "Ver mis cifras", url: "https://nevio.stackedge.ai/taxes" });
+    expect(withAction).toContain(">Ver mis cifras<");
+    expect(withAction).toContain('href="https://nevio.stackedge.ai/taxes"');
+    expect(emailHtml("Hola:")).not.toContain("padding:12px 22px");
+  });
+
+  it("escapes what a client could have typed, and links what the text holds", () => {
+    const html = emailHtml('Factura de <b>Ana & Co</b> "2026"\n\nhttps://nevio.stackedge.ai/x');
     expect(html).toContain("&lt;b&gt;Ana &amp; Co&lt;/b&gt;");
     expect(html).not.toContain("<b>Ana");
+    expect(html).toContain('<a href="https://nevio.stackedge.ai/x"');
   });
 
   it("turns a single line break into a break inside the paragraph", () => {

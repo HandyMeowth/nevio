@@ -185,7 +185,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       downloadPdf: "Download the PDF",
       subject: (kind, label, issuer) => `${kind} ${label} from ${issuer}`,
       body: ({ kind, label, issuer, payable, message }) =>
-        [`Hello,`, `Please find attached ${kind.toLowerCase()} ${label} from ${issuer}, for ${payable}.`, ...(message ? [message] : []), `Kind regards,\n${issuer}`, `--\nSent with NEVIO on behalf of ${issuer}. Reply to this email to write to them directly.`].join("\n\n"),
+        [`Hello,`, `Please find attached ${kind.toLowerCase()} ${label} from ${issuer}, for ${payable}.`, ...(message ? [message] : []), `Kind regards,\n${issuer}`, `Sent with NEVIO on behalf of ${issuer}. Reply to this email to write to them directly.`].join("\n\n"),
       errors: {
         recipient: "That email address is not valid.",
         unavailable: "Sending by email is not available yet. Download the PDF and send it yourself.",
@@ -354,7 +354,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       downloadPdf: "Descargar el PDF",
       subject: (kind, label, issuer) => `${kind} ${label} de ${issuer}`,
       body: ({ kind, label, issuer, payable, message }) =>
-        [`Hola:`, `Adjunto la ${kind.toLowerCase()} ${label} de ${issuer}, por un importe de ${payable}.`, ...(message ? [message] : []), `Un saludo,\n${issuer}`, `--\nEnviado con NEVIO en nombre de ${issuer}. Responde a este correo para escribirle directamente.`].join("\n\n"),
+        [`Hola:`, `Adjunto la ${kind.toLowerCase()} ${label} de ${issuer}, por un importe de ${payable}.`, ...(message ? [message] : []), `Un saludo,\n${issuer}`, `Enviado con NEVIO en nombre de ${issuer}. Responde a este correo para escribirle directamente.`].join("\n\n"),
       errors: {
         recipient: "Esa dirección de email no es válida.",
         unavailable: "El envío por email aún no está disponible. Descarga el PDF y envíalo tú.",
