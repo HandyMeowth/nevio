@@ -183,9 +183,9 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       quarterBox07: (quarter) => `Quarter ${quarter} box 07`,
       quarterHint: "A negative box 07 is allowed. It is not added to box 05. Ignored when this quarter was not filed.",
       priorHint: "A loss is allowed. With no activity in the previous year, it counts as zero and the 100 EUR reduction applies.",
-      suggestionTitle: "Proposed from your business movements",
+      suggestionTitle: "Proposed from your invoices and your business movements",
       suggestionBody: (used) =>
-        `The first three amounts below are filled in from ${used === 1 ? "1 business movement" : `${used} business movements`} of 2026 with VAT details: receipts labelled client receipt or other income, payments labelled as an expense or a social contribution, and the income tax your clients withheld. All without VAT. You can change every amount.`,
+        `The first three amounts below are filled in from ${used === 1 ? "1 entry" : `${used} entries`} of 2026: the invoices you issued, counted at their own date, and the business movements with VAT details — receipts labelled client receipt or other income, payments labelled as an expense or a social contribution, and the income tax that was withheld. All without VAT. You can change every amount.`,
       suggestionLeftOut: (missing, otherLabel, otherCurrency) =>
         `Left out: ${missing} without VAT details, ${otherLabel} with another bank label (salary, transfers, tax payments, refunds, loans, unlabeled), ${otherCurrency} in another currency.`,
       suggestionNote:
@@ -331,9 +331,9 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       quarterBox07: (quarter) => `Casilla 07 del trimestre ${quarter}`,
       quarterHint: "Se admite una casilla 07 negativa. No se suma a la casilla 05. Se ignora si ese trimestre no se presentó.",
       priorHint: "Se admite una pérdida. Sin actividad el año anterior, cuenta como cero y se aplica la reducción de 100 EUR.",
-      suggestionTitle: "Propuesto a partir de tus movimientos de actividad",
+      suggestionTitle: "Propuesto a partir de tus facturas y tus movimientos",
       suggestionBody: (used) =>
-        `Los tres primeros importes de abajo se rellenan con ${used === 1 ? "1 movimiento de actividad" : `${used} movimientos de actividad`} de 2026 con datos de IVA: cobros etiquetados como cobro de cliente u otros ingresos, pagos etiquetados como gasto o cotización social, y el IRPF que te retuvieron tus clientes. Todo sin IVA. Puedes cambiar cada importe.`,
+        `Los tres primeros importes de abajo se rellenan con ${used === 1 ? "1 apunte" : `${used} apuntes`} de 2026: las facturas que emitiste, contadas en su propia fecha, y los movimientos de actividad con datos de IVA — cobros etiquetados como cobro de cliente u otros ingresos, pagos etiquetados como gasto o cotización social, y el IRPF que te retuvieron. Todo sin IVA. Puedes cambiar cada importe.`,
       suggestionLeftOut: (missing, otherLabel, otherCurrency) =>
         `No incluidos: ${missing} sin datos de IVA, ${otherLabel} con otra etiqueta bancaria (nómina, traspasos, pagos de impuestos, devoluciones, préstamos, sin etiqueta), ${otherCurrency} en otra moneda.`,
       suggestionNote:
