@@ -29,7 +29,7 @@ export const aeatText: Record<UiLocale, AeatText> = {
     intro: "NEVIO can write this estimate as a file in the official Modelo 303 format. You import it on the AEAT site, check every box, and file it yourself. NEVIO files nothing.",
     steps: [
       "Download the file.",
-      "On the AEAT site, open Modelo 303, 2026 filing, and choose Import.",
+      "On the AEAT site, open Modelo 303, 2026 filing, and choose Import before typing anything: the import replaces whatever the form holds.",
       "Check and correct every box, then file there. All boxes stay editable after the import.",
     ],
     choices: "The file assumes: general regime only, no cash accounting, no special pro rata, not in SII and, in the fourth quarter, that you file the annual summary (Modelo 390). A negative result is set to be carried forward. Change this on the AEAT form if your case differs.",
@@ -51,7 +51,7 @@ export const aeatText: Record<UiLocale, AeatText> = {
       intro: "NEVIO can write this estimate as a file in the official Modelo 130 format. You import it on the AEAT site, check every box, and file it yourself. NEVIO files nothing.",
       steps: [
         "Download the file.",
-        "On the AEAT site, open Modelo 130, electronic filing, and choose Import.",
+        "On the AEAT site, open Modelo 130, electronic filing, and choose Import before typing anything: the import replaces whatever the form holds.",
         "Check and correct every box, then file there. All boxes stay editable after the import.",
       ],
       note: "The file is built from the figures in the form as they are now, for the fourth quarter of 2026, and is not a complementary return.",
@@ -65,7 +65,7 @@ export const aeatText: Record<UiLocale, AeatText> = {
     intro: "NEVIO puede escribir esta estimación como un fichero en el formato oficial del Modelo 303. Lo importas en la Sede de la AEAT, compruebas cada casilla y lo presentas tú. NEVIO no presenta nada.",
     steps: [
       "Descarga el fichero.",
-      "En la Sede de la AEAT, abre Modelo 303, presentación del ejercicio 2026, y elige Importar.",
+      "En la Sede de la AEAT, abre Modelo 303, presentación del ejercicio 2026, y elige Importar antes de escribir nada: al importar se pierde lo que ya hubiera en el formulario.",
       "Comprueba y corrige cada casilla y preséntalo allí. Todas las casillas siguen siendo editables tras importar.",
     ],
     choices: "El fichero supone: solo régimen general, sin criterio de caja, sin prorrata especial, sin SII y, en el cuarto trimestre, que presentas el resumen anual (Modelo 390). Un resultado negativo se marca a compensar. Cámbialo en el formulario de la AEAT si tu caso es distinto.",
@@ -87,7 +87,7 @@ export const aeatText: Record<UiLocale, AeatText> = {
       intro: "NEVIO puede escribir esta estimación como un fichero en el formato oficial del Modelo 130. Lo importas en la Sede de la AEAT, compruebas cada casilla y lo presentas tú. NEVIO no presenta nada.",
       steps: [
         "Descarga el fichero.",
-        "En la Sede de la AEAT, abre Modelo 130, presentación electrónica, y elige Importar.",
+        "En la Sede de la AEAT, abre Modelo 130, presentación electrónica, y elige Importar antes de escribir nada: al importar se pierde lo que ya hubiera en el formulario.",
         "Comprueba y corrige cada casilla y preséntalo allí. Todas las casillas siguen siendo editables tras importar.",
       ],
       note: "El fichero se genera con las cifras del formulario tal como están ahora, para el cuarto trimestre de 2026, y no es una declaración complementaria.",

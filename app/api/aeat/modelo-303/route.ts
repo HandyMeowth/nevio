@@ -91,7 +91,7 @@ export async function POST(request: Request) {
         ...privateHeaders,
         "Content-Type": "text/plain; charset=iso-8859-1",
         "Content-Length": String(bytes.length),
-        "Content-Disposition": `attachment; filename="NEVIO-303-2026-${quarter}T.txt"`,
+        "Content-Disposition": `attachment; filename="${taxId}2026${quarter}T.303"`,
         "X-Content-Type-Options": "nosniff",
       },
     });
