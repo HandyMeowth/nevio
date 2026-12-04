@@ -25,6 +25,9 @@ const navy = rgb(0.043, 0.043, 0.169);
 const ink = rgb(0.2, 0.19, 0.3);
 const muted = rgb(0.4, 0.37, 0.5);
 const line = rgb(0.85, 0.83, 0.92);
+// Brand purple of NEVIO, #6A3FF2: a bar at the top of every page, as the emails carry.
+const brand = rgb(0.416, 0.247, 0.949);
+const brandBarHeight = 4;
 
 // Right edges of the four numeric columns. The description takes the rest.
 const columnRight = [330, 420, 470, pageWidth - margin] as const;
@@ -81,7 +84,11 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
   pdf.setTitle(input.title);
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const brandBar = (target: PDFPage) => {
+    target.drawRectangle({ x: 0, y: pageHeight - brandBarHeight, width: pageWidth, height: brandBarHeight, color: brand });
+  };
   let page: PDFPage = pdf.addPage([pageWidth, pageHeight]);
+  brandBar(page);
   let y = pageHeight - margin;
 
   const draw = (text: string, x: number, size: number, font: PDFFont, color = ink) => {
@@ -107,6 +114,7 @@ export async function buildInvoicePdf(input: InvoicePdfInput): Promise<Uint8Arra
       return;
     }
     page = pdf.addPage([pageWidth, pageHeight]);
+    brandBar(page);
     y = pageHeight - margin;
     if (repeatHeader) {
       tableHeader();

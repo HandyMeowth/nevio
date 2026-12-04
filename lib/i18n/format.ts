@@ -6,13 +6,17 @@ const months: Record<UiLocale, readonly string[]> = {
   es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
 };
 
-/** Money from minor units: "1,234.56 EUR" in English, "1.234,56 EUR" in Spanish. Text only, no arithmetic. */
+/** The symbol a reader expects. A currency that is not here keeps its ISO code. */
+const currencySymbols: Record<string, string> = { EUR: "\u20ac", USD: "$", GBP: "\u00a3" };
+
+/** Money from minor units: "1,234.56 €" in English, "1.234,56 €" in Spanish. Text only, no arithmetic. */
 export function formatMoney(minor: number, currency: string, locale: UiLocale): string {
-  const english = formatMinor(minor, currency);
-  if (locale === "en") {
-    return english;
-  }
-  return english.replace(/[.,]/g, (separator) => (separator === "," ? "." : ","));
+  const code = currency.trim().toUpperCase();
+  const symbol = currencySymbols[code];
+  const english = formatMinor(minor, symbol ? "" : code);
+  const amount = locale === "en" ? english : english.replace(/[.,]/g, (separator) => (separator === "," ? "." : ","));
+  // A no-break space keeps the amount and its symbol on the same line.
+  return symbol ? `${amount}\u00a0${symbol}` : amount;
 }
 
 /** Calendar date from a YYYY-MM-DD prefix, without a zoned Date conversion: "2 Dec 2026" or "2 dic 2026". */
