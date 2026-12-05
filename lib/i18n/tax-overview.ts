@@ -24,6 +24,7 @@ export type TaxOverviewText = {
   withheld: string;
   earlier: string;
   reduction: string;
+  floor: string;
   negatives: string;
   result: string;
   vatCharged: string;
@@ -65,6 +66,7 @@ export const taxOverviewText: Record<UiLocale, TaxOverviewText> = {
     withheld: "Withheld by your clients",
     earlier: "Paid in earlier quarters",
     reduction: "Low-income reduction",
+    floor: "Kept at zero (box 12)",
     negatives: "Earlier negative results",
     result: "Result",
     vatCharged: "VAT you charged",
@@ -104,6 +106,7 @@ export const taxOverviewText: Record<UiLocale, TaxOverviewText> = {
     withheld: "Retenido por tus clientes",
     earlier: "Pagado en trimestres anteriores",
     reduction: "Reducción por rendimientos bajos",
+    floor: "Se queda en cero (casilla 12)",
     negatives: "Resultados negativos anteriores",
     result: "Resultado",
     vatCharged: "IVA que cobraste",

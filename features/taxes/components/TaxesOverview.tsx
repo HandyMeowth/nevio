@@ -115,6 +115,8 @@ export function TaxesOverview({ locale, today, year, quarter, dueOn, calendarHre
                   { label: t.rate, minor: m130.boxes["04"] },
                   { label: t.earlier, minor: -m130.boxes["05"] },
                   { label: t.withheld, minor: -m130.boxes["06"] },
+                  // The payment never goes below zero before the reduction: the form keeps box 12 at 0 or more.
+                  { label: t.floor, minor: m130.boxes["12"] - (m130.boxes["04"] - m130.boxes["05"] - m130.boxes["06"]) },
                   { label: t.reduction, minor: -m130.boxes["13"] },
                   { label: t.negatives, minor: -m130.boxes["15"] },
                 ]

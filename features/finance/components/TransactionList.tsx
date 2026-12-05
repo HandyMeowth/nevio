@@ -8,6 +8,7 @@ import {
   HeartPulse,
   Home,
   Landmark,
+  Pencil,
   Receipt,
   Repeat,
   ShieldCheck,
@@ -109,7 +110,15 @@ export function TransactionList({ items, locale }: { items: readonly Transaction
                 {formatMoney(item.amountMinor, item.currency, locale)}
               </p>
             </div>
-            {item.actions ? <div className="flex flex-wrap items-start gap-2 pl-13 sm:w-72 sm:shrink-0 sm:pl-0">{item.actions}</div> : null}
+            {item.actions ? (
+              <details open={review} className="group sm:w-auto sm:shrink-0">
+                <summary className="ml-13 inline-flex cursor-pointer list-none items-center gap-1 rounded-pill bg-surface px-3 py-1.5 text-xs font-semibold text-brand-action ring-1 ring-line hover:bg-brand-soft sm:ml-0 [&::-webkit-details-marker]:hidden">
+                  <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                  {v.edit}
+                </summary>
+                <div className="mt-3 grid gap-3 rounded-control bg-paper p-3 sm:w-80 [&_button]:min-h-9 [&_button]:py-1.5 [&_button]:text-sm">{item.actions}</div>
+              </details>
+            ) : null}
           </li>
         );
       })}

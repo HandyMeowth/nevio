@@ -4,11 +4,12 @@ export type TransactionFilterId = "all" | "uncategorized" | "unreviewed" | "busi
 
 export const transactionViewText: Record<
   UiLocale,
-  { filters: Record<TransactionFilterId, string>; toCheck: string; noneInFilter: string; addExpense: string; addExpenseHint: string; moreFilters: string; moreFiltersHint: string; wholeAccount: string; wholeAccountHint: string }
+  { filters: Record<TransactionFilterId, string>; toCheck: string; edit: string; noneInFilter: string; addExpense: string; addExpenseHint: string; moreFilters: string; moreFiltersHint: string; wholeAccount: string; wholeAccountHint: string }
 > = {
   en: {
     filters: { all: "All", uncategorized: "Unlabeled", unreviewed: "To review", business: "Business", personal: "Personal", missingVat: "No VAT details" },
     toCheck: "To check",
+    edit: "Edit",
     noneInFilter: "No movement in this filter.",
     addExpense: "Add an expense by hand",
     addExpenseHint: "Your contribution, a receipt, a cash payment",
@@ -20,6 +21,7 @@ export const transactionViewText: Record<
   es: {
     filters: { all: "Todos", uncategorized: "Sin etiqueta", unreviewed: "Por revisar", business: "Actividad", personal: "Personal", missingVat: "Sin datos de IVA" },
     toCheck: "Revisar",
+    edit: "Editar",
     noneInFilter: "Ningún movimiento en este filtro.",
     addExpense: "Añadir un gasto a mano",
     addExpenseHint: "Tu cuota, un ticket, un pago en efectivo",

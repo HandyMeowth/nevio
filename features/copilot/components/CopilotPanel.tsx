@@ -116,7 +116,7 @@ export function AskCard({ locale, usedToday }: { locale: string; usedToday: numb
           </form>
         }
       >
-        {history.length === 0 && !pending ? <p className="py-10 text-center text-sm text-muted">{t.askTitle}</p> : null}
+        {history.length === 0 && !pending ? <p className="mx-auto max-w-sm py-10 text-center text-sm leading-6 text-muted">{t.emptyChat}</p> : null}
         {history.map((item, index) => (
           <div key={index} className="space-y-3">
             <UserBubble>{item.question}</UserBubble>

@@ -16,6 +16,7 @@ export type CopilotText = {
   saving: string;
   consentFailed: string;
   askTitle: string;
+  emptyChat: string;
   questionLabel: string;
   questionHint: (max: number) => string;
   examplesTitle: string;
@@ -60,6 +61,7 @@ export const copilotText: Record<UiLocale, CopilotText> = {
     saving: "Saving…",
     consentFailed: "Your choice could not be saved. Try again.",
     askTitle: "Your question",
+    emptyChat: "Ask about your own figures: what to set aside, why a model comes out at that amount, what is due next.",
     questionLabel: "Question",
     questionHint: (max) => `Up to ${max} characters. Do not type names, IBANs or other personal data.`,
     examplesTitle: "Examples",
@@ -111,6 +113,7 @@ export const copilotText: Record<UiLocale, CopilotText> = {
     saving: "Guardando…",
     consentFailed: "No se ha podido guardar tu elección. Inténtalo de nuevo.",
     askTitle: "Tu pregunta",
+    emptyChat: "Pregunta sobre tus propias cifras: cuánto apartar, por qué un modelo sale así, qué toca presentar.",
     questionLabel: "Pregunta",
     questionHint: (max) => `Hasta ${max} caracteres. No escribas nombres, IBAN ni otros datos personales.`,
     examplesTitle: "Ejemplos",
