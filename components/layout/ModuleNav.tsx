@@ -10,6 +10,7 @@ export function ModuleNav({
   laterLabel = "Later",
   interactive = true,
   hrefs,
+  prefetchFull = false,
 }: {
   modules: readonly ProductModule[];
   current?: ProductModule["id"];
@@ -21,6 +22,8 @@ export function ModuleNav({
   interactive?: boolean;
   /** Replaces a module's link, by module id. A module missing here keeps its own. */
   hrefs?: Partial<Record<string, string | null>>;
+  /** Loads each linked screen in full ahead of the click. Only for the public demo: its screens hold no account data. */
+  prefetchFull?: boolean;
 }) {
   return (
     <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] md:mx-0 md:flex-col md:overflow-x-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
@@ -33,6 +36,7 @@ export function ModuleNav({
             <li key={module.id} className="shrink-0">
               <Link
                 href={href}
+                prefetch={prefetchFull ? true : undefined}
                 aria-current={currentItem ? "page" : undefined}
                 className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold md:gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   tone === "dark" ? "focus-visible:outline-focus-on-dark" : "focus-visible:outline-brand"

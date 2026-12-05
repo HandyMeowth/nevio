@@ -8,7 +8,7 @@ import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { uiLocale } from "@/lib/i18n/locale";
 import { settingsText } from "@/lib/i18n/settings";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 
 export const metadata: Metadata = {
   title: "Professional details",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function ProfessionalSettingsPage() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <ProfessionalSettingsContent />
     </Suspense>
   );

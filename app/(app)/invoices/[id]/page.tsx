@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import { buttonClassName } from "@/components/ui/button";
 import { isUuid } from "@/features/documents/files";
 import {
@@ -41,7 +41,7 @@ type Params = Promise<{ id: string }>;
 
 export default function InvoicePage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <InvoiceContent params={params} />
     </Suspense>
   );

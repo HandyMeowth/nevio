@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import { DemoShell } from "@/features/demo/components/DemoShell";
 import {
   DemoActivity,
@@ -148,7 +148,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default function Page({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <Content params={params} />
     </Suspense>
   );

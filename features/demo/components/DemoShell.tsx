@@ -44,12 +44,13 @@ export function DemoShell({
         labels={shell.modules}
         laterLabel={shell.later}
         hrefs={hrefs}
+        prefetchFull
         topBanner={
           // One bar in the demo: whose data this is, and the module's own caveat in smaller type.
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line bg-navy px-5 py-2.5 text-sm text-white print:hidden sm:px-8">
             <p className="min-w-0">
               <span className="mr-2 rounded-pill bg-brand-action px-2 py-0.5 text-xs font-semibold">{t.demoTag}</span>
-              {t.notice} <span className="text-white/65">{banner ?? shell.banner}</span>
+              {t.notice} {banner ? <span className="text-white/65">{banner}</span> : null}
             </p>
             <Link href="/" className="shrink-0 text-xs font-semibold text-white underline decoration-white/40 underline-offset-4">
               {t.back}

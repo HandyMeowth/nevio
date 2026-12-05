@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import { isUuid } from "@/features/documents/files";
 import { invoiceNumberLabel, reversedLines } from "@/features/invoices/amounts";
 import { InvoiceForm } from "@/features/invoices/components/InvoiceForm";
@@ -21,7 +21,7 @@ type Params = Promise<{ id: string }>;
 
 export default function RectifyInvoicePage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <RectifyContent params={params} />
     </Suspense>
   );

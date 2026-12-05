@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { PpesPlans } from "@/features/retirement/components/PpesPlans";
 import { RetirementNotes } from "@/features/retirement/components/RetirementNotes";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RetirementPage() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <RetirementContent />
     </Suspense>
   );

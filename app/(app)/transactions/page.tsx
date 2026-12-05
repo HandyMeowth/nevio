@@ -33,7 +33,7 @@ import { formatDate } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 import { transactionsText } from "@/lib/i18n/transactions";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 
 export const metadata: Metadata = {
   title: "Transactions",
@@ -54,7 +54,7 @@ export default function TransactionsPage({
   }>;
 }) {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <TransactionsContent searchParams={searchParams} />
     </Suspense>
   );
