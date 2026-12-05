@@ -1,13 +1,15 @@
+import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
+import { DetailsSection } from "@/features/taxes/components/DetailsSection";
+import { defaultModelo130, quarterDueOn, quarterOf } from "@/features/taxes/overview";
+import { taxOverviewText } from "@/lib/i18n/tax-overview";
 import { AnnualReturnCard } from "@/features/taxes/components/AnnualReturnCard";
 import { DeductionChecksCard } from "@/features/taxes/components/DeductionChecksCard";
 import { deductionChecks, type DeductionChecks } from "@/features/taxes/deduction-checks";
 import { readDeductibleExpenses } from "@/features/taxes/services/deduction-checks";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { Card } from "@/components/ui/card";
 import { BusinessTotalsCard } from "@/features/finance/components/BusinessTotalsCard";
 import type { BusinessPeriodSummary } from "@/features/finance/business-totals";
 import type { BusinessInvoiceSummary } from "@/features/finance/invoice-amounts";
@@ -20,10 +22,9 @@ import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion"
 import { minorToDecimal } from "@/features/finance/money";
 import { estimateModelo303, isModelo303Quarter, modelo303Period, type Modelo303Estimate } from "@/features/taxes/modelo303";
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
-import { deadlinesForYear, todayIso } from "@/features/taxes/calendar";
+import { todayIso } from "@/features/taxes/calendar";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
-import { formatDate } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 import { taxesText } from "@/lib/i18n/taxes";
@@ -63,6 +64,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
 
   const language = uiLocale(snapshot.profile.preferredLanguage);
   const t = taxesText[language].page;
+  const o = taxOverviewText[language];
   const banner = t.banner;
 
   if (snapshot.profile.taxJurisdiction !== "ES") {
@@ -77,7 +79,6 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
     );
   }
 
-  const deadline = deadlinesForYear(2026).find((item) => item.model === "130" && item.period.quarter === 4);
   let businessTotals: BusinessPeriodSummary | null = null;
   let invoiceSummary: BusinessInvoiceSummary | null = null;
   let suggestion: Modelo130Suggestion | null = null;
@@ -127,8 +128,11 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   let vatChecks: DeductionChecks | null = null;
   // Receipts of the quarter that no issued invoice claims: they would be counted twice.
   let unlinkedReceipts = 0;
-  if (quarterText !== "") {
-    const quarter = /^[1-4]$/.test(quarterText) ? Number(quarterText) : 0;
+  const today = todayIso(new Date(), snapshot.profile.timezone);
+  const currentQuarter = quarterOf(today);
+  // With no quarter asked for, the current one is shown: the summary at the top needs it.
+  {
+    const quarter = quarterText === "" ? currentQuarter : /^[1-4]$/.test(quarterText) ? Number(quarterText) : 0;
     const credits = parseAmount(creditsText === "" ? "0" : creditsText);
     if (!isModelo303Quarter(quarter)) {
       vatMessage = "Choose a quarter of 2026.";
@@ -147,7 +151,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           rows,
           issued: issuedVatLines(issuedForTax, modelo303Period(quarter)),
           earlierCreditsMinor: credits.minor,
-          calculatedOn: todayIso(new Date(), snapshot.profile.timezone),
+          calculatedOn: today,
         });
         if (result.ok) {
           vatEstimate = result.estimate;
@@ -173,50 +177,54 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             {t.intro}
           </p>
         </header>
-        <Card className="p-5">
-          <h2 className="text-2xl font-semibold text-navy">{t.beforeTitle}</h2>
-          <p className="mt-3 text-sm leading-6 text-ink">
-            {t.beforeBody}
-          </p>
-          <p className="mt-3 text-sm leading-6 text-ink">
-            <Link href="/calendar" className="font-semibold text-navy underline decoration-line underline-offset-4">
-              {t.seeDeadline}
-            </Link>
-            {deadline ? t.dueOn(formatDate(deadline.dueOn, language)) : null}
-          </p>
-        </Card>
-        <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage ? translateMessage(businessTotalsMessage, language) : null} locale={language} />
-        <Modelo130Form
+        <TaxesOverview
           locale={language}
-          fileError={fileError130}
-          suggestion={
-            suggestion && suggestion.counts.used > 0
-              ? {
-                  income: minorToDecimal(suggestion.incomeMinor),
-                  expenses: minorToDecimal(suggestion.expensesMinor),
-                  withholdings: minorToDecimal(suggestion.withholdingsMinor),
-                  used: suggestion.counts.used,
-                  missingDetails: suggestion.counts.missingDetails,
-                  otherLabel: suggestion.counts.otherLabel,
-                  otherCurrency: suggestion.counts.otherCurrency,
-                }
-              : null
-          }
-        />
-        <Modelo303Card
-          quarter={vatQuarter}
-          credits={creditsText}
-          estimate={vatEstimate}
-          message={vatMessage ? translateMessage(vatMessage, language) : null}
-          locale={language}
-          checks={vatChecks}
-          links={{ issuesInvoices: issuedInvoices.length > 0, unlinkedReceipts }}
-          fileError={fileError}
+          today={today}
+          year={2026}
+          quarter={currentQuarter}
+          dueOn={quarterDueOn(2026, currentQuarter)}
+          calendarHref="/calendar"
+          m130={defaultModelo130(suggestion, currentQuarter, today)}
+          m303={vatQuarter === currentQuarter && creditsText === "" ? vatEstimate : null}
         />
         {vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
           <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
         ) : null}
-        <AnnualReturnCard year={2026} onDate={todayIso(new Date(), snapshot.profile.timezone)} suggestion={suggestion} locale={language} />
+        <DetailsSection id="detalle-130" title={o.details130} hint={o.detailsHint} defaultOpen={fileError130 !== null}>
+          <Modelo130Form
+            locale={language}
+            fileError={fileError130}
+            suggestion={
+              suggestion && suggestion.counts.used > 0
+                ? {
+                    income: minorToDecimal(suggestion.incomeMinor),
+                    expenses: minorToDecimal(suggestion.expensesMinor),
+                    withholdings: minorToDecimal(suggestion.withholdingsMinor),
+                    used: suggestion.counts.used,
+                    missingDetails: suggestion.counts.missingDetails,
+                    otherLabel: suggestion.counts.otherLabel,
+                    otherCurrency: suggestion.counts.otherCurrency,
+                  }
+                : null
+            }
+          />
+        </DetailsSection>
+        <DetailsSection id="detalle-303" title={o.details303} hint={o.detailsHint} defaultOpen={quarterText !== "" || fileError !== null}>
+          <Modelo303Card
+            quarter={vatQuarter}
+            credits={creditsText}
+            estimate={vatEstimate}
+            message={vatMessage ? translateMessage(vatMessage, language) : null}
+            locale={language}
+            checks={vatChecks}
+            links={{ issuesInvoices: issuedInvoices.length > 0, unlinkedReceipts }}
+            fileError={fileError}
+          />
+        </DetailsSection>
+        <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
+          <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage ? translateMessage(businessTotalsMessage, language) : null} locale={language} />
+        </DetailsSection>
+        <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} />
       </div>
     </AppShell>
   );

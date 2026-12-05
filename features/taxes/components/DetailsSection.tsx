@@ -1,0 +1,34 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+
+/**
+ * A folded section for the long detail of a tax page. A link to `#id` opens it, in every browser,
+ * so the summary cards above can point at the figures behind them.
+ */
+export function DetailsSection({ id, title, hint, defaultOpen = false, children }: { id: string; title: string; hint?: string; defaultOpen?: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const openIfTargeted = () => {
+      if (window.location.hash === `#${id}` && ref.current) {
+        ref.current.open = true;
+      }
+    };
+    openIfTargeted();
+    window.addEventListener("hashchange", openIfTargeted);
+    return () => window.removeEventListener("hashchange", openIfTargeted);
+  }, [id]);
+  return (
+    <details ref={ref} id={id} open={defaultOpen} className="group scroll-mt-6 rounded-card border border-line bg-surface shadow-card">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-4 hover:bg-brand-soft/40 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block text-base font-semibold text-navy">{title}</span>
+          {hint ? <span className="mt-0.5 block text-sm text-muted">{hint}</span> : null}
+        </span>
+        <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-line p-3 sm:p-4 [&>*]:shadow-none">{children}</div>
+    </details>
+  );
+}

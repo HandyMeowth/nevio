@@ -1,3 +1,7 @@
+import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
+import { DetailsSection } from "@/features/taxes/components/DetailsSection";
+import { defaultModelo130, quarterDueOn } from "@/features/taxes/overview";
+import { taxOverviewText } from "@/lib/i18n/tax-overview";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
@@ -211,9 +215,23 @@ export function DemoTaxes({ locale, today }: Props) {
   const unreviewed = demoMovements(today).filter((row) => row.activityScope === "unreviewed").length;
   const totals = summarizeBusinessTotals(demoCategoryLines(rows, { businessOnly: true }), unreviewed);
   const invoices = summarizeBusinessInvoices(rows);
+  const o = taxOverviewText[locale];
   return (
     <div className="space-y-6">
-      <BusinessTotalsCard summary={totals} invoices={invoices} message={null} locale={locale} />
+      <TaxesOverview
+        locale={locale}
+        today={today}
+        year={2026}
+        quarter={quarter}
+        dueOn={quarterDueOn(2026, quarter)}
+        calendarHref="/demo/calendario"
+        m130={defaultModelo130(suggestion, quarter, today)}
+        m303={vat && vat.ok ? vat.estimate : null}
+      />
+      {checks && checks.expenses > 0 && period && isModelo303Quarter(quarter) ? (
+        <DeductionChecksCard checks={checks} period={period} quarter={quarter} locale={locale} />
+      ) : null}
+      <DetailsSection id="detalle-130" title={o.details130} hint={o.detailsHint}>
       <Modelo130Form
         locale={locale}
         estimateAction={estimateModelo130PublicAction}
@@ -233,6 +251,8 @@ export function DemoTaxes({ locale, today }: Props) {
         // The demo never offers the AEAT file: a value here, even empty, keeps that section out.
         afterEstimate={null}
       />
+      </DetailsSection>
+      <DetailsSection id="detalle-303" title={o.details303} hint={o.detailsHint}>
       <Modelo303Card
         quarter={isModelo303Quarter(quarter) ? quarter : null}
         credits="0,00"
@@ -242,9 +262,10 @@ export function DemoTaxes({ locale, today }: Props) {
         checks={checks}
         demo
       />
-      {checks && checks.expenses > 0 && period && isModelo303Quarter(quarter) ? (
-        <DeductionChecksCard checks={checks} period={period} quarter={quarter} locale={locale} />
-      ) : null}
+      </DetailsSection>
+      <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
+        <BusinessTotalsCard summary={totals} invoices={invoices} message={null} locale={locale} />
+      </DetailsSection>
       <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={locale} />
     </div>
   );
