@@ -12,6 +12,7 @@ const profileRowSchema = z.object({
   birth_year: z.number().int().nullable(),
   disability: disability,
   needs_assistance: z.boolean(),
+  simplified_modality: z.boolean().nullable(),
 });
 
 const memberRowSchema = z.object({
@@ -25,6 +26,8 @@ const memberRowSchema = z.object({
 
 export type StoredTaxSituation = {
   community: CommunityId | null;
+  /** Null when the user has not been asked which modality their activity falls under. */
+  simplifiedModality: boolean | null;
   taxpayer: StoredTaxpayer;
   members: readonly StoredMember[];
 };
@@ -50,7 +53,7 @@ export async function readTaxSituation(
 ): Promise<StoredTaxSituation | null> {
   const profileResult = await supabase
     .from("profiles")
-    .select("autonomous_community, birth_year, disability, needs_assistance")
+    .select("autonomous_community, birth_year, disability, needs_assistance, simplified_modality")
     .eq("id", userId)
     .maybeSingle();
   assertNoError(profileResult.error);
@@ -68,6 +71,7 @@ export async function readTaxSituation(
   const community = profile.autonomous_community;
   return {
     community: community !== null && isCommunityId(community) ? community : null,
+    simplifiedModality: profile.simplified_modality,
     taxpayer: {
       birthYear: profile.birth_year,
       disability: profile.disability,
@@ -98,6 +102,7 @@ export async function saveTaxSituation(supabase: SupabaseClient, plan: TaxSituat
       birth_year: plan.profile.birthYear,
       disability: plan.profile.disability,
       needs_assistance: plan.profile.needsAssistance,
+      simplified_modality: plan.profile.simplifiedModality,
     })
     .eq("id", plan.userId);
   assertNoError(updated.error);

@@ -12,8 +12,6 @@ export type AnnualOverviewInput = {
   situation: StoredTaxSituation | null;
   /** Quarterly Modelo 130 instalments already paid for the year. */
   instalmentsMinor: number;
-  /** True for estimación directa simplificada, which carries the flat item. */
-  simplifiedModality: boolean;
   fiscalYear: number;
   /** Net employment income from the payer's withholding certificate, when the user entered it. */
   employmentNetMinor?: number;
@@ -27,6 +25,9 @@ export type AnnualOverview =
 
 export const noCommunityMessage =
   "Tell NEVIO which autonomous community you live in: the tax depends on it.";
+export const assumedModalityAssumption =
+  "You have not said which modality your activity falls under. NEVIO assumes estimación directa simplificada, the one that applies unless you give it up, and takes the flat item for hard-to-document expenses.";
+
 export const noFiguresMessage =
   "NEVIO has no business movements for this year yet, so there is nothing to estimate.";
 
@@ -52,13 +53,19 @@ export function annualIrpfOverview(input: AnnualOverviewInput): AnnualOverview {
     ? householdOfRecords(input.situation.taxpayer, input.situation.members, input.fiscalYear)
     : {};
 
+  // The modality is the user's answer, kept on the profile so the quarterly form and this
+  // estimate cannot disagree. Unanswered, NEVIO assumes the one the law applies by default
+  // and says so, rather than presenting its own assumption as the user's answer.
+  const statedModality = input.situation?.simplifiedModality ?? null;
+  const simplifiedModality = statedModality ?? true;
+
   const result = estimateAnnualIrpf({
     community,
     on: `${input.fiscalYear}-12-31`,
     activity: {
       incomeMinor: figures.incomeMinor,
       expensesMinor: figures.expensesMinor,
-      simplifiedModality: input.simplifiedModality,
+      simplifiedModality,
     },
     household,
     employmentNetMinor: input.employmentNetMinor,
@@ -67,6 +74,15 @@ export function annualIrpfOverview(input: AnnualOverviewInput): AnnualOverview {
   });
   if (!result.ok) {
     return { ok: false, reason: "refused", message: result.message };
+  }
+  if (statedModality === null) {
+    return {
+      ok: true,
+      estimate: {
+        ...result.estimate,
+        assumptions: [...result.estimate.assumptions, assumedModalityAssumption],
+      },
+    };
   }
   return { ok: true, estimate: result.estimate };
 }

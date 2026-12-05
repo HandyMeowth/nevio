@@ -46,6 +46,11 @@ export const taxSituationSchema = z.object({
   birthYear: birthYearSchema.nullable().default(null),
   disability: disabilitySchema.default("none"),
   needsAssistance: z.boolean().default(false),
+  /**
+   * Estimación directa simplificada, which carries the flat item for hard-to-document expenses.
+   * Null means not asked yet: NEVIO assumes it, because the law does, and says so.
+   */
+  simplifiedModality: z.boolean().nullable().default(null),
   // A ceiling that no real household reaches, so a broken form cannot write thousands of rows.
   members: z.array(memberSchema).max(20, "That is more dependants than NEVIO can record.").default([]),
 });
@@ -76,6 +81,7 @@ export type TaxSituationWrite = {
     birthYear: number | null;
     disability: StoredTaxpayer["disability"];
     needsAssistance: boolean;
+    simplifiedModality: boolean | null;
   };
   members: readonly StoredMember[];
 };
@@ -93,6 +99,7 @@ export function planTaxSituationWrite(userId: string, situation: TaxSituation): 
       birthYear: situation.birthYear,
       disability: situation.disability,
       needsAssistance: situation.needsAssistance,
+      simplifiedModality: situation.simplifiedModality,
     },
     members: situation.members.map((member) => ({
       relation: member.relation,

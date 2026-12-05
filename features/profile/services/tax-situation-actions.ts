@@ -68,6 +68,10 @@ export async function saveTaxSituationAction(
     birthYear: year(formData, "birthYear"),
     disability: text(formData, "disability") ?? "none",
     needsAssistance: String(formData.get("needsAssistance") ?? "false") === "true",
+    // "unknown", or an absent field, keeps the answer null rather than inventing one.
+    simplifiedModality: ((value) => (value === "true" ? true : value === "false" ? false : null))(
+      text(formData, "simplifiedModality"),
+    ),
     members: members(formData),
   });
   if (!parsed.success) {

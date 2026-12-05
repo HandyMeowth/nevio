@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
-import { annualIrpfOverview, noCommunityMessage } from "@/features/taxes/annual-overview";
+import { annualIrpfOverview, assumedModalityAssumption, noCommunityMessage } from "@/features/taxes/annual-overview";
 
 const eur = "EUR";
 
@@ -17,6 +17,7 @@ const noInvoices = { baseMinor: 0, withholdingMinor: 0, invoices: 0 };
 
 const madrid: StoredTaxSituation = {
   community: "MD",
+  simplifiedModality: true,
   taxpayer: { birthYear: 1985, disability: "none", needsAssistance: false },
   members: [],
 };
@@ -26,7 +27,6 @@ const base = {
   issued: noInvoices,
   situation: madrid,
   instalmentsMinor: 150_000,
-  simplifiedModality: true,
   fiscalYear: 2026,
 };
 
@@ -48,6 +48,24 @@ describe("the yearly overview", () => {
     if (result.ok) return;
     expect(result.reason).toBe("no-community");
     expect(result.message).toBe(noCommunityMessage);
+  });
+
+  it("takes the modality from the profile, so the quarters and the year agree", () => {
+    const plain = annualIrpfOverview({ ...base, situation: { ...madrid, simplifiedModality: false } });
+    const simplified = annualIrpfOverview(base);
+    expect(plain.ok && simplified.ok).toBe(true);
+    if (!plain.ok || !simplified.ok) return;
+    // Without the simplified modality there is no flat item, so the net income is higher.
+    expect(plain.estimate.activity.flatMinor).toBe(0);
+    expect(plain.estimate.baseMinor).toBeGreaterThan(simplified.estimate.baseMinor);
+  });
+
+  it("assumes the simplified modality when it was never asked, and says so", () => {
+    const result = annualIrpfOverview({ ...base, situation: { ...madrid, simplifiedModality: null } });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.estimate.activity.flatMinor).toBeGreaterThan(0);
+    expect(result.estimate.assumptions).toContain(assumedModalityAssumption);
   });
 
   it("says there is nothing to estimate when the year holds no movement", () => {

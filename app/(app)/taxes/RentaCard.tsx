@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { annualIrpfOverview, type AnnualOverviewInput } from "@/features/taxes/annual-overview";
@@ -27,17 +24,9 @@ export function RentaCard({
 }) {
   const language = uiLocale(locale);
   const text = taxesText[language].renta;
-  const [simplified, setSimplified] = useState(true);
   const overview = loadError
     ? null
-    : annualIrpfOverview({
-        rows,
-        issued,
-        situation,
-        instalmentsMinor: 0,
-        simplifiedModality: simplified,
-        fiscalYear,
-      });
+    : annualIrpfOverview({ rows, issued, situation, instalmentsMinor: 0, fiscalYear });
 
   return (
     <Card className="p-5">
@@ -49,17 +38,6 @@ export function RentaCard({
       ) : null}
       {overview ? (
         <>
-          <fieldset className="mt-5">
-            <legend className="text-sm font-semibold text-navy">{text.simplified}</legend>
-            <div className="mt-2 flex gap-2">
-              <Choice pressed={!simplified} onClick={() => setSimplified(false)}>
-                {text.no}
-              </Choice>
-              <Choice pressed={simplified} onClick={() => setSimplified(true)}>
-                {text.yes}
-              </Choice>
-            </div>
-          </fieldset>
           <RentaResult overview={overview} locale={language} />
         </>
       ) : null}
@@ -126,20 +104,5 @@ function RentaResult({
         </ul>
       </details>
     </div>
-  );
-}
-
-function Choice({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: string }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={`inline-flex h-11 items-center justify-center rounded-control px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-ink ${
-        pressed ? "bg-sage-ink text-white shadow-[0_6px_16px_rgba(4,120,87,0.35)]" : "bg-sage-soft text-sage-ink hover:brightness-95"
-      }`}
-    >
-      {children}
-    </button>
   );
 }
