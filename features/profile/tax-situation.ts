@@ -52,6 +52,23 @@ export const taxSituationSchema = z.object({
 
 export type TaxSituation = z.infer<typeof taxSituationSchema>;
 
+/**
+ * The state the form screen reads back. It lives here rather than beside the action because a
+ * "use server" file may only export async functions: exporting this object from there breaks the
+ * whole screen at runtime, even if nothing imports it.
+ */
+export type TaxSituationFormState = {
+  status: "idle" | "error" | "success";
+  message: string;
+  fieldErrors: Record<string, string>;
+};
+
+export const taxSituationIdleState: TaxSituationFormState = {
+  status: "idle",
+  message: "",
+  fieldErrors: {},
+};
+
 export type TaxSituationWrite = {
   userId: string;
   profile: {

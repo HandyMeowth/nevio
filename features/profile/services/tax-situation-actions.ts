@@ -2,26 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth/session";
-import { createSupabaseStatelessClient } from "@/lib/supabase/stateless";
 import { ProfileStoreError } from "@/features/profile/services/store";
 import { saveTaxSituation } from "@/features/profile/services/tax-situation-store";
 import {
   planTaxSituationWrite,
   taxSituationSchema,
   type TaxSituation,
+  type TaxSituationFormState,
 } from "@/features/profile/tax-situation";
-
-export type TaxSituationFormState = {
-  status: "idle" | "error" | "success";
-  message: string;
-  fieldErrors: Record<string, string>;
-};
-
-export const taxSituationIdleState: TaxSituationFormState = {
-  status: "idle",
-  message: "",
-  fieldErrors: {},
-};
 
 function text(formData: FormData, name: string): string | null {
   const value = formData.get(name);
@@ -101,8 +89,9 @@ export async function saveTaxSituationAction(
   }
 
   try {
-    const supabase = createSupabaseStatelessClient();
-    await saveTaxSituation(supabase, planTaxSituationWrite(context.user.id, parsed.data));
+    // The session's own client, not a stateless one: RLS reads auth.uid() from it, and a
+    // client built from the public key alone has no user, so every write is refused.
+    await saveTaxSituation(context.supabase, planTaxSituationWrite(context.user.id, parsed.data));
   } catch (error) {
     const message =
       error instanceof ProfileStoreError ? error.message : "Your tax situation could not be saved.";

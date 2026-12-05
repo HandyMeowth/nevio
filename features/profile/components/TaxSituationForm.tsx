@@ -5,6 +5,7 @@ import { Field, describedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { saveTaxSituationAction } from "@/features/profile/services/tax-situation-actions";
+import { taxSituationIdleState } from "@/features/profile/tax-situation";
 import { communities } from "@/features/taxes/communities";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateState } from "@/lib/i18n/messages";
@@ -32,8 +33,6 @@ export type TaxSituationInitial = {
 
 const memberFields = ["relation", "birthYear", "shared", "disability", "needsAssistance"] as const;
 
-// Same values as taxSituationIdleState. That export lives in a "use server" file, which can only export async functions.
-const idle = { status: "idle" as const, message: "", fieldErrors: {} as Record<string, string> };
 
 function flag(value: boolean): "true" | "false" {
   return value ? "true" : "false";
@@ -162,7 +161,7 @@ function BooleanValue({
 export function TaxSituationForm({ initial, locale }: { initial: TaxSituationInitial; locale: string }) {
   const language = uiLocale(locale);
   const text = settingsText[language].taxSituation;
-  const [rawState, action, pending] = useActionState(saveTaxSituationAction, idle);
+  const [rawState, action, pending] = useActionState(saveTaxSituationAction, taxSituationIdleState);
   const state = useMemo(() => translateState(rawState, language), [rawState, language]);
   const [community, setCommunity] = useState(initial.autonomousCommunity);
   const [birthYear, setBirthYear] = useState(initial.birthYear);
