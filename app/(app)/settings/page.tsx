@@ -1,5 +1,5 @@
+import { ProfileCard } from "@/features/settings/components/ProfileCard";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
@@ -61,13 +61,8 @@ async function SettingsContent() {
 
   return (
     <AppShell current="settings" pathname="/settings" locale={snapshot.profile.preferredLanguage}>
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row">
-        <Link href="/settings/profile" className="text-sm font-semibold text-navy underline decoration-line underline-offset-4">
-          {t.profile}
-        </Link>
-        <Link href="/settings/professional" className="text-sm font-semibold text-navy underline decoration-line underline-offset-4">
-          {t.professional}
-        </Link>
+      <div className="mb-8">
+        <ProfileCard snapshot={snapshot} locale={language} links={{ profile: "/settings/profile", professional: "/settings/professional" }} />
       </div>
       <BillingCard
         locale={language}

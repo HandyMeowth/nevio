@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
+import { AssistantBubble, ChatFrame, SuggestionChip, TypingBubble, UserBubble, type ChatFigure } from "@/features/copilot/components/ChatParts";
 import { buttonClassName } from "@/components/ui/button";
 import { demoText } from "@/lib/i18n/demo";
 import type { UiLocale } from "@/lib/i18n/locale";
 
-export type ChatTurn = { question: string; answer: string };
+export type ChatTurn = { question: string; answer: string; figures?: readonly ChatFigure[]; link?: { href: string; label: string } };
 
-type Shown = { question: string; answer: string; done: boolean };
+type Shown = ChatTurn & { done: boolean };
 
 const typingPause = 520;
 const charactersPerTick = 2;
@@ -47,7 +47,7 @@ export function DemoChat({ turns, locale }: { turns: readonly ChatTurn[]; locale
       }
       clearTimers();
       setAsked((before) => (before.includes(index) ? before : [...before, index]));
-      setShown((before) => [...before, { question: turn.question, answer: turn.answer, done: false }]);
+      setShown((before) => [...before, { ...turn, done: false }]);
       if (reduced) {
         setShown((before) => before.map((item, position) => (position === before.length - 1 ? { ...item, done: true } : item)));
         return;
@@ -97,73 +97,51 @@ export function DemoChat({ turns, locale }: { turns: readonly ChatTurn[]; locale
   const left = turns.map((turn, index) => ({ turn, index })).filter((item) => !asked.includes(item.index));
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex items-center gap-2.5 border-b border-line bg-sidebar px-5 py-3">
-        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-brand-action" />
-        <span className="text-sm font-semibold text-white">NEVIO AI</span>
-      </div>
-
-      <div className="min-h-[18rem] space-y-4 px-5 py-5" aria-live="polite">
-        {shown.map((item, index) => (
-          <div key={`${item.question}-${index}`} className="space-y-3">
-            <p className="ml-auto max-w-[85%] w-fit rounded-2xl rounded-br-sm bg-brand-action px-4 py-2.5 text-sm leading-6 text-white">
-              {item.question}
-            </p>
-            {item.done || index < shown.length - 1 ? (
-              <p className="max-w-[90%] rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 text-sm leading-6 text-ink">{item.answer}</p>
-            ) : typing ? (
-              <p className="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm bg-paper px-4 py-3 text-sm text-muted">
-                <span className="sr-only">{t.typing}</span>
-                {[0, 1, 2].map((dot) => (
-                  <span
-                    key={dot}
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted"
-                    style={{ animationDelay: `${dot * 140}ms` }}
-                  />
+    <ChatFrame
+      footer={
+        <>
+          {left.length > 0 ? (
+            <>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t.suggestionsTitle}</p>
+              <div className="flex flex-wrap gap-2">
+                {left.map((item) => (
+                  <SuggestionChip key={item.index} onClick={() => ask(item.index)} disabled={typing}>
+                    {item.turn.question}
+                  </SuggestionChip>
                 ))}
-              </p>
-            ) : (
-              <p className="max-w-[90%] rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 text-sm leading-6 text-ink">
-                {partial}
-                <span aria-hidden="true" className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-brand-action" />
-              </p>
-            )}
+              </div>
+            </>
+          ) : (
+            <button type="button" onClick={replay} className="text-sm font-semibold text-navy underline decoration-line underline-offset-4">
+              {t.replay}
+            </button>
+          )}
+          <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
+            <p className="flex-1 rounded-control border border-line bg-paper px-4 py-2.5 text-sm text-muted">{t.placeholder}</p>
+            <Link href="/sign-up" className={buttonClassName("primary")}>
+              {t.cta}
+            </Link>
           </div>
-        ))}
-      </div>
-
-      <div className="space-y-3 border-t border-line px-5 py-4">
-        {left.length > 0 ? (
-          <>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t.suggestionsTitle}</p>
-            <div className="flex flex-wrap gap-2">
-              {left.map((item) => (
-                <button
-                  key={item.index}
-                  type="button"
-                  onClick={() => ask(item.index)}
-                  disabled={typing}
-                  className="rounded-full border border-line bg-surface px-3 py-2 text-sm font-medium text-navy transition hover:bg-brand-soft disabled:opacity-50"
-                >
-                  {item.turn.question}
-                </button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <button type="button" onClick={replay} className="text-sm font-semibold text-navy underline decoration-line underline-offset-4">
-            {t.replay}
-          </button>
-        )}
-
-        <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
-          <p className="flex-1 rounded-control border border-line bg-paper px-4 py-2.5 text-sm text-muted">{t.placeholder}</p>
-          <Link href="/sign-up" className={buttonClassName("primary")}>
-            {t.cta}
-          </Link>
+        </>
+      }
+    >
+      {shown.map((item, index) => (
+        <div key={`${item.question}-${index}`} className="space-y-3">
+          <UserBubble>{item.question}</UserBubble>
+          {item.done || index < shown.length - 1 ? (
+            <AssistantBubble figures={item.figures} link={item.link}>
+              {item.answer}
+            </AssistantBubble>
+          ) : typing ? (
+            <TypingBubble label={t.typing} />
+          ) : (
+            <AssistantBubble>
+              {partial}
+              <span aria-hidden="true" className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-brand-action" />
+            </AssistantBubble>
+          )}
         </div>
-      </div>
-    </Card>
+      ))}
+    </ChatFrame>
   );
 }

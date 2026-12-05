@@ -1,3 +1,4 @@
+import { DocumentCards } from "@/features/documents/components/DocumentCards";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -6,7 +7,6 @@ import { PageLoading } from "@/components/layout/PageLoading";
 import Link from "next/link";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Table, Td, Th } from "@/components/ui/table";
 import { AttachForm, DocumentActions, UploadForm } from "@/features/documents/components/DocumentForms";
 import { ReadingConsentForm, ReadingPanel } from "@/features/documents/components/ReadingPanel";
 import { isUuid } from "@/features/documents/files";
@@ -150,49 +150,26 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
               {documents.length === 0 ? (
                 <p className="text-sm leading-6 text-ink">{t.empty}</p>
               ) : (
-                <Table>
-                  <thead>
-                    <tr>
-                      <Th>{t.thFile}</Th>
-                      <Th>{t.thAdded}</Th>
-                      <Th>{t.thTransaction}</Th>
-                      <Th>{t.thAction}</Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {documents.flatMap((item) => [
-                      <tr key={item.id}>
-                        <Td>
-                          <span className="block max-w-xs break-words font-medium text-navy">{item.fileName}</span>
-                          <span className="text-sm text-muted">
-                            {t.types[item.mimeType]} · {sizeText(item.sizeBytes, language)}
-                          </span>
-                        </Td>
-                        <Td nowrap>{formatDate(item.createdAt.slice(0, 10), language)}</Td>
-                        <Td>
-                          <span className="block max-w-sm break-words">{item.transaction ? transactionText(item.transaction, language) : t.notAttached}</span>
-                          <AttachForm
-                            key={`${item.id}:${item.transaction?.id ?? "none"}`}
-                            locale={locale}
-                            documentId={item.id}
-                            attached={item.transaction !== null}
-                            options={options}
-                          />
-                        </Td>
-                        <Td>
-                          <DocumentActions locale={locale} documentId={item.id} />
-                        </Td>
-                      </tr>,
-                      readingConfigured && item.transaction ? (
-                        <tr key={`${item.id}:reading`}>
-                          <td colSpan={4} className="border-t-0 px-4 pb-5">
-                            <ReadingPanel key={`${item.id}:${item.transaction.id}:${readingConsent}`} locale={locale} documentId={item.id} consent={readingConsent} />
-                          </td>
-                        </tr>
-                      ) : null,
-                    ])}
-                  </tbody>
-                </Table>
+                <DocumentCards
+                  locale={language}
+                  items={documents.map((item) => ({
+                    id: item.id,
+                    fileName: item.fileName,
+                    mimeType: item.mimeType,
+                    addedOn: item.createdAt.slice(0, 10),
+                    detail: `${t.types[item.mimeType]} · ${sizeText(item.sizeBytes, language)}`,
+                    attached: item.transaction ? transactionText(item.transaction, language) : null,
+                    footer: (
+                      <>
+                        <AttachForm key={`${item.id}:${item.transaction?.id ?? "none"}`} locale={locale} documentId={item.id} attached={item.transaction !== null} options={options} />
+                        {readingConfigured && item.transaction ? (
+                          <ReadingPanel key={`${item.id}:${item.transaction.id}:${readingConsent}`} locale={locale} documentId={item.id} consent={readingConsent} />
+                        ) : null}
+                        <DocumentActions locale={locale} documentId={item.id} />
+                      </>
+                    ),
+                  }))}
+                />
               )}
             </section>
 
