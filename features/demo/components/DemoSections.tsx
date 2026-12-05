@@ -442,3 +442,9 @@ export function DemoRetirement({ locale, today }: Props) {
     </div>
   );
 }
+
+/** Ana's retirement planner, for the home page. */
+export function DemoRetirementSummary({ locale, today }: Props) {
+  const props = retirementProps(locale, suggestModelo130(business(demoMovements(today))), today);
+  return <RetirementPlanner {...props} defaultAge={34} defaultYears={9} defaultCommunity="MD" />;
+}

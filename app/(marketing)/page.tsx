@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, BarChart3, CalendarClock, Calculator, Check, Coins, FileText, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarClock, Calculator, Check, Coins, FileText, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
@@ -12,7 +12,7 @@ import { SetAsideCalculator } from "@/features/calculators/components/SetAsideCa
 import { landingText } from "@/lib/i18n/landing";
 import { requestLocale } from "@/lib/i18n/request";
 import { PanelShowcase } from "@/components/marketing/PanelShowcase";
-import { DemoActivitySummary, DemoMoneySummary, DemoRetaSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
+import { DemoActivitySummary, DemoMoneySummary, DemoRetaSummary, DemoRetirementSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
 import { demoDay } from "@/features/demo/sample";
 import { todayIso } from "@/features/taxes/calendar";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const tileIcons = [BarChart3, Coins, FileText, Sparkles] as const;
 
 // One icon per group of "everything NEVIO does", in the order of the list.
-const groupIcons = [Calculator, Coins, FileText, CalendarClock, ShieldCheck] as const;
+const groupIcons = [Calculator, Coins, PiggyBank, FileText, CalendarClock, ShieldCheck] as const;
 
 export default function HomePage() {
   return (
@@ -121,6 +121,7 @@ async function HomeContent() {
               tabs={[
                 { id: "taxes", label: t.panelTabs.taxes[0], caption: t.panelTabs.taxes[1], href: "/demo/impuestos", panel: <DemoTaxesSummary locale={ui} today={today} /> },
                 { id: "reta", label: t.panelTabs.reta[0], caption: t.panelTabs.reta[1], href: "/demo/seguridad-social", panel: <DemoRetaSummary locale={ui} today={today} /> },
+                { id: "retirement", label: t.panelTabs.retirement[0], caption: t.panelTabs.retirement[1], href: "/demo/jubilacion", panel: <DemoRetirementSummary locale={ui} today={today} /> },
                 { id: "money", label: t.panelTabs.money[0], caption: t.panelTabs.money[1], href: "/demo/movimientos", panel: <DemoMoneySummary locale={ui} today={today} /> },
                 { id: "activity", label: t.panelTabs.activity[0], caption: t.panelTabs.activity[1], href: "/demo/actividad", panel: <DemoActivitySummary locale={ui} today={today} /> },
               ]}
