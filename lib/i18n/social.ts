@@ -55,6 +55,18 @@ export type SocialText = {
     ruleVersion: string;
     sources: string;
     consulted: string;
+    nextTitle: string;
+    daysWord: (days: number) => string;
+    dueOn: (date: string) => string;
+    opensIn: (days: number) => string;
+    windowOpen: string;
+    opensLabel: string;
+    dueLabel: string;
+    timelineTitle: string;
+    timelineHint: string;
+    today: string;
+    allDates: string;
+    beforeShort: string;
   };
 };
 
@@ -121,6 +133,18 @@ export const socialText: Record<UiLocale, SocialText> = {
       ruleVersion: "Rule version",
       sources: "Official sources",
       consulted: "Consulted",
+      nextTitle: "Next deadline",
+      daysWord: (days) => (days === 1 ? "day left" : "days left"),
+      dueOn: (date) => `Due ${date}`,
+      opensIn: (days) => (days === 1 ? "The window opens tomorrow" : `The window opens in ${days} days`),
+      windowOpen: "The window is open: you can file now",
+      opensLabel: "Opens",
+      dueLabel: "Due",
+      timelineTitle: "The next 12 months",
+      timelineHint: "Each purple bar is a filing window. The line marks today.",
+      today: "Today",
+      allDates: "All upcoming dates",
+      beforeShort: "Before you rely on a date",
     },
   },
   es: {
@@ -185,6 +209,18 @@ export const socialText: Record<UiLocale, SocialText> = {
       ruleVersion: "Versión de la regla",
       sources: "Fuentes oficiales",
       consulted: "Consultado el",
+      nextTitle: "Próximo plazo",
+      daysWord: (days) => (days === 1 ? "día" : "días"),
+      dueOn: (date) => `Vence el ${date}`,
+      opensIn: (days) => (days === 1 ? "El plazo se abre mañana" : `El plazo se abre en ${days} días`),
+      windowOpen: "El plazo está abierto: ya puedes presentar",
+      opensLabel: "Se abre",
+      dueLabel: "Vence",
+      timelineTitle: "Los próximos 12 meses",
+      timelineHint: "Cada barra morada es un plazo de presentación. La línea marca hoy.",
+      today: "Hoy",
+      allDates: "Todas las próximas fechas",
+      beforeShort: "Antes de fiarte de una fecha",
     },
   },
 };
