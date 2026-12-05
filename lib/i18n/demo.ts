@@ -5,6 +5,7 @@ export const demoPerson = "Ana";
 
 export type DemoText = {
   notice: string;
+  demoTag: string;
   back: string;
   sample: string;
   ctaTitle: string;
@@ -34,6 +35,7 @@ export type DemoText = {
 export const demoText: Record<UiLocale, DemoText> = {
   en: {
     notice: "Sample data. Ana does not exist, and nothing here is saved.",
+    demoTag: "Demo",
     back: "Back to the NEVIO home",
     sample: "Ana's figures, an invented self-employed designer in Madrid who invoices around 2.500 € a month.",
     ctaTitle: "See it with your own figures",
@@ -85,6 +87,7 @@ export const demoText: Record<UiLocale, DemoText> = {
   },
   es: {
     notice: "Datos de ejemplo. Ana no existe y aquí no se guarda nada.",
+    demoTag: "Demo",
     back: "Volver al inicio de NEVIO",
     sample: "Cifras de Ana, una diseñadora autónoma ficticia de Madrid que factura unos 2.500 € al mes.",
     ctaTitle: "Míralo con tus propias cifras",

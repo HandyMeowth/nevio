@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { ModuleNav } from "@/components/layout/ModuleNav";
@@ -23,7 +24,8 @@ export function AppFrame({
   lang: string;
   labels: Partial<Record<string, string>>;
   laterLabel: string;
-  banner: ReactNode;
+  /** One short line above the page. Left out when the top banner already says it. */
+  banner?: ReactNode;
   /** False in the demo: the rail is shown, nothing is clickable. */
   interactive?: boolean;
   /** Replaces the rail links, by module id. The demo points them at its own pages. */
@@ -44,7 +46,12 @@ export function AppFrame({
       </aside>
       <div className="flex min-w-0 flex-col">
         {topBanner}
-        <p className="border-b border-line bg-brand-soft px-5 py-3 text-sm text-navy print:hidden sm:px-8">{banner}</p>
+        {banner ? (
+          <p className="flex items-center gap-2 border-b border-line bg-brand-soft/70 px-5 py-2 text-xs leading-5 text-navy print:hidden sm:px-8">
+            <Info aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-brand-action" />
+            <span>{banner}</span>
+          </p>
+        ) : null}
         <main id="main" lang={lang} className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-5 py-8 print:max-w-none print:p-0 sm:px-8">
           {children}
         </main>

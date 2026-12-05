@@ -46,16 +46,6 @@ function business(rows: readonly DemoMovement[]) {
   return rows.filter((row) => row.activityScope === "business");
 }
 
-/** The read-only note every demo screen carries, so nobody mistakes the demo for their own panel. */
-function ReadOnlyNote({ locale }: { locale: UiLocale }) {
-  const t = demoText[locale];
-  return (
-    <p className="rounded-card border border-line bg-paper px-4 py-3 text-sm leading-6 text-muted">
-      {t.readOnly} {t.liveHere}
-    </p>
-  );
-}
-
 export function DemoActivity({ locale, today }: Props) {
   const t = activityText[locale];
   const rows = demoMovements(today);
@@ -98,7 +88,6 @@ export function DemoActivity({ locale, today }: Props) {
         </div>
         <p className="mt-4 text-sm leading-6 text-muted">{t.note}</p>
       </Card>
-      <ReadOnlyNote locale={locale} />
     </div>
   );
 }
@@ -157,7 +146,6 @@ export function DemoTransactions({ locale, today }: Props) {
           </Table>
         </div>
       </Card>
-      <ReadOnlyNote locale={locale} />
     </div>
   );
 }
@@ -203,7 +191,6 @@ export function DemoInvoices({ locale, today }: Props) {
           </Table>
         </div>
       </Card>
-      <ReadOnlyNote locale={locale} />
     </div>
   );
 }
@@ -243,7 +230,8 @@ export function DemoTaxes({ locale, today }: Props) {
               }
             : null
         }
-        afterEstimate={<ReadOnlyNote locale={locale} />}
+        // The demo never offers the AEAT file: a value here, even empty, keeps that section out.
+        afterEstimate={null}
       />
       <Modelo303Card
         quarter={isModelo303Quarter(quarter) ? quarter : null}
@@ -265,7 +253,7 @@ export function DemoTaxes({ locale, today }: Props) {
 export function DemoSocialSecurity({ locale, today }: Props) {
   return (
     <div className="space-y-6">
-      <RetaForm locale={locale} estimateAction={estimateRetaPublicAction} afterEstimate={<ReadOnlyNote locale={locale} />} />
+      <RetaForm locale={locale} estimateAction={estimateRetaPublicAction} />
       <ReducedContributionNote locale={locale} onDate={today} />
       <MultiActivityNote locale={locale} onDate={today} />
     </div>
@@ -276,7 +264,6 @@ export function DemoCalendar({ locale, today }: Props) {
   return (
     <div className="space-y-6">
       <FilingCalendar selfEmployed showHeader={false} today={today} deadlines={upcomingDeadlines(today)} sources={filingSourceNotes()} locale={locale} />
-      <ReadOnlyNote locale={locale} />
     </div>
   );
 }
@@ -354,7 +341,6 @@ export function DemoDocuments({ locale }: Props) {
           </Table>
         </div>
       </Card>
-      <ReadOnlyNote locale={locale} />
     </div>
   );
 }
@@ -389,7 +375,6 @@ export function DemoCopilot({ locale, today }: Props) {
     <div className="space-y-6">
       <DemoChat turns={turns} locale={locale} />
       <p className="text-sm leading-6 text-muted">{t.answerNote}</p>
-      <ReadOnlyNote locale={locale} />
     </div>
   );
 }
@@ -419,7 +404,6 @@ export function DemoSettings({ locale }: Props) {
           ))}
         </dl>
       </Card>
-      <ReadOnlyNote locale={locale} />
     </div>
   );
 }

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppFrame } from "@/components/layout/AppFrame";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
-import { buttonClassName } from "@/components/ui/button";
 import { demoNavHrefs } from "@/features/demo/modules";
 import { demoText } from "@/lib/i18n/demo";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -44,12 +43,15 @@ export function DemoShell({
         lang={locale}
         labels={shell.modules}
         laterLabel={shell.later}
-        banner={banner ?? shell.banner}
         hrefs={hrefs}
         topBanner={
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-navy px-5 py-3 text-sm text-white sm:px-8">
-            <p>{t.notice}</p>
-            <Link href="/" className="font-semibold text-white underline decoration-white/40 underline-offset-4">
+          // One bar in the demo: whose data this is, and the module's own caveat in smaller type.
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line bg-navy px-5 py-2.5 text-sm text-white print:hidden sm:px-8">
+            <p className="min-w-0">
+              <span className="mr-2 rounded-pill bg-brand-action px-2 py-0.5 text-xs font-semibold">{t.demoTag}</span>
+              {t.notice} <span className="text-white/65">{banner ?? shell.banner}</span>
+            </p>
+            <Link href="/" className="shrink-0 text-xs font-semibold text-white underline decoration-white/40 underline-offset-4">
               {t.back}
             </Link>
           </div>
@@ -64,10 +66,16 @@ export function DemoShell({
             </header>
           ) : null}
           {children}
-          <section className="rounded-card border border-line bg-brand-soft/50 p-6">
-            <h2 className="text-2xl font-semibold tracking-tight text-navy">{t.ctaTitle}</h2>
-            <p className="mt-2 max-w-2xl text-base leading-7 text-ink">{t.ctaBody}</p>
-            <Link href="/sign-up" className={buttonClassName("primary", "mt-4")}>
+          <section className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-brand-action to-[#4b2bb8] p-6 text-white shadow-[0_18px_40px_rgba(106,63,242,0.25)] sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-8">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
+            <div className="relative">
+              <h2 className="text-2xl font-semibold tracking-tight">{t.ctaTitle}</h2>
+              <p className="mt-2 max-w-xl text-base leading-7 text-white/85">{t.ctaBody}</p>
+            </div>
+            <Link
+              href="/sign-up"
+              className="relative mt-4 inline-flex shrink-0 items-center justify-center rounded-control bg-white px-5 py-3 text-sm font-semibold text-brand-action shadow-card hover:bg-brand-soft sm:mt-0"
+            >
               {t.cta}
             </Link>
           </section>
