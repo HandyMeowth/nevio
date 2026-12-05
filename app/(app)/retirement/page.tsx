@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
+import { PpesPlans } from "@/features/retirement/components/PpesPlans";
 import { RetirementNotes } from "@/features/retirement/components/RetirementNotes";
 import { RetirementPlanner } from "@/features/retirement/components/RetirementPlanner";
 import { retirementProps } from "@/features/retirement/props";
@@ -55,6 +56,7 @@ async function RetirementContent() {
         {snapshot.profile.taxJurisdiction === "ES" ? (
           <>
             <RetirementPlanner {...props} />
+            <PpesPlans locale={language} />
             <RetirementNotes locale={language} />
           </>
         ) : null}

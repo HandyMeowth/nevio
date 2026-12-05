@@ -9,6 +9,7 @@ import { shellText } from "@/lib/i18n/shell";
 import { DocumentCards } from "@/features/documents/components/DocumentCards";
 import { ProfileCard } from "@/features/settings/components/ProfileCard";
 import { TransactionList } from "@/features/finance/components/TransactionList";
+import { PpesPlans } from "@/features/retirement/components/PpesPlans";
 import { RetirementNotes } from "@/features/retirement/components/RetirementNotes";
 import { RetirementPlanner } from "@/features/retirement/components/RetirementPlanner";
 import { retirementProps } from "@/features/retirement/props";
@@ -436,6 +437,7 @@ export function DemoRetirement({ locale, today }: Props) {
   return (
     <div className="space-y-6">
       <RetirementPlanner {...props} defaultAge={34} defaultYears={9} defaultCommunity="MD" />
+      <PpesPlans locale={locale} />
       <RetirementNotes locale={locale} />
     </div>
   );

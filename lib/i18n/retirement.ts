@@ -52,6 +52,18 @@ export type RetirementText = {
   beforeTitle: string;
   sources: string;
   assumptions: readonly string[];
+  plansTitle: string;
+  plansIntro: string;
+  plansCost: string;
+  plansCostHint: string;
+  plansChecked: (date: string) => string;
+  plansNeutral: string;
+  plansOpen: string;
+  inviteTitle: string;
+  inviteBody: (provider: string, benefit: string) => string;
+  inviteNotPension: string;
+  inviteCta: (provider: string) => string;
+  inviteTag: string;
 };
 
 export const retirementText: Record<UiLocale, RetirementText> = {
@@ -106,6 +118,18 @@ export const retirementText: Record<UiLocale, RetirementText> = {
     moveBase: "Move the base above today's to see what it costs and what it adds.",
     beforeTitle: "Before you rely on this",
     sources: "Rules and sources",
+    plansTitle: "Pension plans for the self-employed (PPES)",
+    plansIntro: "The plans that give you the extra 4.250 € of deduction. Costs are what you pay every year on the money in the plan: over decades, a few tenths make a large difference.",
+    plansCost: "Yearly costs",
+    plansCostHint: "Management and depositary, as published",
+    plansChecked: (date) => `Figures checked on ${date}. They change: check them on the manager's page before you sign.`,
+    plansNeutral: "Alphabetical list. NEVIO is paid by none of these managers and recommends none of them.",
+    plansOpen: "Manager's site",
+    inviteTitle: "Invest outside the plan too",
+    inviteBody: (provider, benefit) => `With this ${provider} invitation, ${benefit}`,
+    inviteNotPension: "Valid for investment funds only, never for a pension plan: incentives to take out a pension plan are not allowed.",
+    inviteCta: (provider) => `Open ${provider} with the invitation`,
+    inviteTag: "Invitation link: NEVIO gets the same benefit",
     assumptions: [
       "The 2026 rules are applied to a retirement that may be decades away. The age and the years needed for 100% keep rising until 2027 and may change again.",
       "The pension uses the 25-year formula: the last 300 bases divided by 350. Since 2026 the Seguridad Social also tries the best 302 of the last 304 months and keeps the better result.",
@@ -166,6 +190,18 @@ export const retirementText: Record<UiLocale, RetirementText> = {
     moveBase: "Sube la base por encima de la de hoy para ver lo que cuesta y lo que suma.",
     beforeTitle: "Antes de fiarte",
     sources: "Reglas y fuentes",
+    plansTitle: "Planes de pensiones para autónomos (PPES)",
+    plansIntro: "Los planes que te dan los 4.250 € extra de reducción. Los costes son lo que pagas cada año sobre el dinero del plan: en décadas, unas décimas cambian mucho el resultado.",
+    plansCost: "Costes al año",
+    plansCostHint: "Gestión y depósito, según lo publicado",
+    plansChecked: (date) => `Cifras consultadas el ${date}. Cambian: compruébalas en la web de la gestora antes de contratar.`,
+    plansNeutral: "Lista por orden alfabético. Ninguna de estas gestoras le paga a NEVIO y NEVIO no recomienda ninguna.",
+    plansOpen: "Web de la gestora",
+    inviteTitle: "Invierte también fuera del plan",
+    inviteBody: (provider, benefit) => `Con esta invitación de ${provider}, ${benefit}`,
+    inviteNotPension: "Solo para fondos de inversión, nunca para un plan de pensiones: no se permiten incentivos para contratar un plan de pensiones.",
+    inviteCta: (provider) => `Abrir ${provider} con la invitación`,
+    inviteTag: "Enlace de invitación: NEVIO recibe la misma ventaja",
     assumptions: [
       "Se aplican las reglas de 2026 a una jubilación que puede estar a décadas. La edad y los años para el 100 % siguen subiendo hasta 2027 y pueden volver a cambiar.",
       "La pensión usa la fórmula de 25 años: las últimas 300 bases divididas entre 350. Desde 2026 la Seguridad Social prueba también las 302 mejores de los últimos 304 meses y se queda con la más favorable.",
