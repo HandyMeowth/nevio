@@ -100,6 +100,22 @@ export type TaxesText = {
     version: string;
     consulted: string;
   };
+  renta: {
+    title: string;
+    simplified: string;
+    yes: string;
+    no: string;
+    toPay: string;
+    toRecover: string;
+    net: string;
+    base: string;
+    allowance: string;
+    stateQuota: string;
+    communityQuota: string;
+    assumptions: string;
+    instalments: string;
+    setSituation: string;
+  };
 };
 
 export const taxesText: Record<UiLocale, TaxesText> = {
@@ -250,6 +266,22 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       version: "version",
       consulted: "consulted",
     },
+    renta: {
+      title: "Renta 2026",
+      simplified: "Simplified direct assessment",
+      yes: "Yes",
+      no: "No",
+      toPay: "To pay",
+      toRecover: "To recover",
+      net: "Net income of the activity",
+      base: "General taxable base",
+      allowance: "Personal and family allowance",
+      stateQuota: "State tax",
+      communityQuota: "Community tax",
+      assumptions: "What this estimate assumes",
+      instalments: "Quarterly payments on account are counted as 0: the ones already paid are not included.",
+      setSituation: "Set your tax situation",
+    },
   },
   es: {
     page: {
@@ -397,6 +429,22 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       rules: "Reglas y fuentes",
       version: "versión",
       consulted: "consultado el",
+    },
+    renta: {
+      title: "Renta 2026",
+      simplified: "Estimación directa simplificada",
+      yes: "Sí",
+      no: "No",
+      toPay: "A pagar",
+      toRecover: "A recuperar",
+      net: "Rendimiento neto de la actividad",
+      base: "Base liquidable general",
+      allowance: "Mínimo personal y familiar",
+      stateQuota: "Cuota estatal",
+      communityQuota: "Cuota autonómica",
+      assumptions: "Qué supone esta estimación",
+      instalments: "Los pagos fraccionados cuentan como 0: los ya ingresados no se tienen en cuenta.",
+      setSituation: "Indica tu situación fiscal",
     },
   },
 };

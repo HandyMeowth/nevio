@@ -101,6 +101,16 @@ const spanish: Record<string, string> = {
   "Not modeled: the 0% rate, intra-community and reverse-charge operations, investment goods, the equivalence surcharge, the simplified regime, the cash-accounting scheme, the pro rata, and the annual boxes of the last period.":
     "No modelado: el tipo del 0 %, las operaciones intracomunitarias y con inversión del sujeto pasivo, los bienes de inversión, el recargo de equivalencia, el régimen simplificado, el criterio de caja, la prorrata y las casillas anuales del último periodo.",
   "This is an estimate. NEVIO files nothing.": "Es una estimación. NEVIO no presenta nada.",
+
+  // Yearly income tax
+  "The estimate covers the general base only. Interest, dividends and capital gains are taxed on the savings base, which is a different scale and is not included.":
+    "La estimación cubre solo la base general. Los intereses, los dividendos y las ganancias patrimoniales tributan en la base del ahorro, que es otra escala y no está incluida.",
+  "It applies no tax credits: neither the state ones nor those your community grants.":
+    "No aplica deducciones: ni las estatales ni las que concede tu comunidad.",
+  "It assumes you file on your own rather than jointly with a spouse.":
+    "Supone que declaras de forma individual y no conjunta con un cónyuge.",
+  "The flat item for hard-to-document expenses reached its yearly cap.":
+    "La partida de gastos de difícil justificación ha llegado a su límite anual.",
 };
 
 /** An assumption or a pending-basis reason in the reader's language. Unknown lines come back unchanged. */

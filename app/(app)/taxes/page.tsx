@@ -1,3 +1,4 @@
+import { RentaCard } from "./RentaCard";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { defaultModelo130, quarterDueOn, quarterOf } from "@/features/taxes/overview";
@@ -24,6 +25,8 @@ import { estimateModelo303, isModelo303Quarter, modelo303Period, type Modelo303E
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
 import { todayIso } from "@/features/taxes/calendar";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
+import { ProfileStoreError } from "@/features/profile/services/store";
+import { readTaxSituation, type StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
@@ -94,6 +97,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   }
   const paidInvoices = new Set(issuedInvoices.flatMap((invoice) => (invoice.transactionId ? [invoice.transactionId] : [])));
   const issuedForTax = issuedInvoices.map((invoice) => ({ issueDate: invoice.issueDate, withholdingMinor: invoice.withholdingMinor, lines: invoice.lines }));
+  const annualPeriod = { from: "2026-01-01", to: "2026-12-31" };
 
   let businessTotalsMessage: string | null = null;
   try {
@@ -101,7 +105,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
       readBusinessPeriodTotals(context.supabase, context.user.id),
       readBusinessInvoiceSummary(context.supabase, context.user.id, {
         paid: paidInvoices,
-        totals: issuedIncomeTotals(issuedForTax, { from: "2026-01-01", to: "2026-12-31" }),
+        totals: issuedIncomeTotals(issuedForTax, annualPeriod),
       }),
     ]);
     businessTotals = totals;
@@ -112,6 +116,28 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
       throw error;
     }
     businessTotalsMessage = error.message;
+  }
+
+  let annualRows: Awaited<ReturnType<typeof readBusinessInvoiceRows>> = [];
+  let annualSituation: StoredTaxSituation | null = null;
+  let annualMessage: string | null = null;
+  try {
+    annualRows = await readBusinessInvoiceRows(context.supabase, context.user.id, annualPeriod, paidInvoices);
+  } catch (error) {
+    if (!(error instanceof FinanceStoreError)) {
+      throw error;
+    }
+    annualMessage = error.message;
+  }
+  if (!annualMessage) {
+    try {
+      annualSituation = await readTaxSituation(context.supabase, context.user.id);
+    } catch (error) {
+      if (!(error instanceof ProfileStoreError)) {
+        throw error;
+      }
+      annualMessage = error.message;
+    }
   }
 
   // Modelo 303: a plain GET form. The estimate is calculated only when a quarter is asked for.
@@ -224,6 +250,13 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
         <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
           <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage ? translateMessage(businessTotalsMessage, language) : null} locale={language} />
         </DetailsSection>
+        <RentaCard
+          locale={language}
+          rows={annualRows}
+          issued={issuedIncomeTotals(issuedForTax, annualPeriod)}
+          situation={annualSituation}
+          loadError={annualMessage}
+        />
         <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} />
       </div>
     </AppShell>

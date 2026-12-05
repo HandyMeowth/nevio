@@ -164,6 +164,13 @@ const spanish: Record<string, string> = {
     "El País Vasco y Navarra tienen su propio impuesto sobre la renta, que NEVIO no cubre.",
   "The database does not have the household tables yet. Apply the household and community migration.":
     "La base de datos todavía no tiene las tablas del hogar. Aplica la migración del hogar y de la comunidad.",
+  "Tell NEVIO which autonomous community you live in: the tax depends on it.":
+    "Indica a NEVIO en qué comunidad autónoma vives: el impuesto depende de ello.",
+  "NEVIO has no business movements for this year yet, so there is nothing to estimate.":
+    "NEVIO aún no tiene movimientos de la actividad de este año, así que no hay nada que estimar.",
+  "The rules for that year are not available, so NEVIO does not estimate it.":
+    "Las reglas de ese año no están disponibles, así que NEVIO no lo estima.",
+  "The rules for this year are not available.": "Las reglas de este año no están disponibles.",
 };
 
 const patterns: readonly { test: RegExp; render: (match: RegExpExecArray) => string }[] = [
