@@ -1,4 +1,5 @@
 import { isIsoDate } from "@/features/taxes/rules/dates";
+import { percentOfMinor } from "@/features/taxes/rounding";
 import {
   modelo130LowIncomeRegistry,
   modelo130LowIncomeSubject,
@@ -98,19 +99,6 @@ function tooLarge(): Modelo130Result {
   return refuse("An amount is too large to estimate.");
 }
 
-/** Round (minor * percent / 100) to the cent, half up. minor is a non-negative integer of cents. */
-function percentOfMinor(minor: number, percent: number): number | null {
-  if (!Number.isSafeInteger(minor) || minor < 0 || !Number.isSafeInteger(percent) || percent < 0 || percent > 100) {
-    return null;
-  }
-  const product = minor * percent;
-  if (!Number.isSafeInteger(product)) {
-    return null;
-  }
-  const quotient = Math.trunc(product / 100);
-  const remainder = product % 100;
-  return remainder >= 50 ? quotient + 1 : quotient;
-}
 
 function add(left: number, right: number): number | null {
   const value = left + right;
