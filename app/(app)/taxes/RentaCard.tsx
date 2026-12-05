@@ -105,7 +105,8 @@ function RentaResult({
     <div className="mt-5">
       <p className="text-sm font-semibold text-navy">{estimate.refund ? text.toRecover : text.toPay}</p>
       <p className={`mt-1 text-4xl font-semibold tabular-nums tracking-tight ${estimate.refund ? "text-sage-ink" : "text-navy"}`}>
-        {formatMoney(estimate.balanceMinor, estimate.currency, locale)}
+        {/* The balance is negative when it is a refund; the label already says which way it goes. */}
+        {formatMoney(Math.abs(estimate.balanceMinor), estimate.currency, locale)}
       </p>
       <dl className="mt-5 divide-y divide-line text-sm">
         {rows.map(([label, minor]) => (

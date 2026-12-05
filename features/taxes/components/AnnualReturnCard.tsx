@@ -30,7 +30,7 @@ const text: Record<
     withholdings: "Income tax withheld by clients",
     noFigures: "No business movement with its details yet. Add them in Movements to see your figures here.",
     missing: (count) => `${count} business movement(s) have no VAT details and are not counted.`,
-    limits: "NEVIO computes no tax for the yearly return. It does not decide whether an expense is deductible, and it does not know your Modelo 130 payments, your other income, your family situation or your deductions. Check each figure against the data the tax agency shows you.",
+    limits: "These are the figures of your activity, not your return. NEVIO does not decide whether an expense is deductible, and it does not know your Modelo 130 payments, your savings income or your deductions. Check each figure against the data the tax agency shows you.",
     source: "Source: Agencia Tributaria",
   },
   es: {
@@ -43,12 +43,12 @@ const text: Record<
     withholdings: "IRPF retenido por tus clientes",
     noFigures: "Aún no hay movimientos de la actividad con sus datos. Añádelos en Movimientos para ver aquí tus cifras.",
     missing: (count) => `${count} movimiento(s) de la actividad no tienen datos de IVA y no se cuentan.`,
-    limits: "NEVIO no calcula ningún impuesto de la declaración anual. No decide si un gasto es deducible y no conoce tus pagos del Modelo 130, tus otras rentas, tu situación familiar ni tus deducciones. Comprueba cada cifra con los datos fiscales que te muestra la Agencia Tributaria.",
+    limits: "Estas son las cifras de tu actividad, no tu declaración. NEVIO no decide si un gasto es deducible y no conoce tus pagos del Modelo 130, tus rentas del ahorro ni tus deducciones. Comprueba cada cifra con los datos fiscales que te muestra la Agencia Tributaria.",
     source: "Fuente: Agencia Tributaria",
   },
 };
 
-/** What the yearly return asks of a self-employed person, with the year's figures of the activity. No tax is computed. */
+/** What the yearly return asks of a self-employed person, with the year's figures of the activity. The tax itself is estimated by the Renta card. */
 export function AnnualReturnCard({
   year,
   onDate,
