@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import { AppLoading } from "@/components/layout/AppLoading";
 import { DemoShell } from "@/features/demo/components/DemoShell";
 import {
@@ -25,6 +26,7 @@ import { settingsText } from "@/lib/i18n/settings";
 import { demoPerson } from "@/lib/i18n/demo";
 import { invoicesText } from "@/lib/i18n/invoices";
 import type { UiLocale } from "@/lib/i18n/locale";
+import type { ProductModuleId } from "@/lib/modules";
 import { requestLocale } from "@/lib/i18n/request";
 import { shellText } from "@/lib/i18n/shell";
 import { socialText } from "@/lib/i18n/social";
@@ -161,7 +163,6 @@ async function Content({ params }: { params: Params }) {
     notFound();
   }
   const locale = await requestLocale();
-  const today = demoDay(todayIso(new Date(), "Europe/Madrid"));
   const text = moduleText(moduleId, locale);
   const title = shellText[locale].modules[moduleId] ?? moduleId;
   return (
@@ -173,6 +174,22 @@ async function Content({ params }: { params: Params }) {
       intro={`${text.intro} ${locale === "es" ? `Datos de ${demoPerson}.` : `${demoPerson}'s figures.`}`}
       banner={text.banner}
     >
+      <DemoBody moduleId={moduleId} locale={locale} />
+    </DemoShell>
+  );
+}
+
+/**
+ * The screen itself, cached for an hour per screen and language: every visitor gets the same
+ * computed figures, so a tab change no longer waits for the estimates to run again. The demo
+ * day is read inside the cache, so it moves on with the hour.
+ */
+async function DemoBody({ moduleId, locale }: { moduleId: ProductModuleId; locale: UiLocale }) {
+  "use cache";
+  cacheLife("hours");
+  const today = demoDay(todayIso(new Date(), "Europe/Madrid"));
+  return (
+    <>
       {moduleId === "activity" ? <DemoActivity locale={locale} today={today} /> : null}
       {moduleId === "transactions" ? <DemoTransactions locale={locale} today={today} /> : null}
       {moduleId === "invoices" ? <DemoInvoices locale={locale} today={today} /> : null}
@@ -183,6 +200,6 @@ async function Content({ params }: { params: Params }) {
       {moduleId === "documents" ? <DemoDocuments locale={locale} today={today} /> : null}
       {moduleId === "copilot" ? <DemoCopilot locale={locale} today={today} /> : null}
       {moduleId === "settings" ? <DemoSettings locale={locale} today={today} /> : null}
-    </DemoShell>
+    </>
   );
 }

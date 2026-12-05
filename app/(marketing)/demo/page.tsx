@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { cacheLife } from "next/cache";
+import type { UiLocale } from "@/lib/i18n/locale";
 import { AppLoading } from "@/components/layout/AppLoading";
 import { DemoShell } from "@/features/demo/components/DemoShell";
 import { DemoOverview } from "@/features/demo/components/DemoSections";
@@ -24,10 +26,16 @@ export default function Page() {
 
 async function Content() {
   const locale = await requestLocale();
-  const today = demoDay(todayIso(new Date(), "Europe/Madrid"));
   return (
     <DemoShell current="overview" locale={locale}>
-      <DemoOverview locale={locale} today={today} />
+      <OverviewBody locale={locale} />
     </DemoShell>
   );
+}
+
+/** Ana's overview, cached for an hour per language, as the other demo screens. */
+async function OverviewBody({ locale }: { locale: UiLocale }) {
+  "use cache";
+  cacheLife("hours");
+  return <DemoOverview locale={locale} today={demoDay(todayIso(new Date(), "Europe/Madrid"))} />;
 }
