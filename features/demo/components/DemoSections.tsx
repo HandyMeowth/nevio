@@ -61,11 +61,12 @@ import { transactionsText } from "@/lib/i18n/transactions";
 
 type Props = { locale: UiLocale; today: string };
 
-/** Ana's tax situation, as the tax situation screen would store it: Madrid, born in 1992, alone. */
+/** Ana's tax situation, as the tax situation screen would store it: Madrid, born in 1992, alone, simplified modality. */
 const demoTaxSituation = {
   community: "MD",
   taxpayer: { birthYear: 1992, disability: "none", needsAssistance: false },
   members: [],
+  simplifiedModality: true,
 } as const satisfies StoredTaxSituation;
 
 function business(rows: readonly DemoMovement[]) {
