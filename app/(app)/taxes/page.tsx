@@ -210,7 +210,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           quarter={currentQuarter}
           dueOn={quarterDueOn(2026, currentQuarter)}
           calendarHref="/calendar"
-          m130={defaultModelo130(suggestion, currentQuarter, today)}
+          m130={defaultModelo130(suggestion, currentQuarter, today, annualSituation?.simplifiedModality ?? true)}
           m303={vatQuarter === currentQuarter && creditsText === "" ? vatEstimate : null}
         />
         {vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
@@ -220,6 +220,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           <Modelo130Form
             locale={language}
             fileError={fileError130}
+            simplifiedModality={annualSituation?.simplifiedModality ?? true}
             suggestion={
               suggestion && suggestion.counts.used > 0
                 ? {

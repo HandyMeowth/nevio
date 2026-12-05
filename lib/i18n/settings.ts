@@ -67,6 +67,9 @@ export type SettingsText = {
     birthYearHint: string;
     disabilityQuestion: string;
     dependantsQuestion: string;
+    modalityQuestion: string;
+    modalityUnknown: string;
+    modalityHint: string;
     yes: string;
     no: string;
     disability: string;
@@ -163,6 +166,10 @@ export const settingsText: Record<UiLocale, SettingsText> = {
       birthYearHint: "Age is taken on 31 December of the tax year.",
       disabilityQuestion: "Do you have a recognized disability?",
       dependantsQuestion: "Do you have people in your care?",
+      modalityQuestion: "Do you pay tax under simplified direct estimation?",
+      modalityUnknown: "I don't know",
+      modalityHint:
+        "Most self-employed people use this modality. If you do not know, NEVIO assumes it and says so.",
       yes: "Yes",
       no: "No",
       disability: "Degree",
@@ -257,6 +264,10 @@ export const settingsText: Record<UiLocale, SettingsText> = {
       birthYearHint: "La edad se toma el 31 de diciembre del año del impuesto.",
       disabilityQuestion: "¿Tienes una discapacidad reconocida?",
       dependantsQuestion: "¿Tienes personas a tu cargo?",
+      modalityQuestion: "¿Tributas en estimación directa simplificada?",
+      modalityUnknown: "No lo sé",
+      modalityHint:
+        "La mayoría de los autónomos tributan en esta modalidad. Si no lo sabes, NEVIO la supone y te lo indica.",
       yes: "Sí",
       no: "No",
       disability: "Grado",

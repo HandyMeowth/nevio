@@ -9,11 +9,16 @@ export function quarterOf(date: string): 1 | 2 | 3 | 4 {
 }
 
 /**
- * The Modelo 130 the form would give with its own defaults: the suggested figures, nothing paid in
- * quarters 1 to 3, no simplified modality, no activity the year before. Null when there is nothing
- * to suggest or the period is not supported.
+ * The Modelo 130 the summary shows before the form is opened: the suggested figures, nothing paid
+ * in quarters 1 to 3, and no activity the year before. `simplifiedModality` is the profile answer.
+ * Null when there is nothing to suggest or the period is not supported.
  */
-export function defaultModelo130(suggestion: Modelo130Suggestion | null, quarter: number, calculatedOn: string): Modelo130Estimate | null {
+export function defaultModelo130(
+  suggestion: Modelo130Suggestion | null,
+  quarter: number,
+  calculatedOn: string,
+  simplifiedModality = false,
+): Modelo130Estimate | null {
   if (!suggestion || suggestion.counts.used === 0) {
     return null;
   }
@@ -22,7 +27,7 @@ export function defaultModelo130(suggestion: Modelo130Suggestion | null, quarter
     fiscalYear: 2026,
     incomeMinor: suggestion.incomeMinor,
     deductibleExpensesMinor: suggestion.expensesMinor,
-    simplifiedModality: false,
+    simplifiedModality,
     withholdingsMinor: suggestion.withholdingsMinor,
     earlierBox07: [{ filed: false }, { filed: false }, { filed: false }],
     unusedNegativeResultsMinor: 0,

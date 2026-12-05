@@ -28,8 +28,22 @@ export type TaxSituationInitial = {
   birthYear: string;
   disability: Disability;
   needsAssistance: boolean;
+  /** Null is "I don't know": the hidden field then sends "unknown". */
+  simplifiedModality: boolean | null;
   members: ReadonlyArray<Omit<MemberDraft, "key">>;
 };
+
+type ModalityAnswer = "true" | "false" | "unknown";
+
+function modalityAnswer(value: boolean | null): ModalityAnswer {
+  if (value === true) {
+    return "true";
+  }
+  if (value === false) {
+    return "false";
+  }
+  return "unknown";
+}
 
 const memberFields = ["relation", "birthYear", "shared", "disability", "needsAssistance"] as const;
 
@@ -169,6 +183,7 @@ export function TaxSituationForm({ initial, locale }: { initial: TaxSituationIni
   const [disability, setDisability] = useState<Disability>(initial.disability);
   const [needsAssistance, setNeedsAssistance] = useState(initial.needsAssistance);
   const [hasMembers, setHasMembers] = useState(initial.members.length > 0);
+  const [modality, setModality] = useState<ModalityAnswer>(() => modalityAnswer(initial.simplifiedModality));
   const [members, setMembers] = useState<MemberDraft[]>(() =>
     initial.members.map((member, index) => ({ ...member, key: `member-${index + 1}` })),
   );
@@ -181,7 +196,7 @@ export function TaxSituationForm({ initial, locale }: { initial: TaxSituationIni
     setMembers((current) => (current.length > 0 ? current : [nextMember(current)]));
   }
 
-  const placed = new Set<string>(["autonomousCommunity", "birthYear"]);
+  const placed = new Set<string>(["autonomousCommunity", "birthYear", "simplifiedModality"]);
   if (hasDisability) {
     placed.add("disability");
     placed.add("needsAssistance");
@@ -234,6 +249,30 @@ export function TaxSituationForm({ initial, locale }: { initial: TaxSituationIni
           onChange={(event) => setBirthYear(event.target.value)}
         />
       </Field>
+
+      <fieldset>
+        <legend id="modality-question" className="text-sm font-semibold text-navy">
+          {text.modalityQuestion}
+        </legend>
+        <input type="hidden" name="simplifiedModality" value={modality} />
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Choice pressed={modality === "true"} onClick={() => setModality("true")}>
+            {text.yes}
+          </Choice>
+          <Choice pressed={modality === "false"} onClick={() => setModality("false")}>
+            {text.no}
+          </Choice>
+          <Choice pressed={modality === "unknown"} onClick={() => setModality("unknown")}>
+            {text.modalityUnknown}
+          </Choice>
+        </div>
+        <p className="mt-2 text-sm leading-6 text-muted">{text.modalityHint}</p>
+        {state.fieldErrors.simplifiedModality ? (
+          <p className="mt-2 text-sm text-danger" role="alert">
+            {state.fieldErrors.simplifiedModality}
+          </p>
+        ) : null}
+      </fieldset>
 
       <ClosedQuestion
         id="disability-question"

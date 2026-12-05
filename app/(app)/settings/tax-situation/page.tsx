@@ -35,6 +35,7 @@ function initialValues(situation: StoredTaxSituation | null): TaxSituationInitia
     birthYear: yearValue(situation?.taxpayer.birthYear),
     disability: situation?.taxpayer.disability ?? "none",
     needsAssistance: situation?.taxpayer.needsAssistance ?? false,
+    simplifiedModality: situation?.simplifiedModality ?? null,
     members: (situation?.members ?? []).map((member) => ({
       relation: member.relation,
       birthYear: yearValue(member.birthYear),

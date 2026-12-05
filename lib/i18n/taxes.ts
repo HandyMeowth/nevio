@@ -102,9 +102,6 @@ export type TaxesText = {
   };
   renta: {
     title: string;
-    simplified: string;
-    yes: string;
-    no: string;
     toPay: string;
     toRecover: string;
     net: string;
@@ -268,9 +265,6 @@ export const taxesText: Record<UiLocale, TaxesText> = {
     },
     renta: {
       title: "Renta 2026",
-      simplified: "Simplified direct assessment",
-      yes: "Yes",
-      no: "No",
       toPay: "To pay",
       toRecover: "To recover",
       net: "Net income of the activity",
@@ -432,9 +426,6 @@ export const taxesText: Record<UiLocale, TaxesText> = {
     },
     renta: {
       title: "Renta 2026",
-      simplified: "Estimación directa simplificada",
-      yes: "Sí",
-      no: "No",
       toPay: "A pagar",
       toRecover: "A recuperar",
       net: "Rendimiento neto de la actividad",

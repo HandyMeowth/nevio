@@ -108,7 +108,7 @@ export function TaxesOverview({ locale, today, year, quarter, dueOn, calendarHre
               <div className="mt-5 space-y-3">
                 <Bar label={t.income} amount={money(income)} width={share(income, income)} tone="bg-sage-ink/70" />
                 <Bar label={t.expenses} amount={money(-expenses)} width={share(expenses, income)} tone="bg-coral" />
-                <Bar label={t.net} amount={money(income - expenses)} width={share(income - expenses, income)} tone="bg-brand-action" />
+                <Bar label={t.net} amount={money(m130.boxes["03"])} width={share(m130.boxes["03"], income)} tone="bg-brand-action" />
               </div>
               <dl className="mt-4 space-y-1 rounded-control bg-paper px-3 py-2 text-sm leading-6">
                 {[

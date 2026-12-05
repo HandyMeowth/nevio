@@ -189,12 +189,15 @@ export function Modelo130Form({
   suggestion,
   locale,
   fileError = null,
+  simplifiedModality = false,
   estimateAction = estimateModelo130Action,
   afterEstimate,
 }: {
   suggestion: Modelo130FormSuggestion | null;
   locale: string;
   fileError?: AeatFileError | null;
+  /** Profile answer. An unanswered profile is passed as true by the taxes page. */
+  simplifiedModality?: boolean;
   /** For the public calculator: an action that needs no account. */
   estimateAction?: typeof estimateModelo130Action;
   /** For the public calculator: shown under the result in place of the AEAT file, which needs an account. */
@@ -316,7 +319,7 @@ export function Modelo130Form({
           hint={t.simplifiedHint}
           error={state.fieldErrors.simplified}
         >
-          <Select id="simplified" name="simplified" defaultValue="no" {...fieldProps("simplified", t.simplifiedHint, state.fieldErrors.simplified)}>
+          <Select id="simplified" name="simplified" defaultValue={simplifiedModality ? "yes" : "no"} {...fieldProps("simplified", t.simplifiedHint, state.fieldErrors.simplified)}>
             <option value="no">{t.no}</option>
             <option value="yes">{t.yes}</option>
           </Select>
