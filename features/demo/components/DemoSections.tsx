@@ -5,6 +5,9 @@ import { socialText } from "@/lib/i18n/social";
 import { demoNavHrefs } from "@/features/demo/modules";
 import { productModules } from "@/lib/modules";
 import { Select } from "@/components/ui/select";
+import { shellText } from "@/lib/i18n/shell";
+import { DocumentCards } from "@/features/documents/components/DocumentCards";
+import { ProfileCard } from "@/features/settings/components/ProfileCard";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -12,11 +15,9 @@ import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { defaultModelo130, quarterDueOn } from "@/features/taxes/overview";
 import { taxOverviewText } from "@/lib/i18n/tax-overview";
-import { Card } from "@/components/ui/card";
-import { Table, Td, Th } from "@/components/ui/table";
 import { summarizeYear } from "@/features/activity/monthly";
 import { YearGlance } from "@/features/dashboard/components/YearGlance";
-import { DemoChat } from "@/features/demo/components/DemoChat";
+import { DemoChat, type ChatTurn } from "@/features/demo/components/DemoChat";
 import { demoCategoryLines, demoInvoices, demoMovements, demoQuarterRows, demoSnapshot, type DemoMovement } from "@/features/demo/sample";
 import { summarizeBusinessTotals } from "@/features/finance/business-totals";
 import { BusinessTotalsCard } from "@/features/finance/components/BusinessTotalsCard";
@@ -45,7 +46,6 @@ import { estimateSetAside, setAsidePeriods } from "@/features/taxes/set-aside";
 import { activityText } from "@/lib/i18n/activity";
 import { copilotText } from "@/lib/i18n/copilot";
 import { documentsText } from "@/lib/i18n/documents";
-import { settingsText } from "@/lib/i18n/settings";
 import { demoText } from "@/lib/i18n/demo";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { invoicesText } from "@/lib/i18n/invoices";
@@ -273,32 +273,19 @@ export function DemoDocuments({ locale }: Props) {
   const t = documentsText[locale];
   const d = demoText[locale];
   return (
-    <div className="space-y-6">
-      <Card className="p-5">
-        <h2 className="text-xl font-semibold text-navy">{d.docs.title}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">{t.intro}</p>
-        <div className="mt-4">
-          <Table>
-            <thead>
-              <tr>
-                <Th>{t.thFile}</Th>
-                <Th>{t.thAdded}</Th>
-                <Th>{t.thTransaction}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.docs.rows.map((row) => (
-                <tr key={row.file}>
-                  <Td>{row.file}</Td>
-                  <Td nowrap>{formatDate(row.added, locale)}</Td>
-                  <Td>{row.attached === "" ? <span className="text-muted">{t.notAttached}</span> : row.attached}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-      </Card>
-    </div>
+    <section className="space-y-4">
+      <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>
+      <DocumentCards
+        locale={locale}
+        items={d.docs.rows.map((row) => ({
+          id: row.file,
+          fileName: row.file,
+          mimeType: row.file.endsWith(".pdf") ? "application/pdf" : row.file.endsWith(".png") ? "image/png" : "image/jpeg",
+          addedOn: row.added,
+          attached: row.attached === "" ? null : row.attached,
+        }))}
+      />
+    </section>
   );
 }
 
@@ -328,39 +315,48 @@ export function DemoCopilot({ locale, today }: Props) {
     expenses: year ? money(Math.abs(year.total.expensesMinor)) : "—",
   });
 
+  // The answers carry the figures they quote and the screen they come from.
+  const nav = shellText[locale].modules;
+  const extras: Pick<ChatTurn, "figures" | "link">[] = [
+    {
+      figures: setAside
+        ? [
+            { label: "IVA", value: money(setAside.vatMinor), tone: "coral" },
+            { label: "IRPF", value: money(setAside.incomeTaxMinor), tone: "brand" },
+            { label: "Total", value: money(setAside.totalMinor), tone: "sage" },
+          ]
+        : undefined,
+      link: { href: "/demo/impuestos", label: nav.taxes },
+    },
+    { link: { href: "/demo/impuestos#detalle-303", label: "Modelo 303" } },
+    {
+      figures: year
+        ? [
+            { label: activityText[locale].income, value: money(year.total.incomeMinor), tone: "sage" },
+            { label: activityText[locale].expenses, value: money(year.total.expensesMinor), tone: "coral" },
+            { label: activityText[locale].net, value: money(year.total.netMinor), tone: "brand" },
+          ]
+        : undefined,
+      link: { href: "/demo/actividad", label: nav.activity },
+    },
+  ];
   return (
     <div className="space-y-6">
-      <DemoChat turns={turns} locale={locale} />
+      <DemoChat turns={turns.map((turn, index) => ({ ...turn, ...extras[index] }))} locale={locale} />
       <p className="text-sm leading-6 text-muted">{t.answerNote}</p>
     </div>
   );
 }
 
 export function DemoSettings({ locale }: Props) {
-  const t = settingsText[locale];
   const d = demoText[locale];
-  const snapshot = demoSnapshot(locale);
-  const lines: readonly [string, string][] = [
-    [d.fields.name, snapshot.profile.displayName],
-    [d.fields.language, locale === "es" ? "Español" : "English"],
-    [d.fields.country, "España"],
-    [d.fields.timezone, snapshot.profile.timezone],
-    [d.fields.plan, d.planValue],
-  ];
   return (
     <div className="space-y-6">
-      <Card className="p-5">
-        <h2 className="text-xl font-semibold text-navy">{t.profile.title}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">{t.profile.lede}</p>
-        <dl className="mt-4 divide-y divide-line text-sm leading-6">
-          {lines.map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between gap-4 py-2">
-              <dt className="text-muted">{label}</dt>
-              <dd className="font-medium text-navy">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Card>
+      <ProfileCard snapshot={demoSnapshot(locale)} locale={locale} />
+      <p className="flex items-center justify-between rounded-card border border-line bg-surface px-5 py-4 text-sm shadow-card">
+        <span className="text-muted">{d.fields.plan}</span>
+        <span className="rounded-pill bg-brand-soft px-3 py-1 font-semibold text-brand-action">{d.planValue}</span>
+      </p>
     </div>
   );
 }

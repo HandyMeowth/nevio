@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { AssistantBubble, ChatFrame, SuggestionChip, TypingBubble, UserBubble } from "@/features/copilot/components/ChatParts";
 import { copilotDailyLimit, copilotQuestionMaxLength } from "@/features/copilot/prompt";
 import { askCopilotAction, setAiConsentAction, type AskState, type ConsentState } from "@/features/copilot/services/actions";
 import { copilotText } from "@/lib/i18n/copilot";
@@ -55,67 +56,81 @@ export function ConsentCard({ locale }: { locale: string }) {
 export function AskCard({ locale, usedToday }: { locale: string; usedToday: number }) {
   const t = copilotText[uiLocale(locale)];
   const [question, setQuestion] = useState("");
+  const [asking, setAsking] = useState("");
   const [state, formAction, pending] = useActionState(askCopilotAction, askIdle);
   const [consentState, consentAction, consentPending] = useActionState(setAiConsentAction, consentIdle);
   const remaining = state.status === "answer" ? state.remaining : Math.max(copilotDailyLimit - usedToday, 0);
+  // The conversation of this visit. Every answer stays on screen, newest last.
+  const [history, setHistory] = useState<{ question: string; answer: string }[]>([]);
+  const [lastState, setLastState] = useState<AskState>(askIdle);
+  if (state !== lastState) {
+    setLastState(state);
+    if (state.status === "answer") {
+      setHistory((before) => [...before, { question: state.question, answer: state.answer }]);
+      setQuestion("");
+    }
+  }
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <Card className="space-y-4 p-5">
-        <h2 className="text-xl font-semibold text-navy">{t.askTitle}</h2>
-        <form action={formAction} className="space-y-3">
-          <label className="block text-sm font-medium text-navy" htmlFor="question">
-            {t.questionLabel}
-            <Textarea
-              id="question"
-              name="question"
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              maxLength={copilotQuestionMaxLength}
-              required
-              aria-describedby="question-hint"
-              className="mt-2"
-            />
-          </label>
-          <p id="question-hint" className="text-sm leading-6 text-muted">
-            {t.questionHint(copilotQuestionMaxLength)}
-          </p>
-          <div>
-            <p className="text-sm font-medium text-navy">{t.examplesTitle}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+    <div className="max-w-3xl space-y-6">
+      <ChatFrame
+        status={t.remaining(remaining, copilotDailyLimit)}
+        footer={
+          <form action={formAction} onSubmit={() => setAsking(question)} className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t.examplesTitle}</p>
+            <div className="flex flex-wrap gap-2">
               {t.examples.map((example) => (
-                <Button key={example} type="button" variant="secondary" className="h-auto min-h-11 py-2 text-left font-normal" onClick={() => setQuestion(example)}>
+                <SuggestionChip key={example} onClick={() => setQuestion(example)} disabled={pending}>
                   {example}
-                </Button>
+                </SuggestionChip>
               ))}
             </div>
-          </div>
-          {state.status === "error" ? (
-            <p className="text-sm text-danger" role="alert">
-              {t.errors[state.code]}
+            <label className="sr-only" htmlFor="question">
+              {t.questionLabel}
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <Textarea
+                id="question"
+                name="question"
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                maxLength={copilotQuestionMaxLength}
+                required
+                rows={2}
+                placeholder={t.questionLabel}
+                aria-describedby="question-hint"
+                className="flex-1"
+              />
+              <Button type="submit" disabled={pending || remaining === 0}>
+                {pending ? t.asking : t.ask}
+              </Button>
+            </div>
+            <p id="question-hint" className="text-xs leading-5 text-muted">
+              {t.questionHint(copilotQuestionMaxLength)}
             </p>
-          ) : null}
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={pending || remaining === 0}>
-              {pending ? t.asking : t.ask}
-            </Button>
-            <p className="text-sm text-muted">{t.remaining(remaining, copilotDailyLimit)}</p>
+            {state.status === "error" ? (
+              <p className="text-sm text-danger" role="alert">
+                {t.errors[state.code]}
+              </p>
+            ) : null}
+          </form>
+        }
+      >
+        {history.length === 0 && !pending ? <p className="py-10 text-center text-sm text-muted">{t.askTitle}</p> : null}
+        {history.map((item, index) => (
+          <div key={index} className="space-y-3">
+            <UserBubble>{item.question}</UserBubble>
+            <AssistantBubble>{item.answer}</AssistantBubble>
           </div>
-        </form>
-      </Card>
-
-      {state.status === "answer" ? (
-        <Card className="space-y-3 p-5">
-          <h2 className="text-xl font-semibold text-navy">{t.answerTitle}</h2>
-          <p className="text-sm leading-6 text-muted">
-            {t.yourQuestion}: {state.question}
-          </p>
-          <p className="whitespace-pre-wrap text-base leading-7 text-ink" role="status">
-            {state.answer}
-          </p>
-          <p className="text-sm leading-6 text-muted">{t.answerNote}</p>
-        </Card>
-      ) : null}
+        ))}
+        {pending ? (
+          <div className="space-y-3">
+            {asking ? <UserBubble>{asking}</UserBubble> : null}
+            <TypingBubble label={t.asking} />
+          </div>
+        ) : null}
+      </ChatFrame>
+      <p className="text-sm leading-6 text-muted">{t.answerNote}</p>
 
       <form action={consentAction} className="space-y-2">
         <input type="hidden" name="consent" value="no" />
