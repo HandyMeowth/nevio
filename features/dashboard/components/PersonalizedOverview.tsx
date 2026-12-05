@@ -1,55 +1,34 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { ArrowLeftRight, ArrowRight, CalendarDays, FileText, HeartPulse, Landmark, Sparkles, Tag } from "lucide-react";
+import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { overviewMetrics } from "@/features/dashboard/metrics";
-import { periodPresets, type ResolvedPeriod } from "@/features/finance/periods";
 import type { CurrencyTotals } from "@/features/finance/totals";
 import type { AccountSnapshot } from "@/features/profile/account";
-import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
-import { currencyLabel, timezoneLabel } from "@/lib/i18n/names";
 import { overviewText } from "@/lib/i18n/overview";
-
-function amountClass(minor: number): string {
-  if (minor < 0) {
-    return "text-coral-ink";
-  }
-  if (minor > 0) {
-    return "text-sage-ink";
-  }
-  return "text-navy";
-}
-
-function EmptyAmount({ label }: { label: string }) {
-  return (
-    <dd className="mt-3 text-4xl font-semibold tracking-tight text-navy tabular-nums">
-      <span aria-hidden="true">—</span>
-      <span className="sr-only">{label}</span>
-    </dd>
-  );
-}
+import { overviewShortcutText } from "@/lib/i18n/overview-shortcuts";
+import { shellText } from "@/lib/i18n/shell";
 
 export function PersonalizedOverview({
   snapshot,
-  period,
   totals,
   totalsMessage,
   highlight,
   done,
+  hrefs,
 }: {
   snapshot: AccountSnapshot;
-  period: ResolvedPeriod;
   totals: CurrencyTotals[];
   totalsMessage: string | null;
   /** Shown right under the greeting, before the financial position. */
   highlight?: ReactNode;
   /** Checklist steps already behind the person: they drop off the list instead of staying open for ever. */
   done?: readonly string[];
+  /** Where the shortcuts lead. The demo passes its own pages; the app uses its routes. */
+  hrefs?: Partial<Record<string, string | null>>;
 }) {
   const salaried = Boolean(snapshot.employment);
   const selfEmployed = Boolean(snapshot.business);
@@ -57,14 +36,17 @@ export function PersonalizedOverview({
   const t = overviewText[locale];
   const checklist = t.checklist({ salaried, selfEmployed }).filter((item) => !done?.includes(item.id));
   const money = (minor: number, currency: string) => formatMoney(minor, currency, locale);
-  // English keeps the label built with the period. Spanish rebuilds it from the same dates.
-  const periodText =
-    locale === "en"
-      ? period.label
-      : period.from && period.to
-        ? `${t.periodPresets[period.preset]} · ${formatDate(period.from, locale)} – ${formatDate(period.to, locale)}`
-        : t.periodPresets[period.preset];
-  const periodMessage = period.message ? t.invalidPeriod : null;
+  const s = overviewShortcutText[locale];
+  const shell = shellText[locale];
+  const unlabeled = totals.filter((row) => row.uncategorizedMovements > 0);
+  const shortcuts = [
+    { id: "transactions", icon: ArrowLeftRight, tone: "bg-brand-soft text-brand-action" },
+    { id: "invoices", icon: FileText, tone: "bg-sage-soft text-sage-ink" },
+    { id: "taxes", icon: Landmark, tone: "bg-coral-soft text-coral-ink" },
+    { id: "social-security", icon: HeartPulse, tone: "bg-brand-soft text-brand-action" },
+    { id: "calendar", icon: CalendarDays, tone: "bg-sage-soft text-sage-ink" },
+    { id: "copilot", icon: Sparkles, tone: "bg-coral-soft text-coral-ink" },
+  ] as const;
 
   return (
     <div className="min-w-0 space-y-8">
@@ -79,190 +61,62 @@ export function PersonalizedOverview({
 
       {highlight}
 
-      <section aria-labelledby="position-heading">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <h2 id="position-heading" className="text-2xl font-semibold text-navy">
-            {t.position}
-          </h2>
-          <p className="text-sm text-muted">
-            {t.periodLabel}: {periodText}
+      {totalsMessage ? (
+        <p className="text-sm text-danger" role="alert">
+          {translateMessage(totalsMessage, locale)}
+        </p>
+      ) : null}
+
+      {unlabeled.length > 0 ? (
+        <div className="flex flex-col gap-3 rounded-card border border-coral/30 bg-coral-soft p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-3 text-sm text-coral-ink">
+            <Tag aria-hidden="true" className="h-5 w-5 shrink-0" />
+            <span>
+              <span className="font-semibold">{t.unlabeledTitle}</span>
+              {unlabeled.map((row) => (
+                <span key={row.currency}>
+                  {" "}
+                  · {t.movements(row.uncategorizedMovements)} · {money(row.uncategorizedMinor, row.currency)}
+                </span>
+              ))}
+            </span>
           </p>
+          <Link href={hrefs?.transactions ?? "/transactions?uncategorized=1"} className={buttonClassName("primary", "shrink-0")}>
+            {t.reviewUnlabeled}
+          </Link>
         </div>
-        <form method="get" action="/overview" className="mt-4 grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-4">
-          <Field id="period" label={t.periodLabel}>
-            <Select id="period" name="period" defaultValue={period.preset}>
-              {periodPresets.map((preset) => (
-                <option key={preset} value={preset}>
-                  {t.periodPresets[preset]}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field id="from" label={t.from} hint={t.customHint}>
-            <Input id="from" name="from" type="date" defaultValue={period.preset === "custom" ? (period.from ?? "") : ""} />
-          </Field>
-          <Field id="to" label={t.to} hint={t.customHint}>
-            <Input id="to" name="to" type="date" defaultValue={period.preset === "custom" ? (period.to ?? "") : ""} />
-          </Field>
-          <div className="flex items-end">
-            <Button type="submit" className="w-full sm:w-auto">
-              {t.apply}
-            </Button>
-          </div>
-        </form>
-        {periodMessage ? (
-          <p className="mt-4 text-sm text-danger" role="alert">
-            {periodMessage}
-          </p>
-        ) : null}
-        {totalsMessage ? (
-          <p className="mt-4 text-sm text-danger" role="alert">
-            {translateMessage(totalsMessage, locale)}
-          </p>
-        ) : null}
-        {totals.length > 0 ? (
-          <p className="mt-4 text-sm leading-6 text-ink">{t.suggestedNote}</p>
-        ) : null}
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {totals.length > 0 ? (
-            <>
-              <Card className="p-5">
-                <dt className="text-sm font-semibold text-muted">{t.income}</dt>
-                <dd className="mt-3 space-y-1">
-                  {totals.map((row) => (
-                    <p key={row.currency} className={`text-3xl font-semibold tracking-tight tabular-nums ${amountClass(row.incomeMinor)}`}>
-                      {money(row.incomeMinor, row.currency)}
-                    </p>
-                  ))}
-                </dd>
-                <p className="mt-3 text-sm text-ink">{t.incomeDetail}</p>
-                <p className="mt-2 text-xs font-medium text-muted">{t.actualSuggested}</p>
-              </Card>
-              <Card className="p-5">
-                <dt className="text-sm font-semibold text-muted">{t.expenses}</dt>
-                <dd className="mt-3 space-y-1">
-                  {totals.map((row) => (
-                    <p key={row.currency} className={`text-3xl font-semibold tracking-tight tabular-nums ${amountClass(row.expensesMinor)}`}>
-                      {money(row.expensesMinor, row.currency)}
-                    </p>
-                  ))}
-                </dd>
-                <p className="mt-3 text-sm text-ink">{t.expensesDetail}</p>
-                <p className="mt-2 text-xs font-medium text-muted">{t.actualSuggested}</p>
-              </Card>
-              <Card className="p-5">
-                <dt className="text-sm font-semibold text-muted">{t.netCashFlow}</dt>
-                <dd className="mt-3 space-y-1">
-                  {totals.map((row) => (
-                    <p key={row.currency} className={`text-3xl font-semibold tracking-tight tabular-nums ${amountClass(row.netCashFlowMinor)}`}>
-                      {money(row.netCashFlowMinor, row.currency)}
-                    </p>
-                  ))}
-                </dd>
-                <p className="mt-3 text-sm text-ink">{t.netDetail}</p>
-                <p className="mt-2 text-xs font-medium text-muted">{t.actualSuggested}</p>
-              </Card>
-            </>
-          ) : (
-            overviewMetrics
-              .filter((metric) => metric.kind === "actual")
-              .map((metric) => (
-                <Card key={metric.id} className="p-5">
-                  <dt className="text-sm font-semibold text-muted">{t.metric(metric.id, metric).label}</dt>
-                  <EmptyAmount label={t.noAmount} />
-                  <p className="mt-3 text-sm text-ink">{totalsMessage || period.message ? t.noTotal : t.metric(metric.id, metric).detail}</p>
-                  <p className="mt-2 text-xs font-medium text-muted">{t.actualEmpty}</p>
-                </Card>
-              ))
-          )}
-          {/* The two estimate tiles never carried an amount: the figures are in the set-aside card above. */}
-        </dl>
-        {totals.length > 0 ? (
-          <Card className="mt-4 p-5">
-            <h3 className="text-lg font-semibold text-navy">{t.breakdownTitle}</h3>
-            <p className="mt-2 text-sm leading-6 text-muted">
-              {t.breakdownNote}
-            </p>
-            {totals.map((row) => (
-              <dl key={row.currency} className="mt-4 max-w-md space-y-2 text-sm text-ink">
-                {[
-                  [t.income, row.incomeMinor],
-                  [t.expenses, row.expensesMinor],
-                  [t.taxSocial, row.taxSocialMinor],
-                  [t.refunds, row.refundsMinor],
-                  [t.financing, row.financingMinor],
-                  [t.unlabeled, row.uncategorizedMinor],
-                ].map(([label, minor]) => (
-                  <div key={String(label)} className="flex items-baseline justify-between gap-4">
-                    <dt>{label}</dt>
-                    <dd className="tabular-nums">{money(Number(minor), row.currency)}</dd>
-                  </div>
-                ))}
-                <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2 font-semibold text-navy">
-                  <dt>{t.netCashFlow}</dt>
-                  <dd className="tabular-nums">{money(row.netCashFlowMinor, row.currency)}</dd>
-                </div>
-              </dl>
-            ))}
-          </Card>
-        ) : null}
-        {totals.length > 0 ? (
-          <Card className="mt-4 p-5">
-            <h3 className="text-lg font-semibold text-navy">{t.unlabeledTitle}</h3>
-            <ul className="mt-3 space-y-2 text-sm leading-6 text-ink">
-              {totals.map((row) => (
-                <li key={row.currency}>
-                  {t.movements(row.uncategorizedMovements)} · {money(row.uncategorizedMinor, row.currency)}
-                </li>
-              ))}
-            </ul>
-            <Link href="/transactions?uncategorized=1" className={`${buttonClassName("primary", "mt-4 w-full sm:w-auto")}`}>
-              {t.reviewUnlabeled}
-            </Link>
-          </Card>
-        ) : null}
+      ) : null}
+
+      <section aria-labelledby="shortcuts-heading">
+        <h2 id="shortcuts-heading" className="text-lg font-semibold text-navy">
+          {s.title}
+        </h2>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {shortcuts.map(({ id, icon: Icon, tone }) => (
+            <li key={id}>
+              <Link
+                href={hrefs?.[id] ?? `/${id}`}
+                className="group flex h-full items-start gap-3 rounded-card border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand-action/40"
+              >
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-control ${tone}`}>
+                  <Icon aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1 font-semibold text-navy">
+                    {shell.modules[id]}
+                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand-action" />
+                  </span>
+                  <span className="mt-0.5 block text-sm leading-5 text-muted">{s.hints[id]}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section aria-labelledby="profile-heading" className="grid gap-4 lg:grid-cols-2">
+      {checklist.length > 0 ? (
         <Card className="p-5">
-          <h2 id="profile-heading" className="text-2xl font-semibold text-navy">
-            {t.savedProfile}
-          </h2>
-          <dl className="mt-4 space-y-3 text-sm leading-6">
-            <div>
-              <dt className="font-semibold text-muted">{t.currencyAndZone}</dt>
-              <dd className="text-navy">
-                {currencyLabel(snapshot.profile.currency, locale)} · {timezoneLabel(snapshot.profile.timezone, locale)}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold text-muted">{t.employment}</dt>
-              <dd className="text-navy">
-                {snapshot.employment
-                  ? `${snapshot.employment.employerName ?? t.employerNotNamed}. ${t.enteredIncome(
-                      snapshot.employment.grossAnnualIncome
-                        ? `${snapshot.employment.grossAnnualIncome} ${snapshot.employment.currency}`
-                        : null,
-                    )}`
-                  : t.noSalaried}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold text-muted">{t.selfEmployment}</dt>
-              <dd className="break-words text-navy">
-                {snapshot.business
-                  ? `${snapshot.business.activityDescription}. ${t.registration(snapshot.business.registrationStatus)} ${t.vatRegistered(snapshot.business.vatRegistered)}`
-                  : t.noSelfEmployment}
-              </dd>
-            </div>
-          </dl>
-          <p className="mt-4 text-sm leading-6 text-muted">
-            {t.enteredIncomeNote}
-          </p>
-        </Card>
-        {checklist.length > 0 ? (
-        <Card className="p-5">
-          <h2 className="text-2xl font-semibold text-navy">{t.nextSteps}</h2>
+          <h2 className="text-lg font-semibold text-navy">{t.nextSteps}</h2>
           <ul className="mt-4 space-y-4">
             {checklist.map((item) => (
               <li key={item.id} className="min-w-0">
@@ -280,17 +134,7 @@ export function PersonalizedOverview({
             ))}
           </ul>
         </Card>
-        ) : null}
-      </section>
-
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Link href="/settings/profile" className={buttonClassName("secondary")}>
-          {t.profileSettings}
-        </Link>
-        <Link href="/settings/professional" className={buttonClassName("secondary")}>
-          {t.professionalDetails}
-        </Link>
-      </div>
+      ) : null}
     </div>
   );
 }

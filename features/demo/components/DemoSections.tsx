@@ -2,11 +2,14 @@ import { RetaOverview } from "@/features/social-security/components/RetaOverview
 import { retaFromMovements, retaScale } from "@/features/social-security/overview";
 import { retaOverviewText } from "@/lib/i18n/reta-overview";
 import { socialText } from "@/lib/i18n/social";
+import { demoNavHrefs } from "@/features/demo/modules";
+import { productModules } from "@/lib/modules";
+import { Select } from "@/components/ui/select";
+import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { defaultModelo130, quarterDueOn } from "@/features/taxes/overview";
 import { taxOverviewText } from "@/lib/i18n/tax-overview";
-import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
 import { summarizeYear } from "@/features/activity/monthly";
@@ -55,47 +58,22 @@ function business(rows: readonly DemoMovement[]) {
 }
 
 export function DemoActivity({ locale, today }: Props) {
+  const year = summarizeYear(demoMovements(today), 2026) ?? [];
   const t = activityText[locale];
-  const rows = demoMovements(today);
-  const year = summarizeYear(rows, 2026)?.find((item) => item.currency === "EUR") ?? null;
-  const money = (minor: number) => formatMoney(minor, "EUR", locale);
   return (
     <div className="space-y-6">
-      <YearGlance locale={locale} year={2026} today={today} activity={year} deadlines={upcomingDeadlines(today)} />
-      <Card className="p-5">
-        <h2 className="text-xl font-semibold text-navy">{t.monthsTitle("EUR")}</h2>
-        <div className="mt-4">
-          <Table>
-            <thead>
-              <tr>
-                <Th>{t.month}</Th>
-                <Th numeric>{t.income}</Th>
-                <Th numeric>{t.expenses}</Th>
-                <Th numeric>{t.net}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {(year?.months ?? []).map((month) => (
-                <tr key={month.month}>
-                  <Td>{t.months[month.month - 1]}</Td>
-                  <Td numeric>{money(month.incomeMinor)}</Td>
-                  <Td numeric>{money(month.expensesMinor)}</Td>
-                  <Td numeric>{money(month.incomeMinor - month.expensesMinor)}</Td>
-                </tr>
-              ))}
-              {year ? (
-                <tr className="font-semibold text-navy">
-                  <Td>{t.total}</Td>
-                  <Td numeric>{money(year.total.incomeMinor)}</Td>
-                  <Td numeric>{money(year.total.expensesMinor)}</Td>
-                  <Td numeric>{money(year.total.incomeMinor - year.total.expensesMinor)}</Td>
-                </tr>
-              ) : null}
-            </tbody>
-          </Table>
-        </div>
-        <p className="mt-4 text-sm leading-6 text-muted">{t.note}</p>
-      </Card>
+      {/* The same year picker as the app. Ana only has 2026. */}
+      <form method="get" action="/demo/actividad" className="flex flex-wrap items-end gap-3">
+        <label className="block text-sm font-medium text-navy" htmlFor="year">
+          {t.year}
+          <Select id="year" name="year" defaultValue="2026" className="mt-2 w-32">
+            <option value="2026">2026</option>
+          </Select>
+        </label>
+      </form>
+      {year.map((item) => (
+        <ActivityYearView key={item.currency} item={item} locale={locale} categories={transactionsText[locale].categories} />
+      ))}
     </div>
   );
 }
@@ -316,7 +294,6 @@ export function DemoOverview({ locale, today }: Props) {
       })
     : null;
   const activity = summarizeYear(rows, 2026)?.find((item) => item.currency === "EUR") ?? null;
-  const t = demoText[locale];
   // The same period and the same totals the signed-in overview builds, over Ana's movements.
   const period = resolvePeriod({ preset: "this-year", timeZone: "Europe/Madrid", now: new Date() });
   const inPeriod = rows.filter((row) => (!period.from || row.bookingDate >= period.from) && (!period.to || row.bookingDate <= period.to));
@@ -325,8 +302,8 @@ export function DemoOverview({ locale, today }: Props) {
     <>
       <PersonalizedOverview
         snapshot={demoSnapshot(locale)}
-        period={period}
         totals={totals}
+        hrefs={demoNavHrefs(productModules.map((module) => module.id))}
         totalsMessage={null}
         done={["profile", "professional", "transactions", "documents", "taxes", "copilot"]}
         highlight={
@@ -336,15 +313,6 @@ export function DemoOverview({ locale, today }: Props) {
           </>
         }
       />
-      <Card className="p-5">
-        <h2 className="text-xl font-semibold text-navy">{t.tourTitle}</h2>
-        <p className="mt-2 text-sm leading-6 text-ink">{t.tour}</p>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          <Link href="/demo/impuestos" className="font-semibold text-navy underline decoration-line underline-offset-4">
-            Modelo 130 · Modelo 303
-          </Link>
-        </p>
-      </Card>
     </>
   );
 }
