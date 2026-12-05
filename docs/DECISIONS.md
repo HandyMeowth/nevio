@@ -143,6 +143,22 @@ Decided 3 December 2026. The Taxes page points out, for the quarter shown, the b
 
 Decided 3 December 2026 by the owner: Plus Jakarta Sans replaces Inter everywhere, for a warmer look. The brand guidelines in the brand pack still name Inter; this decision overrides them.
 
+### D30. Official figures are carried as printed, even when they do not add up
+
+Decided 5 December 2026. The fifteen autonomous IRPF scales come from the ministry's own tables
+(Tributación Autonómica, Medidas 2026, chapter IV, 23 September 2026), one rule per community, each
+carrying the regional norm that sets it.
+
+Three of those published scales print a cumulative quota that is a cent or two off their own
+arithmetic: Canarias prints 1.237,30 euros where 9 % of 13.748 gives 1.237,32; Asturias prints
+11.377,62 where 21,50 % gives 11.377,61; Extremadura prints 1.720,50 where its own band gives
+1.720,51. The printed figure is what the AEAT applies, so NEVIO carries it as printed and each rule
+says where its gap is. `scaleIsConsistent` takes a tolerance for exactly these three, and for
+nothing else: every other band must follow from the one below it to the cent.
+
+The Basque Country and Navarre raise their own income tax under the foral regime. NEVIO does not
+cover them and says so rather than guessing.
+
 ### D29. The demo is the panel, with invented movements
 
 Decided 4 December 2026. The public demo had a single page and a dead rail. It now has a page per module (`/demo/<slug>`, `features/demo/modules.ts`), and every page renders the components the signed-in screen renders, through `AppFrame` and `features/demo/components/DemoShell.tsx`. The data is the only difference: `features/demo/sample.ts` instead of the person's rows. A test asserts that every module of `lib/modules.ts` has a demo page, so the two cannot drift.

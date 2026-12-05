@@ -36,15 +36,19 @@ export function scaleQuotaMinor(scale: ProgressiveScale, baseMinor: number): num
   return band.quotaAtStartMinor + onTop;
 }
 
-/** True when every band starts above the one before it and its printed quota follows the rates. */
-export function scaleIsConsistent(scale: ProgressiveScale): boolean {
+/**
+ * True when every band starts above the one before it and its printed quota follows the rates.
+ * `toleranceMinor` allows for an official scale whose printed quota is a cent or two off its own
+ * arithmetic, which happens: the published figure is what the AEAT applies, so it is kept as is.
+ */
+export function scaleIsConsistent(scale: ProgressiveScale, toleranceMinor = 0): boolean {
   for (let index = 1; index < scale.length; index += 1) {
     const previous = scale[index - 1];
     const band = scale[index];
     if (!previous || !band || band.fromMinor <= previous.fromMinor) {
       return false;
     }
-    if (scaleQuotaMinor(scale, band.fromMinor) !== band.quotaAtStartMinor) {
+    if (Math.abs(scaleQuotaMinor(scale, band.fromMinor) - band.quotaAtStartMinor) > toleranceMinor) {
       return false;
     }
   }
