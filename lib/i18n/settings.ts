@@ -57,6 +57,41 @@ export type SettingsText = {
     incomeHint: string;
     save: string;
   };
+  taxSituation: {
+    title: string;
+    lede: string;
+    community: string;
+    communityHint: string;
+    communityPlaceholder: string;
+    birthYear: string;
+    birthYearHint: string;
+    disabilityQuestion: string;
+    dependantsQuestion: string;
+    yes: string;
+    no: string;
+    disability: string;
+    disabilityNone: string;
+    disabilityStandard: string;
+    disabilitySevere: string;
+    needsAssistance: string;
+    needsAssistanceHint: string;
+    trust: string;
+    listedCounts: string;
+    addMember: string;
+    removeMember: string;
+    memberLabel: (index: number) => string;
+    relation: string;
+    descendant: string;
+    ascendant: string;
+    memberBirthYear: string;
+    shared: string;
+    sharedHint: string;
+    memberDisability: string;
+    memberNeedsAssistance: string;
+    save: string;
+    saving: string;
+    back: string;
+  };
 };
 
 export const settingsText: Record<UiLocale, SettingsText> = {
@@ -118,6 +153,41 @@ export const settingsText: Record<UiLocale, SettingsText> = {
       incomeHint: "Optional. This stays the amount you type.",
       save: "Save professional details",
     },
+    taxSituation: {
+      title: "Tax situation",
+      lede: "The community you live in and your year of birth. Disability and people in your care stay closed unless you answer yes.",
+      community: "Autonomous community",
+      communityHint: "The Basque Country and Navarre are not listed. They raise their own income tax, which NEVIO does not cover.",
+      communityPlaceholder: "Select your community",
+      birthYear: "Year of birth",
+      birthYearHint: "Age is taken on 31 December of the tax year.",
+      disabilityQuestion: "Do you have a recognized disability?",
+      dependantsQuestion: "Do you have people in your care?",
+      yes: "Yes",
+      no: "No",
+      disability: "Degree",
+      disabilityNone: "No degree",
+      disabilityStandard: "From 33%",
+      disabilitySevere: "65% or more",
+      needsAssistance: "Do you need help from another person, or have reduced mobility?",
+      needsAssistanceHint: "A degree of 65% or more already includes this amount.",
+      trust: "NEVIO does not check these conditions. An ascendant counts when they live with you, are over 65 or have a disability, and earn under 8,000 euros a year. A descendant counts when they are under 25 or have a disability, live with you, and earn under 8,000 euros. The Comunitat Valenciana adds its own income condition for ascendants, which is not checked either.",
+      listedCounts: "Anyone listed here is saved with this form. Remove a person you do not want to keep. With no year of birth, the age amounts are left out.",
+      addMember: "Add a person",
+      removeMember: "Remove",
+      memberLabel: (index) => `Person ${index}`,
+      relation: "Relationship",
+      descendant: "Descendant",
+      ascendant: "Ascendant",
+      memberBirthYear: "Year of birth",
+      shared: "Does someone else also claim this person?",
+      sharedHint: "The amount is then split in half.",
+      memberDisability: "Disability",
+      memberNeedsAssistance: "Do they need help from another person, or have reduced mobility?",
+      save: "Save tax situation",
+      saving: "Saving…",
+      back: "Back to settings",
+    },
   },
   es: {
     eyebrow: "Ajustes",
@@ -176,6 +246,41 @@ export const settingsText: Record<UiLocale, SettingsText> = {
       ownerLater: "Propietario de una empresa · Más adelante",
       incomeHint: "Opcional. Se guarda tal cual lo escribes.",
       save: "Guardar los datos profesionales",
+    },
+    taxSituation: {
+      title: "Situación fiscal",
+      lede: "La comunidad en la que vives y tu año de nacimiento. La discapacidad y las personas a tu cargo solo se abren si respondes que sí.",
+      community: "Comunidad autónoma",
+      communityHint: "El País Vasco y Navarra no están en la lista. Tienen su propio impuesto sobre la renta, que NEVIO no cubre.",
+      communityPlaceholder: "Elige tu comunidad",
+      birthYear: "Año de nacimiento",
+      birthYearHint: "La edad se toma el 31 de diciembre del año del impuesto.",
+      disabilityQuestion: "¿Tienes una discapacidad reconocida?",
+      dependantsQuestion: "¿Tienes personas a tu cargo?",
+      yes: "Sí",
+      no: "No",
+      disability: "Grado",
+      disabilityNone: "Sin grado",
+      disabilityStandard: "A partir del 33 %",
+      disabilitySevere: "Del 65 % o más",
+      needsAssistance: "¿Necesitas ayuda de otra persona o tienes la movilidad reducida?",
+      needsAssistanceHint: "Un grado del 65 % o más ya incluye este importe.",
+      trust: "NEVIO no comprueba estas condiciones. Un ascendiente cuenta si vive contigo, tiene más de 65 años o una discapacidad, y gana menos de 8.000 euros al año. Un descendiente cuenta si es menor de 25 años o tiene una discapacidad, vive contigo y gana menos de 8.000 euros. La Comunitat Valenciana añade su propia condición de renta para los ascendientes, que tampoco se comprueba.",
+      listedCounts: "Quien esté en esta lista se guarda con el formulario. Quita a quien no quieras conservar. Sin año de nacimiento, los importes por edad no se aplican.",
+      addMember: "Añadir una persona",
+      removeMember: "Quitar",
+      memberLabel: (index) => `Persona ${index}`,
+      relation: "Parentesco",
+      descendant: "Descendiente",
+      ascendant: "Ascendiente",
+      memberBirthYear: "Año de nacimiento",
+      shared: "¿Otra persona también la declara?",
+      sharedHint: "En ese caso el importe se reparte a la mitad.",
+      memberDisability: "Discapacidad",
+      memberNeedsAssistance: "¿Necesita ayuda de otra persona o tiene la movilidad reducida?",
+      save: "Guardar la situación fiscal",
+      saving: "Guardando…",
+      back: "Volver a ajustes",
     },
   },
 };

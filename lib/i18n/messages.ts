@@ -152,6 +152,18 @@ const spanish: Record<string, string> = {
   "Say whether there was activity in the previous year.": "Indica si hubo actividad el año anterior.",
   "Say whether you had activity in the previous year.": "Indica si tuviste actividad el año anterior.",
   "Say whether you are a company partner.": "Indica si eres autónomo societario.",
+
+  // Tax situation
+  "Saved.": "Guardado.",
+  "Sign in to change this.": "Inicia sesión para cambiar esto.",
+  "Check the year of birth.": "Revisa el año de nacimiento.",
+  "Select the community you live in.": "Elige la comunidad en la que vives.",
+  "Your tax situation could not be saved.": "No se ha podido guardar la situación fiscal.",
+  "That is more dependants than NEVIO can record.": "Son más personas a cargo de las que NEVIO puede anotar.",
+  "The Basque Country and Navarre raise their own income tax, which NEVIO does not cover.":
+    "El País Vasco y Navarra tienen su propio impuesto sobre la renta, que NEVIO no cubre.",
+  "The database does not have the household tables yet. Apply the household and community migration.":
+    "La base de datos todavía no tiene las tablas del hogar. Aplica la migración del hogar y de la comunidad.",
 };
 
 const patterns: readonly { test: RegExp; render: (match: RegExpExecArray) => string }[] = [
