@@ -1,4 +1,4 @@
-import { RentaCard } from "./RentaCard";
+import { RentaCard } from "@/features/taxes/components/RentaCard";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { defaultModelo130, quarterDueOn, quarterOf } from "@/features/taxes/overview";
