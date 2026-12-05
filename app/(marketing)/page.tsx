@@ -11,6 +11,11 @@ import { buttonClassName } from "@/components/ui/button";
 import { SetAsideCalculator } from "@/features/calculators/components/SetAsideCalculator";
 import { landingText } from "@/lib/i18n/landing";
 import { requestLocale } from "@/lib/i18n/request";
+import { PanelShowcase } from "@/components/marketing/PanelShowcase";
+import { DemoActivitySummary, DemoMoneySummary, DemoRetaSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
+import { demoDay } from "@/features/demo/sample";
+import { todayIso } from "@/features/taxes/calendar";
+import { uiLocale } from "@/lib/i18n/locale";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 
 export const metadata: Metadata = {
@@ -39,6 +44,8 @@ export default function HomePage() {
 async function HomeContent() {
   const locale = await requestLocale();
   const t = landingText[locale];
+  const ui = uiLocale(locale);
+  const today = demoDay(todayIso(new Date(), "Europe/Madrid"));
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -99,6 +106,25 @@ async function HomeContent() {
               </Link>
             </div>
             <p className="mt-4 text-sm font-medium text-muted">{t.priceLine}</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="panel-heading" className="mt-12">
+          <p className="inline-flex rounded-pill bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-action">{t.panelEyebrow}</p>
+          <h2 id="panel-heading" className="mt-4 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+            {t.panelTitle}
+          </h2>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{t.panelIntro}</p>
+          <div className="mt-6">
+            <PanelShowcase
+              openLabel={t.panelOpen}
+              tabs={[
+                { id: "taxes", label: t.panelTabs.taxes[0], caption: t.panelTabs.taxes[1], href: "/demo/impuestos", panel: <DemoTaxesSummary locale={ui} today={today} /> },
+                { id: "reta", label: t.panelTabs.reta[0], caption: t.panelTabs.reta[1], href: "/demo/seguridad-social", panel: <DemoRetaSummary locale={ui} today={today} /> },
+                { id: "money", label: t.panelTabs.money[0], caption: t.panelTabs.money[1], href: "/demo/movimientos", panel: <DemoMoneySummary locale={ui} today={today} /> },
+                { id: "activity", label: t.panelTabs.activity[0], caption: t.panelTabs.activity[1], href: "/demo/actividad", panel: <DemoActivitySummary locale={ui} today={today} /> },
+              ]}
+            />
           </div>
         </section>
 

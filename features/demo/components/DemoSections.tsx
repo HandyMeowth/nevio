@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { shellText } from "@/lib/i18n/shell";
 import { DocumentCards } from "@/features/documents/components/DocumentCards";
 import { ProfileCard } from "@/features/settings/components/ProfileCard";
+import { TransactionList } from "@/features/finance/components/TransactionList";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -359,4 +360,69 @@ export function DemoSettings({ locale }: Props) {
       </p>
     </div>
   );
+}
+
+/** The top of Ana's Taxes screen, alone: the home page shows it as a preview of the panel. */
+export function DemoTaxesSummary({ locale, today }: Props) {
+  const rows = business(demoMovements(today));
+  const quarter = Number(today.slice(5, 7)) <= 3 ? 1 : Number(today.slice(5, 7)) <= 6 ? 2 : Number(today.slice(5, 7)) <= 9 ? 3 : 4;
+  const period = isModelo303Quarter(quarter) ? modelo303Period(quarter) : null;
+  const quarterRows = period ? rows.filter((row) => row.bookingDate >= period.from && row.bookingDate <= period.to) : [];
+  const vat = isModelo303Quarter(quarter) ? estimateModelo303({ year: 2026, quarter, rows: quarterRows, earlierCreditsMinor: 0, calculatedOn: today }) : null;
+  return (
+    <TaxesOverview
+      locale={locale}
+      today={today}
+      year={2026}
+      quarter={quarter}
+      dueOn={quarterDueOn(2026, quarter)}
+      calendarHref="/demo/calendario"
+      m130={defaultModelo130(suggestModelo130(rows), quarter, today)}
+      m303={vat && vat.ok ? vat.estimate : null}
+    />
+  );
+}
+
+/** Ana's RETA bracket and scale, alone, for the home page. */
+export function DemoRetaSummary({ locale, today }: Props) {
+  const reta = retaFromMovements(suggestModelo130(business(demoMovements(today))), today);
+  return <RetaOverview locale={locale} estimate={reta} scale={reta ? retaScale(reta.steps.totalRateHundredthsOfPercent) : []} />;
+}
+
+/** Ana's latest movements and invoices, for the home page. */
+export function DemoMoneySummary({ locale, today }: Props) {
+  const rows = demoQuarterRows(today)
+    .slice()
+    .sort((left, right) => (left.bookingDate === right.bookingDate ? 0 : left.bookingDate < right.bookingDate ? 1 : -1))
+    .slice(0, 5);
+  const invoices = demoInvoices(today);
+  const totals = invoiceTotals(
+    invoices.map((invoice) => ({ issueDate: invoice.issuedOn, payableMinor: invoice.totalMinor, paid: invoice.paidOn !== null, rectifying: false })),
+    2026,
+  );
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <TransactionList
+        locale={locale}
+        items={rows.map((row, index) => ({
+          id: `${row.bookingDate}-${index}`,
+          bookingDate: row.bookingDate,
+          description: row.description,
+          category: row.category,
+          activityScope: row.activityScope,
+          vatTreatment: row.vatTreatment,
+          withholdingPercent: row.withholdingPercent,
+          amountMinor: row.amountMinor,
+          currency: row.currency,
+        }))}
+      />
+      <InvoiceTotalsCard totals={totals} locale={locale} />
+    </div>
+  );
+}
+
+/** Ana's year month by month, for the home page. */
+export function DemoActivitySummary({ locale, today }: Props) {
+  const year = summarizeYear(demoMovements(today), 2026)?.find((item) => item.currency === "EUR") ?? null;
+  return year ? <ActivityYearView item={year} locale={locale} categories={transactionsText[locale].categories} /> : null;
 }

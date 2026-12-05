@@ -13,6 +13,11 @@ export type LandingText = {
   tiles: readonly [string, string, string, string];
   title: string;
   lede: string;
+  panelEyebrow: string;
+  panelTitle: string;
+  panelIntro: string;
+  panelOpen: string;
+  panelTabs: { taxes: [string, string]; reta: [string, string]; money: [string, string]; activity: [string, string] };
   demoEyebrow: string;
   demoTitle: string;
   demoIntro: string;
@@ -59,6 +64,16 @@ export const landingText: Record<UiLocale, LandingText> = {
     tiles: ["VAT and income tax", "Self-employed contribution", "Invoices and receipts", "Deadlines and reminders"],
     title: "Invoices, VAT, income tax and your self-employed contribution. All in one place, ready to file.",
     lede: "NEVIO reads your bank movements and receipts, issues your invoices, works out your Modelo 303 and 130, tells you how much to set aside and warns you before every deadline. Every figure carries its official rule.",
+    panelEyebrow: "The panel",
+    panelTitle: "Your figures, at a glance",
+    panelIntro: "These are the real screens of NEVIO, with the figures of Ana, a sample self-employed designer. With an account, they show yours.",
+    panelOpen: "Open this screen in the demo",
+    panelTabs: {
+      taxes: ["Taxes", "What the quarter costs, by when, and where each amount comes from. Every box stays one click away."],
+      reta: ["Social Security", "Your monthly contribution, your bracket on the 2026 scale and how your income was worked out."],
+      money: ["Movements and invoices", "Each movement with its label, VAT and withholding; the ones to check stand out. Invoiced against collected, in one bar."],
+      activity: ["Your year", "Money in and money out, month by month, and where the money goes."],
+    },
     demoEyebrow: "Live demo",
     demoTitle: "How much should you set aside this quarter?",
     demoIntro: "Type what you invoiced. The answer is calculated here, with the same rules as the app. Nothing is sent or saved.",
@@ -104,7 +119,7 @@ export const landingText: Record<UiLocale, LandingText> = {
     ],
     everythingTitle: "Everything NEVIO does",
     everythingIntro: "From the first bank movement to the file you submit. Items marked NEVIO plan are paid; everything else is free.",
-    everything: [{"title": "Your taxes", "items": [{"text": "Modelo 303 and 130 worked out from your movements"}, {"text": "Every box explained, with the rule that fills it"}, {"text": "Official file for the AEAT, with a last check before you download it", "paid": true}, {"text": "The year's figures for your annual income tax return"}, {"text": "What if: invoice more or spend less, and see the difference"}]}, {"title": "Your self-employed contribution", "items": [{"text": "Your bracket, from your real income"}, {"text": "Minimum or maximum base: what each one costs"}, {"text": "The reduced contribution if you just registered"}, {"text": "The refund if you also work as an employee"}]}, {"title": "Invoices and expenses", "items": [{"text": "Numbered invoices, with PDF and VAT per line"}, {"text": "Rectifying invoices in their own series"}, {"text": "Invoices sent by email", "paid": true}, {"text": "Each invoice linked to its payment"}, {"text": "Receipts read automatically, with VAT and withholding proposed", "paid": true}, {"text": "Warnings on what may limit your VAT deduction"}]}, {"title": "Never late", "items": [{"text": "How much to set aside each quarter"}, {"text": "The tax calendar, for your own calendar app"}, {"text": "An email 15 and 3 days before each deadline"}, {"text": "Another email when a rule behind your figures changes"}]}, {"title": "No black box", "items": [{"text": "Every rule public, with its official source"}, {"text": "The change history of each rule"}, {"text": "NEVIO AI explains each figure with your own data", "paid": true}, {"text": "Download or delete your data whenever you want"}]}],
+    everything: [{"title": "Your taxes", "items": [{"text": "Modelo 303 and 130 worked out from your movements"}, {"text": "What the quarter costs and how many days are left, on the first screen"}, {"text": "Every box explained, with the rule that fills it"}, {"text": "Official file for the AEAT, with a last check before you download it", "paid": true}, {"text": "The year's figures for your annual income tax return"}, {"text": "What if: invoice more or spend less, and see the difference"}]}, {"title": "Your self-employed contribution", "items": [{"text": "Your contribution and your bracket on the 2026 scale, from your movements"}, {"text": "Minimum or maximum base: what each one costs"}, {"text": "The reduced contribution if you just registered"}, {"text": "The refund if you also work as an employee"}]}, {"title": "Invoices and expenses", "items": [{"text": "Numbered invoices, with PDF and VAT per line"}, {"text": "Invoiced against collected, and how long each invoice has been waiting"}, {"text": "Quick filters, with the movements to check highlighted"}, {"text": "Rectifying invoices in their own series"}, {"text": "Invoices sent by email", "paid": true}, {"text": "Each invoice linked to its payment"}, {"text": "Receipts read automatically, with VAT and withholding proposed", "paid": true}, {"text": "Warnings on what may limit your VAT deduction"}]}, {"title": "Never late", "items": [{"text": "How much to set aside each quarter"}, {"text": "The tax calendar, for your own calendar app"}, {"text": "An email 15 and 3 days before each deadline"}, {"text": "Another email when a rule behind your figures changes"}]}, {"title": "No black box", "items": [{"text": "Every rule public, with its official source"}, {"text": "The change history of each rule"}, {"text": "NEVIO AI explains each figure with your own data", "paid": true}, {"text": "Download or delete your data whenever you want"}]}],
     paidTag: "NEVIO plan",
     compareTitle: "NEVIO or an online gestoría",
     compareIntro: "Two ways to handle your taxes. Pick the one that suits you.",
@@ -133,6 +148,16 @@ export const landingText: Record<UiLocale, LandingText> = {
     tiles: ["IVA e IRPF", "Cuota de autónomos", "Facturas y tickets", "Plazos y avisos"],
     title: "Facturas, IVA, IRPF y cuota de autónomo. Todo en un sitio, listo para presentar.",
     lede: "NEVIO lee tus movimientos y tus tickets, emite tus facturas, calcula tus modelos 303 y 130, te dice cuánto apartar y te avisa antes de cada plazo. Cada cifra lleva su regla oficial.",
+    panelEyebrow: "El panel",
+    panelTitle: "Tus cifras, de un vistazo",
+    panelIntro: "Son las pantallas reales de NEVIO, con las cifras de Ana, una diseñadora autónoma de ejemplo. Con una cuenta, muestran las tuyas.",
+    panelOpen: "Abrir esta pantalla en la demo",
+    panelTabs: {
+      taxes: ["Impuestos", "Lo que cuesta el trimestre, hasta cuándo y de dónde sale cada importe. Cada casilla, a un clic."],
+      reta: ["Seguridad Social", "Tu cuota al mes, tu tramo en la escala de 2026 y cómo se calcula tu rendimiento."],
+      money: ["Movimientos y facturas", "Cada movimiento con su etiqueta, su IVA y su retención; los que hay que revisar resaltan. Lo facturado frente a lo cobrado, en una barra."],
+      activity: ["Tu año", "Lo que entra y lo que sale, mes a mes, y en qué se va el dinero."],
+    },
     demoEyebrow: "Demo en vivo",
     demoTitle: "¿Cuánto deberías apartar este trimestre?",
     demoIntro: "Escribe lo que has facturado. La respuesta se calcula aquí mismo, con las mismas reglas que la aplicación. No se envía ni se guarda nada.",
@@ -178,7 +203,7 @@ export const landingText: Record<UiLocale, LandingText> = {
     ],
     everythingTitle: "Todo lo que hace NEVIO",
     everythingIntro: "Desde el primer movimiento del banco hasta el fichero que presentas. Lo marcado con Plan NEVIO es de pago; todo lo demás es gratis.",
-    everything: [{"title": "Tus impuestos", "items": [{"text": "Modelos 303 y 130 calculados desde tus movimientos"}, {"text": "Cada casilla explicada, con la regla que la rellena"}, {"text": "Fichero oficial para la AEAT, con una última revisión antes de descargarlo", "paid": true}, {"text": "Las cifras del año para tu declaración de la renta"}, {"text": "Simulador: ¿y si facturas más o gastas menos?"}]}, {"title": "Tu cuota de autónomo", "items": [{"text": "Tu tramo según tus ingresos reales"}, {"text": "Base mínima o máxima: lo que cuesta cada una"}, {"text": "La cuota reducida si acabas de darte de alta"}, {"text": "El reintegro si también trabajas por cuenta ajena"}]}, {"title": "Facturas y gastos", "items": [{"text": "Facturas numeradas, con PDF e IVA por línea"}, {"text": "Rectificativas en su propia serie"}, {"text": "Envío de facturas por email", "paid": true}, {"text": "Cada factura enlazada con su cobro"}, {"text": "Tickets leídos automáticamente, con el IVA y la retención propuestos", "paid": true}, {"text": "Avisos de lo que puede limitar tu deducción de IVA"}]}, {"title": "Nunca fuera de plazo", "items": [{"text": "Cuánto apartar cada trimestre"}, {"text": "Calendario fiscal para tu agenda"}, {"text": "Un email 15 y 3 días antes de cada plazo"}, {"text": "Otro email si cambia una regla que afecta a tus cifras"}]}, {"title": "Sin caja negra", "items": [{"text": "Todas las reglas públicas, con su fuente oficial"}, {"text": "El historial de cambios de cada regla"}, {"text": "NEVIO AI te explica cada cifra con tus datos", "paid": true}, {"text": "Descarga o borra tus datos cuando quieras"}]}],
+    everything: [{"title": "Tus impuestos", "items": [{"text": "Modelos 303 y 130 calculados desde tus movimientos"}, {"text": "Lo que cuesta el trimestre y los días que quedan, en la primera pantalla"}, {"text": "Cada casilla explicada, con la regla que la rellena"}, {"text": "Fichero oficial para la AEAT, con una última revisión antes de descargarlo", "paid": true}, {"text": "Las cifras del año para tu declaración de la renta"}, {"text": "Simulador: ¿y si facturas más o gastas menos?"}]}, {"title": "Tu cuota de autónomo", "items": [{"text": "Tu cuota y tu tramo en la escala de 2026, desde tus movimientos"}, {"text": "Base mínima o máxima: lo que cuesta cada una"}, {"text": "La cuota reducida si acabas de darte de alta"}, {"text": "El reintegro si también trabajas por cuenta ajena"}]}, {"title": "Facturas y gastos", "items": [{"text": "Facturas numeradas, con PDF e IVA por línea"}, {"text": "Lo facturado frente a lo cobrado, y cuántos días lleva cada factura sin cobrar"}, {"text": "Filtros rápidos, con los movimientos a revisar resaltados"}, {"text": "Rectificativas en su propia serie"}, {"text": "Envío de facturas por email", "paid": true}, {"text": "Cada factura enlazada con su cobro"}, {"text": "Tickets leídos automáticamente, con el IVA y la retención propuestos", "paid": true}, {"text": "Avisos de lo que puede limitar tu deducción de IVA"}]}, {"title": "Nunca fuera de plazo", "items": [{"text": "Cuánto apartar cada trimestre"}, {"text": "Calendario fiscal para tu agenda"}, {"text": "Un email 15 y 3 días antes de cada plazo"}, {"text": "Otro email si cambia una regla que afecta a tus cifras"}]}, {"title": "Sin caja negra", "items": [{"text": "Todas las reglas públicas, con su fuente oficial"}, {"text": "El historial de cambios de cada regla"}, {"text": "NEVIO AI te explica cada cifra con tus datos", "paid": true}, {"text": "Descarga o borra tus datos cuando quieras"}]}],
     paidTag: "Plan NEVIO",
     compareTitle: "NEVIO o una gestoría online",
     compareIntro: "Dos formas de llevar tus impuestos. Elige la que encaja contigo.",
