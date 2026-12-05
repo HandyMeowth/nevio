@@ -6,6 +6,11 @@ const months: Record<UiLocale, readonly string[]> = {
   es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
 };
 
+/** Short month name, from 1 (January) to 12. */
+export function monthShort(month: number, locale: UiLocale): string {
+  return months[locale][month - 1] ?? "";
+}
+
 /** The symbol a reader expects. A currency that is not here keeps its ISO code. */
 const currencySymbols: Record<string, string> = { EUR: "\u20ac", USD: "$", GBP: "\u00a3" };
 

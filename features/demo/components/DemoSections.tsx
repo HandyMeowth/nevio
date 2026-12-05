@@ -275,7 +275,7 @@ export function DemoSocialSecurity({ locale, today }: Props) {
 export function DemoCalendar({ locale, today }: Props) {
   return (
     <div className="space-y-6">
-      <FilingCalendar selfEmployed today={today} deadlines={upcomingDeadlines(today)} sources={filingSourceNotes()} locale={locale} />
+      <FilingCalendar selfEmployed showHeader={false} today={today} deadlines={upcomingDeadlines(today)} sources={filingSourceNotes()} locale={locale} />
       <ReadOnlyNote locale={locale} />
     </div>
   );
