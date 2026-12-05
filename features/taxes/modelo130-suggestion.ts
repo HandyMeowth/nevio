@@ -8,6 +8,8 @@ export type Modelo130Suggestion = {
   expensesMinor: number;
   /** Income tax withheld by clients on those receipts. */
   withholdingsMinor: number;
+  /** The part of the expenses paid as social contributions (RETA). */
+  contributionsMinor: number;
   counts: {
     used: number;
     /** Business movements without VAT details. */
@@ -34,6 +36,7 @@ export function suggestModelo130(
     incomeMinor: 0,
     expensesMinor: 0,
     withholdingsMinor: 0,
+    contributionsMinor: 0,
     counts: { used: 0, missingDetails: 0, otherCurrency: 0, otherLabel: 0 },
   };
   for (const row of rows) {
@@ -52,6 +55,9 @@ export function suggestModelo130(
       suggestion.counts.used += 1;
     } else if (amounts.direction === "outflow" && (categoryKind(row.category) === "expense" || row.category === "social_contribution")) {
       suggestion.expensesMinor += amounts.baseMinor;
+      if (row.category === "social_contribution") {
+        suggestion.contributionsMinor += amounts.baseMinor;
+      }
       suggestion.counts.used += 1;
     } else {
       suggestion.counts.otherLabel += 1;

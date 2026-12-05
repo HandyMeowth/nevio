@@ -120,7 +120,7 @@ function divideHalfUp(minor: number, months: number): number | null {
 }
 
 /** Round (base * hundredths of a percent / 10_000) to the cent, half up. */
-function contributionOfBase(baseMinor: number, hundredthsOfPercent: number): number | null {
+export function contributionOfBase(baseMinor: number, hundredthsOfPercent: number): number | null {
   if (!Number.isSafeInteger(baseMinor) || baseMinor < 0 || !Number.isSafeInteger(hundredthsOfPercent) || hundredthsOfPercent < 0) {
     return null;
   }

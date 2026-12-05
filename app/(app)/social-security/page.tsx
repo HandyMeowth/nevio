@@ -4,7 +4,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { Card } from "@/components/ui/card";
+import { RetaOverview } from "@/features/social-security/components/RetaOverview";
+import { retaFromMovements, retaScale } from "@/features/social-security/overview";
+import { DetailsSection } from "@/features/taxes/components/DetailsSection";
+import { readYearSuggestion } from "@/features/taxes/services/year-suggestion";
+import { todayIso } from "@/features/taxes/calendar";
+import { retaOverviewText } from "@/lib/i18n/reta-overview";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { RetaForm } from "@/features/social-security/components/RetaForm";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
@@ -54,6 +59,9 @@ async function SocialSecurityContent() {
     );
   }
 
+  const o = retaOverviewText[language];
+  const reta = retaFromMovements(await readYearSuggestion(context), todayIso(new Date(), snapshot.profile.timezone));
+
   return (
     <AppShell current="social-security" pathname="/social-security" locale={snapshot.profile.preferredLanguage} banner={banner}>
       <div className="min-w-0 space-y-8">
@@ -64,17 +72,19 @@ async function SocialSecurityContent() {
             {t.intro}
           </p>
         </header>
-        <Card className="p-5">
-          <h2 className="text-2xl font-semibold text-navy">{t.beforeTitle}</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-ink">
+        <RetaOverview locale={language} estimate={reta} scale={reta ? retaScale(reta.steps.totalRateHundredthsOfPercent) : []} />
+        <ReducedContributionNote locale={language} onDate="2026-12-31" />
+        <MultiActivityNote locale={language} onDate="2026-12-31" />
+        <DetailsSection id="detalle-reta" title={o.detailsForm} hint={o.detailsFormHint}>
+          <RetaForm locale={language} />
+        </DetailsSection>
+        <DetailsSection id="antes-reta" title={o.detailsBefore}>
+          <ul className="list-disc space-y-2 py-2 pl-8 text-sm leading-6 text-ink">
             {t.before.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
-        </Card>
-        <RetaForm locale={language} />
-        <ReducedContributionNote locale={language} onDate="2026-12-31" />
-      <MultiActivityNote locale={language} onDate="2026-12-31" />
+        </DetailsSection>
       </div>
     </AppShell>
   );

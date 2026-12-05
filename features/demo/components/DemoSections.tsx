@@ -1,3 +1,7 @@
+import { RetaOverview } from "@/features/social-security/components/RetaOverview";
+import { retaFromMovements, retaScale } from "@/features/social-security/overview";
+import { retaOverviewText } from "@/lib/i18n/reta-overview";
+import { socialText } from "@/lib/i18n/social";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { defaultModelo130, quarterDueOn } from "@/features/taxes/overview";
@@ -272,11 +276,23 @@ export function DemoTaxes({ locale, today }: Props) {
 }
 
 export function DemoSocialSecurity({ locale, today }: Props) {
+  const reta = retaFromMovements(suggestModelo130(business(demoMovements(today))), today);
+  const o = retaOverviewText[locale];
   return (
     <div className="space-y-6">
-      <RetaForm locale={locale} estimateAction={estimateRetaPublicAction} />
+      <RetaOverview locale={locale} estimate={reta} scale={reta ? retaScale(reta.steps.totalRateHundredthsOfPercent) : []} />
       <ReducedContributionNote locale={locale} onDate={today} />
       <MultiActivityNote locale={locale} onDate={today} />
+      <DetailsSection id="detalle-reta" title={o.detailsForm} hint={o.detailsFormHint}>
+        <RetaForm locale={locale} estimateAction={estimateRetaPublicAction} />
+      </DetailsSection>
+      <DetailsSection id="antes-reta" title={o.detailsBefore}>
+        <ul className="list-disc space-y-2 py-2 pl-8 text-sm leading-6 text-ink">
+          {socialText[locale].reta.before.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </DetailsSection>
     </div>
   );
 }

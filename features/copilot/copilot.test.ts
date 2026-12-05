@@ -55,7 +55,7 @@ describe("buildCopilotContext", () => {
       ],
       setAside: null,
       modelo303: null,
-      modelo130: { incomeMinor: 114_151, expensesMinor: 29_400, withholdingsMinor: 17_123, counts: { used: 2, missingDetails: 0, otherCurrency: 0, otherLabel: 0 } },
+      modelo130: { incomeMinor: 114_151, expensesMinor: 29_400, withholdingsMinor: 17_123, contributionsMinor: 29_400, counts: { used: 2, missingDetails: 0, otherCurrency: 0, otherLabel: 0 } },
       deadlines: [],
     });
     expect(context.situation).toEqual({ taxJurisdiction: "ES", salaried: false, selfEmployed: true, vatRegistered: "yes" });
@@ -76,7 +76,7 @@ describe("buildCopilotContext", () => {
       activity: [],
       setAside: null,
       modelo303: null,
-      modelo130: { incomeMinor: 0, expensesMinor: 0, withholdingsMinor: 0, counts: { used: 0, missingDetails: 3, otherCurrency: 0, otherLabel: 0 } },
+      modelo130: { incomeMinor: 0, expensesMinor: 0, withholdingsMinor: 0, contributionsMinor: 0, counts: { used: 0, missingDetails: 3, otherCurrency: 0, otherLabel: 0 } },
       deadlines: [],
     });
     expect(context.bankYear).toBeNull();

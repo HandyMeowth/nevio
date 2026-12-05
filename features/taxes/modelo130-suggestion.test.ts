@@ -20,6 +20,7 @@ describe("suggestModelo130", () => {
       incomeMinor: 150_000,
       expensesMinor: 39_400,
       withholdingsMinor: 15_000,
+      contributionsMinor: 29_400,
       counts: { used: 4, missingDetails: 0, otherCurrency: 0, otherLabel: 0 },
     });
   });
@@ -42,6 +43,7 @@ describe("suggestModelo130", () => {
       incomeMinor: 0,
       expensesMinor: 0,
       withholdingsMinor: 0,
+      contributionsMinor: 0,
       counts: { used: 0, missingDetails: 0, otherCurrency: 0, otherLabel: 8 },
     });
   });
