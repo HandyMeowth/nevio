@@ -3,7 +3,7 @@ import type { RuleSource, TaxRule } from "@/features/taxes/rules/types";
 
 export const annualReturnSubject = "irpf.annual-return";
 
-const consultedOn = "2026-12-03";
+const consultedOn = "2026-12-05";
 
 const sources = [
   {
@@ -14,7 +14,7 @@ const sources = [
   },
 ] as const satisfies readonly RuleSource[];
 
-/** Who must file the yearly income tax return. NEVIO states it and prepares the figures of the activity. It computes no tax. */
+/** Who must file the yearly income tax return, and what NEVIO's estimate of it covers. */
 export type AnnualReturnValue = {
   form: string;
   /** The last filing period published by the tax agency, for reference. */
@@ -33,7 +33,7 @@ export const annualReturn2026: TaxRule<AnnualReturnValue> = {
   assumptions: [
     "Since 2023, anyone registered as self-employed (RETA) at any time in the year must file the yearly income tax return, whatever the amount of their income.",
     "The return is filed with form D-100. The return for 2025 was filed from 8 April to 30 June 2026. The dates for the 2026 return are not published yet.",
-    "NEVIO adds up the figures of the activity that you recorded. It computes no tax for the yearly return and does not know your other income, your family situation or your deductions.",
+    "NEVIO estimates the tax of the yearly return from the activity you recorded, your community of residence and the household you declared. It does not know your savings income, your tax credits, or any income you did not record.",
   ],
   status: "reviewed",
 };

@@ -6,6 +6,7 @@ import { modelo303GeneralRegistry } from "@/features/taxes/rules/es/modelo-303-g
 import { retaBracketsRegistry } from "@/features/taxes/rules/es/reta-brackets";
 import { retaNetIncomeRegistry } from "@/features/taxes/rules/es/reta-net-income";
 import { annualReturnRegistry } from "@/features/taxes/rules/es/annual-return";
+import { irpfStateScaleRegistry } from "@/features/taxes/rules/es/irpf-scales";
 import { retaMultiActivityRefundRegistry } from "@/features/taxes/rules/es/reta-multi-activity-refund";
 import { retaReducedContributionRegistry } from "@/features/taxes/rules/es/reta-reduced-contribution";
 import { retaRatesRegistry } from "@/features/taxes/rules/es/reta-rates";
@@ -39,6 +40,7 @@ const registries = [
   { topic: "income-tax", registry: modelo130PercentageRegistry },
   { topic: "income-tax", registry: modelo130LowIncomeRegistry },
   { topic: "income-tax", registry: simplifiedFlatExpensesRegistry },
+  { topic: "income-tax", registry: irpfStateScaleRegistry },
   { topic: "income-tax", registry: professionalWithholdingRegistry },
   { topic: "income-tax", registry: annualReturnRegistry },
   { topic: "contributions", registry: retaBracketsRegistry },

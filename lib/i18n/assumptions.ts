@@ -11,8 +11,16 @@ const spanish: Record<string, string> = {
     "Desde 2023, quien haya estado de alta como autónomo (RETA) en algún momento del año debe presentar la declaración anual de la Renta, sea cual sea la cuantía de sus rendimientos.",
   "The return is filed with form D-100. The return for 2025 was filed from 8 April to 30 June 2026. The dates for the 2026 return are not published yet.":
     "La declaración se presenta con el modelo D-100. La Renta 2025 se presentó del 8 de abril al 30 de junio de 2026. Las fechas de la Renta 2026 aún no están publicadas.",
-  "NEVIO adds up the figures of the activity that you recorded. It computes no tax for the yearly return and does not know your other income, your family situation or your deductions.":
-    "NEVIO suma las cifras de la actividad que has registrado. No calcula ningún impuesto de la declaración anual y no conoce tus otras rentas, tu situación familiar ni tus deducciones.",
+  "NEVIO estimates the tax of the yearly return from the activity you recorded, your community of residence and the household you declared. It does not know your savings income, your tax credits, or any income you did not record.":
+    "NEVIO estima el impuesto de la declaración anual a partir de la actividad que has registrado, tu comunidad de residencia y la situación familiar que has declarado. No conoce tus rentas del ahorro, tus deducciones ni los ingresos que no hayas registrado.",
+  "The state scale of the general taxable base, which is the same in the fifteen common-regime communities. The community scale is a separate rule and is added to this one.":
+    "La escala estatal de la base liquidable general, igual en las quince comunidades de régimen común. La escala autonómica es una regla aparte y se suma a esta.",
+  "The scale has not changed since Law 11/2020 added the band above 300.000 euros. Checked against the AEAT practical manual on 4 December 2026.":
+    "La escala no ha cambiado desde que la Ley 11/2020 añadió el tramo por encima de 300.000 euros. Comprobada en el manual práctico de la AEAT el 4 de diciembre de 2026.",
+  "The Basque Country and Navarre raise their own income tax and are not covered.":
+    "El País Vasco y Navarra tienen su propio IRPF y no están cubiertos.",
+  "The savings scale, which taxes interest, dividends and capital gains, is a different scale and is not here.":
+    "La escala del ahorro, que grava intereses, dividendos y ganancias patrimoniales, es distinta y no está aquí.",
   "People who contribute in 2026 both as self-employed and as employees are entitled to a refund of 50% of the amount by which their contributions for common contingencies exceed 17,323.68 EUR.":
     "Quienes coticen en 2026 como autónomos y como asalariados tienen derecho al reintegro del 50 % del exceso en que sus cotizaciones por contingencias comunes superen 17.323,68 EUR.",
   "The contributions counted are those of the self-employed scheme and those of the employee scheme, including the employer's share. The refund cannot exceed 50% of the contributions paid in the self-employed scheme for common contingencies.":
