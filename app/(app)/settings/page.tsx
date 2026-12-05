@@ -15,7 +15,7 @@ import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
 import { settingsText } from "@/lib/i18n/settings";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function SettingsPage() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <SettingsContent />
     </Suspense>
   );

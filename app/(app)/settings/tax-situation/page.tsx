@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { TaxSituationForm, type TaxSituationInitial } from "@/features/profile/components/TaxSituationForm";
 import { ProfileStoreError } from "@/features/profile/services/store";
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function TaxSituationPage() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <TaxSituationContent />
     </Suspense>
   );

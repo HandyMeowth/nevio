@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import { DemoShell } from "@/features/demo/components/DemoShell";
 import { DemoOverview } from "@/features/demo/components/DemoSections";
 import { demoDay } from "@/features/demo/sample";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <Content />
     </Suspense>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import { InvoiceForm } from "@/features/invoices/components/InvoiceForm";
 import { sameLines } from "@/features/invoices/amounts";
 import type { InvoiceTemplate } from "@/features/invoices/components/InvoiceForm";
@@ -21,7 +21,7 @@ type NewInvoiceSearchParams = Promise<{ from?: string | string[] }>;
 
 export default function NewInvoicePage({ searchParams }: { searchParams: NewInvoiceSearchParams }) {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <NewInvoiceContent searchParams={searchParams} />
     </Suspense>
   );

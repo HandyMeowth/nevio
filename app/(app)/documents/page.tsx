@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import Link from "next/link";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -40,7 +40,7 @@ type DocumentsSearchParams = Promise<{ transaction?: string | string[] }>;
 
 export default function DocumentsPage({ searchParams }: { searchParams: DocumentsSearchParams }) {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <DocumentsContent searchParams={searchParams} />
     </Suspense>
   );

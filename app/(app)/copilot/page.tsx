@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import { AskCard, ConsentCard } from "@/features/copilot/components/CopilotPanel";
 import { CopilotStoreError, readAiConsent, readQuestionsToday } from "@/features/copilot/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function CopilotPage() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <CopilotContent />
     </Suspense>
   );

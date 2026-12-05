@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { invoiceNumberLabel } from "@/features/invoices/amounts";
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function InvoicesPage() {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <InvoicesContent />
     </Suspense>
   );

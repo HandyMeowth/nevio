@@ -31,7 +31,7 @@ import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 import { taxesText } from "@/lib/i18n/taxes";
-import { PageLoading } from "@/components/layout/PageLoading";
+import { AppLoading } from "@/components/layout/AppLoading";
 
 export const metadata: Metadata = {
   title: "Taxes",
@@ -45,7 +45,7 @@ function one(value: string | string[] | undefined): string {
 
 export default function TaxesPage({ searchParams }: { searchParams: TaxesSearchParams }) {
   return (
-    <Suspense fallback={<PageLoading />}>
+    <Suspense fallback={<AppLoading />}>
       <TaxesContent searchParams={searchParams} />
     </Suspense>
   );

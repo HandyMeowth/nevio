@@ -16,6 +16,7 @@ export function AppFrame({
   banner,
   interactive = true,
   hrefs,
+  prefetchFull,
   asideFooter,
   topBanner,
   children,
@@ -30,6 +31,8 @@ export function AppFrame({
   interactive?: boolean;
   /** Replaces the rail links, by module id. The demo points them at its own pages. */
   hrefs?: Partial<Record<string, string | null>>;
+  /** Passed to the side menu: the demo loads its screens ahead of the click. */
+  prefetchFull?: boolean;
   asideFooter?: ReactNode;
   /** A line above the banner, for a notice that is not the app's own. */
   topBanner?: ReactNode;
@@ -40,7 +43,7 @@ export function AppFrame({
       <aside className="print:hidden border-b border-white/10 bg-sidebar px-4 py-4 text-white md:flex md:min-h-screen md:flex-col md:border-b-0 md:border-r md:px-4 md:py-6">
         <Wordmark tone="light" />
         <nav aria-label="Application" className="mt-4 md:mt-6">
-          <ModuleNav modules={productModules} current={current} labels={labels} laterLabel={laterLabel} interactive={interactive} hrefs={hrefs} />
+          <ModuleNav modules={productModules} current={current} labels={labels} laterLabel={laterLabel} interactive={interactive} hrefs={hrefs} prefetchFull={prefetchFull} />
         </nav>
         {asideFooter}
       </aside>
