@@ -143,6 +143,20 @@ Decided 3 December 2026. The Taxes page points out, for the quarter shown, the b
 
 Decided 3 December 2026 by the owner: Plus Jakarta Sans replaces Inter everywhere, for a warmer look. The brand guidelines in the brand pack still name Inter; this decision overrides them.
 
+### D32. Each half of the income tax uses its own allowance, not only its own scale
+
+Decided 5 December 2026, after a test comparing the same taxpayer in Madrid and in Cataluña showed
+the state half moving between the two, which it must not.
+
+The nine communities that set their own mínimo personal y familiar set it, in the words of their
+own norms, "para el cálculo del gravamen autonómico". It applies to the community half alone. The
+state half keeps the state amounts wherever the taxpayer lives. Applying the regional mínimo to
+both halves understates the tax of everyone living in those nine communities — for an autónoma in
+Madrid on a 25.200 euro base, by 38,63 euros.
+
+`fullQuotaMinor` therefore takes two allowances rather than one, and the yearly estimate exposes
+both so the figure can be checked against the AEAT's own breakdown, which also splits them.
+
 ### D31. The onboarding asks one question, and only goes deeper on a yes
 
 Decided 5 December 2026. The mínimo personal y familiar covers the taxpayer, the descendants, the

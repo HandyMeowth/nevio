@@ -49,11 +49,27 @@ describe("the full quota", () => {
       stateScale,
       communityScale: stateScale,
       baseMinor: 3_000_000,
-      allowanceMinor: 555_000,
+      stateAllowanceMinor: 555_000,
+      communityAllowanceMinor: 555_000,
     });
     expect(result.stateMinor).toBe(305_550);
     expect(result.communityMinor).toBe(305_550);
     expect(result.totalMinor).toBe(611_100);
+  });
+
+  it("keeps the community's own allowance out of the state half", () => {
+    // Madrid sets a higher mínimo, but only "para el cálculo del gravamen autonómico".
+    const result = fullQuotaMinor({
+      stateScale,
+      communityScale: stateScale,
+      baseMinor: 3_000_000,
+      stateAllowanceMinor: 555_000,
+      communityAllowanceMinor: 595_665,
+    });
+    expect(result.stateMinor).toBe(305_550);
+    // The larger allowance lowers the community half alone, by 9,50 % of the difference.
+    expect(result.communityMinor).toBeLessThan(result.stateMinor);
+    expect(result.stateMinor - result.communityMinor).toBe(3_863);
   });
 });
 

@@ -1,0 +1,168 @@
+import type { CommunityId } from "@/features/taxes/communities";
+import { fullQuotaMinor } from "@/features/taxes/irpf-quota";
+import type { AppliedRule } from "@/features/taxes/modelo130";
+import { personalAllowanceMinor, type Household } from "@/features/taxes/personal-allowance";
+import { allowance2026, stateAllowance2026 } from "@/features/taxes/rules/es/irpf-allowances";
+import { communityScale2026 } from "@/features/taxes/rules/es/irpf-community-scales";
+import { irpfStateScale2026 } from "@/features/taxes/rules/es/irpf-scales";
+import type { RuleSource, TaxRule } from "@/features/taxes/rules/types";
+import { activityNetIncome, generalBaseMinor, type ActivityNetIncome } from "@/features/taxes/taxable-base";
+
+export type AnnualEstimateInput = {
+  community: CommunityId;
+  /** Last day of the fiscal year the estimate covers. */
+  on: string;
+  activity: {
+    incomeMinor: number;
+    expensesMinor: number;
+    simplifiedModality: boolean;
+  };
+  household?: Household;
+  /** Net employment income for the year, from the payer's withholding certificate. */
+  employmentNetMinor?: number;
+  pensionContributionsMinor?: number;
+  /** Income tax already withheld by clients and employers. */
+  withholdingsMinor: number;
+  /** Quarterly Modelo 130 instalments already paid. */
+  instalmentsMinor: number;
+};
+
+export type AnnualEstimate = {
+  kind: "estimate";
+  currency: "EUR";
+  jurisdiction: "ES";
+  community: CommunityId;
+  calculatedOn: string;
+  activity: ActivityNetIncome;
+  baseMinor: number;
+  /** The community's mínimo personal y familiar, which the community half uses. */
+  allowanceMinor: number;
+  /** The state's own mínimo, which the state half uses wherever the taxpayer lives. */
+  stateAllowanceMinor: number;
+  quota: { stateMinor: number; communityMinor: number; totalMinor: number };
+  /** Positive is left to pay, negative is a refund. */
+  balanceMinor: number;
+  refund: boolean;
+  rules: AppliedRule[];
+  sources: RuleSource[];
+  assumptions: string[];
+  missing: string[];
+};
+
+export type AnnualEstimateResult =
+  | { ok: true; estimate: AnnualEstimate }
+  | { ok: false; message: string };
+
+export const annualEstimateUnavailableMessage =
+  "The rules for that year are not available, so NEVIO does not estimate it.";
+
+function applied(rule: TaxRule<unknown>): AppliedRule {
+  return {
+    id: rule.id,
+    version: rule.version,
+    status: rule.status,
+    pendingLegalBasis: rule.pendingLegalBasis ?? null,
+    sources: [...rule.sources],
+  };
+}
+
+/** A rule only applies inside the window it declares; outside it, NEVIO refuses rather than guesses. */
+function covers(rule: TaxRule<unknown>, on: string): boolean {
+  if (rule.status === "draft" || rule.status === "superseded") {
+    return false;
+  }
+  return rule.validFrom <= on && (rule.validTo === null || on <= rule.validTo);
+}
+
+/**
+ * The yearly income tax, estimated end to end: the activity's net income, the general base, the
+ * allowance, both halves of the quota, and what is left once the withholdings and the quarterly
+ * instalments are counted.
+ *
+ * Every figure comes from a versioned rule, and the estimate carries the rules it applied so a
+ * reader can check it against the law. It covers the general base only: interest, dividends and
+ * capital gains belong to the savings base, which has its own scale and is not here.
+ */
+export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateResult {
+  const stateScale = irpfStateScale2026;
+  const communityScale = communityScale2026(input.community);
+  const allowanceRule = allowance2026(input.community);
+  for (const rule of [stateScale, communityScale, allowanceRule]) {
+    if (!covers(rule, input.on)) {
+      return { ok: false, message: annualEstimateUnavailableMessage };
+    }
+  }
+
+  const activity = activityNetIncome({ ...input.activity, on: input.on });
+  if (!activity.ok) {
+    return { ok: false, message: activity.message };
+  }
+
+  const baseMinor = generalBaseMinor({
+    activityNetMinor: activity.income.netMinor,
+    employmentNetMinor: input.employmentNetMinor,
+    pensionContributionsMinor: input.pensionContributionsMinor,
+  });
+  const household = input.household ?? {};
+  // The community's own amounts apply to its half only; the state half keeps the state amounts.
+  const stateAllowanceMinor = personalAllowanceMinor(stateAllowance2026.value, household);
+  const allowanceMinor = personalAllowanceMinor(allowanceRule.value, household);
+  const quota = fullQuotaMinor({
+    stateScale: stateScale.value,
+    communityScale: communityScale.value,
+    baseMinor,
+    stateAllowanceMinor,
+    communityAllowanceMinor: allowanceMinor,
+  });
+  const balanceMinor = quota.totalMinor - input.withholdingsMinor - input.instalmentsMinor;
+
+  const rules = [stateScale, communityScale, allowanceRule].map(applied);
+  if (activity.income.appliedRule) {
+    rules.push(applied(activity.income.appliedRule));
+  }
+  const sources = rules.flatMap((rule) => rule.sources);
+
+  const assumptions = [
+    "The estimate covers the general base only. Interest, dividends and capital gains are taxed on the savings base, which is a different scale and is not included.",
+    "It applies no tax credits: neither the state ones nor those your community grants.",
+    "It assumes you file on your own rather than jointly with a spouse.",
+    ...communityScale.assumptions,
+    ...allowanceRule.assumptions,
+  ];
+  if (activity.income.appliedRule) {
+    assumptions.push(...activity.income.appliedRule.assumptions);
+  }
+  if (activity.income.flatCapped) {
+    assumptions.push("The flat item for hard-to-document expenses reached its yearly cap.");
+  }
+
+  const missing: string[] = [];
+  if (input.employmentNetMinor === undefined) {
+    missing.push("employment-income");
+  }
+  if (!input.household || Object.keys(input.household).length === 0) {
+    missing.push("household");
+  }
+
+  return {
+    ok: true,
+    estimate: {
+      kind: "estimate",
+      currency: "EUR",
+      jurisdiction: "ES",
+      community: input.community,
+      calculatedOn: input.on,
+      activity: activity.income,
+      baseMinor,
+      allowanceMinor,
+      stateAllowanceMinor,
+      quota,
+      balanceMinor,
+      refund: balanceMinor < 0,
+      rules,
+      sources,
+      assumptions,
+      missing,
+    },
+  };
+}

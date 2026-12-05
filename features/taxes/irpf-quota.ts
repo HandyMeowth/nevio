@@ -18,22 +18,32 @@ export function generalQuotaMinor(input: {
   return scaleQuotaMinor(input.scale, base) - scaleQuotaMinor(input.scale, allowance);
 }
 
-/** What the taxpayer owes before withholdings, once both halves are added up. */
+/**
+ * What the taxpayer owes before withholdings, once both halves are added up.
+ *
+ * Each half uses its own allowance, not only its own scale. A community that sets its own mínimo
+ * personal y familiar sets it "para el cálculo del gravamen autonómico": the state half keeps the
+ * state amounts whatever the community does. Using one allowance for both halves would misstate
+ * the tax of everyone living in the nine communities that set their own.
+ */
 export function fullQuotaMinor(input: {
   stateScale: ProgressiveScale;
   communityScale: ProgressiveScale;
   baseMinor: number;
-  allowanceMinor: number;
+  /** Mínimo personal y familiar of the state, which applies to the state half everywhere. */
+  stateAllowanceMinor: number;
+  /** The community's own mínimo, which applies to its half alone. */
+  communityAllowanceMinor: number;
 }): { stateMinor: number; communityMinor: number; totalMinor: number } {
   const stateMinor = generalQuotaMinor({
     scale: input.stateScale,
     baseMinor: input.baseMinor,
-    allowanceMinor: input.allowanceMinor,
+    allowanceMinor: input.stateAllowanceMinor,
   });
   const communityMinor = generalQuotaMinor({
     scale: input.communityScale,
     baseMinor: input.baseMinor,
-    allowanceMinor: input.allowanceMinor,
+    allowanceMinor: input.communityAllowanceMinor,
   });
   return { stateMinor, communityMinor, totalMinor: stateMinor + communityMinor };
 }
