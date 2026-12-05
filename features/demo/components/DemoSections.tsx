@@ -38,6 +38,8 @@ import { MultiActivityNote } from "@/features/social-security/components/MultiAc
 import { ReducedContributionNote } from "@/features/social-security/components/ReducedContributionNote";
 import { RetaForm } from "@/features/social-security/components/RetaForm";
 import { filingSourceNotes, upcomingDeadlines } from "@/features/taxes/calendar";
+import { RentaCard } from "@/features/taxes/components/RentaCard";
+import type { StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
 import { AnnualReturnCard } from "@/features/taxes/components/AnnualReturnCard";
 import { DeductionChecksCard } from "@/features/taxes/components/DeductionChecksCard";
 import { FilingCalendar } from "@/features/taxes/components/FilingCalendar";
@@ -58,6 +60,13 @@ import type { UiLocale } from "@/lib/i18n/locale";
 import { transactionsText } from "@/lib/i18n/transactions";
 
 type Props = { locale: UiLocale; today: string };
+
+/** Ana's tax situation, as the tax situation screen would store it: Madrid, born in 1992, alone. */
+const demoTaxSituation = {
+  community: "MD",
+  taxpayer: { birthYear: 1992, disability: "none", needsAssistance: false },
+  members: [],
+} as const satisfies StoredTaxSituation;
 
 function business(rows: readonly DemoMovement[]) {
   return rows.filter((row) => row.activityScope === "business");
@@ -205,6 +214,7 @@ export function DemoTaxes({ locale, today }: Props) {
       <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
         <BusinessTotalsCard summary={totals} invoices={invoices} message={null} locale={locale} />
       </DetailsSection>
+      <RentaCard locale={locale} rows={business(demoMovements(today))} issued={{ baseMinor: 0, withholdingMinor: 0, invoices: 0 }} situation={demoTaxSituation} loadError={null} />
       <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={locale} />
     </div>
   );
