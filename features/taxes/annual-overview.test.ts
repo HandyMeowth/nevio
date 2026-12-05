@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import type { StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
+import { annualIrpfOverview, noCommunityMessage } from "@/features/taxes/annual-overview";
+
+const eur = "EUR";
+
+/**
+ * 40.000 € invoiced with 15 % withheld, and 12.000 € of expenses, over the year.
+ * The movement carries what actually landed in the bank, 34.000 €, not what was invoiced:
+ * the 6.000 € withheld never reach the account.
+ */
+const rows = [
+  { amountMinor: 3_400_000, currency: eur, vatTreatment: "no_vat" as const, withholdingPercent: 15, category: "client_receipt" },
+  { amountMinor: -1_200_000, currency: eur, vatTreatment: "no_vat" as const, withholdingPercent: null, category: "telecom_software" },
+];
+const noInvoices = { baseMinor: 0, withholdingMinor: 0, invoices: 0 };
+
+const madrid: StoredTaxSituation = {
+  community: "MD",
+  taxpayer: { birthYear: 1985, disability: "none", needsAssistance: false },
+  members: [],
+};
+
+const base = {
+  rows,
+  issued: noInvoices,
+  situation: madrid,
+  instalmentsMinor: 150_000,
+  simplifiedModality: true,
+  fiscalYear: 2026,
+};
+
+describe("the yearly overview", () => {
+  it("estimates from the same figures the quarterly form uses", () => {
+    const result = annualIrpfOverview(base);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.estimate.baseMinor).toBe(2_520_000);
+    expect(result.estimate.quota.totalMinor).toBe(436_172);
+    // 6.000 € withheld by clients and 1.500 € of instalments, against 4.361,72 € owed.
+    expect(result.estimate.balanceMinor).toBe(-313_828);
+    expect(result.estimate.refund).toBe(true);
+  });
+
+  it("refuses to guess a community rather than picking one", () => {
+    const result = annualIrpfOverview({ ...base, situation: { ...madrid, community: null } });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.reason).toBe("no-community");
+    expect(result.message).toBe(noCommunityMessage);
+  });
+
+  it("says there is nothing to estimate when the year holds no movement", () => {
+    const result = annualIrpfOverview({ ...base, rows: [] });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.reason).toBe("no-figures");
+  });
+
+  it("adds the withholdings of a salary to those of the invoices", () => {
+    const result = annualIrpfOverview({
+      ...base,
+      employmentNetMinor: 1_000_000,
+      employmentWithholdingsMinor: 200_000,
+    });
+    const alone = annualIrpfOverview(base);
+    expect(result.ok && alone.ok).toBe(true);
+    if (!result.ok || !alone.ok) return;
+    expect(result.estimate.baseMinor - alone.estimate.baseMinor).toBe(1_000_000);
+    // The salary raises the tax, but its withholdings come off too.
+    expect(result.estimate.quota.totalMinor).toBeGreaterThan(alone.estimate.quota.totalMinor);
+  });
+
+  it("lowers the tax for a household with two children", () => {
+    const withChildren = annualIrpfOverview({
+      ...base,
+      situation: {
+        ...madrid,
+        members: [
+          { relation: "descendant", birthYear: 2015, shared: false, disability: "none", needsAssistance: false },
+          { relation: "descendant", birthYear: 2024, shared: false, disability: "none", needsAssistance: false },
+        ],
+      },
+    });
+    const alone = annualIrpfOverview(base);
+    expect(withChildren.ok && alone.ok).toBe(true);
+    if (!withChildren.ok || !alone.ok) return;
+    expect(withChildren.estimate.quota.totalMinor).toBeLessThan(alone.estimate.quota.totalMinor);
+  });
+});
