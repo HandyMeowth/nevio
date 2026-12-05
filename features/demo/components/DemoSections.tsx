@@ -5,6 +5,8 @@ import { socialText } from "@/lib/i18n/social";
 import { demoNavHrefs } from "@/features/demo/modules";
 import { productModules } from "@/lib/modules";
 import { Select } from "@/components/ui/select";
+import { InvoiceList } from "@/features/invoices/components/InvoiceList";
+import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
@@ -17,7 +19,6 @@ import { YearGlance } from "@/features/dashboard/components/YearGlance";
 import { DemoChat } from "@/features/demo/components/DemoChat";
 import { demoCategoryLines, demoInvoices, demoMovements, demoQuarterRows, demoSnapshot, type DemoMovement } from "@/features/demo/sample";
 import { summarizeBusinessTotals } from "@/features/finance/business-totals";
-import { ReviewQueueCard } from "@/features/finance/components/ReviewQueueCard";
 import { BusinessTotalsCard } from "@/features/finance/components/BusinessTotalsCard";
 import { summarizeBusinessInvoices } from "@/features/finance/invoice-amounts";
 import { InvoiceTotalsCard } from "@/features/invoices/components/InvoiceTotalsCard";
@@ -79,67 +80,31 @@ export function DemoActivity({ locale, today }: Props) {
 }
 
 export function DemoTransactions({ locale, today }: Props) {
-  const all = transactionsText[locale];
-  const t = all.page;
   // Newest first, as the signed-in list orders them.
   const rows = demoQuarterRows(today)
     .slice()
     .sort((left, right) => (left.bookingDate === right.bookingDate ? 0 : left.bookingDate < right.bookingDate ? 1 : -1));
-  const year = demoMovements(today);
-  const queue = {
-    uncategorized: year.filter((row) => row.category === "uncategorized").length,
-    unreviewed: year.filter((row) => row.activityScope === "unreviewed").length,
-    missingVat: year.filter((row) => row.activityScope === "business" && row.vatTreatment === null).length,
-  };
   return (
-    <div className="space-y-6">
-      <ReviewQueueCard queue={queue} locale={locale} interactive={false} />
-      <Card className="p-5">
-        <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">{t.showing(1, rows.length, rows.length)}</p>
-        <div className="mt-4">
-          <Table>
-            <thead>
-              <tr>
-                <Th>{t.thDate}</Th>
-                <Th>{t.thDescription}</Th>
-                <Th>{t.category}</Th>
-                <Th>{t.activity}</Th>
-                <Th numeric>{t.thAmount}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, index) => (
-                <tr key={`${row.bookingDate}-${index}`}>
-                  <Td nowrap>{formatDate(row.bookingDate, locale)}</Td>
-                  <Td>
-                    <span className="font-medium text-navy">{row.description}</span>
-                    {row.vatTreatment && row.vatTreatment !== "no_vat" ? (
-                      <span className="ml-2 rounded-full bg-lavender px-2 py-0.5 text-xs font-semibold text-navy">
-                        {all.vat[row.vatTreatment as keyof typeof all.vat]}
-                      </span>
-                    ) : null}
-                    {row.withholdingPercent ? (
-                      <span className="ml-2 rounded-full bg-lavender px-2 py-0.5 text-xs font-semibold text-navy">-{row.withholdingPercent}%</span>
-                    ) : null}
-                  </Td>
-                  <Td>{all.categories[row.category] ?? row.category}</Td>
-                  <Td>{all.scopes[row.activityScope]}</Td>
-                  <Td numeric>{formatMoney(row.amountMinor, row.currency, locale)}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-      </Card>
-    </div>
+    <DemoTransactionBrowser
+      locale={locale}
+      items={rows.map((row, index) => ({
+        id: `${row.bookingDate}-${index}`,
+        bookingDate: row.bookingDate,
+        description: row.description,
+        category: row.category,
+        activityScope: row.activityScope,
+        vatTreatment: row.vatTreatment,
+        withholdingPercent: row.withholdingPercent,
+        amountMinor: row.amountMinor,
+        currency: row.currency,
+      }))}
+    />
   );
 }
 
 export function DemoInvoices({ locale, today }: Props) {
   const t = invoicesText[locale];
   const rows = demoInvoices(today);
-  const money = (minor: number) => formatMoney(minor, "EUR", locale);
   const totals = invoiceTotals(
     rows.map((invoice) => ({ issueDate: invoice.issuedOn, payableMinor: invoice.totalMinor, paid: invoice.paidOn !== null, rectifying: false })),
     2026,
@@ -147,36 +112,23 @@ export function DemoInvoices({ locale, today }: Props) {
   return (
     <div className="space-y-6">
       <InvoiceTotalsCard totals={totals} locale={locale} />
-      <Card className="p-5">
-        <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">{t.notVerifactu}</p>
-        <div className="mt-4">
-          <Table>
-            <thead>
-              <tr>
-                <Th>{t.thNumber}</Th>
-                <Th>{t.thDate}</Th>
-                <Th>{t.thClient}</Th>
-                <Th numeric>{t.thTotal}</Th>
-                <Th numeric>{t.thPayable}</Th>
-                <Th>{t.payments.thStatus}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((invoice) => (
-                <tr key={invoice.number}>
-                  <Td>{invoice.number}</Td>
-                  <Td nowrap>{formatDate(invoice.issuedOn, locale)}</Td>
-                  <Td>{invoice.client}</Td>
-                  <Td numeric>{money(invoice.baseMinor + invoice.vatMinor)}</Td>
-                  <Td numeric>{money(invoice.totalMinor)}</Td>
-                  <Td>{invoice.paidOn ? t.payments.paid(formatDate(invoice.paidOn, locale)) : t.payments.pending}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-      </Card>
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-navy">{t.listTitle}</h2>
+        <InvoiceList
+          locale={locale}
+          today={today}
+          items={rows.map((invoice) => ({
+            id: invoice.number,
+            number: invoice.number,
+            issueDate: invoice.issuedOn,
+            client: invoice.client,
+            totalMinor: invoice.baseMinor + invoice.vatMinor,
+            payableMinor: invoice.totalMinor,
+            status: invoice.paidOn ? { kind: "paid" as const, on: invoice.paidOn } : { kind: "pending" as const },
+          }))}
+        />
+        <p className="rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink">{t.notVerifactu}</p>
+      </section>
     </div>
   );
 }

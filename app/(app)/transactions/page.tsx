@@ -12,13 +12,16 @@ import { Select } from "@/components/ui/select";
 import { Table, Td, Th } from "@/components/ui/table";
 import { categories } from "@/features/finance/categories";
 import { AccountScopeActions } from "@/features/finance/components/AccountScopeActions";
+import { TransactionList } from "@/features/finance/components/TransactionList";
+import { TransactionFilterPills } from "@/features/finance/components/TransactionFilterPills";
+import { DetailsSection } from "@/features/taxes/components/DetailsSection";
+import { transactionViewText, type TransactionFilterId } from "@/lib/i18n/transaction-view";
 import { ActivityScopeEditor } from "@/features/finance/components/ActivityScopeEditor";
 import { TaxDetailsEditor } from "@/features/finance/components/TaxDetailsEditor";
 import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
 import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions, readReviewQueue } from "@/features/finance/services/store";
 import { ManualExpenseForm } from "@/features/finance/components/ManualExpenseForm";
-import { ReviewQueueCard } from "@/features/finance/components/ReviewQueueCard";
 import type { ReviewQueue } from "@/features/finance/review-queue";
 import { activityScopes, parseTransactionQuery, transactionPageHref, transactionPageSize } from "@/features/finance/schema";
 import { countDocumentsByTransaction, DocumentStoreError } from "@/features/documents/services/store";
@@ -26,7 +29,7 @@ import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { todayIso } from "@/features/taxes/calendar";
 import { documentsText } from "@/lib/i18n/documents";
-import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { formatDate } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 import { transactionsText } from "@/lib/i18n/transactions";
@@ -137,6 +140,18 @@ async function TransactionsContent({
     }
   }
 
+  const v = transactionViewText[locale];
+  const activeFilter: TransactionFilterId | null = query.missingVatOnly
+    ? "missingVat"
+    : query.uncategorizedOnly
+      ? "uncategorized"
+      : query.scope === "unreviewed" || query.scope === "business" || query.scope === "personal"
+        ? query.accountId || query.category || query.from || query.to || query.search
+          ? null
+          : query.scope
+        : query.accountId || query.category || query.from || query.to || query.search
+          ? null
+          : "all";
   const accountNames = new Map(accounts.map((account) => [account.id, account.name]));
   const filtered = Boolean(query.accountId || query.category || query.uncategorizedOnly || query.scope || query.from || query.to || query.search);
     const pageCount = Math.max(1, Math.ceil(transactions.total / transactionPageSize));
@@ -158,17 +173,113 @@ async function TransactionsContent({
           </Link>
         </header>
 
-        {queue && accounts.length > 0 ? (
-          <div className="mt-8">
-            <ReviewQueueCard queue={queue} locale={locale} />
-          </div>
-        ) : null}
-
         <div className="mt-8">
-          <ManualExpenseForm locale={locale} today={todayIso(new Date(), snapshot.profile.timezone)} />
+          <TransactionFilterPills
+            active={activeFilter}
+            locale={locale}
+            counts={queue ? { uncategorized: queue.uncategorized, unreviewed: queue.unreviewed, missingVat: queue.missingVat } : undefined}
+            hrefs={{
+              all: "/transactions",
+              unreviewed: "/transactions?scope=unreviewed",
+              uncategorized: "/transactions?uncategorized=1",
+              missingVat: "/transactions?scope=business&vat=missing",
+              business: "/transactions?scope=business",
+              personal: "/transactions?scope=personal",
+            }}
+          />
         </div>
 
-        <form method="get" action="/transactions" className="mt-8 grid gap-4 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-5">
+        <section className="mt-8" aria-labelledby="transaction-list-heading">
+          <h2 id="transaction-list-heading" className="text-2xl font-semibold text-navy">
+            {t.listTitle}
+          </h2>
+          {transactions.total === 0 ? (
+            <Card className="mt-4 p-5">
+              <p className="text-sm leading-6 text-ink">
+                {filtered ? t.noneFiltered : t.noneYet}
+              </p>
+            </Card>
+          ) : transactions.items.length === 0 ? (
+            <Card className="mt-4 space-y-3 p-5">
+              <p className="text-sm leading-6 text-ink">{t.emptyPage}</p>
+              <Link href={transactionPageHref(query, 1)} className={buttonClassName("primary", "w-full sm:w-auto")}>
+                {t.backFirst}
+              </Link>
+            </Card>
+          ) : (
+            <>
+              <p className="mt-3 text-sm text-muted">
+                {t.showing(first, last, transactions.total)}
+              </p>
+              <div className="mt-4">
+                <TransactionList
+                  locale={locale}
+                  items={transactions.items.map((item) => ({
+                    id: item.id,
+                    bookingDate: item.bookingDate,
+                    description: item.description,
+                    category: item.category,
+                    activityScope: item.activityScope,
+                    vatTreatment: item.vatTreatment,
+                    withholdingPercent: item.withholdingPercent,
+                    amountMinor: item.amountMinor,
+                    currency: item.currency,
+                    meta: (
+                      <span className="flex flex-wrap gap-x-3 text-muted">
+                        <span>{accountNames.get(item.accountId) ?? t.accountFallback}</span>
+                        <Link href={`/documents?transaction=${item.id}`} className="font-medium text-sage-ink underline underline-offset-2">
+                          {(documentCounts.get(item.id) ?? 0) > 0 ? docText.countForTransaction(documentCounts.get(item.id) ?? 0) : docText.addForTransaction}
+                        </Link>
+                      </span>
+                    ),
+                    actions: (
+                      <>
+                        <CategoryEditor key={`${item.id}:${item.category}:${item.categoryStatus}`} transactionId={item.id} category={item.category} status={item.categoryStatus} locale={locale} />
+                        <ActivityScopeEditor key={`${item.id}:${item.activityScope}`} transactionId={item.id} activityScope={item.activityScope} locale={locale} />
+                        {item.activityScope === "business" ? (
+                          <TaxDetailsEditor
+                            key={`${item.id}:${item.vatTreatment}:${item.withholdingPercent}`}
+                            transactionId={item.id}
+                            amountMinor={item.amountMinor}
+                            currency={item.currency}
+                            vatTreatment={item.vatTreatment}
+                            withholdingPercent={item.withholdingPercent}
+                            locale={locale}
+                          />
+                        ) : null}
+                        <DeleteControl kind="transaction" id={item.id} label={t.delete} confirm={t.deleteConfirm} locale={locale} />
+                      </>
+                    ),
+                  }))}
+                />
+              </div>
+              {pageCount > 1 ? (
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  {transactions.page > 1 ? (
+                    <Link href={transactionPageHref(query, transactions.page - 1)} className={buttonClassName("secondary")}>
+                      {t.previous}
+                    </Link>
+                  ) : null}
+                  <p className="text-sm text-muted">
+                    {t.pageOf(transactions.page, pageCount)}
+                  </p>
+                  {transactions.page < pageCount ? (
+                    <Link href={transactionPageHref(query, transactions.page + 1)} className={buttonClassName("primary")}>
+                      {t.next}
+                    </Link>
+                  ) : null}
+                </div>
+              ) : null}
+            </>
+          )}
+        </section>
+
+        <div className="mt-8 space-y-3">
+          <DetailsSection id="gasto-a-mano" title={v.addExpense} hint={v.addExpenseHint}>
+          <ManualExpenseForm locale={locale} today={todayIso(new Date(), snapshot.profile.timezone)} />
+          </DetailsSection>
+          <DetailsSection id="mas-filtros" title={v.moreFilters} hint={v.moreFiltersHint} defaultOpen={Boolean(query.accountId || query.category || query.from || query.to || query.search || query.message)}>
+        <form method="get" action="/transactions" className="grid gap-4 p-2 sm:grid-cols-2 lg:grid-cols-5">
           <Field id="account" label={t.account}>
             <Select id="account" name="account" defaultValue={query.accountId ?? ""}>
               <option value="">{t.allAccounts}</option>
@@ -228,8 +339,10 @@ async function TransactionsContent({
           ) : null}
         </form>
 
+          </DetailsSection>
+          <DetailsSection id="cuenta-entera" title={v.wholeAccount} hint={v.wholeAccountHint}>
         {accounts.length > 0 ? (
-          <section className="mt-8 space-y-4" aria-labelledby="activity-scope-heading">
+          <section className="space-y-4 p-2" aria-labelledby="activity-scope-heading">
             <div className="max-w-2xl">
               <h2 id="activity-scope-heading" className="text-2xl font-semibold text-navy">
                 {t.scopeTitle}
@@ -244,119 +357,8 @@ async function TransactionsContent({
           </section>
         ) : null}
 
-        <section className="mt-8" aria-labelledby="transaction-list-heading">
-          <h2 id="transaction-list-heading" className="text-2xl font-semibold text-navy">
-            {t.listTitle}
-          </h2>
-          {transactions.total === 0 ? (
-            <Card className="mt-4 p-5">
-              <p className="text-sm leading-6 text-ink">
-                {filtered ? t.noneFiltered : t.noneYet}
-              </p>
-            </Card>
-          ) : transactions.items.length === 0 ? (
-            <Card className="mt-4 space-y-3 p-5">
-              <p className="text-sm leading-6 text-ink">{t.emptyPage}</p>
-              <Link href={transactionPageHref(query, 1)} className={buttonClassName("primary", "w-full sm:w-auto")}>
-                {t.backFirst}
-              </Link>
-            </Card>
-          ) : (
-            <>
-              <p className="mt-3 text-sm text-muted">
-                {t.showing(first, last, transactions.total)}
-              </p>
-              <div className="mt-4">
-                <Table>
-                  <thead>
-                    <tr>
-                      <Th>{t.thDate}</Th>
-                      <Th>{t.thDescription}</Th>
-                      <Th>{t.account}</Th>
-                      <Th>{t.category}</Th>
-                      <Th>{t.activity}</Th>
-                      <Th numeric>{t.thAmount}</Th>
-                      <Th>{t.thAction}</Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {transactions.items.map((item) => (
-                      <tr key={item.id}>
-                        <Td nowrap>{formatDate(item.bookingDate, locale)}</Td>
-                        <Td>
-                          <span className="block max-w-md break-words">{item.description}</span>
-                          <Link href={`/documents?transaction=${item.id}`} className="mt-1 inline-block text-sm font-medium text-sage-ink underline underline-offset-2">
-                            {(documentCounts.get(item.id) ?? 0) > 0 ? docText.countForTransaction(documentCounts.get(item.id) ?? 0) : docText.addForTransaction}
-                          </Link>
-                        </Td>
-                        <Td>{accountNames.get(item.accountId) ?? t.accountFallback}</Td>
-                        <Td>
-                          <CategoryEditor
-                            key={`${item.id}:${item.category}:${item.categoryStatus}`}
-                            transactionId={item.id}
-                            category={item.category}
-                            status={item.categoryStatus}
-                            locale={locale}
-                          />
-                        </Td>
-                        <Td>
-                          <ActivityScopeEditor
-                            key={`${item.id}:${item.activityScope}`}
-                            transactionId={item.id}
-                            activityScope={item.activityScope}
-                            locale={locale}
-                          />
-                          {item.activityScope === "business" ? (
-                            <TaxDetailsEditor
-                              key={`${item.id}:${item.vatTreatment}:${item.withholdingPercent}`}
-                              transactionId={item.id}
-                              amountMinor={item.amountMinor}
-                              currency={item.currency}
-                              vatTreatment={item.vatTreatment}
-                              withholdingPercent={item.withholdingPercent}
-                              locale={locale}
-                            />
-                          ) : null}
-                        </Td>
-                        <Td numeric>
-                          <span className={item.amountMinor < 0 ? "text-coral-ink" : "text-sage-ink"}>
-                            {formatMoney(item.amountMinor, item.currency, locale)}
-                          </span>
-                        </Td>
-                        <Td>
-                          <DeleteControl
-                            kind="transaction"
-                            id={item.id}
-                            label={t.delete}
-                            confirm={t.deleteConfirm}
-                            locale={locale}
-                          />
-                        </Td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-              {pageCount > 1 ? (
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  {transactions.page > 1 ? (
-                    <Link href={transactionPageHref(query, transactions.page - 1)} className={buttonClassName("secondary")}>
-                      {t.previous}
-                    </Link>
-                  ) : null}
-                  <p className="text-sm text-muted">
-                    {t.pageOf(transactions.page, pageCount)}
-                  </p>
-                  {transactions.page < pageCount ? (
-                    <Link href={transactionPageHref(query, transactions.page + 1)} className={buttonClassName("primary")}>
-                      {t.next}
-                    </Link>
-                  ) : null}
-                </div>
-              ) : null}
-            </>
-          )}
-        </section>
+          </DetailsSection>
+        </div>
 
         <section className="mt-10" aria-labelledby="rule-list-heading">
           <h2 id="rule-list-heading" className="text-2xl font-semibold text-navy">

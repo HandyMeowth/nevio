@@ -1,3 +1,7 @@
+import { todayIso } from "@/features/taxes/calendar";
+import { InvoiceList } from "@/features/invoices/components/InvoiceList";
+import { DetailsSection } from "@/features/taxes/components/DetailsSection";
+import { invoiceViewText } from "@/lib/i18n/invoice-view";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -6,7 +10,6 @@ import { AppShell } from "@/components/layout/AppShell";
 import { PageLoading } from "@/components/layout/PageLoading";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Table, Td, Th } from "@/components/ui/table";
 import { invoiceNumberLabel } from "@/features/invoices/amounts";
 import { ClientForm, DeleteClientButton, IssuerForm } from "@/features/invoices/components/PartyForms";
 import { PaymentButton } from "@/features/invoices/components/PaymentForms";
@@ -81,6 +84,7 @@ async function InvoicesContent() {
   const labelOf = new Map(invoices.map((invoice) => [invoice.id, invoiceNumberLabel(invoice.series, invoice.number)]));
   const sure = proposals.filter((proposal) => proposal.sure);
   const p = t.payments;
+  const v = invoiceViewText[language];
   // What is invoiced, collected and still owed this year: a count of the invoices, not a tax figure.
   const year = Number(new Date().toLocaleDateString("en-CA", { timeZone: snapshot.profile.timezone }).slice(0, 4));
   const totals = invoiceTotals(
@@ -124,58 +128,36 @@ async function InvoicesContent() {
               {invoices.length === 0 ? (
                 <p className="text-sm leading-6 text-ink">{t.listEmpty}</p>
               ) : (
-                <Table>
-                  <thead>
-                    <tr>
-                      <Th>{t.thNumber}</Th>
-                      <Th>{t.thDate}</Th>
-                      <Th>{t.thClient}</Th>
-                      <Th numeric>{t.thTotal}</Th>
-                      <Th numeric>{t.thPayable}</Th>
-                      <Th>{p.thStatus}</Th>
-                      <Th>
-                        <span className="sr-only">{t.open}</span>
-                      </Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {invoices.map((invoice) => (
-                      <tr key={invoice.id}>
-                        <Td>
-                          <span className="font-semibold text-navy tabular-nums">{invoiceNumberLabel(invoice.series, invoice.number)}</span>
-                          {invoice.rectifiesInvoiceId ? <span className="mt-1 block text-xs font-medium text-muted">{t.rectifyingTag}</span> : null}
-                        </Td>
-                        <Td nowrap>{formatDate(invoice.issueDate, language)}</Td>
-                        <Td>
-                          <span className="block max-w-xs break-words">{invoice.client.legal_name}</span>
-                        </Td>
-                        <Td numeric>{money(invoice.totalMinor)}</Td>
-                        <Td numeric>{money(invoice.payableMinor)}</Td>
-                        <Td>
-                          {invoice.rectifiesInvoiceId !== null ? (
-                            "—"
-                          ) : invoice.transactionId ? (
-                            <span className="font-medium text-sage-ink">{p.paid(formatDate(paidWith.get(invoice.transactionId)?.bookingDate ?? invoice.issueDate, language))}</span>
-                          ) : (
-                            <span className="text-muted">{p.pending}</span>
-                          )}
-                        </Td>
-                        <Td>
-                          <div className="flex flex-wrap gap-2">
-                            <Link href={`/invoices/${invoice.id}`} className={buttonClassName("secondary")}>
-                              {t.open}
-                            </Link>
-                            {invoice.rectifiesInvoiceId === null && ready ? (
-                              <Link href={`/invoices/new?from=${invoice.id}`} title={t.duplicateHint} className={buttonClassName("secondary")}>
-                                {t.duplicate}
-                              </Link>
-                            ) : null}
-                          </div>
-                        </Td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
+                <InvoiceList
+                  locale={language}
+                  today={todayIso(new Date(), snapshot.profile.timezone)}
+                  items={invoices.map((invoice) => ({
+                    id: invoice.id,
+                    number: invoiceNumberLabel(invoice.series, invoice.number),
+                    issueDate: invoice.issueDate,
+                    client: invoice.client.legal_name,
+                    totalMinor: invoice.totalMinor,
+                    payableMinor: invoice.payableMinor,
+                    status:
+                      invoice.rectifiesInvoiceId !== null
+                        ? { kind: "rectifying" as const }
+                        : invoice.transactionId
+                          ? { kind: "paid" as const, on: paidWith.get(invoice.transactionId)?.bookingDate ?? invoice.issueDate }
+                          : { kind: "pending" as const },
+                    actions: (
+                      <>
+                        <Link href={`/invoices/${invoice.id}`} className={buttonClassName("secondary")}>
+                          {t.open}
+                        </Link>
+                        {invoice.rectifiesInvoiceId === null && ready ? (
+                          <Link href={`/invoices/new?from=${invoice.id}`} title={t.duplicateHint} className={buttonClassName("secondary")}>
+                            {t.duplicate}
+                          </Link>
+                        ) : null}
+                      </>
+                    ),
+                  }))}
+                />
               )}
             </section>
 
@@ -206,14 +188,14 @@ async function InvoicesContent() {
               </Card>
             ) : null}
 
-            <div className="grid gap-5 xl:grid-cols-2">
-              <Card className="space-y-4 p-5">
-                <h2 className="text-xl font-bold tracking-tight text-navy">{t.issuerTitle}</h2>
+            <DetailsSection id="emisor" title={v.issuer} hint={v.issuerHint}>
+              <div className="space-y-4 p-2">
                 <p className="text-sm leading-6 text-muted">{t.issuerIntro}</p>
                 <IssuerForm locale={locale} issuer={issuer} />
-              </Card>
-              <Card className="space-y-4 p-5">
-                <h2 className="text-xl font-bold tracking-tight text-navy">{t.clientsTitle}</h2>
+              </div>
+            </DetailsSection>
+            <DetailsSection id="clientes" title={v.clients} hint={v.clientsHint(clients.length)}>
+              <div className="space-y-4 p-2">
                 {clients.length === 0 ? (
                   <p className="text-sm leading-6 text-ink">{t.clientsEmpty}</p>
                 ) : (
@@ -232,8 +214,8 @@ async function InvoicesContent() {
                   </ul>
                 )}
                 <ClientForm key={clients.length} locale={locale} />
-              </Card>
-            </div>
+              </div>
+            </DetailsSection>
           </>
         )}
       </div>
