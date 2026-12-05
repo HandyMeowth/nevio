@@ -6,6 +6,7 @@ import { modelo390AnnualVatSummary } from "@/features/guides/articles/modelo-390
 import { movingToSpainFromFranceAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-france-as-autonomo";
 import { movingToSpainFromGermanyAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-germany-as-autonomo";
 import { movingToSpainFromItalyAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-italy-as-autonomo";
+import { retirementForAutonomosInSpain } from "@/features/guides/articles/retirement-for-autonomos-in-spain";
 import type { Article } from "@/features/guides/articles/types";
 import { verifactuDelayedToOctober2028 } from "@/features/guides/articles/verifactu-delayed-to-october-2028";
 import { whoMustFileModelo130 } from "@/features/guides/articles/who-must-file-modelo-130";
@@ -27,6 +28,7 @@ export const articles: readonly Article[] = [
   invoicingEuClientsFromSpain,
   deductibleExpensesAutonomoSpain2026,
   verifactuDelayedToOctober2028,
+  retirementForAutonomosInSpain,
 ];
 
 export function articleBySlug(slug: string): Article | null {

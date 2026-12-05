@@ -9,6 +9,9 @@ import { shellText } from "@/lib/i18n/shell";
 import { DocumentCards } from "@/features/documents/components/DocumentCards";
 import { ProfileCard } from "@/features/settings/components/ProfileCard";
 import { TransactionList } from "@/features/finance/components/TransactionList";
+import { RetirementNotes } from "@/features/retirement/components/RetirementNotes";
+import { RetirementPlanner } from "@/features/retirement/components/RetirementPlanner";
+import { retirementProps } from "@/features/retirement/props";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -425,4 +428,15 @@ export function DemoMoneySummary({ locale, today }: Props) {
 export function DemoActivitySummary({ locale, today }: Props) {
   const year = summarizeYear(demoMovements(today), 2026)?.find((item) => item.currency === "EUR") ?? null;
   return year ? <ActivityYearView item={year} locale={locale} categories={transactionsText[locale].categories} /> : null;
+}
+
+/** Ana's retirement: the same planner as the app, on her year's figures. */
+export function DemoRetirement({ locale, today }: Props) {
+  const props = retirementProps(locale, suggestModelo130(business(demoMovements(today))), today);
+  return (
+    <div className="space-y-6">
+      <RetirementPlanner {...props} defaultAge={34} defaultYears={9} defaultCommunity="MD" />
+      <RetirementNotes locale={locale} />
+    </div>
+  );
 }

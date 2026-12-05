@@ -238,3 +238,9 @@ Open Banking is out of scope. CSV import stores accounts, import batches, and tr
 Decided 2 December 2026: OpenAI, the same model as NEVIO AI (`gpt-6-luna`), through the Responses API with a strict JSON schema and `store: false`. A separate consent (`profiles.document_reading_consent_at`) is required because the whole file is sent. The model transcribes printed figures and never calculates. Fixed rules in `features/documents/reading.ts` map the reading to the VAT choice and the withholding NEVIO offers, and compare the printed amount with the bank movement. Nothing is saved until the user applies it, and the estimates are still derived from the bank amount. Limits in the database: 15 readings per user and day, 300 per day for the service.
 
 
+
+## Retirement screen (5 December 2026)
+
+Decided by the owner on 5 December 2026. A Retirement screen (`/retirement`, demo `/demo/jubilacion`) projects the public pension with the reviewed 2026 rules (`es.ss.retirement-pension.2026`): the 25-year base reguladora (300 bases / 350), the 2026 percentage scale, the ordinary age, the 2026 maximum pension. The base is held constant, in today's euros, with no inflation, gaps, minimum-pension top-up or gender-gap supplement, and the dual 2026 formula is not used (it can only be more favourable). It shows what a higher base costs and adds, and what a pension plan saves in income tax with `es.irpf.pension-plan-limits.2026` (1.500 EUR, plus 4.250 EUR for a PPES, capped at 30% of net income) through the existing annual income tax estimate. Nothing is stored and nothing is sold.
+
+Commercial partnership with a pension plan provider: wanted by the owner, not built. Art. 26 bis of the pension plans law reserves the marketing of individual plans to authorised entities, so a commission per contract may require an authorisation. Next step: legal review, then a clearly labelled sponsored placement with no personalised recommendation. Investment advice stays out of scope.

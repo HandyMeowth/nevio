@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/activity" | "/copilot" | "/documents" | "/invoices" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security";
+  href?: "/overview" | "/activity" | "/copilot" | "/documents" | "/invoices" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security" | "/retirement";
 };
 
 export const productModules = [
@@ -57,6 +57,13 @@ export const productModules = [
     description: "RETA contribution range for 2026, from a net income you enter. This is an estimate. No rule is active. Nothing is filed.",
     status: "shell",
     href: "/social-security",
+  },
+  {
+    id: "retirement",
+    label: "Retirement",
+    description: "A projection of the public pension with the 2026 rules, and what a pension plan saves in income tax. Estimates in today's euros. Nothing is filed.",
+    status: "shell",
+    href: "/retirement",
   },
   {
     id: "calendar",

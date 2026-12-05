@@ -133,7 +133,7 @@ export function contributionOfBase(baseMinor: number, hundredthsOfPercent: numbe
   return remainder >= 5_000 ? quotient + 1 : quotient;
 }
 
-function totalRate(value: RetaRatesValue): number | null {
+export function totalRate(value: RetaRatesValue): number | null {
   const parts = [
     value.commonContingenciesHundredths,
     value.professionalContingenciesHundredths,

@@ -8,6 +8,7 @@ export const demoModules = {
   invoices: "facturas",
   taxes: "impuestos",
   "social-security": "seguridad-social",
+  retirement: "jubilacion",
   calendar: "calendario",
   documents: "justificantes",
   copilot: "nevio-ai",
