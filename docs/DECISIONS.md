@@ -143,6 +143,22 @@ Decided 3 December 2026. The Taxes page points out, for the quarter shown, the b
 
 Decided 3 December 2026 by the owner: Plus Jakarta Sans replaces Inter everywhere, for a warmer look. The brand guidelines in the brand pack still name Inter; this decision overrides them.
 
+### D31. The onboarding asks one question, and only goes deeper on a yes
+
+Decided 5 December 2026. The mínimo personal y familiar covers the taxpayer, the descendants, the
+ascendants and disability, with the regional amounts: nine communities set their own, the rest
+apply the state ones the law supplies where a community is silent.
+
+The questions follow the household, not the law. A taxpayer with no dependants and no disability
+answers no once and is done: `personalAllowanceMinor(allowance)` with no household at all returns
+the right figure. Each yes opens the questions that answer needs, and nothing more. Covering these
+amounts matters because leaving them out would have made NEVIO announce more tax than is owed to
+exactly the households least able to absorb the surprise.
+
+Two conditions are taken on trust rather than checked, and the screen says so: that an ascendant
+or descendant actually qualifies (who they live with, their age, and income under 8.000 euros).
+The Valencian norm adds its own income condition for ascendants, which is not checked either.
+
 ### D30. Official figures are carried as printed, even when they do not add up
 
 Decided 5 December 2026. The fifteen autonomous IRPF scales come from the ministry's own tables
