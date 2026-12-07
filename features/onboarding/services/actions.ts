@@ -49,7 +49,8 @@ export async function completeOnboardingAction(
     return failure(error);
   }
 
-  redirect("/overview");
+  // Straight to the step that makes NEVIO useful: the first movements.
+  redirect("/transactions/import?bienvenida=1");
 }
 
 export async function saveProfileAction(_state: AccountActionState, formData: FormData): Promise<AccountActionState> {

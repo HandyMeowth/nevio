@@ -18,6 +18,7 @@ import {
 } from "@/features/finance/services/actions";
 import { currencyOptions } from "@/features/profile/options";
 import { importerText, type ImporterText } from "@/lib/i18n/importer";
+import { guessMapping } from "@/features/finance/csv/guess";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
 import { translateMessage, translateState } from "@/lib/i18n/messages";
 import { currencyLabel } from "@/lib/i18n/names";
@@ -104,7 +105,11 @@ function initialMapping(mapping: unknown, columns: readonly string[]) {
       balance: keepColumn(saved.data.balance, columns),
     };
   }
-  const amountMapping = saved.success ? saved.data : null;
+  // No mapping saved for this account yet: start from the column names.
+  if (!saved.success) {
+    return guessMapping(columns);
+  }
+  const amountMapping = saved.data;
   return {
     mode: "amount" as const,
     date: keepColumn(amountMapping?.date, columns),

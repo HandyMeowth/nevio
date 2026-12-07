@@ -16,12 +16,38 @@ import { importerText } from "@/lib/i18n/importer";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 import { AppLoading } from "@/components/layout/AppLoading";
+import { legalOwner } from "@/lib/legal/owner";
+
+const welcomeText = {
+  es: {
+    title: "Tu cuenta está lista. Último paso: tus movimientos",
+    body: "Con los movimientos de tu banco, NEVIO calcula lo que debes apartar, propone cómo clasificar cada uno y prepara tus modelos. Tarda un par de minutos.",
+    steps: [
+      "En la web o la app de tu banco, descarga los movimientos del año en CSV o Excel guardado como CSV.",
+      "Súbelo aquí abajo: NEVIO reconoce las columnas de la mayoría de bancos españoles.",
+      "En Movimientos, acepta las sugerencias de NEVIO de un clic.",
+    ],
+    skip: "Hacerlo más tarde",
+    demo: "Ver antes la demo con datos de ejemplo",
+  },
+  en: {
+    title: "Your account is ready. Last step: your movements",
+    body: "With your bank movements, NEVIO works out what to set aside, suggests how to sort each one and prepares your returns. It takes a couple of minutes.",
+    steps: [
+      "On your bank's website or app, download the year's movements as CSV (or Excel saved as CSV).",
+      "Upload it below: NEVIO recognises the columns of most Spanish banks.",
+      "In Transactions, accept NEVIO's suggestions in one click.",
+    ],
+    skip: "Do it later",
+    demo: "See the demo with sample data first",
+  },
+} as const;
 
 export const metadata: Metadata = {
   title: "Import transactions",
 };
 
-type ImportSearchParams = Promise<{ bank?: string; added?: string; known?: string }>;
+type ImportSearchParams = Promise<{ bank?: string; added?: string; known?: string; bienvenida?: string }>;
 
 export default function ImportTransactionsPage({ searchParams }: { searchParams: ImportSearchParams }) {
   return (
@@ -78,8 +104,10 @@ async function ImportContent({ searchParams }: { searchParams: ImportSearchParam
     );
   }
 
-  // The bank connection appears only once Enable Banking is configured.
-  const banking = readBankingConfig();
+  // The bank connection appears only once Enable Banking is configured, and, while the Enable Banking app is in
+  // restricted mode (only the owner's own accounts work), only to the owner. ENABLE_BANKING_PUBLIC=true opens it to all.
+  const bankingOpen = process.env.ENABLE_BANKING_PUBLIC === "true" || context.user.email?.trim().toLowerCase() === legalOwner.email;
+  const banking = bankingOpen ? readBankingConfig() : null;
   let banks: string[] | null = null;
   let banksError = "";
   if (banking) {
@@ -92,7 +120,9 @@ async function ImportContent({ searchParams }: { searchParams: ImportSearchParam
       banksError = error.code;
     }
   }
-  const outcome = bankOutcome(await searchParams);
+  const params = await searchParams;
+  const outcome = bankOutcome(params);
+  const welcome = params.bienvenida === "1" ? welcomeText[language] : null;
   const now = new Date();
   const connections = banking
     ? ((await readConnections(context.supabase, context.user.id)) ?? []).map((connection) => ({
@@ -107,6 +137,21 @@ async function ImportContent({ searchParams }: { searchParams: ImportSearchParam
 
   return (
     <AppShell current="transactions" pathname="/transactions/import" locale={snapshot.profile.preferredLanguage}>
+      {welcome ? (
+        <section className="mb-8 rounded-card border border-[#16a34a]/40 bg-[#16a34a]/10 p-5" aria-labelledby="welcome-heading">
+          <h2 id="welcome-heading" className="text-2xl font-semibold text-navy">{welcome.title}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink">{welcome.body}</p>
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-6 text-ink">
+            {welcome.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+            <Link href="/overview" className="text-navy underline decoration-line underline-offset-4">{welcome.skip}</Link>
+            <Link href={language === "es" ? "/demo" : "/demo/en"} className="text-sage-ink underline underline-offset-4">{welcome.demo}</Link>
+          </p>
+        </section>
+      ) : null}
       <header className="max-w-2xl">
         <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{t.title}</h1>

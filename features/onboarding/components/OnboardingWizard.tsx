@@ -48,14 +48,14 @@ function readStoredDraft(storageKey: string) {
   }
 }
 
-function resumeStored(raw: string | null, displayName: string) {
+function resumeStored(raw: string | null, displayName: string, language: string) {
   if (!raw) {
-    return resumeDraft(null, displayName);
+    return resumeDraft(null, displayName, language);
   }
   try {
-    return resumeDraft(JSON.parse(raw) as unknown, displayName);
+    return resumeDraft(JSON.parse(raw) as unknown, displayName, language);
   } catch {
-    return resumeDraft(null, displayName);
+    return resumeDraft(null, displayName, language);
   }
 }
 
@@ -114,7 +114,7 @@ export function OnboardingWizard({
   const [rawErrors, setErrors] = useState<Record<string, string>>({});
   const [state, action, pending] = useActionState(completeOnboardingAction, idle);
   const [seenAction, setSeenAction] = useState(state);
-  const baseDraft = resumeStored(storedRaw, initialDisplayName);
+  const baseDraft = resumeStored(storedRaw, initialDisplayName, initialLocale);
   const draft = override ?? baseDraft;
   const steps = stepsFor(draft);
   const step = steps[Math.min(stepIndex, steps.length - 1)] ?? "welcome";

@@ -28,8 +28,12 @@ export type OnboardingDraft = {
   confirmed: boolean;
 };
 
-export function resumeDraft(saved: unknown, displayName = ""): OnboardingDraft {
+export function resumeDraft(saved: unknown, displayName = "", language = ""): OnboardingDraft {
   const draft = emptyDraft(displayName);
+  // The browser's language, when NEVIO is written in it.
+  if (language === "es" || language === "en") {
+    draft.preferredLanguage = language;
+  }
   if (!saved || typeof saved !== "object") {
     return draft;
   }
@@ -51,23 +55,24 @@ export function emptyDraft(displayName = ""): OnboardingDraft {
     displayName,
     preferredLanguage: "",
     acknowledged: false,
-    countryOfResidence: "",
-    taxJurisdiction: "",
-    currency: "",
-    timezone: "",
+    // NEVIO is for autónomos in Spain: the usual answers are filled in, and every one can be changed.
+    countryOfResidence: "ES",
+    taxJurisdiction: "ES",
+    currency: "EUR",
+    timezone: "Europe/Madrid",
     salaried: false,
-    selfEmployed: false,
+    selfEmployed: true,
     configureLater: false,
     employerName: "",
     employmentStartDate: "",
     grossAnnualIncome: "",
-    employmentCurrency: "",
+    employmentCurrency: "EUR",
     businessName: "",
     activityDescription: "",
     registrationStatus: "",
     registrationStartDate: "",
     vatRegistered: "",
-    businessCurrency: "",
+    businessCurrency: "EUR",
     confirmed: false,
   };
 }

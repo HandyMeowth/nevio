@@ -304,3 +304,7 @@ Decided by Benoit on Claude's recommendation: 50% off for as long as the subscri
 ## Gestor who files for the person (7 December 2026)
 
 Benoit is open to a partner gestoría filing for the people who ask. Until it is signed, the Taxes screen offers "¿Prefieres que un gestor lo presente por ti?": the person picks quarterly returns, the Renta or both, and the request reaches Benoit by email with their address as reply-to. Nothing is promised beyond being told the price for NEVIO customers. The demo shows the same card and sends nothing. The overview also asks for a Trustpilot review once onboarding is 30 days old, with nothing in return.
+
+## Faster first steps (7 December 2026)
+
+Goal set with Benoit: from sign-up to the first estimate in under three minutes. The onboarding now fills in the usual answers (Spain, euro, Madrid time, self-employed, the browser's language), each one still editable. Finishing it leads to the import page with a short welcome (download the CSV, upload it, accept the suggestions), a way to do it later and a link to the demo. The importer pre-selects the columns from their names (fecha, concepto, importe, cargo and abono, saldo, Revolut's export) when the account has no saved mapping. The bank connection is shown only to the owner while Enable Banking is in restricted mode; `ENABLE_BANKING_PUBLIC=true` opens it to everyone once the contract is signed.
