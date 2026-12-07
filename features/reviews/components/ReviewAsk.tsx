@@ -1,5 +1,5 @@
 import { Star } from "lucide-react";
-import { reviewUrl } from "@/features/reviews/review-link";
+import { reviewUrls } from "@/features/reviews/review-link";
 import type { UiLocale } from "@/lib/i18n/locale";
 
 const text = {
@@ -7,8 +7,9 @@ const text = {
   en: { title: "Is NEVIO helping you?", body: "An honest review on Trustpilot helps other autónomos find us. Good or bad, we read it.", action: "Leave a review" },
 } as const;
 
-/** One quiet ask for a review, the same in the app and the demo. Hidden until the review page exists. */
+/** One quiet ask for a review, the same in the app and the demo. Hidden while no review page is set. */
 export function ReviewAsk({ locale }: { locale: UiLocale }) {
+  const reviewUrl = reviewUrls[locale];
   if (!reviewUrl) return null;
   const t = text[locale];
   return (

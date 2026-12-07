@@ -1,5 +1,10 @@
+import type { UiLocale } from "@/lib/i18n/locale";
+
 /**
- * NEVIO's public review page (Trustpilot, decided by Benoit on 7 December 2026). Empty until the page
- * exists: the ask stays hidden. Only real reviews from real users, never written or rewarded by NEVIO.
+ * NEVIO's review form on Trustpilot (page created by Benoit on 7 December 2026), in the reader's
+ * language. Only real reviews from real users, never written or rewarded by NEVIO.
  */
-export const reviewUrl = "";
+export const reviewUrls: Record<UiLocale, string> = {
+  es: "https://es.trustpilot.com/evaluate/nevio.stackedge.ai",
+  en: "https://www.trustpilot.com/evaluate/nevio.stackedge.ai",
+};
