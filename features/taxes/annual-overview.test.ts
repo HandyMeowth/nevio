@@ -1,3 +1,4 @@
+import { emptyAnnualEntries } from "@/features/profile/annual-entries";
 import { describe, expect, it } from "vitest";
 import type { StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
 import {
@@ -32,7 +33,7 @@ const base = {
   issued: noInvoices,
   situation: madrid,
   entries: {
-    fiscalYear: 2026,
+    ...emptyAnnualEntries(2026),
     instalmentsMinor: 150_000,
     employmentNetMinor: null,
     employmentWithholdingsMinor: null,

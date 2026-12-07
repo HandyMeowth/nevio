@@ -23,6 +23,7 @@ function amount(
   formData: FormData,
   name: string,
   fieldErrors: Record<string, string>,
+  options: { allowNegative?: boolean } = {},
 ): number | null {
   const raw = formData.get(name);
   if (typeof raw !== "string" || raw.trim() === "") {
@@ -33,7 +34,7 @@ function amount(
     fieldErrors[name] = "Enter an amount, for example 1.234,56.";
     return null;
   }
-  if (parsed.minor < 0) {
+  if (parsed.minor < 0 && !options.allowNegative) {
     fieldErrors[name] = "Enter zero or a positive amount.";
     return null;
   }
@@ -57,6 +58,14 @@ export async function saveAnnualEntriesAction(
     employmentWithholdingsMinor: amount(formData, "employmentWithholdingsMinor", fieldErrors),
     savingsBaseMinor: amount(formData, "savingsBaseMinor", fieldErrors),
     savingsWithholdingsMinor: amount(formData, "savingsWithholdingsMinor", fieldErrors),
+    rentalNetMinor: amount(formData, "rentalNetMinor", fieldErrors, { allowNegative: true }),
+    donationsMinor: amount(formData, "donationsMinor", fieldErrors),
+    donationsRecurring: formData.get("donationsRecurring") === "yes",
+    familyCreditsMinor: amount(formData, "familyCreditsMinor", fieldErrors),
+    regionalCreditsMinor: amount(formData, "regionalCreditsMinor", fieldErrors),
+    spouseGeneralBaseMinor: amount(formData, "spouseGeneralBaseMinor", fieldErrors),
+    spouseSavingsBaseMinor: amount(formData, "spouseSavingsBaseMinor", fieldErrors),
+    spouseWithholdingsMinor: amount(formData, "spouseWithholdingsMinor", fieldErrors),
   };
   if (Object.keys(fieldErrors).length > 0) {
     return { status: "error", message: "Check the highlighted fields.", fieldErrors };

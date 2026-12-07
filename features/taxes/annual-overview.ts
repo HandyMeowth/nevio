@@ -75,6 +75,13 @@ export function annualIrpfOverview(input: AnnualOverviewInput): AnnualOverview {
       (input.entries.employmentWithholdingsMinor ?? 0) +
       (input.entries.savingsWithholdingsMinor ?? 0),
     instalmentsMinor: input.entries.instalmentsMinor ?? 0,
+    rentalNetMinor: input.entries.rentalNetMinor ?? undefined,
+    credits: {
+      donationsMinor: input.entries.donationsMinor,
+      donationsRecurring: input.entries.donationsRecurring,
+      familyMinor: input.entries.familyCreditsMinor,
+      regionalMinor: input.entries.regionalCreditsMinor,
+    },
   });
   if (!result.ok) {
     return { ok: false, reason: "refused", message: result.message };

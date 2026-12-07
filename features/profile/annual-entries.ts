@@ -14,6 +14,18 @@ export type AnnualEntries = {
   employmentWithholdingsMinor: number | null;
   savingsBaseMinor: number | null;
   savingsWithholdingsMinor: number | null;
+  /** Net rental income after expenses and the housing reduction. Negative for a loss. */
+  rentalNetMinor: number | null;
+  donationsMinor: number | null;
+  donationsRecurring: boolean;
+  /** State family credits the person meets (maternity, large family, disabled dependants). */
+  familyCreditsMinor: number | null;
+  /** The community's own credits the person meets. */
+  regionalCreditsMinor: number | null;
+  /** The spouse's figures, for the joint return comparison only. */
+  spouseGeneralBaseMinor: number | null;
+  spouseSavingsBaseMinor: number | null;
+  spouseWithholdingsMinor: number | null;
 };
 
 const amountSchema = z
@@ -32,6 +44,14 @@ export const annualEntriesSchema = z.object({
   employmentWithholdingsMinor: amountSchema,
   savingsBaseMinor: amountSchema,
   savingsWithholdingsMinor: amountSchema,
+  rentalNetMinor: z.number().int("Enter an amount in euros.").min(-1_000_000_000, "Check that amount.").max(1_000_000_000, "Check that amount.").nullable().default(null),
+  donationsMinor: amountSchema,
+  donationsRecurring: z.boolean().default(false),
+  familyCreditsMinor: amountSchema,
+  regionalCreditsMinor: amountSchema,
+  spouseGeneralBaseMinor: amountSchema,
+  spouseSavingsBaseMinor: amountSchema,
+  spouseWithholdingsMinor: amountSchema,
 });
 
 export type AnnualEntriesInput = z.infer<typeof annualEntriesSchema>;
@@ -43,6 +63,14 @@ export const emptyAnnualEntries = (fiscalYear: number): AnnualEntries => ({
   employmentWithholdingsMinor: null,
   savingsBaseMinor: null,
   savingsWithholdingsMinor: null,
+  rentalNetMinor: null,
+  donationsMinor: null,
+  donationsRecurring: false,
+  familyCreditsMinor: null,
+  regionalCreditsMinor: null,
+  spouseGeneralBaseMinor: null,
+  spouseSavingsBaseMinor: null,
+  spouseWithholdingsMinor: null,
 });
 
 /** The state the yearly figures form reads back. Kept out of the "use server" file. */

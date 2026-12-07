@@ -7,6 +7,8 @@ import { allowance2026, stateAllowance2026 } from "@/features/taxes/rules/es/irp
 import { communityScale2026 } from "@/features/taxes/rules/es/irpf-community-scales";
 import { irpfStateScale2026 } from "@/features/taxes/rules/es/irpf-scales";
 import type { RuleSource, TaxRule } from "@/features/taxes/rules/types";
+import { applyCredits, type AppliedCredits, type CreditsInput } from "@/features/taxes/credits";
+import { taxCredits2026 } from "@/features/taxes/rules/es/tax-credits";
 import { activityNetIncome, generalBaseMinor, type ActivityNetIncome } from "@/features/taxes/taxable-base";
 
 export type AnnualEstimateInput = {
@@ -28,6 +30,10 @@ export type AnnualEstimateInput = {
   withholdingsMinor: number;
   /** Quarterly Modelo 130 instalments already paid. */
   instalmentsMinor: number;
+  /** Net rental income, after expenses and the housing reduction. */
+  rentalNetMinor?: number;
+  /** The tax credits the person says they meet. */
+  credits?: CreditsInput;
 };
 
 export type AnnualEstimate = {
@@ -46,8 +52,10 @@ export type AnnualEstimate = {
   /** Base liquidable del ahorro and what it is taxed, on its own scale. */
   savingsBaseMinor: number;
   savingsQuota: { stateMinor: number; communityMinor: number; totalMinor: number };
-  /** Both bases together: this is what the withholdings and instalments are set against. */
+  /** Both bases together, before the tax credits. */
   totalQuotaMinor: number;
+  /** The tax credits taken off the tax. */
+  credits: AppliedCredits;
   /** Positive is left to pay, negative is a refund. */
   balanceMinor: number;
   refund: boolean;
@@ -110,6 +118,7 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
     activityNetMinor: activity.income.netMinor,
     employmentNetMinor: input.employmentNetMinor,
     pensionContributionsMinor: input.pensionContributionsMinor,
+    rentalNetMinor: input.rentalNetMinor,
   });
   const household = input.household ?? {};
   // The community's own amounts apply to its half only; the state half keeps the state amounts.
@@ -132,9 +141,13 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
     communityUnusedAllowanceMinor: unusedAllowanceMinor(allowanceMinor, baseMinor),
   });
   const totalQuotaMinor = quota.totalMinor + savingsQuota.totalMinor;
-  const balanceMinor = totalQuotaMinor - input.withholdingsMinor - input.instalmentsMinor;
+  const credits = applyCredits(totalQuotaMinor, baseMinor + savingsBaseMinor, input.credits);
+  const balanceMinor = totalQuotaMinor - credits.totalMinor - input.withholdingsMinor - input.instalmentsMinor;
 
   const rules = [stateScale, communityScale, allowanceRule].map(applied);
+  if (credits.totalMinor > 0) {
+    rules.push(applied(taxCredits2026));
+  }
   if (savingsBaseMinor > 0) {
     rules.push(applied(savingsScale2026));
   }
@@ -147,7 +160,9 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
   // every scale and amount travels in `rules`, with its sources, for the rule catalogue to show.
   const assumptions = [
     "The savings base counts only what you entered: NEVIO does not read interest, dividends or capital gains from your bank, and it knows nothing you did not tell it.",
-    "It applies no tax credits: neither the state ones nor those your community grants.",
+    credits.totalMinor > 0
+      ? "It applies only the tax credits you entered: check each one meets its conditions."
+      : "It applies no tax credits: neither the state ones nor those your community grants.",
     "It assumes you file on your own rather than jointly with a spouse.",
     "The personal allowance is your community's for the regional half of the tax and the state's for the state half, which is how the law splits them.",
   ];
@@ -187,6 +202,7 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
       savingsBaseMinor,
       savingsQuota,
       totalQuotaMinor,
+      credits,
       balanceMinor,
       refund: balanceMinor < 0,
       rules,

@@ -92,6 +92,8 @@ export type GeneralBaseInput = {
   employmentNetMinor?: number;
   /** Contributions to a pension plan, which reduce the base within the yearly limit. */
   pensionContributionsMinor?: number;
+  /** Net rental income. A loss offsets the other income of the general base. */
+  rentalNetMinor?: number;
 };
 
 /**
@@ -99,7 +101,7 @@ export type GeneralBaseInput = {
  * zero; what they cannot absorb is lost for the year rather than carried anywhere by NEVIO.
  */
 export function generalBaseMinor(input: GeneralBaseInput): number {
-  const gross = input.activityNetMinor + (input.employmentNetMinor ?? 0);
+  const gross = input.activityNetMinor + (input.employmentNetMinor ?? 0) + (input.rentalNetMinor ?? 0);
   const reduced = gross - (input.pensionContributionsMinor ?? 0);
   return Math.max(0, reduced);
 }

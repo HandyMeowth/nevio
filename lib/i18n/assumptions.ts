@@ -6,6 +6,24 @@ import { translateMessage } from "@/lib/i18n/messages";
  * The English line is the key. A line without an entry is shown in English, never dropped.
  */
 const spanish: Record<string, string> = {
+  // Rental income
+  "Interest on the loan and repair costs count only up to the rent received; the rest moves to the next four years. NEVIO does not carry it.":
+    "Los intereses del préstamo y las reparaciones solo cuentan hasta el alquiler cobrado; el exceso pasa a los cuatro años siguientes. NEVIO no lo arrastra.",
+  "The reduction applies only to a positive net income from renting a home as the tenant's permanent home: 60% for contracts signed before 26 May 2023, otherwise 50%, 60% after renovation works, 70% for a young tenant in a stressed area, 90% when the rent was lowered by 5% in a stressed area.":
+    "La reducción solo se aplica a un rendimiento neto positivo del alquiler de vivienda habitual del inquilino: 60 % en contratos firmados antes del 26 de mayo de 2023; si no, 50 %, 60 % tras obras de rehabilitación, 70 % con inquilino joven en zona tensionada, 90 % si se bajó el alquiler un 5 % en zona tensionada.",
+  "Holiday and seasonal lets get no reduction.":
+    "El alquiler turístico o de temporada no tiene reducción.",
+  // Tax credits and the joint return
+  "Gifts to entities under Ley 49/2002 give 80% back on the first 250 EUR and 40% on the rest, 45% after three years of equal or larger gifts to the same entity. The gifts counted never exceed 10% of the taxable base.":
+    "Los donativos a entidades de la Ley 49/2002 deducen el 80 % de los primeros 250 EUR y el 40 % del resto, el 45 % si llevas tres años donando a la misma entidad igual o más. Lo donado cuenta como mucho hasta el 10 % de la base liquidable.",
+  "The credits for donations and the community's own credits can bring the tax down to zero, not below. The state family credits (maternity, large family, disabled dependants) are paid even beyond the tax.":
+    "Las deducciones por donativos y las autonómicas pueden dejar la cuota en cero, no por debajo. Las deducciones familiares del Estado (maternidad, familia numerosa, personas con discapacidad a cargo) se cobran aunque superen la cuota.",
+  "A married couple filing jointly reduces the taxable base by 3,400 EUR, and counts one personal allowance for the couple instead of one each.":
+    "Un matrimonio en declaración conjunta reduce la base en 3.400 EUR y cuenta un solo mínimo personal para los dos en lugar de uno cada uno.",
+  "Gifts to the activities the budget law names as priority, which carry 5 more points, are not modelled.":
+    "No se tienen en cuenta las actividades prioritarias de mecenazgo, que suman 5 puntos más.",
+  "It applies only the tax credits you entered: check each one meets its conditions.":
+    "Solo aplica las deducciones que has indicado: comprueba que cumples las condiciones de cada una.",
   // Employment income
   "The net income from employment is the gross pay on the withholding certificate less the employee's Social Security contributions and the 2,000 EUR flat expense.":
     "El rendimiento neto del trabajo es el íntegro del certificado de retenciones menos tus cotizaciones a la Seguridad Social y los 2.000 EUR de otros gastos.",

@@ -18,19 +18,20 @@ import { multiActivityText, rentaFilingText } from "@/lib/i18n/renta-filing";
 import { SavingsBaseHelper } from "@/features/taxes/components/SavingsBaseHelper";
 import { EmploymentIncomeHelper } from "@/features/taxes/components/EmploymentIncomeHelper";
 import { DatosFiscalesImport } from "@/features/taxes/components/DatosFiscalesImport";
+import { RentalIncomeHelper } from "@/features/taxes/components/RentalIncomeHelper";
+import { CapitalGainsHelper } from "@/features/taxes/components/CapitalGainsHelper";
+import { asInput } from "@/features/taxes/components/helper-input";
+import { compareJointReturn, type JointComparison } from "@/features/taxes/joint-return";
+import { householdOfRecords } from "@/features/taxes/household";
+import { rentaExtraText } from "@/lib/i18n/renta-extra";
 
 const fiscalYear = 2026;
 
-type FigureName = keyof Omit<AnnualEntries, "fiscalYear">;
+type FigureName = Exclude<keyof AnnualEntries, "fiscalYear" | "donationsRecurring">;
 
 /** A stated amount as "1.234,56". Absent stays blank, because empty is not zero. */
 function amountInput(minor: number | null): string {
-  if (minor === null) {
-    return "";
-  }
-  const cents = String(minor % 100).padStart(2, "0");
-  const whole = String(Math.trunc(minor / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${whole},${cents}`;
+  return minor === null ? "" : asInput(minor);
 }
 
 function fieldProps(id: string, hint: string | undefined, error: string | undefined) {
@@ -74,13 +75,25 @@ export function RentaCard({
       ) : null}
       {overview ? <RentaResult overview={overview} locale={language} /> : null}
       {overview?.ok && entries.employmentNetMinor !== null && overview.estimate.activity.netMinor > 0 ? <MultiActivityNote locale={language} demo={demo} /> : null}
-      <AnnualEntriesForm entries={entries} locale={language} activityNetMinor={overview?.ok ? overview.estimate.activity.netMinor : null} />
+      {overview?.ok && entries.spouseGeneralBaseMinor !== null && situation?.community ? (
+        <JointNote
+          locale={language}
+          comparison={compareJointReturn({
+            community: situation.community,
+            person: { generalBaseMinor: overview.estimate.baseMinor, savingsBaseMinor: overview.estimate.savingsBaseMinor },
+            spouse: { generalBaseMinor: entries.spouseGeneralBaseMinor, savingsBaseMinor: entries.spouseSavingsBaseMinor ?? 0 },
+            household: householdOfRecords(situation.taxpayer, situation.members, fiscalYear),
+            credits: { donationsMinor: entries.donationsMinor, donationsRecurring: entries.donationsRecurring, familyMinor: entries.familyCreditsMinor, regionalMinor: entries.regionalCreditsMinor },
+          })}
+        />
+      ) : null}
+      <AnnualEntriesForm entries={entries} locale={language} activityNetMinor={overview?.ok ? overview.estimate.activity.netMinor : null} savingsHref={demo ? "/demo/ahorros" : "/savings"} />
       <RentaFilingSteps locale={language} demo={demo} />
     </Card>
   );
 }
 
-function AnnualEntriesForm({ entries, locale, activityNetMinor }: { entries: AnnualEntries; locale: UiLocale; activityNetMinor: number | null }) {
+function AnnualEntriesForm({ entries, locale, activityNetMinor, savingsHref }: { entries: AnnualEntries; locale: UiLocale; activityNetMinor: number | null; savingsHref: string }) {
   const text = taxesText[locale].renta;
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const [rawState, action, pending] = useActionState(saveAnnualEntriesAction, annualEntriesIdleState);
@@ -93,12 +106,20 @@ function AnnualEntriesForm({ entries, locale, activityNetMinor }: { entries: Ann
     }
   }, [state]);
 
-  const fields: { name: FigureName; label: string; hint?: string }[] = [
-    { name: "instalmentsMinor", label: text.instalmentsPaid },
-    { name: "employmentNetMinor", label: text.employmentNet, hint: text.employmentNetHint },
+  const x = rentaExtraText[locale];
+  const fields: { name: FigureName; label: string; hint?: string; group?: string; groupHint?: string }[] = [
+    { name: "instalmentsMinor", label: text.instalmentsPaid, group: x.groups.payments },
+    { name: "employmentNetMinor", label: text.employmentNet, hint: text.employmentNetHint, group: x.groups.employment },
     { name: "employmentWithholdingsMinor", label: text.employmentWithholdings },
-    { name: "savingsBaseMinor", label: text.savingsBase, hint: text.savingsBaseHint },
+    { name: "savingsBaseMinor", label: text.savingsBase, hint: text.savingsBaseHint, group: x.groups.savings },
     { name: "savingsWithholdingsMinor", label: text.savingsWithholdings },
+    { name: "rentalNetMinor", label: x.rentalNet, hint: x.rentalNetHint, group: x.groups.rental },
+    { name: "donationsMinor", label: x.donations, hint: x.donationsHint, group: x.groups.credits },
+    { name: "familyCreditsMinor", label: x.familyCredits, hint: x.familyCreditsHint },
+    { name: "regionalCreditsMinor", label: x.regionalCredits, hint: x.regionalCreditsHint },
+    { name: "spouseGeneralBaseMinor", label: x.spouseGeneral, hint: x.spouseGeneralHint, group: x.groups.spouse, groupHint: x.spouseHint },
+    { name: "spouseSavingsBaseMinor", label: x.spouseSavings },
+    { name: "spouseWithholdingsMinor", label: x.spouseWithholdings },
   ];
   const named = new Set<string>(fields.map((field) => field.name));
   const otherErrors = Object.entries(state.fieldErrors).filter(([key, value]) => value && !named.has(key));
@@ -122,6 +143,12 @@ function AnnualEntriesForm({ entries, locale, activityNetMinor }: { entries: Ann
           const error = state.fieldErrors[field.name] || undefined;
           return (
             <div key={field.name} className="space-y-2">
+            {field.group ? (
+              <div className="border-t border-line pt-4 first:border-0 first:pt-0">
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">{field.group}</h3>
+                {field.groupHint ? <p className="mt-1 text-xs leading-5 text-muted">{field.groupHint}</p> : null}
+              </div>
+            ) : null}
             <Field id={field.name} label={field.label} hint={field.hint} error={error}>
               <Input
                 id={field.name}
@@ -134,6 +161,19 @@ function AnnualEntriesForm({ entries, locale, activityNetMinor }: { entries: Ann
             </Field>
             {field.name === "savingsBaseMinor" ? <SavingsBaseHelper locale={locale} targetId={field.name} /> : null}
             {field.name === "employmentNetMinor" ? <EmploymentIncomeHelper locale={locale} targetId={field.name} activityNetMinor={activityNetMinor} /> : null}
+            {field.name === "savingsBaseMinor" ? <CapitalGainsHelper locale={locale} targetId={field.name} year={fiscalYear} /> : null}
+            {field.name === "rentalNetMinor" ? <RentalIncomeHelper locale={locale} targetId={field.name} /> : null}
+            {field.name === "donationsMinor" ? (
+              <label className="flex items-start gap-2 text-sm text-ink">
+                <input type="checkbox" name="donationsRecurring" value="yes" defaultChecked={entries.donationsRecurring} className="mt-1" />
+                {x.donationsRecurring}
+              </label>
+            ) : null}
+            {field.name === "regionalCreditsMinor" ? (
+              <Link href={savingsHref} className="inline-block text-xs font-semibold text-sage-ink underline underline-offset-2">
+                {x.savingsLink}
+              </Link>
+            ) : null}
             </div>
           );
         })}
@@ -199,6 +239,9 @@ function RentaResult({
   if (estimate.savingsBaseMinor > 0) {
     rows.push([text.savingsBaseLine, estimate.savingsBaseMinor], [text.savingsQuotaLine, estimate.savingsQuota.totalMinor]);
   }
+  if (estimate.credits.totalMinor > 0) {
+    rows.push([rentaExtraText[locale].creditsLine, -estimate.credits.totalMinor]);
+  }
   return (
     <div className="mt-5">
       <p className="text-sm font-semibold text-navy">{estimate.refund ? text.toRecover : text.toPay}</p>
@@ -222,6 +265,25 @@ function RentaResult({
           ))}
         </ul>
       </details>
+    </div>
+  );
+}
+
+/** Two individual returns against one joint return, once the spouse's figures are entered. */
+function JointNote({ locale, comparison }: { locale: UiLocale; comparison: JointComparison }) {
+  const t = rentaExtraText[locale].joint;
+  const money = (minor: number) => formatMoney(minor, "EUR", locale);
+  return (
+    <div className={`mt-5 rounded-control border p-4 ${comparison.better === "joint" ? "border-[#16a34a]/40 bg-[#16a34a]/10" : "border-line bg-paper"}`}>
+      <h3 className="text-base font-semibold text-navy">{t.title}</h3>
+      <dl className="mt-2 space-y-1 text-sm">
+        <div className="flex justify-between gap-3"><dt>{t.individual}</dt><dd className="font-semibold tabular-nums">{money(comparison.individualMinor)}</dd></div>
+        <div className="flex justify-between gap-3"><dt>{t.jointLabel}</dt><dd className="font-semibold tabular-nums">{money(comparison.jointMinor)}</dd></div>
+      </dl>
+      <p className="mt-2 text-sm font-semibold text-navy">
+        {comparison.better === "joint" ? t.better(money(comparison.jointSavingMinor)) : comparison.better === "individual" ? t.worse(money(-comparison.jointSavingMinor)) : t.same}
+      </p>
+      <p className="mt-1 text-xs leading-5 text-muted">{t.note}</p>
     </div>
   );
 }

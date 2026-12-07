@@ -35,6 +35,7 @@ import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
 import { reviewAskDue } from "@/features/reviews/review-link";
 import { GestorCard } from "@/features/gestor/components/GestorCard";
+import { emptyAnnualEntries } from "@/features/profile/annual-entries";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { buildSuggestionContext, suggestMovement, type MovementSuggestion } from "@/features/finance/suggestions";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -90,7 +91,7 @@ type Props = { locale: UiLocale; today: string };
  * estimate as a real user sees it once the instalments are counted, not an inflated refund.
  */
 const demoAnnualEntries = {
-  fiscalYear: 2026,
+  ...emptyAnnualEntries(2026),
   instalmentsMinor: 48_000,
   employmentNetMinor: null,
   employmentWithholdingsMinor: null,
