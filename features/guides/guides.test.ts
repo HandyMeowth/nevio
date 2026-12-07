@@ -57,3 +57,13 @@ describe("articles", () => {
     expect(JSON.stringify(articles)).not.toMatch(/[–—]/);
   });
 });
+
+describe("import guide", () => {
+  it("stays unpublished until the Sede import has been tested", async () => {
+    const { importGuide, importGuidePublished, guidePathExists } = await import("@/features/guides/guides");
+    expect(importGuide("es").sections.length).toBe(4);
+    expect(importGuide("en").slug).toBe(importGuide("es").slug);
+    expect(guidePathExists("/guias/presentar-modelo-303-con-fichero", [])).toBe(importGuidePublished);
+    expect(guidePathExists("/precios", [])).toBe(true);
+  });
+});
