@@ -2,7 +2,7 @@ import { RetaOverview } from "@/features/social-security/components/RetaOverview
 import { retaFromMovements, retaScale } from "@/features/social-security/overview";
 import { retaOverviewText } from "@/lib/i18n/reta-overview";
 import { socialText } from "@/lib/i18n/social";
-import { demoNavHrefs } from "@/features/demo/modules";
+import { demoBase, demoNavHrefs } from "@/features/demo/modules";
 import { productModules } from "@/lib/modules";
 import { Select } from "@/components/ui/select";
 import { shellText } from "@/lib/i18n/shell";
@@ -79,7 +79,7 @@ export function DemoActivity({ locale, today }: Props) {
   return (
     <div className="space-y-6">
       {/* The same year picker as the app. Ana only has 2026. */}
-      <form method="get" action="/demo/actividad" className="flex flex-wrap items-end gap-3">
+      <form method="get" action={`${demoBase(locale)}/actividad`} className="flex flex-wrap items-end gap-3">
         <label className="block text-sm font-medium text-navy" htmlFor="year">
           {t.year}
           <Select id="year" name="year" defaultValue="2026" className="mt-2 w-32">
@@ -173,7 +173,7 @@ export function DemoTaxes({ locale, today }: Props) {
         year={2026}
         quarter={quarter}
         dueOn={quarterDueOn(2026, quarter)}
-        calendarHref="/demo/calendario"
+        calendarHref={`${demoBase(locale)}/calendario`}
         m130={defaultModelo130(suggestion, quarter, today)}
         m303={vat && vat.ok ? vat.estimate : null}
       />
@@ -271,7 +271,7 @@ export function DemoOverview({ locale, today }: Props) {
       <PersonalizedOverview
         snapshot={demoSnapshot(locale)}
         totals={totals}
-        hrefs={demoNavHrefs(productModules.map((module) => module.id))}
+        hrefs={demoNavHrefs(productModules.map((module) => module.id), locale)}
         totalsMessage={null}
         done={["profile", "professional", "transactions", "documents", "taxes", "copilot"]}
         highlight={
@@ -342,9 +342,9 @@ export function DemoCopilot({ locale, today }: Props) {
             { label: "Total", value: money(setAside.totalMinor), tone: "sage" },
           ]
         : undefined,
-      link: { href: "/demo/impuestos", label: nav.taxes },
+      link: { href: `${demoBase(locale)}/impuestos`, label: nav.taxes },
     },
-    { link: { href: "/demo/impuestos#detalle-303", label: "Modelo 303" } },
+    { link: { href: `${demoBase(locale)}/impuestos#detalle-303`, label: "Modelo 303" } },
     {
       figures: year
         ? [
@@ -353,7 +353,7 @@ export function DemoCopilot({ locale, today }: Props) {
             { label: activityText[locale].net, value: money(year.total.netMinor), tone: "brand" },
           ]
         : undefined,
-      link: { href: "/demo/actividad", label: nav.activity },
+      link: { href: `${demoBase(locale)}/actividad`, label: nav.activity },
     },
   ];
   return (
@@ -391,7 +391,7 @@ export function DemoTaxesSummary({ locale, today }: Props) {
       year={2026}
       quarter={quarter}
       dueOn={quarterDueOn(2026, quarter)}
-      calendarHref="/demo/calendario"
+      calendarHref={`${demoBase(locale)}/calendario`}
       m130={defaultModelo130(suggestModelo130(rows), quarter, today)}
       m303={vat && vat.ok ? vat.estimate : null}
     />

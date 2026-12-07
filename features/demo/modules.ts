@@ -21,13 +21,18 @@ export function isDemoModule(value: string): value is DemoModuleId {
   return value in demoModules;
 }
 
+/** Where the demo lives in a language: Spanish at /demo, English at /demo/en. Static pages, no cookie. */
+export function demoBase(locale: "es" | "en" = "es"): string {
+  return locale === "en" ? "/demo/en" : "/demo";
+}
+
 /** The demo URL of a module, or null when the demo does not cover it. */
-export function demoHref(module: string): string | null {
+export function demoHref(module: string, locale: "es" | "en" = "es"): string | null {
   if (!isDemoModule(module)) {
     return null;
   }
   const slug = demoModules[module];
-  return slug === "" ? "/demo" : `/demo/${slug}`;
+  return slug === "" ? demoBase(locale) : `${demoBase(locale)}/${slug}`;
 }
 
 export function moduleOfSlug(slug: string): DemoModuleId | null {
@@ -36,6 +41,6 @@ export function moduleOfSlug(slug: string): DemoModuleId | null {
 }
 
 /** The rail in the demo: a demo page for the modules the demo covers, no link for the rest. */
-export function demoNavHrefs(moduleIds: readonly string[]): Record<string, string | null> {
-  return Object.fromEntries(moduleIds.map((id) => [id, demoHref(id)]));
+export function demoNavHrefs(moduleIds: readonly string[], locale: "es" | "en" = "es"): Record<string, string | null> {
+  return Object.fromEntries(moduleIds.map((id) => [id, demoHref(id, locale)]));
 }

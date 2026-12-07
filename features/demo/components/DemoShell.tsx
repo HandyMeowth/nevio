@@ -8,7 +8,6 @@ import type { UiLocale } from "@/lib/i18n/locale";
 import { productModules, type ProductModuleId } from "@/lib/modules";
 import { shellText } from "@/lib/i18n/shell";
 
-const hrefs = demoNavHrefs(productModules.map((module) => module.id));
 
 /**
  * The demo shell: the same frame, rail and banner as the signed-in panel, with the rail
@@ -43,7 +42,7 @@ export function DemoShell({
         lang={locale}
         labels={shell.modules}
         laterLabel={shell.later}
-        hrefs={hrefs}
+        hrefs={demoNavHrefs(productModules.map((module) => module.id), locale)}
         prefetchFull
         topBanner={
           // One bar in the demo: whose data this is, and the module's own caveat in smaller type.
