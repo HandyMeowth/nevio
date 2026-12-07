@@ -182,6 +182,9 @@ function RentaResult({
     [text.stateQuota, estimate.quota.stateMinor],
     [text.communityQuota, estimate.quota.communityMinor],
   ];
+  if (estimate.savingsBaseMinor > 0) {
+    rows.push([text.savingsBaseLine, estimate.savingsBaseMinor], [text.savingsQuotaLine, estimate.savingsQuota.totalMinor]);
+  }
   return (
     <div className="mt-5">
       <p className="text-sm font-semibold text-navy">{estimate.refund ? text.toRecover : text.toPay}</p>
