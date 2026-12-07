@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeftRight, ArrowRight, CalendarDays, FileText, HeartPulse, Landmark, Sparkles, Tag } from "lucide-react";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { NewsHighlights } from "@/features/news/components/NewsHighlights";
 import type { CurrencyTotals } from "@/features/finance/totals";
 import type { AccountSnapshot } from "@/features/profile/account";
 import { formatMoney } from "@/lib/i18n/format";
@@ -19,6 +20,7 @@ export function PersonalizedOverview({
   highlight,
   done,
   hrefs,
+  newsEmail,
 }: {
   snapshot: AccountSnapshot;
   totals: CurrencyTotals[];
@@ -29,6 +31,8 @@ export function PersonalizedOverview({
   done?: readonly string[];
   /** Where the shortcuts lead. The demo passes its own pages; the app uses its routes. */
   hrefs?: Partial<Record<string, string | null>>;
+  /** Prefills the newsletter form with the signed-in address. */
+  newsEmail?: string;
 }) {
   const salaried = Boolean(snapshot.employment);
   const selfEmployed = Boolean(snapshot.business);
@@ -86,6 +90,8 @@ export function PersonalizedOverview({
           </Link>
         </div>
       ) : null}
+
+      <NewsHighlights locale={locale} limit={2} defaultEmail={newsEmail} />
 
       <section aria-labelledby="shortcuts-heading">
         <h2 id="shortcuts-heading" className="text-lg font-semibold text-navy">

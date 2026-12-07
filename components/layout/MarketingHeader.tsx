@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, PlayCircle } from "lucide-react";
+import { BookOpen, Newspaper, PlayCircle } from "lucide-react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -16,7 +16,7 @@ export function MarketingHeader({
   createAccount?: string;
   signIn?: string;
   demo?: string;
-  current?: "demo" | "guias";
+  current?: "demo" | "guias" | "novedades";
   locale: UiLocale;
 }) {
   return (
@@ -31,6 +31,14 @@ export function MarketingHeader({
         >
           <BookOpen aria-hidden="true" className="hidden h-4 w-4 text-brand-action sm:block" />
           {locale === "es" ? "Guías" : "Guides"}
+        </Link>
+        <Link
+          href="/novedades"
+          aria-current={current === "novedades" ? "page" : undefined}
+          className={`hidden items-center gap-1.5 whitespace-nowrap sm:inline-flex ${tab}`}
+        >
+          <Newspaper aria-hidden="true" className="h-4 w-4 text-brand-action" />
+          {locale === "es" ? "Novedades" : "News"}
         </Link>
         <Link
           href="/demo"

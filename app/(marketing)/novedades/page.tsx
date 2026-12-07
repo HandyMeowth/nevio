@@ -82,7 +82,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                 {changes
                   .filter((change) => change.date.startsWith(month))
                   .map((change) => (
-                    <li key={change.id} className="relative rounded-card border border-line bg-surface p-5 shadow-card">
+                    <li key={change.id} id={change.id} className="relative scroll-mt-6 rounded-card border border-line bg-surface p-5 shadow-card">
                       <span aria-hidden="true" className="absolute -left-[1.72rem] top-6 h-3 w-3 rounded-full bg-brand-action ring-4 ring-paper" />
                       <p className="text-xs font-medium text-muted">{formatDate(change.date, locale)}</p>
                       <h4 className="mt-1 text-lg font-bold tracking-tight text-navy">{change.title[locale]}</h4>

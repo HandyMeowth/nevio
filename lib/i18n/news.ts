@@ -30,6 +30,10 @@ export type NewsText = {
   guidesTitle: string;
   allRules: string;
   inApp: string;
+  highlightsTitle: string;
+  highlightsIntro: string;
+  seeAll: string;
+  newsTab: string;
 };
 
 export const newsText: Record<UiLocale, NewsText> = {
@@ -63,6 +67,10 @@ export const newsText: Record<UiLocale, NewsText> = {
     guidesTitle: "Guides on recent changes",
     allRules: "Every rule NEVIO uses",
     inApp: "With an account, NEVIO also emails you when a change touches your own figures.",
+    highlightsTitle: "What changes for the self-employed",
+    highlightsIntro: "The latest official changes, and what NEVIO did about each one.",
+    seeAll: "See all the news",
+    newsTab: "News",
   },
   es: {
     eyebrow: "Novedades",
@@ -94,5 +102,9 @@ export const newsText: Record<UiLocale, NewsText> = {
     guidesTitle: "Guías sobre los últimos cambios",
     allRules: "Todas las reglas que usa NEVIO",
     inApp: "Con una cuenta, NEVIO además te avisa por correo cuando un cambio toca tus propias cifras.",
+    highlightsTitle: "Lo que cambia para los autónomos",
+    highlightsIntro: "Los últimos cambios oficiales, y lo que hizo NEVIO con cada uno.",
+    seeAll: "Ver todas las novedades",
+    newsTab: "Novedades",
   },
 };
