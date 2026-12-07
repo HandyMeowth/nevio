@@ -1,4 +1,5 @@
 import type { BusinessInvoiceRow } from "@/features/finance/invoice-amounts";
+import type { AnnualEntries } from "@/features/profile/annual-entries";
 import type { StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
 import { estimateAnnualIrpf, type AnnualEstimate } from "@/features/taxes/annual-estimate";
 import { householdOfRecords } from "@/features/taxes/household";
@@ -10,13 +11,9 @@ export type AnnualOverviewInput = {
   /** Invoices issued in the year: income counts at the invoice date, not the day it was paid. */
   issued: { baseMinor: number; withholdingMinor: number; invoices: number };
   situation: StoredTaxSituation | null;
-  /** Quarterly Modelo 130 instalments already paid for the year. */
-  instalmentsMinor: number;
+  /** The figures the user stated for the year: instalments, employment income, savings. */
+  entries: AnnualEntries;
   fiscalYear: number;
-  /** Net employment income from the payer's withholding certificate, when the user entered it. */
-  employmentNetMinor?: number;
-  /** Income tax withheld on that employment income. */
-  employmentWithholdingsMinor?: number;
 };
 
 export type AnnualOverview =
@@ -27,6 +24,12 @@ export const noCommunityMessage =
   "Tell NEVIO which autonomous community you live in: the tax depends on it.";
 export const assumedModalityAssumption =
   "You have not said which modality your activity falls under. NEVIO assumes estimación directa simplificada, the one that applies unless you give it up, and takes the flat item for hard-to-document expenses.";
+
+export const noInstalmentsAssumption =
+  "You have not said what you already paid in quarterly Modelo 130 instalments, so the estimate counts none. Each one you paid comes off what is left, or adds to what you get back.";
+
+export const savingsNotCountedAssumption =
+  "Your savings income is recorded but not yet taxed in this estimate: interest, dividends and capital gains follow their own scale, which NEVIO does not apply yet.";
 
 export const noFiguresMessage =
   "NEVIO has no business movements for this year yet, so there is nothing to estimate.";
@@ -68,21 +71,26 @@ export function annualIrpfOverview(input: AnnualOverviewInput): AnnualOverview {
       simplifiedModality,
     },
     household,
-    employmentNetMinor: input.employmentNetMinor,
-    withholdingsMinor: figures.withholdingsMinor + (input.employmentWithholdingsMinor ?? 0),
-    instalmentsMinor: input.instalmentsMinor,
+    employmentNetMinor: input.entries.employmentNetMinor ?? undefined,
+    withholdingsMinor: figures.withholdingsMinor + (input.entries.employmentWithholdingsMinor ?? 0),
+    instalmentsMinor: input.entries.instalmentsMinor ?? 0,
   });
   if (!result.ok) {
     return { ok: false, reason: "refused", message: result.message };
   }
+  const assumptions = [...result.estimate.assumptions];
+  const missing = [...result.estimate.missing];
   if (statedModality === null) {
-    return {
-      ok: true,
-      estimate: {
-        ...result.estimate,
-        assumptions: [...result.estimate.assumptions, assumedModalityAssumption],
-      },
-    };
+    assumptions.push(assumedModalityAssumption);
   }
-  return { ok: true, estimate: result.estimate };
+  if (input.entries.instalmentsMinor === null) {
+    // The commonest way this estimate overstates a refund: four quarters paid and none counted.
+    assumptions.push(noInstalmentsAssumption);
+    missing.push("instalments");
+  }
+  if (input.entries.savingsBaseMinor !== null) {
+    assumptions.push(savingsNotCountedAssumption);
+    missing.push("savings-base");
+  }
+  return { ok: true, estimate: { ...result.estimate, assumptions, missing } };
 }

@@ -159,6 +159,16 @@ const spanish: Record<string, string> = {
   "Check the year of birth.": "Revisa el año de nacimiento.",
   "Select the community you live in.": "Elige la comunidad en la que vives.",
   "Your tax situation could not be saved.": "No se ha podido guardar la situación fiscal.",
+  "Your yearly figures could not be saved.": "No se han podido guardar las cifras del año.",
+  "The database does not have the yearly figures table yet. Apply the annual tax entries migration.":
+    "La base de datos todavía no tiene la tabla de las cifras del año. Aplica la migración de las cifras anuales.",
+  "Enter an amount, for example 1.234,56.": "Escribe un importe, por ejemplo 1.234,56.",
+  "Enter an amount in euros.": "Escribe un importe en euros.",
+  "An amount cannot be negative.": "Un importe no puede ser negativo.",
+  "Check that amount.": "Revisa ese importe.",
+  "Enter the income these withholdings were taken from.": "Indica el rendimiento del que salen estas retenciones.",
+  "Enter the savings income these withholdings were taken from.":
+    "Indica las rentas del ahorro de las que salen estas retenciones.",
   "That is more dependants than NEVIO can record.": "Son más personas a cargo de las que NEVIO puede anotar.",
   "The Basque Country and Navarre raise their own income tax, which NEVIO does not cover.":
     "El País Vasco y Navarra tienen su propio impuesto sobre la renta, que NEVIO no cubre.",

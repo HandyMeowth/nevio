@@ -62,6 +62,19 @@ import { transactionsText } from "@/lib/i18n/transactions";
 type Props = { locale: UiLocale; today: string };
 
 /** Ana's tax situation, as the tax situation screen would store it: Madrid, born in 1992, alone, simplified modality. */
+/**
+ * What Ana stated for the year. She paid her three earlier quarters, so the demo shows the
+ * estimate as a real user sees it once the instalments are counted, not an inflated refund.
+ */
+const demoAnnualEntries = {
+  fiscalYear: 2026,
+  instalmentsMinor: 48_000,
+  employmentNetMinor: null,
+  employmentWithholdingsMinor: null,
+  savingsBaseMinor: null,
+  savingsWithholdingsMinor: null,
+};
+
 const demoTaxSituation = {
   community: "MD",
   taxpayer: { birthYear: 1992, disability: "none", needsAssistance: false },
@@ -215,7 +228,7 @@ export function DemoTaxes({ locale, today }: Props) {
       <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
         <BusinessTotalsCard summary={totals} invoices={invoices} message={null} locale={locale} />
       </DetailsSection>
-      <RentaCard locale={locale} rows={business(demoMovements(today))} issued={{ baseMinor: 0, withholdingMinor: 0, invoices: 0 }} situation={demoTaxSituation} loadError={null} />
+      <RentaCard locale={locale} rows={business(demoMovements(today))} issued={{ baseMinor: 0, withholdingMinor: 0, invoices: 0 }} situation={demoTaxSituation} entries={demoAnnualEntries} loadError={null} />
       <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={locale} />
     </div>
   );

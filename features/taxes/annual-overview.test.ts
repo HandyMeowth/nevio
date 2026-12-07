@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
-import { annualIrpfOverview, assumedModalityAssumption, noCommunityMessage } from "@/features/taxes/annual-overview";
+import {
+  annualIrpfOverview,
+  assumedModalityAssumption,
+  noCommunityMessage,
+  noInstalmentsAssumption,
+  savingsNotCountedAssumption,
+} from "@/features/taxes/annual-overview";
 
 const eur = "EUR";
 
@@ -26,7 +32,14 @@ const base = {
   rows,
   issued: noInvoices,
   situation: madrid,
-  instalmentsMinor: 150_000,
+  entries: {
+    fiscalYear: 2026,
+    instalmentsMinor: 150_000,
+    employmentNetMinor: null,
+    employmentWithholdingsMinor: null,
+    savingsBaseMinor: null,
+    savingsWithholdingsMinor: null,
+  },
   fiscalYear: 2026,
 };
 
@@ -68,6 +81,33 @@ describe("the yearly overview", () => {
     expect(result.estimate.assumptions).toContain(assumedModalityAssumption);
   });
 
+  it("counts the instalments already paid against what is owed", () => {
+    const paid = annualIrpfOverview(base);
+    const none = annualIrpfOverview({ ...base, entries: { ...base.entries, instalmentsMinor: 0 } });
+    expect(paid.ok && none.ok).toBe(true);
+    if (!paid.ok || !none.ok) return;
+    // 1.500 € already paid is 1.500 € less to recover.
+    expect(none.estimate.balanceMinor - paid.estimate.balanceMinor).toBe(150_000);
+  });
+
+  it("warns when it was never told what was already paid, instead of assuming nothing", () => {
+    const result = annualIrpfOverview({ ...base, entries: { ...base.entries, instalmentsMinor: null } });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.estimate.assumptions).toContain(noInstalmentsAssumption);
+    expect(result.estimate.missing).toContain("instalments");
+  });
+
+  it("says savings income is recorded but not yet taxed", () => {
+    const result = annualIrpfOverview({ ...base, entries: { ...base.entries, savingsBaseMinor: 500_000 } });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.estimate.assumptions).toContain(savingsNotCountedAssumption);
+    expect(result.estimate.missing).toContain("savings-base");
+    // It is stated, not silently folded into the general base.
+    expect(result.estimate.baseMinor).toBe(2_520_000);
+  });
+
   it("says there is nothing to estimate when the year holds no movement", () => {
     const result = annualIrpfOverview({ ...base, rows: [] });
     expect(result.ok).toBe(false);
@@ -78,8 +118,7 @@ describe("the yearly overview", () => {
   it("adds the withholdings of a salary to those of the invoices", () => {
     const result = annualIrpfOverview({
       ...base,
-      employmentNetMinor: 1_000_000,
-      employmentWithholdingsMinor: 200_000,
+      entries: { ...base.entries, employmentNetMinor: 1_000_000, employmentWithholdingsMinor: 200_000 },
     });
     const alone = annualIrpfOverview(base);
     expect(result.ok && alone.ok).toBe(true);

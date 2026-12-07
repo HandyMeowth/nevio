@@ -26,6 +26,8 @@ import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
 import { todayIso } from "@/features/taxes/calendar";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { ProfileStoreError } from "@/features/profile/services/store";
+import { readAnnualEntries } from "@/features/profile/services/annual-entries-store";
+import { emptyAnnualEntries, type AnnualEntries } from "@/features/profile/annual-entries";
 import { readTaxSituation, type StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -129,9 +131,11 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
     }
     annualMessage = error.message;
   }
+  let annualEntries: AnnualEntries = emptyAnnualEntries(2026);
   if (!annualMessage) {
     try {
       annualSituation = await readTaxSituation(context.supabase, context.user.id);
+      annualEntries = await readAnnualEntries(context.supabase, context.user.id, 2026);
     } catch (error) {
       if (!(error instanceof ProfileStoreError)) {
         throw error;
@@ -256,6 +260,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           rows={annualRows}
           issued={issuedIncomeTotals(issuedForTax, annualPeriod)}
           situation={annualSituation}
+          entries={annualEntries}
           loadError={annualMessage}
         />
         <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} />

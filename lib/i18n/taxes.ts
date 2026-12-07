@@ -112,6 +112,16 @@ export type TaxesText = {
     assumptions: string;
     instalments: string;
     setSituation: string;
+    figures: string;
+    instalmentsPaid: string;
+    employmentNet: string;
+    employmentNetHint: string;
+    employmentWithholdings: string;
+    savingsBase: string;
+    savingsBaseHint: string;
+    savingsWithholdings: string;
+    saveFigures: string;
+    savingFigures: string;
   };
 };
 
@@ -275,6 +285,16 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       assumptions: "What this estimate assumes",
       instalments: "Quarterly payments on account are counted as 0: the ones already paid are not included.",
       setSituation: "Set your tax situation",
+      figures: "Enter your figures",
+      instalmentsPaid: "Quarterly payments on account already paid in 2026",
+      employmentNet: "Net income from employment",
+      employmentNetHint: "The figure on the withholding certificate your employer gives you.",
+      employmentWithholdings: "Income tax withheld on your payslips",
+      savingsBase: "Savings income (interest, dividends, gains)",
+      savingsBaseHint: "NEVIO keeps them but does not tax them yet.",
+      savingsWithholdings: "Income tax withheld on savings income",
+      saveFigures: "Save the figures",
+      savingFigures: "Saving…",
     },
   },
   es: {
@@ -436,6 +456,16 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       assumptions: "Qué supone esta estimación",
       instalments: "Los pagos fraccionados cuentan como 0: los ya ingresados no se tienen en cuenta.",
       setSituation: "Indica tu situación fiscal",
+      figures: "Indica tus cifras",
+      instalmentsPaid: "Pagos fraccionados ya ingresados en 2026",
+      employmentNet: "Rendimiento neto del trabajo",
+      employmentNetHint: "La cifra del certificado de retenciones que te da tu empresa.",
+      employmentWithholdings: "IRPF retenido en las nóminas",
+      savingsBase: "Rentas del ahorro (intereses, dividendos, ganancias)",
+      savingsBaseHint: "NEVIO las guarda pero todavía no las grava.",
+      savingsWithholdings: "IRPF retenido en las rentas del ahorro",
+      saveFigures: "Guardar las cifras",
+      savingFigures: "Guardando…",
     },
   },
 };

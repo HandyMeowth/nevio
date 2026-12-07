@@ -23,6 +23,10 @@ const spanish: Record<string, string> = {
     "El mínimo personal y familiar es el de tu comunidad para la parte autonómica del impuesto y el del Estado para la parte estatal, tal y como los separa la ley.",
   "A child counts in full only when the other parent does not claim the same child. Say so for each child, or the estimate counts them twice over the two returns.":
     "Un hijo cuenta entero solo si el otro progenitor no lo aplica también. Indícalo en cada hijo; si no, la estimación lo cuenta dos veces entre las dos declaraciones.",
+  "You have not said what you already paid in quarterly Modelo 130 instalments, so the estimate counts none. Each one you paid comes off what is left, or adds to what you get back.":
+    "No has indicado cuánto has ingresado ya en los pagos fraccionados del Modelo 130, así que la estimación no cuenta ninguno. Cada pago que hiciste resta de lo que queda por pagar, o suma a lo que te devuelven.",
+  "Your savings income is recorded but not yet taxed in this estimate: interest, dividends and capital gains follow their own scale, which NEVIO does not apply yet.":
+    "Tus rentas del ahorro están guardadas pero esta estimación aún no las grava: los intereses, los dividendos y las ganancias patrimoniales siguen su propia escala, que NEVIO todavía no aplica.",
   "You have not said which modality your activity falls under. NEVIO assumes estimación directa simplificada, the one that applies unless you give it up, and takes the flat item for hard-to-document expenses.":
     "No has indicado en qué modalidad tributa tu actividad. NEVIO supone estimación directa simplificada, la que se aplica salvo renuncia, y resta los gastos de difícil justificación.",
   "The state scale of the general taxable base, which is the same in the fifteen common-regime communities. The community scale is a separate rule and is added to this one.":

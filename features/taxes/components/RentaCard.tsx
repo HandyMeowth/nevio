@@ -1,32 +1,61 @@
+"use client";
+
+import { useActionState, useEffect, useMemo, useRef, useTransition, type FormEvent } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Field, describedBy } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { annualEntriesIdleState, type AnnualEntries } from "@/features/profile/annual-entries";
+import { saveAnnualEntriesAction } from "@/features/profile/services/annual-entries-actions";
 import { annualIrpfOverview, type AnnualOverviewInput } from "@/features/taxes/annual-overview";
 import { translateLine } from "@/lib/i18n/assumptions";
 import { formatMoney } from "@/lib/i18n/format";
-import { uiLocale } from "@/lib/i18n/locale";
-import { translateMessage } from "@/lib/i18n/messages";
+import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
+import { translateMessage, translateState } from "@/lib/i18n/messages";
 import { taxesText } from "@/lib/i18n/taxes";
 
 const fiscalYear = 2026;
+
+type FigureName = keyof Omit<AnnualEntries, "fiscalYear">;
+
+/** A stated amount as "1.234,56". Absent stays blank, because empty is not zero. */
+function amountInput(minor: number | null): string {
+  if (minor === null) {
+    return "";
+  }
+  const cents = String(minor % 100).padStart(2, "0");
+  const whole = String(Math.trunc(minor / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${whole},${cents}`;
+}
+
+function fieldProps(id: string, hint: string | undefined, error: string | undefined) {
+  return {
+    "aria-invalid": Boolean(error) || undefined,
+    "aria-describedby": describedBy(id, hint, error),
+  };
+}
 
 export function RentaCard({
   locale,
   rows,
   issued,
   situation,
+  entries,
   loadError,
 }: {
   locale: string;
   rows: AnnualOverviewInput["rows"];
   issued: AnnualOverviewInput["issued"];
   situation: AnnualOverviewInput["situation"];
+  entries: AnnualOverviewInput["entries"];
   loadError: string | null;
 }) {
   const language = uiLocale(locale);
   const text = taxesText[language].renta;
   const overview = loadError
     ? null
-    : annualIrpfOverview({ rows, issued, situation, instalmentsMinor: 0, fiscalYear });
+    : annualIrpfOverview({ rows, issued, situation, entries, fiscalYear });
 
   return (
     <Card className="p-5">
@@ -36,12 +65,86 @@ export function RentaCard({
           {translateMessage(loadError, language)}
         </p>
       ) : null}
-      {overview ? (
-        <>
-          <RentaResult overview={overview} locale={language} />
-        </>
-      ) : null}
+      {overview ? <RentaResult overview={overview} locale={language} /> : null}
+      <AnnualEntriesForm entries={entries} locale={language} />
     </Card>
+  );
+}
+
+function AnnualEntriesForm({ entries, locale }: { entries: AnnualEntries; locale: UiLocale }) {
+  const text = taxesText[locale].renta;
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const [rawState, action, pending] = useActionState(saveAnnualEntriesAction, annualEntriesIdleState);
+  const state = useMemo(() => translateState(rawState, locale), [rawState, locale]);
+  const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (state.status === "error" && detailsRef.current) {
+      detailsRef.current.open = true;
+    }
+  }, [state]);
+
+  const fields: { name: FigureName; label: string; hint?: string }[] = [
+    { name: "instalmentsMinor", label: text.instalmentsPaid },
+    { name: "employmentNetMinor", label: text.employmentNet, hint: text.employmentNetHint },
+    { name: "employmentWithholdingsMinor", label: text.employmentWithholdings },
+    { name: "savingsBaseMinor", label: text.savingsBase, hint: text.savingsBaseHint },
+    { name: "savingsWithholdingsMinor", label: text.savingsWithholdings },
+  ];
+  const named = new Set<string>(fields.map((field) => field.name));
+  const otherErrors = Object.entries(state.fieldErrors).filter(([key, value]) => value && !named.has(key));
+
+  // Called by hand so an empty field stays empty. A form action resets the fields when it finishes.
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => action(formData));
+  }
+
+  return (
+    <details ref={detailsRef} className="group mt-5 rounded-control border border-line">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-control px-4 py-3 hover:bg-brand-soft/40 [&::-webkit-details-marker]:hidden">
+        <span className="text-sm font-semibold text-navy">{text.figures}</span>
+        <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <form onSubmit={onSubmit} className="space-y-4 border-t border-line px-4 py-4" noValidate>
+        {fields.map((field) => {
+          const error = state.fieldErrors[field.name] || undefined;
+          return (
+            <Field key={field.name} id={field.name} label={field.label} hint={field.hint} error={error}>
+              <Input
+                id={field.name}
+                name={field.name}
+                inputMode="decimal"
+                autoComplete="off"
+                defaultValue={amountInput(entries[field.name])}
+                {...fieldProps(field.name, field.hint, error)}
+              />
+            </Field>
+          );
+        })}
+        {state.message ? (
+          <p
+            className={`rounded-control px-3 py-3 text-sm leading-6 ${state.status === "success" ? "bg-sage-soft text-sage-ink" : "bg-coral-soft text-coral-ink"}`}
+            role={state.status === "error" ? "alert" : "status"}
+          >
+            {state.message}
+          </p>
+        ) : null}
+        {otherErrors.map(([key, value]) => (
+          <p key={key} className="text-sm text-danger" role="alert">
+            {value}
+          </p>
+        ))}
+        <button
+          type="submit"
+          disabled={pending}
+          className="inline-flex h-11 items-center justify-center rounded-control bg-sage-ink px-5 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(4,120,87,0.35)] transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-ink disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {pending ? text.savingFigures : text.saveFigures}
+        </button>
+      </form>
+    </details>
   );
 }
 
@@ -94,7 +197,6 @@ function RentaResult({
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-sm leading-6 text-muted">{text.instalments}</p>
       <details className="mt-4">
         <summary className="cursor-pointer text-sm font-semibold text-navy">{text.assumptions}</summary>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
