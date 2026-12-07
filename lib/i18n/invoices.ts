@@ -7,6 +7,8 @@ export type InvoicesText = {
   title: string;
   intro: string;
   notVerifactu: string;
+  /** Why an invoice belongs to the quarter it was issued in, not the quarter it was paid. */
+  devengo: { title: string; body: string };
   loadFailed: string;
   issuerTitle: string;
   issuerIntro: string;
@@ -145,6 +147,11 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     title: "Invoices",
     intro: "Create the invoices you send to your clients. NEVIO numbers them in order, calculates VAT and withholding with fixed rules, and gives you a page to print or save as PDF.",
     notVerifactu: "NEVIO is not a Veri*Factu system: it creates no chained record and no QR code, and sends nothing to the AEAT. Check with your asesor that this fits your obligations.",
+    devengo: {
+      title: "An invoice counts for VAT the day you issue it",
+      body:
+        "Not the day the client pays. An invoice issued on 21 November is in the fourth quarter even if it is still unpaid in January, and NEVIO places it there in your Modelo 303. Counting invoices when the money arrives is the mistake that costs self-employed people the most, because a quarter can close with VAT owed on money not yet received.",
+    },
     loadFailed: "Your invoices could not be read. Reload the page.",
     issuerTitle: "Your details",
     issuerIntro: "Printed on every new invoice. An invoice already issued keeps the details it was issued with.",
@@ -326,6 +333,11 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     title: "Facturas",
     intro: "Crea las facturas que envías a tus clientes. NEVIO las numera en orden, calcula el IVA y la retención con reglas fijas y te da una página para imprimir o guardar en PDF.",
     notVerifactu: "NEVIO no es un sistema Veri*Factu: no genera registros encadenados ni código QR y no envía nada a la AEAT. Consulta con tu asesor que esto se ajusta a tus obligaciones.",
+    devengo: {
+      title: "Una factura cuenta en el IVA el día que la emites",
+      body:
+        "No el día que te pagan. Una factura emitida el 21 de noviembre entra en el cuarto trimestre aunque siga sin cobrar en enero, y NEVIO la coloca ahí en tu Modelo 303. Contar las facturas cuando llega el dinero es el error que más caro sale a los autónomos: un trimestre puede cerrarse debiendo IVA de dinero que aún no has cobrado.",
+    },
     loadFailed: "No se han podido leer tus facturas. Recarga la página.",
     issuerTitle: "Tus datos",
     issuerIntro: "Se imprimen en cada factura nueva. Una factura ya emitida conserva los datos con los que se emitió.",
