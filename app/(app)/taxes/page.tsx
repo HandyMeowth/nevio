@@ -21,7 +21,10 @@ import { issuedIncomeTotals, issuedVatLines } from "@/features/invoices/tax-rows
 import { Modelo303Card } from "@/features/taxes/components/Modelo303Card";
 import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
 import { minorToDecimal } from "@/features/finance/money";
-import { estimateModelo303, isModelo303Quarter, modelo303Period, type Modelo303Estimate } from "@/features/taxes/modelo303";
+import { estimateModelo303, isModelo303Quarter, modelo303Period, modelo303Quarters, type Modelo303Estimate } from "@/features/taxes/modelo303";
+import { Modelo390Card } from "@/features/taxes/components/Modelo390Card";
+import { annualVatSummary, yearOfModelo303 } from "@/features/taxes/modelo390";
+import { modelo390Text } from "@/lib/i18n/modelo390";
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
 import { todayIso } from "@/features/taxes/calendar";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
@@ -197,6 +200,22 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
     }
   }
 
+  // The four quarters for the annual summary, each with its own rows and invoices.
+  let vatYear: (Modelo303Estimate | null)[] | null = null;
+  try {
+    const byQuarter = await Promise.all(
+      modelo303Quarters.map((q) => readBusinessInvoiceRows(context.supabase, context.user.id, modelo303Period(q), paidInvoices)),
+    );
+    vatYear = yearOfModelo303({
+      calculatedOn: today,
+      rowsOf: (q) => ({ rows: byQuarter[q - 1], issued: issuedVatLines(issuedForTax, modelo303Period(q)) }),
+    });
+  } catch (error) {
+    if (!(error instanceof FinanceStoreError)) {
+      throw error;
+    }
+  }
+
   return (
     <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
       <div className="min-w-0 space-y-8">
@@ -252,6 +271,11 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             fileError={fileError}
           />
         </DetailsSection>
+        {vatYear ? (
+          <DetailsSection id="detalle-390" title={modelo390Text[language].section} hint={o.detailsHint}>
+            <Modelo390Card locale={language} summary={annualVatSummary(vatYear)} />
+          </DetailsSection>
+        ) : null}
         <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
           <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage ? translateMessage(businessTotalsMessage, language) : null} locale={language} />
         </DetailsSection>

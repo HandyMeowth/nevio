@@ -14,6 +14,9 @@ import { RetirementNotes } from "@/features/retirement/components/RetirementNote
 import { RetirementPlanner } from "@/features/retirement/components/RetirementPlanner";
 import { retirementProps } from "@/features/retirement/props";
 import { InvoiceForm } from "@/features/invoices/components/InvoiceForm";
+import { Modelo390Card } from "@/features/taxes/components/Modelo390Card";
+import { annualVatSummary, yearOfModelo303 } from "@/features/taxes/modelo390";
+import { modelo390Text } from "@/lib/i18n/modelo390";
 import { SavingsScreen } from "@/features/savings/components/SavingsScreen";
 import { savingsOpportunities } from "@/features/savings/opportunities";
 import { householdOfRecords } from "@/features/taxes/household";
@@ -246,6 +249,20 @@ export function DemoTaxes({ locale, today }: Props) {
         checks={checks}
         demo
       />
+      </DetailsSection>
+      <DetailsSection id="detalle-390" title={modelo390Text[locale].section} hint={o.detailsHint}>
+        <Modelo390Card
+          locale={locale}
+          summary={annualVatSummary(
+            yearOfModelo303({
+              calculatedOn: today,
+              rowsOf: (q) => {
+                const span = modelo303Period(q);
+                return { rows: rows.filter((row) => row.bookingDate >= span.from && row.bookingDate <= span.to) };
+              },
+            }),
+          )}
+        />
       </DetailsSection>
       <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
         <BusinessTotalsCard summary={totals} invoices={invoices} message={null} locale={locale} />

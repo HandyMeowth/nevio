@@ -35,7 +35,7 @@ export const modelo390AnnualVatSummary: Article = {
     {
       heading: "How NEVIO helps",
       paragraphs: [
-        "NEVIO does not prepare Modelo 390 yet. Its Modelo 303 estimates for each quarter of 2026, built from the same bank movements, give you the totals to check before you file.",
+        "On its Taxes screen, NEVIO adds up its four Modelo 303 estimates of 2026 into the annual summary: bases and VAT by rate, deductible VAT and the result of each quarter, ready to copy into the form. It does not prepare the 390 file itself.",
       ],
     },
   ],
