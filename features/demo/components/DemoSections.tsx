@@ -247,7 +247,7 @@ export function DemoTaxes({ locale, today }: Props) {
         quarter={quarter}
         dueOn={quarterDueOn(2026, quarter)}
         calendarHref={`${demoBase(locale)}/calendario`}
-        m130={defaultModelo130(suggestion, quarter, today)}
+        m130={defaultModelo130(suggestion, quarter, today, demoTaxSituation.simplifiedModality)}
         m303={vat && vat.ok ? vat.estimate : null}
       />
       {checks && checks.expenses > 0 && period && isModelo303Quarter(quarter) ? (
@@ -502,7 +502,7 @@ export function DemoTaxesSummary({ locale, today }: Props) {
       quarter={quarter}
       dueOn={quarterDueOn(2026, quarter)}
       calendarHref={`${demoBase(locale)}/calendario`}
-      m130={defaultModelo130(suggestModelo130(rows), quarter, today)}
+      m130={defaultModelo130(suggestModelo130(rows), quarter, today, demoTaxSituation.simplifiedModality)}
       m303={vat && vat.ok ? vat.estimate : null}
     />
   );

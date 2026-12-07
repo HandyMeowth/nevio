@@ -146,7 +146,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     eyebrow: "Billing",
     title: "Invoices",
     intro: "Create the invoices you send to your clients. NEVIO numbers them in order, calculates VAT and withholding with fixed rules, and gives you a page to print or save as PDF.",
-    notVerifactu: "NEVIO is not a Veri*Factu system: it creates no chained record and no QR code, and sends nothing to the AEAT. Check with your asesor that this fits your obligations.",
+    notVerifactu: "NEVIO chains every invoice to the one before it with its hash, as the anti-fraud law asks. It does not yet send the records to the AEAT and prints no QR code: that part comes before 6 October 2028. Check with your asesor that this fits your obligations.",
     devengo: {
       title: "An invoice counts for VAT the day you issue it",
       body:
@@ -332,7 +332,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     eyebrow: "Facturación",
     title: "Facturas",
     intro: "Crea las facturas que envías a tus clientes. NEVIO las numera en orden, calcula el IVA y la retención con reglas fijas y te da una página para imprimir o guardar en PDF.",
-    notVerifactu: "NEVIO no es un sistema Veri*Factu: no genera registros encadenados ni código QR y no envía nada a la AEAT. Consulta con tu asesor que esto se ajusta a tus obligaciones.",
+    notVerifactu: "NEVIO encadena cada factura con la anterior mediante su huella, como pide la ley antifraude. Todavía no envía los registros a la AEAT ni imprime el código QR: esa parte llega antes del 6 de octubre de 2028. Consulta con tu asesor que esto se ajusta a tus obligaciones.",
     devengo: {
       title: "Una factura cuenta en el IVA el día que la emites",
       body:

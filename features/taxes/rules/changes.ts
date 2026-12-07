@@ -38,8 +38,8 @@ export function ruleChanges(): RuleChange[] {
         en: "Real Decreto-ley 43/2026 moves the day billing software has to be adapted: before 6 October 2028, instead of 2027.",
       },
       effect: {
-        es: "NEVIO no es un sistema Veri*Factu y no lo será por ahora. Tus facturas llevan numeración correlativa y los datos obligatorios, sin registro encadenado ni código QR.",
-        en: "NEVIO is not a Veri*Factu system and will not be one for now. Your invoices are numbered in order and carry the required details, with no chained record and no QR code.",
+        es: "NEVIO ya encadena cada registro de facturación con su huella, con los campos y el orden de la especificación de la AEAT. Falta enviarlos a la AEAT y el código QR, que NEVIO añadirá antes de esa fecha.",
+        en: "NEVIO already chains every invoicing record with its hash, in the fields and the order of the AEAT specification. What is missing is sending them to the AEAT and the QR code, which NEVIO will add before that date.",
       },
       source: decree,
     },

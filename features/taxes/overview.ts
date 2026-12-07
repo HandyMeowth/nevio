@@ -17,7 +17,8 @@ export function defaultModelo130(
   suggestion: Modelo130Suggestion | null,
   quarter: number,
   calculatedOn: string,
-  simplifiedModality = false,
+  /** Required on purpose: a silent default once made the public demo compute a tax the app does not. */
+  simplifiedModality: boolean,
 ): Modelo130Estimate | null {
   if (!suggestion || suggestion.counts.used === 0) {
     return null;
