@@ -24,6 +24,8 @@ import { asInput } from "@/features/taxes/components/helper-input";
 import { compareJointReturn, type JointComparison } from "@/features/taxes/joint-return";
 import { householdOfRecords } from "@/features/taxes/household";
 import { rentaExtraText } from "@/lib/i18n/renta-extra";
+import { rentaWebGuide, type GuideRow } from "@/features/taxes/renta-web-guide";
+import { rentaWebGuideText } from "@/lib/i18n/renta-web-guide";
 
 const fiscalYear = 2026;
 
@@ -89,6 +91,7 @@ export function RentaCard({
       ) : null}
       <AnnualEntriesForm entries={entries} locale={language} activityNetMinor={overview?.ok ? overview.estimate.activity.netMinor : null} savingsHref={demo ? "/demo/ahorros" : "/savings"} />
       <RentaFilingSteps locale={language} demo={demo} />
+      <RentaWebGuide locale={language} rows={rentaWebGuide(entries, overview?.ok ? overview.estimate : null)} />
     </Card>
   );
 }
@@ -266,6 +269,36 @@ function RentaResult({
         </ul>
       </details>
     </div>
+  );
+}
+
+/** Each NEVIO figure and where it goes in Renta Web, by menu path. */
+function RentaWebGuide({ locale, rows }: { locale: UiLocale; rows: GuideRow[] }) {
+  const t = rentaWebGuideText[locale];
+  return (
+    <details className="group mt-4 rounded-control border border-line">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-control px-4 py-3 hover:bg-brand-soft/40 [&::-webkit-details-marker]:hidden">
+        <span className="text-sm font-semibold text-navy">{t.title}</span>
+        <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-line px-4 py-4">
+        <p className="text-sm leading-6 text-muted">{t.intro}</p>
+        <ol className="mt-3 space-y-3">
+          {rows.map((row) => (
+            <li key={row.id} className="rounded-control bg-paper p-3 text-sm">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="font-semibold text-navy">{t.rows[row.id].where}</p>
+                <span className={`rounded-pill px-2 py-0.5 text-xs font-semibold ${row.prefilled ? "bg-sage-soft text-sage-ink" : "bg-coral-soft text-coral-ink"}`}>
+                  {row.prefilled ? t.prefilled : t.type}
+                </span>
+              </div>
+              <p className="mt-1 leading-6 text-ink">{t.rows[row.id].what}</p>
+              {row.amountMinor !== null ? <p className="mt-1 font-semibold tabular-nums text-navy">NEVIO: {formatMoney(row.amountMinor, "EUR", locale)}</p> : null}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </details>
   );
 }
 
