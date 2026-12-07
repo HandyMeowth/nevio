@@ -17,11 +17,27 @@ export type BankMovement = {
   debtor?: { name?: string | null } | null;
 };
 
-function describe(movement: BankMovement): string {
+function parts(movement: BankMovement): { counterparty: string; remittance: string } {
   const remittance = (movement.remittance_information ?? []).join(" ").replace(/\s+/g, " ").trim();
   const counterparty = (movement.credit_debit_indicator === "DBIT" ? movement.creditor?.name : movement.debtor?.name)?.trim() ?? "";
-  const text = [counterparty, remittance].filter(Boolean).join(" · ");
+  return { counterparty, remittance };
+}
+
+/** What the person reads: the counterparty, then the bank's text when it says something more. */
+function describe(movement: BankMovement): string {
+  const { counterparty, remittance } = parts(movement);
+  const same = counterparty.toLowerCase() === remittance.toLowerCase();
+  const text = [counterparty, same ? "" : remittance].filter(Boolean).join(" · ");
   return (text || "Bank movement").slice(0, 500);
+}
+
+/**
+ * The text the fingerprint is built from. It keeps the first version's form (counterparty and
+ * remittance always joined), so movements imported then are recognised and never added twice.
+ */
+function fingerprintText(movement: BankMovement): string {
+  const { counterparty, remittance } = parts(movement);
+  return normalizeDescription(([counterparty, remittance].filter(Boolean).join(" · ") || "Bank movement").slice(0, 500));
 }
 
 /**
@@ -43,7 +59,7 @@ export function movementsToRows(accountId: string, currency: string, movements: 
     const amountMinor = movement.credit_debit_indicator === "DBIT" ? -Math.abs(absolute) : Math.abs(absolute);
     const originalDescription = describe(movement);
     const normalizedDescription = normalizeDescription(originalDescription);
-    const key = `${bookingDate}|${amountMinor}|${normalizedDescription}`;
+    const key = `${bookingDate}|${amountMinor}|${fingerprintText(movement)}`;
     const occurrence = (occurrences.get(key) ?? 0) + 1;
     occurrences.set(key, occurrence);
     accepted.push({
@@ -54,7 +70,7 @@ export function movementsToRows(accountId: string, currency: string, movements: 
       originalDescription,
       normalizedDescription,
       balanceMinor: null,
-      fingerprint: transactionFingerprint({ accountId, bookingDate, amountMinor, normalizedDescription, occurrence }),
+      fingerprint: transactionFingerprint({ accountId, bookingDate, amountMinor, normalizedDescription: fingerprintText(movement), occurrence }),
       raw: { source: "bank", entryReference: movement.entry_reference ?? "" },
     });
   });
