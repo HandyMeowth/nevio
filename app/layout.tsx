@@ -26,6 +26,8 @@ export const metadata: Metadata = {
   },
   applicationName: "NEVIO",
   appleWebApp: { title: "NEVIO", statusBarStyle: "default" },
+  // Trustpilot domain check for NEVIO's review page (7 December 2026).
+  other: { "trustpilot-one-time-domain-verification-id": "e16bbc6a-c053-4dc9-bb8d-1391ab6d5340" },
   manifest: "/brand/favicon/site.webmanifest",
   icons: {
     icon: [
