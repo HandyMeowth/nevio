@@ -3,9 +3,13 @@
 -- A bank movement does not carry the supplier's tax id or the number of its invoice.
 -- The user states both. Null means not stated.
 
+-- Idempotent: the columns may already exist if this file was run once by hand.
 alter table public.transactions
-  add column supplier_tax_id text,
-  add column supplier_invoice_number text;
+  add column if not exists supplier_tax_id text,
+  add column if not exists supplier_invoice_number text;
+
+alter table public.transactions drop constraint if exists transactions_supplier_tax_id_check;
+alter table public.transactions drop constraint if exists transactions_supplier_invoice_number_check;
 
 alter table public.transactions
   add constraint transactions_supplier_tax_id_check
