@@ -109,6 +109,8 @@ export type TaxesText = {
     allowance: string;
     stateQuota: string;
     communityQuota: string;
+    savingsBaseLine: string;
+    savingsQuotaLine: string;
     assumptions: string;
     instalments: string;
     setSituation: string;
@@ -282,6 +284,8 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       allowance: "Personal and family allowance",
       stateQuota: "State tax",
       communityQuota: "Community tax",
+      savingsBaseLine: "Savings base",
+      savingsQuotaLine: "Savings tax",
       assumptions: "What this estimate assumes",
       instalments: "Quarterly payments on account are counted as 0: the ones already paid are not included.",
       setSituation: "Set your tax situation",
@@ -291,7 +295,7 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       employmentNetHint: "The figure on the withholding certificate your employer gives you.",
       employmentWithholdings: "Income tax withheld on your payslips",
       savingsBase: "Savings income (interest, dividends, gains)",
-      savingsBaseHint: "NEVIO keeps them but does not tax them yet.",
+      savingsBaseHint: "Taxed on their own scale, from 19 % to 30 %, apart from your activity.",
       savingsWithholdings: "Income tax withheld on savings income",
       saveFigures: "Save the figures",
       savingFigures: "Saving…",
@@ -453,6 +457,8 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       allowance: "Mínimo personal y familiar",
       stateQuota: "Cuota estatal",
       communityQuota: "Cuota autonómica",
+      savingsBaseLine: "Base del ahorro",
+      savingsQuotaLine: "Cuota del ahorro",
       assumptions: "Qué supone esta estimación",
       instalments: "Los pagos fraccionados cuentan como 0: los ya ingresados no se tienen en cuenta.",
       setSituation: "Indica tu situación fiscal",
@@ -462,7 +468,7 @@ export const taxesText: Record<UiLocale, TaxesText> = {
       employmentNetHint: "La cifra del certificado de retenciones que te da tu empresa.",
       employmentWithholdings: "IRPF retenido en las nóminas",
       savingsBase: "Rentas del ahorro (intereses, dividendos, ganancias)",
-      savingsBaseHint: "NEVIO las guarda pero todavía no las grava.",
+      savingsBaseHint: "Se gravan en su propia escala, del 19 % al 30 %, aparte de tu actividad.",
       savingsWithholdings: "IRPF retenido en las rentas del ahorro",
       saveFigures: "Guardar las cifras",
       savingFigures: "Guardando…",
