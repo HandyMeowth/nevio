@@ -105,3 +105,11 @@ describe("upcoming deadlines and calendar days", () => {
     expect(deadline(2026, "130", 4).dueOn).toBe("2027-02-01");
   });
 });
+
+describe("withholding and EU returns", () => {
+  it("closes 111 and 115 of the fourth quarter on 20 January and 349 with the 303", () => {
+    const q4 = deadlinesForYear(2026, ["111", "115", "303", "349"]).filter((deadline) => deadline.period.quarter === 4);
+    expect(Object.fromEntries(q4.map((deadline) => [deadline.model, deadline.dueOn]))).toEqual({ "111": "2027-01-20", "115": "2027-01-20", "303": "2027-02-01", "349": "2027-02-01" });
+    expect(deadlinesForYear(2026).map((deadline) => deadline.model)).not.toContain("111");
+  });
+});

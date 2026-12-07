@@ -266,3 +266,9 @@ Decided by Benoit on 7 December 2026: a "Savings" screen (`/savings`, demo `/dem
 - Real Decreto-ley 43/2026 (BOE 25 November 2026) moves the invoicing software obligation to 6 October 2028. Benoit chose a light preparation now.
 - The database writes a chained invoicing record (alta) when an invoice is issued, and a cancellation record (anulación) when the last invoice is deleted, with the AEAT hash (SHA-256, specification v0.1.2). Migration `20261207170000_invoice_records.sql`.
 - No sending to the AEAT and no QR code yet: a QR now would promise a check that does not exist. Both come before October 2028.
+
+## Deadline alerts for every return a person files (7 December 2026)
+
+- The filing calendar adds Modelos 111 and 115 (fourth quarter until 20 January) and 349 (quarterly, same days as the 303), from the AEAT calendar.
+- Each person sees, and is reminded of, only the returns they file: 130 and 303 always; 111 when the activity pays professionals, 115 when it pays rent, 349 when it invoices EU clients without Spanish VAT. Public pages keep 130 and 303.
+- Benoit kept D22: the reminder emails carry no amount.

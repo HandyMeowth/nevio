@@ -76,7 +76,7 @@ describe("rule registry", () => {
 
 describe("Spain filing windows", () => {
   it("registers reviewed Modelo 130 and 303 windows from the consulted Agencia Tributaria pages", () => {
-    expect(spainFilingRegistry.rules.map((rule) => rule.status)).toEqual(["reviewed", "reviewed"]);
+    expect(spainFilingRegistry.rules.map((rule) => rule.status)).toEqual(["reviewed", "reviewed", "reviewed", "reviewed", "reviewed"]);
     for (const rule of [modelo130FilingWindow, modelo303FilingWindow]) {
       expect(rule.jurisdiction).toBe("ES");
       expect(rule.validFrom).toBe("2025-01-01");

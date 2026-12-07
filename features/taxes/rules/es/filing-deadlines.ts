@@ -1,7 +1,10 @@
 import { createRuleRegistry, type RuleRegistry } from "@/features/taxes/rules/registry";
 import type { RuleSource, TaxRule } from "@/features/taxes/rules/types";
 
-export const filingModels = ["130", "303"] as const;
+export const filingModels = ["111", "115", "130", "303", "349"] as const;
+
+/** The returns every autónomo in estimación directa files. The others depend on what the person does. */
+export const coreFilingModels = ["130", "303"] as const satisfies readonly (typeof filingModels)[number][];
 
 export type FilingModel = (typeof filingModels)[number];
 
@@ -28,6 +31,23 @@ const quarterlyWindows = [
   { quarter: 4, opens: { month: 1, day: 1, yearOffset: 1 }, closes: { month: 1, day: 30, yearOffset: 1 } },
 ] as const satisfies readonly FilingWindow[];
 
+// Withholdings (111, 115): the fourth quarter closes on 20 January, not 30.
+const withholdingWindows = [
+  quarterlyWindows[0],
+  quarterlyWindows[1],
+  quarterlyWindows[2],
+  { quarter: 4, opens: { month: 1, day: 1, yearOffset: 1 }, closes: { month: 1, day: 20, yearOffset: 1 } },
+] as const satisfies readonly FilingWindow[];
+
+const windowsByModel = {
+  "111": withholdingWindows,
+  "115": withholdingWindows,
+  "130": quarterlyWindows,
+  "303": quarterlyWindows,
+  // Quarterly 349: the same days as the quarterly 303.
+  "349": quarterlyWindows,
+} as const;
+
 const assumptions = [
   "Public holidays are not handled. Only Saturday and Sunday count as non-working days.",
   "The validity start is the first fiscal year this calendar computes. It is not a claim that the legal text began on that day.",
@@ -40,7 +60,17 @@ const calendar2026: RuleSource = {
   consultedOn,
 };
 
+const calendar2025: RuleSource = {
+  title: "Calendario del contribuyente 2025 (111 and 115 until 20 January, 349 until 30 January)",
+  publisher: "Agencia Tributaria",
+  url: "https://sede.agenciatributaria.gob.es/static_files/Sede/Calendario_Contribuyente/Anyos_anteriores/Calendario_del_contribuyente_2025_es_es.pdf",
+  consultedOn: "2026-12-07",
+};
+
 const sourcesByModel = {
+  "111": [calendar2025, calendar2026],
+  "115": [calendar2025, calendar2026],
+  "349": [calendar2025, calendar2026],
   "130": [
     {
       title: "Payments on account, deadlines",
@@ -75,7 +105,7 @@ function filingWindowRule(model: FilingModel): TaxRule<QuarterlyFilingWindowValu
     validTo: null,
     value: {
       model,
-      windows: quarterlyWindows,
+      windows: windowsByModel[model],
       weekendDays: ["saturday", "sunday"],
       whenDeadlineIsNotAWorkingDay: "next-working-day",
       officialCalendarFiscalYears: [2026],
@@ -90,6 +120,12 @@ export const modelo130FilingWindow = filingWindowRule("130");
 
 export const modelo303FilingWindow = filingWindowRule("303");
 
-export const spainFilingRules = [modelo130FilingWindow, modelo303FilingWindow] as const;
+export const modelo111FilingWindow = filingWindowRule("111");
+
+export const modelo115FilingWindow = filingWindowRule("115");
+
+export const modelo349FilingWindow = filingWindowRule("349");
+
+export const spainFilingRules = [modelo111FilingWindow, modelo115FilingWindow, modelo130FilingWindow, modelo303FilingWindow, modelo349FilingWindow] as const;
 
 export const spainFilingRegistry: RuleRegistry<QuarterlyFilingWindowValue> = createRuleRegistry(spainFilingRules);

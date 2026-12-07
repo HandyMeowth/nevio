@@ -8,8 +8,11 @@ import { uiLocale } from "@/lib/i18n/locale";
 import { socialText } from "@/lib/i18n/social";
 
 const modelLabels: Record<FilingModel, string> = {
+  "111": "Modelo 111",
+  "115": "Modelo 115",
   "130": "Modelo 130",
   "303": "Modelo 303",
+  "349": "Modelo 349",
 };
 
 /** Deadlines that share a due date are one filing window: Modelo 130 and 303 of a quarter are filed together. */

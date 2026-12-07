@@ -57,12 +57,14 @@ export const remindersText: Record<UiLocale, RemindersText> = {
   },
 };
 
-/** "Modelo 130 and Modelo 303" / "los Modelos 130 y 303". */
+/** "Modelos 111, 130 and 303" / "los Modelos 111, 130 y 303". */
 export function modelsLabel(models: readonly string[], locale: UiLocale): string {
   if (models.length === 1) {
     return locale === "es" ? `el Modelo ${models[0]}` : `Modelo ${models[0]}`;
   }
-  return locale === "es" ? `los Modelos ${models.join(" y ")}` : models.map((model) => `Modelo ${model}`).join(" and ");
+  const head = models.slice(0, -1).join(", ");
+  const last = models[models.length - 1];
+  return locale === "es" ? `los Modelos ${head} y ${last}` : `Modelos ${head} and ${last}`;
 }
 
 export type RuleAlertsText = {

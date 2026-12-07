@@ -9,6 +9,7 @@ import { resolvePeriod } from "@/features/finance/periods";
 import type { CurrencyTotals } from "@/features/finance/totals";
 import { FinanceStoreError, readBusinessInvoiceRows, readTransactionTotals, readYearMovements } from "@/features/finance/services/store";
 import { todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
+import { readFilingModels } from "@/features/reminders/services/relevance";
 import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
 import { estimateSetAside, setAsidePeriods, type SetAsideEstimate } from "@/features/taxes/set-aside";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
@@ -120,7 +121,8 @@ async function OverviewContent({
     }
     glanceReady = false;
   }
-  const deadlines = snapshot.profile.taxJurisdiction === "ES" ? upcomingDeadlines(todayDate) : [];
+  const deadlines =
+    snapshot.profile.taxJurisdiction === "ES" ? upcomingDeadlines(todayDate, await readFilingModels(context.supabase, context.user.id, Number(todayDate.slice(0, 4)))) : [];
 
   return (
     <AppShell current="overview" pathname="/overview" locale={snapshot.profile.preferredLanguage}>

@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { cronRequestAllowed } from "@/features/account/access";
 import { remindersDueOn, type DueReminder } from "@/features/reminders/reminders";
+import { readFilingModels } from "@/features/reminders/services/relevance";
+import { filingModels } from "@/features/taxes/rules/es/filing-deadlines";
 import { todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
 import { emailConfigured, sendEmail } from "@/lib/email/send";
 import { readCronSecret } from "@/lib/env/parse";
@@ -73,7 +75,8 @@ export async function GET(request: Request) {
 
   // The filing calendar is Spain's: the day is counted in Madrid.
   const today = todayIso(new Date(), "Europe/Madrid");
-  const due = remindersDueOn(today, upcomingDeadlines(today));
+  // Any return due today, for anyone. Each person then gets only the returns they file.
+  const due = remindersDueOn(today, upcomingDeadlines(today, filingModels));
   if (due.length === 0 || !emailConfigured()) {
     return counters(due.length, 0, 0);
   }
@@ -100,7 +103,9 @@ export async function GET(request: Request) {
       return counters(due.length, sent, failed, 500);
     }
     for (const profile of rows.data) {
-      for (const reminder of due) {
+      const models = await readFilingModels(admin, profile.id, Number(today.slice(0, 4)));
+      const own = remindersDueOn(today, upcomingDeadlines(today, models));
+      for (const reminder of own) {
         try {
           const outcome = await remind(admin, profile, reminder);
           sent += outcome === "sent" ? 1 : 0;

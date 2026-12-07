@@ -1,6 +1,7 @@
 import { calendarDateInZone } from "@/features/finance/periods";
 import { addCalendarDays, isIsoDate, isoDate, weekdayIndex } from "@/features/taxes/rules/dates";
 import {
+  coreFilingModels,
   filingModels,
   filingSubject,
   spainFilingRegistry,
@@ -76,13 +77,13 @@ function windowOn(fiscalYear: number, point: FilingWindow["opens"]): string {
   return isoDate(fiscalYear + point.yearOffset, point.month, point.day);
 }
 
-export function deadlinesForYear(fiscalYear: number): FilingDeadline[] {
+export function deadlinesForYear(fiscalYear: number, models: readonly FilingModel[] = coreFilingModels): FilingDeadline[] {
   if (!Number.isInteger(fiscalYear)) {
     throw new Error("The fiscal year is invalid.");
   }
 
   const deadlines: FilingDeadline[] = [];
-  for (const model of filingModels) {
+  for (const model of filingModels.filter((item) => models.includes(item))) {
     const rule = ruleForYear(model, fiscalYear);
     const weekends = weekendIndexes(rule);
     const official = rule.value.officialCalendarFiscalYears.includes(fiscalYear);
@@ -115,14 +116,14 @@ export function deadlinesForYear(fiscalYear: number): FilingDeadline[] {
   return deadlines;
 }
 
-export function upcomingDeadlines(today: string): FilingDeadline[] {
+export function upcomingDeadlines(today: string, models: readonly FilingModel[] = coreFilingModels): FilingDeadline[] {
   if (!isIsoDate(today)) {
     throw new Error("Invalid calendar date.");
   }
   const year = Number(today.slice(0, 4));
   const dueYears = new Set([String(year), String(year + 1)]);
   return [year - 1, year, year + 1]
-    .flatMap((fiscalYear) => deadlinesForYear(fiscalYear))
+    .flatMap((fiscalYear) => deadlinesForYear(fiscalYear, models))
     .filter((deadline) => deadline.dueOn >= today && dueYears.has(deadline.dueOn.slice(0, 4)))
     .sort((left, right) => {
       if (left.dueOn !== right.dueOn) {
@@ -158,8 +159,8 @@ export function formatCalendarDate(iso: string): string {
   return `${day} ${monthNames[month - 1]} ${year}`;
 }
 
-export function filingSourceNotes(): readonly { model: FilingModel; sources: readonly RuleSource[] }[] {
-  return filingModels.map((model) => {
+export function filingSourceNotes(models: readonly FilingModel[] = coreFilingModels): readonly { model: FilingModel; sources: readonly RuleSource[] }[] {
+  return filingModels.filter((item) => models.includes(item)).map((model) => {
     const rule = spainFilingRegistry.applicable(filingSubject(model), "2026-06-01");
     if (!rule) {
       throw new Error(`No filing rule covers modelo ${model}.`);

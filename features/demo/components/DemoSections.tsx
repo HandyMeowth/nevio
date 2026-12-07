@@ -56,6 +56,7 @@ import { MultiActivityNote } from "@/features/social-security/components/MultiAc
 import { ReducedContributionNote } from "@/features/social-security/components/ReducedContributionNote";
 import { RetaForm } from "@/features/social-security/components/RetaForm";
 import { filingSourceNotes, upcomingDeadlines } from "@/features/taxes/calendar";
+import { relevantFilingModels } from "@/features/reminders/relevance";
 import { RentaCard } from "@/features/taxes/components/RentaCard";
 import type { StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
 import { AnnualReturnCard } from "@/features/taxes/components/AnnualReturnCard";
@@ -99,6 +100,11 @@ const demoTaxSituation = {
   members: [],
   simplifiedModality: true,
 } as const satisfies StoredTaxSituation;
+
+/** The returns Ana files, from her movements, the way the app works them out. Her invoices go to Spanish clients only. */
+function demoModels(today: string) {
+  return relevantFilingModels({ businessRows: business(demoMovements(today)), invoices: [] });
+}
 
 function business(rows: readonly DemoMovement[]) {
   return rows.filter((row) => row.activityScope === "business");
@@ -350,7 +356,7 @@ export function DemoSocialSecurity({ locale, today }: Props) {
 export function DemoCalendar({ locale, today }: Props) {
   return (
     <div className="space-y-6">
-      <FilingCalendar selfEmployed showHeader={false} today={today} deadlines={upcomingDeadlines(today)} sources={filingSourceNotes()} locale={locale} />
+      <FilingCalendar selfEmployed showHeader={false} today={today} deadlines={upcomingDeadlines(today, demoModels(today))} sources={filingSourceNotes(demoModels(today))} locale={locale} />
     </div>
   );
 }
@@ -380,7 +386,7 @@ export function DemoOverview({ locale, today }: Props) {
         done={["profile", "professional", "transactions", "documents", "taxes", "copilot"]}
         highlight={
           <>
-            <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today)} />
+            <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today, demoModels(today))} />
             <SetAsideCard estimate={setAside} message={null} locale={locale} />
           </>
         }
@@ -421,7 +427,7 @@ export function DemoCopilot({ locale, today }: Props) {
         yearRows: rows,
       })
     : null;
-  const due = upcomingDeadlines(today)[0] ?? null;
+  const due = upcomingDeadlines(today, demoModels(today))[0] ?? null;
   const year = summarizeYear(demoMovements(today), 2026)?.find((item) => item.currency === "EUR") ?? null;
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
   // Every figure below is the one the panel shows on its own screens: the chat quotes, it never computes.

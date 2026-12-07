@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { ReminderToggle } from "@/features/reminders/components/ReminderToggle";
+import { readFilingModels } from "@/features/reminders/services/relevance";
 import { ReminderStoreError, readReminderChoice } from "@/features/reminders/services/store";
 import { FilingCalendar } from "@/features/taxes/components/FilingCalendar";
 import { filingSourceNotes, todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
@@ -62,13 +63,15 @@ async function CalendarContent() {
     }
   }
 
+  const models = await readFilingModels(context.supabase, context.user.id, Number(today.slice(0, 4)));
+
   return (
     <AppShell current="calendar" pathname="/calendar" locale={snapshot.profile.preferredLanguage}>
       <FilingCalendar
         selfEmployed={Boolean(snapshot.business)}
         today={today}
-        deadlines={upcomingDeadlines(today)}
-        sources={filingSourceNotes()}
+        deadlines={upcomingDeadlines(today, models)}
+        sources={filingSourceNotes(models)}
         locale={snapshot.profile.preferredLanguage}
       />
       {remindersOn === null ? null : (
