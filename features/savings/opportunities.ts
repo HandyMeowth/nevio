@@ -345,7 +345,11 @@ function familyOpportunities(input: SavingsInput, year: number): Opportunity[] {
   return out;
 }
 
-const regionalPage = (community: "comunidad-madrid" | "comunidad-autonoma-cataluna", page: string, title: string): RuleSource => ({
+const regionalPage = (
+  community: "comunidad-madrid" | "comunidad-autonoma-cataluna" | "comunitat-valenciana" | "comunidad-autonoma-andalucia" | "comunidad-autonoma-galicia",
+  page: string,
+  title: string,
+): RuleSource => ({
   title: `Manual práctico de Renta 2025. Parte 2: ${title}`,
   publisher: "Agencia Tributaria",
   url: `https://sede.agenciatributaria.gob.es/Sede/en_gb/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/${community}/${page}.html`,
@@ -353,7 +357,7 @@ const regionalPage = (community: "comunidad-madrid" | "comunidad-autonoma-catalu
 });
 
 /**
- * The regional credits of Madrid and Catalonia that most autónomos can meet, with the amounts of the
+ * The regional credits of Madrid, Catalonia, Valencia, Andalusia and Galicia that most autónomos can meet, with the amounts of the
  * 2025 return: the 2026 ones are confirmed when each community publishes them. Each is a "check":
  * NEVIO knows the age, the children and the rent paid, not every condition.
  */
@@ -374,12 +378,64 @@ export const regionalCredits = {
     rentBaseLimitMinor: 3_000_000,
     birthPerChildMinor: 15_000,
   },
+  // 20% up to 800 EUR, 25% up to 950 EUR at 35 or under. Full below 27,000 EUR of base, nothing above 30,000.
+  VC: {
+    rentPercent: 20,
+    rentMaxMinor: 80_000,
+    youngRentPercent: 25,
+    youngRentMaxMinor: 95_000,
+    rentMaxAge: 35,
+    rentTaperFromMinor: 2_700_000,
+    rentBaseLimitMinor: 3_000_000,
+  },
+  // 15% up to 1,200 EUR, under 35 (or 65 and over), base up to 25,000 EUR.
+  AN: { rentPercent: 15, rentMaxMinor: 120_000, rentMaxAge: 34, rentBaseLimitMinor: 2_500_000 },
+  // 10% up to 300 EUR per contract, 35 or under, base up to 22,000 EUR.
+  GA: { rentPercent: 10, rentMaxMinor: 30_000, rentMaxAge: 35, rentBaseLimitMinor: 2_200_000 },
 } as const;
+
+/** The rent credit of Valencia, Andalusia and Galicia, from the 2025 practical manual. */
+function rentOpportunity(input: { community: "VC" | "AN" | "GA"; rent: number; age: number | null; baseMinor: number | null }): Opportunity | null {
+  const { community, rent, age, baseMinor } = input;
+  if (rent <= 0 || age === null) return null;
+  if (community === "VC") {
+    const vc = regionalCredits.VC;
+    if (baseMinor !== null && baseMinor >= vc.rentBaseLimitMinor) return null;
+    const young = age <= vc.rentMaxAge;
+    const percent = young ? vc.youngRentPercent : vc.rentPercent;
+    let max: number = young ? vc.youngRentMaxMinor : vc.rentMaxMinor;
+    // Between 27,000 and 30,000 EUR of base, the cap falls in a straight line to zero.
+    if (baseMinor !== null && baseMinor > vc.rentTaperFromMinor) {
+      max = Math.round((max * (vc.rentBaseLimitMinor - baseMinor)) / (vc.rentBaseLimitMinor - vc.rentTaperFromMinor));
+    }
+    return {
+      id: "regional-rent",
+      status: "check",
+      savingMinor: Math.min(max, Math.round((rent * percent) / 100)),
+      figures: { community, percent, maxMinor: max, rentMinor: rent, ageLimit: vc.rentMaxAge },
+      href: "/transactions",
+      sources: [regionalPage("comunitat-valenciana", "arrendamiento-pago-cesion-uso-vivienda-habitual", "arrendamiento o pago por la cesión en uso de la vivienda habitual (Comunitat Valenciana)")],
+    };
+  }
+  const rule = community === "AN" ? regionalCredits.AN : regionalCredits.GA;
+  if (age > rule.rentMaxAge || (baseMinor !== null && baseMinor > rule.rentBaseLimitMinor)) return null;
+  return {
+    id: "regional-rent",
+    status: "check",
+    savingMinor: Math.min(rule.rentMaxMinor, Math.round((rent * rule.rentPercent) / 100)),
+    figures: { community, percent: rule.rentPercent, maxMinor: rule.rentMaxMinor, rentMinor: rent, ageLimit: community === "AN" ? 35 : rule.rentMaxAge },
+    href: "/transactions",
+    sources:
+      community === "AN"
+        ? [regionalPage("comunidad-autonoma-andalucia", "cantidades-invertidas-alquiler-vivienda-habitual", "cantidades invertidas en el alquiler de la vivienda habitual (Andalucía)")]
+        : [regionalPage("comunidad-autonoma-galicia", "alquiler-vivienda-habitual", "alquiler de la vivienda habitual (Galicia)")],
+  };
+}
 
 function regionalOpportunities(input: SavingsInput, year: number): Opportunity[] {
   const out: Opportunity[] = [];
   const community = input.community;
-  if (community !== "MD" && community !== "CT") return out;
+  if (community !== "MD" && community !== "CT" && community !== "VC" && community !== "AN" && community !== "GA") return out;
   const age = input.taxpayerBirthYear ? year - input.taxpayerBirthYear : null;
   const s = input.suggestion;
   const estimate =
@@ -398,6 +454,11 @@ function regionalOpportunities(input: SavingsInput, year: number): Opportunity[]
   const newborns = (input.members ?? []).filter((member) => member.relation === "descendant" && member.birthYear === year).length;
   const rent = input.homeRentMinor ?? 0;
 
+  if (community === "VC" || community === "AN" || community === "GA") {
+    const rentCredit = rentOpportunity({ community, rent, age, baseMinor });
+    if (rentCredit) out.push(rentCredit);
+    return out;
+  }
   if (community === "MD") {
     const md = regionalCredits.MD;
     if (age !== null && age < 35 && input.registrationStartDate?.startsWith(String(year))) {

@@ -83,6 +83,23 @@ describe("family tax credits", () => {
   });
 });
 
+describe("regional rent credits of Valencia, Andalusia and Galicia", () => {
+  const rentOf = (community: "VC" | "AN" | "GA", birthYear: number) =>
+    savingsOpportunities({ ...base, suggestion: null, community, taxpayerBirthYear: birthYear, homeRentMinor: 900_000 }).find((entry) => entry.id === "regional-rent");
+  it("gives Valencia 25% up to 950 EUR at 35 or under, 20% up to 800 EUR after", () => {
+    expect(rentOf("VC", 1995)?.savingMinor).toBe(95_000);
+    expect(rentOf("VC", 1980)?.savingMinor).toBe(80_000);
+  });
+  it("gives Andalusia 15% up to 1,200 EUR under 35", () => {
+    expect(rentOf("AN", 1995)?.savingMinor).toBe(120_000);
+    expect(rentOf("AN", 1980)).toBeUndefined();
+  });
+  it("gives Galicia 10% up to 300 EUR at 35 or under", () => {
+    expect(rentOf("GA", 1995)?.savingMinor).toBe(30_000);
+    expect(rentOf("GA", 1985)).toBeUndefined();
+  });
+});
+
 describe("regional credits", () => {
   it("offers Madrid's 1.031 EUR to people under 35 who registered this year", () => {
     const items = savingsOpportunities({ ...base, community: "MD", taxpayerBirthYear: 1995, registrationStartDate: "2026-02-01" });

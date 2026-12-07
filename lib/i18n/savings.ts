@@ -100,7 +100,7 @@ export const savingsText: Record<UiLocale, SavingsText> = {
       "regional-rent": {
         title: "Deducción autonómica por alquiler",
         body: (item, f) =>
-          `Has pagado ${f.money(n(item, "rentMinor"))} de alquiler de tu vivienda este año. ${communityName(item)} deduce el ${n(item, "percent")} %, hasta ${f.money(n(item, "maxMinor"))}, ${item.figures.community === "MD" ? `si tienes menos de ${n(item, "ageLimit")} años, el alquiler supera el 20 % de tu base y la fianza está depositada en la Agencia de Vivienda Social` : `si tienes ${n(item, "ageLimit")} años o menos (o estás en otro de los casos de la ley) y tu base no pasa de 30.000 €`}. Importes de la Renta 2025.`,
+          `Has pagado ${f.money(n(item, "rentMinor"))} de alquiler de tu vivienda este año. ${communityName(item)} deduce el ${n(item, "percent")} %, hasta ${f.money(n(item, "maxMinor"))}, ${rentConditionEs(item)}. Importes de la Renta 2025.`,
       },
       "regional-birth": {
         title: "Deducción autonómica por nacimiento",
@@ -191,7 +191,7 @@ export const savingsText: Record<UiLocale, SavingsText> = {
       "regional-rent": {
         title: "Regional rent credit",
         body: (item, f) =>
-          `You paid ${f.money(n(item, "rentMinor"))} in rent for your home this year. ${communityName(item)} deducts ${n(item, "percent")}%, up to ${f.money(n(item, "maxMinor"))}, ${item.figures.community === "MD" ? `if you are under ${n(item, "ageLimit")}, the rent is more than 20% of your taxable base and the deposit is lodged with the Social Housing Agency` : `if you are ${n(item, "ageLimit")} or under (or in another case the law lists) and your base is not over 30,000 EUR`}. Amounts of the 2025 return.`,
+          `You paid ${f.money(n(item, "rentMinor"))} in rent for your home this year. ${communityName(item)} deducts ${n(item, "percent")}%, up to ${f.money(n(item, "maxMinor"))}, ${rentConditionEn(item)}. Amounts of the 2025 return.`,
       },
       "regional-birth": {
         title: "Regional birth credit",
@@ -211,3 +211,36 @@ export const savingsText: Record<UiLocale, SavingsText> = {
     },
   },
 };
+
+/** The conditions of each community's rent credit, in a few words. */
+function rentConditionEs(item: Opportunity): string {
+  const age = n(item, "ageLimit");
+  switch (item.figures.community) {
+    case "MD":
+      return `si tienes menos de ${age} años, el alquiler supera el 20 % de tu base y la fianza está depositada en la Agencia de Vivienda Social`;
+    case "VC":
+      return "si el contrato es de un año o más, pagas por transferencia o tarjeta y tu base no pasa de 30.000 € (el tope baja desde 27.000 €); el porcentaje sube a 25 % a los 35 años o menos";
+    case "AN":
+      return `si tienes menos de ${age} años (o 65 o más, o una discapacidad) y tu base no pasa de 25.000 €; indica el NIF del casero`;
+    case "GA":
+      return `si tienes ${age} años o menos, tu base no pasa de 22.000 € y la fianza está depositada en el Instituto Galego da Vivenda e Solo`;
+    default:
+      return `si tienes ${age} años o menos (o estás en otro de los casos de la ley) y tu base no pasa de 30.000 €`;
+  }
+}
+
+function rentConditionEn(item: Opportunity): string {
+  const age = n(item, "ageLimit");
+  switch (item.figures.community) {
+    case "MD":
+      return `if you are under ${age}, the rent is more than 20% of your taxable base and the deposit is lodged with the Social Housing Agency`;
+    case "VC":
+      return "if the lease is for a year or more, you pay by transfer or card and your base is not over 30,000 EUR (the cap falls from 27,000 EUR); the rate rises to 25% at 35 or under";
+    case "AN":
+      return `if you are under ${age} (or 65 or over, or have a disability) and your base is not over 25,000 EUR; give the landlord's tax id`;
+    case "GA":
+      return `if you are ${age} or under, your base is not over 22,000 EUR and the deposit is lodged with the Galician housing institute`;
+    default:
+      return `if you are ${age} or under (or in another case the law lists) and your base is not over 30,000 EUR`;
+  }
+}

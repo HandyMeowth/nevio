@@ -316,3 +316,7 @@ Benoit chose to close the Renta gaps against TaxDown. The yearly estimate now ap
 ## Read-only access for the gestor (7 December 2026)
 
 From Settings the person creates a link for their gestor, without a NEVIO account: the 2026 figures by quarter (invoices issued, business payments with their VAT), the invoices, the business movements as CSV and the AEAT record books, for which the gestor types the tax id and name (used for the file only). Only the SHA-256 of the 256-bit token is stored (`gestor_shares`). The page reads with the public key through three security definer functions that check the hash, the 90-day expiry and the revocation, and return only the 2026 business data; the service role gets no access to the financial tables. A new link closes the old one, and the person can close it at any time. The page is noindex, closed in robots.txt and sends no referrer. Migration `20261207220000_gestor_shares.sql`.
+
+## More regional credits (7 December 2026)
+
+Possible savings now works out the home rent credit of the Comunitat Valenciana (20% up to 800 EUR, 25% up to 950 EUR at 35 or under, tapering from 27,000 to 30,000 EUR of base), Andalucía (15% up to 1,200 EUR under 35, base up to 25,000 EUR) and Galicia (10% up to 300 EUR at 35 or under, base up to 22,000 EUR), from the AEAT 2025 practical manual, beside those of Madrid and Catalonia. Each stays a "check": NEVIO cannot see every condition (deposit, payment method, landlord's tax id). The Renta card also lists where each figure goes in Renta Web, by menu path.
