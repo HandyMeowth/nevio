@@ -11,11 +11,13 @@ export function BankConnect({
   locale,
   accounts,
   banks,
+  banksError = "",
   outcome,
 }: {
   locale: UiLocale;
   accounts: readonly { id: string; name: string }[];
   banks: readonly string[] | null;
+  banksError?: string;
   outcome: BankOutcome | null;
 }) {
   const t = bankConnectText[locale];
@@ -31,7 +33,7 @@ export function BankConnect({
       {accounts.length === 0 ? (
         <p className="mt-3 text-sm leading-6 text-ink">{t.noAccount}</p>
       ) : banks === null ? (
-        <p className="mt-3 text-sm leading-6 text-danger">{t.listFailed}</p>
+        <p className="mt-3 text-sm leading-6 text-danger">{t.listFailed}{banksError ? ` (${banksError})` : ""}</p>
       ) : (
         <form action="/api/bank/connect" method="post" className="mt-4 grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="language" value={locale} />

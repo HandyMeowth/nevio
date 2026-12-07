@@ -79,6 +79,7 @@ async function ImportContent({ searchParams }: { searchParams: ImportSearchParam
   // The bank connection appears only once Enable Banking is configured.
   const banking = readBankingConfig();
   let banks: string[] | null = null;
+  let banksError = "";
   if (banking) {
     try {
       banks = await listSpanishBanks(banking);
@@ -86,6 +87,7 @@ async function ImportContent({ searchParams }: { searchParams: ImportSearchParam
       if (!(error instanceof BankingError)) {
         throw error;
       }
+      banksError = error.code;
     }
   }
   const outcome = bankOutcome(await searchParams);
@@ -104,7 +106,7 @@ async function ImportContent({ searchParams }: { searchParams: ImportSearchParam
           </Link>
         </p>
       </header>
-      {banking ? <BankConnect locale={language} accounts={accounts.map((account) => ({ id: account.id, name: account.name }))} banks={banks} outcome={outcome} /> : null}
+      {banking ? <BankConnect locale={language} accounts={accounts.map((account) => ({ id: account.id, name: account.name }))} banks={banks} banksError={banksError} outcome={outcome} /> : null}
       <ImportWizard
         accounts={accounts.map((account) => ({
           id: account.id,

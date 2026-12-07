@@ -13,9 +13,12 @@ import { z } from "zod";
 const apiBase = "https://api.enablebanking.com";
 
 export class BankingError extends Error {
-  constructor(message: string) {
+  /** The HTTP status or error code from Enable Banking, safe to show: it carries no data. */
+  readonly code: string;
+  constructor(message: string, code = "") {
     super(message);
     this.name = "BankingError";
+    this.code = code;
   }
 }
 
@@ -56,7 +59,10 @@ async function call<T>(config: BankingConfig, path: string, schema: z.ZodType<T>
     throw new BankingError("The bank connection could not be reached. Try again.");
   }
   if (!response.ok) {
-    throw new BankingError("The bank did not answer as expected. Try again, or import a CSV file.");
+    const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
+    const error = typeof body?.error === "string" ? body.error.replace(/[^A-Z_]/g, "").slice(0, 40) : "";
+    console.warn(JSON.stringify({ enableBanking: path.split("?")[0].replace(/[0-9a-f-]{36}/g, ":id"), status: response.status, error }));
+    throw new BankingError("The bank did not answer as expected. Try again, or import a CSV file.", `${response.status}${error ? ` ${error}` : ""}`);
   }
   const parsed = schema.safeParse(await response.json().catch(() => null));
   if (!parsed.success) {
