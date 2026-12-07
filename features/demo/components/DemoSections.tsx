@@ -36,6 +36,7 @@ import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
 import { reviewAskDue } from "@/features/reviews/review-link";
 import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { emptyAnnualEntries } from "@/features/profile/annual-entries";
+import { GestorShareCard } from "@/features/gestor/components/GestorShareCard";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { buildSuggestionContext, suggestMovement, type MovementSuggestion } from "@/features/finance/suggestions";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -501,6 +502,7 @@ export function DemoSettings({ locale }: Props) {
         <span className="text-muted">{d.fields.plan}</span>
         <span className="rounded-pill bg-brand-soft px-3 py-1 font-semibold text-brand-action">{d.planValue}</span>
       </p>
+      <GestorShareCard locale={locale} active={null} demo />
     </div>
   );
 }

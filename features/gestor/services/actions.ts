@@ -3,6 +3,8 @@
 import { sendEmail } from "@/lib/email/send";
 import { legalOwner } from "@/lib/legal/owner";
 import { getSessionContext } from "@/lib/auth/session";
+import { createShare, revokeShares } from "@/features/gestor/services/shares";
+import { siteUrl } from "@/lib/site";
 
 export type GestorRequestState = { status: "idle" | "sent" | "error" };
 
@@ -32,4 +34,29 @@ export async function requestGestorAction(_previous: GestorRequestState, form: F
     text: `Una persona usuaria de NEVIO pide que un gestor presente por ella.\n\nQué: ${needs[need]}\nCuenta: ${email}\n\nResponde a este correo para escribirle directamente.`,
   });
   return { status: sent ? "sent" : "error" };
+}
+
+export type ShareState = { status: "idle" | "created" | "revoked" | "error"; link?: string };
+
+/** A new read-only link for the gestor. The old link stops working. The link is shown once. */
+export async function createShareAction(_previous: ShareState, _form: FormData): Promise<ShareState> {
+  const context = await getSessionContext();
+  if (!context) return { status: "error" };
+  try {
+    const token = await createShare(context.supabase, context.user.id);
+    return { status: "created", link: `${siteUrl}/compartido/${token}` };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+export async function revokeShareAction(_previous: ShareState, _form: FormData): Promise<ShareState> {
+  const context = await getSessionContext();
+  if (!context) return { status: "error" };
+  try {
+    await revokeShares(context.supabase, context.user.id);
+    return { status: "revoked" };
+  } catch {
+    return { status: "error" };
+  }
 }

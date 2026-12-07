@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/site";
 // except the landing and the calculators (lib/site.ts). Server routes are closed.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/auth/"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/auth/", "/compartido/"] }],
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

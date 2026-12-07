@@ -1,3 +1,5 @@
+import { GestorShareCard } from "@/features/gestor/components/GestorShareCard";
+import { readActiveShare } from "@/features/gestor/services/shares";
 import { ProfileCard } from "@/features/settings/components/ProfileCard";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -76,6 +78,9 @@ async function SettingsContent() {
         yearly={formatMoney(yearlyPriceMinor, planCurrency, language)}
         founder={manage ? null : await readFounderPlaces()}
       />
+      <div className="mb-8">
+        <GestorShareCard locale={language} active={await readActiveShare(context.supabase, context.user.id).catch(() => "missing" as const)} />
+      </div>
       <section className="mb-8" aria-labelledby="your-data-heading">
         <Card className="p-5">
           <h2 id="your-data-heading" className="text-2xl font-semibold text-navy">

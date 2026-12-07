@@ -14,7 +14,7 @@ describe("what search engines may see", () => {
   it("closes the server routes to crawlers and names the sitemap", () => {
     const rules = robots().rules;
     const rule = Array.isArray(rules) ? rules[0] : rules;
-    expect(rule?.disallow).toEqual(["/api/", "/auth/"]);
+    expect(rule?.disallow).toEqual(["/api/", "/auth/", "/compartido/"]);
     expect(robots().sitemap).toBe(`${siteUrl}/sitemap.xml`);
   });
 });
