@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card } from "@/components/ui/card";
 import { ImportWizard } from "@/features/finance/components/ImportWizard";
+import { BankConnect, type BankOutcome } from "@/features/banking/components/BankConnect";
+import { BankingError, listSpanishBanks, readBankingConfig } from "@/features/banking/enable-banking";
 import { FinanceStoreError, listBankAccounts } from "@/features/finance/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
@@ -17,15 +19,25 @@ export const metadata: Metadata = {
   title: "Import transactions",
 };
 
-export default function ImportTransactionsPage() {
+type ImportSearchParams = Promise<{ bank?: string; added?: string; known?: string }>;
+
+export default function ImportTransactionsPage({ searchParams }: { searchParams: ImportSearchParams }) {
   return (
     <Suspense fallback={<AppLoading />}>
-      <ImportContent />
+      <ImportContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ImportContent() {
+function bankOutcome(params: Awaited<ImportSearchParams>): BankOutcome | null {
+  const kind = params.bank;
+  if (kind === "done") {
+    return { kind, added: Number(params.added) || 0, known: Number(params.known) || 0 };
+  }
+  return kind === "off" || kind === "input" || kind === "bank" || kind === "cancelled" || kind === "noaccount" ? { kind } : null;
+}
+
+async function ImportContent({ searchParams }: { searchParams: ImportSearchParams }) {
   const context = await requireSession("/transactions/import");
   const snapshot = await loadSnapshot(context);
   if (isStoreError(snapshot)) {
@@ -64,6 +76,20 @@ async function ImportContent() {
     );
   }
 
+  // The bank connection appears only once Enable Banking is configured.
+  const banking = readBankingConfig();
+  let banks: string[] | null = null;
+  if (banking) {
+    try {
+      banks = await listSpanishBanks(banking);
+    } catch (error) {
+      if (!(error instanceof BankingError)) {
+        throw error;
+      }
+    }
+  }
+  const outcome = bankOutcome(await searchParams);
+
   return (
     <AppShell current="transactions" pathname="/transactions/import" locale={snapshot.profile.preferredLanguage}>
       <header className="max-w-2xl">
@@ -78,6 +104,7 @@ async function ImportContent() {
           </Link>
         </p>
       </header>
+      {banking ? <BankConnect locale={language} accounts={accounts.map((account) => ({ id: account.id, name: account.name }))} banks={banks} outcome={outcome} /> : null}
       <ImportWizard
         accounts={accounts.map((account) => ({
           id: account.id,

@@ -410,7 +410,8 @@ export async function importAccountCsv(
     userId: string;
     accountId: string;
     fileName: string;
-    mapping: ColumnMapping;
+    /** Null for a bank connection: the account keeps its CSV mapping. */
+    mapping: ColumnMapping | null;
     accepted: AcceptedCsvRow[];
     rejected: RejectedCsvRow[];
   },
@@ -500,12 +501,14 @@ export async function importAccountCsv(
       .eq("user_id", input.userId);
     raise(updated.error, "The import could not be saved.");
 
-    const mapped = await supabase
-      .from("bank_accounts")
-      .update({ csv_mapping: input.mapping })
-      .eq("id", accountRow.data.id)
-      .eq("user_id", input.userId);
-    raise(mapped.error, "The import could not be saved.");
+    if (input.mapping) {
+      const mapped = await supabase
+        .from("bank_accounts")
+        .update({ csv_mapping: input.mapping })
+        .eq("id", accountRow.data.id)
+        .eq("user_id", input.userId);
+      raise(mapped.error, "The import could not be saved.");
+    }
 
     return {
       importedCount: counts.importedCount,

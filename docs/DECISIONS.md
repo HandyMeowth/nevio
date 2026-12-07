@@ -272,3 +272,9 @@ Decided by Benoit on 7 December 2026: a "Savings" screen (`/savings`, demo `/dem
 - The filing calendar adds Modelos 111 and 115 (fourth quarter until 20 January) and 349 (quarterly, same days as the 303), from the AEAT calendar.
 - Each person sees, and is reminded of, only the returns they file: 130 and 303 always; 111 when the activity pays professionals, 115 when it pays rent, 349 when it invoices EU clients without Spanish VAT. Public pages keep 130 and 303.
 - Benoit kept D22: the reminder emails carry no amount.
+
+## Bank connection through Enable Banking (7 December 2026)
+
+- Benoit chose Enable Banking (licensed PSD2 account information provider) for the automatic bank import. Read access only, consent on the bank's own page, the last 89 days of one account per connection, imported through the same pipeline and fingerprints as the CSV import.
+- Configured by `ENABLE_BANKING_APP_ID` and `ENABLE_BANKING_PRIVATE_KEY` in Vercel. Without them the card is hidden. Restricted mode (free) until a contract is signed: only accounts Benoit linked in the Enable Banking panel work, so it stays a test until then.
+- No bank session is stored yet: each import asks the bank's consent again.
