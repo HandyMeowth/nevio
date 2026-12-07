@@ -19,6 +19,8 @@ import { transactionViewText, type TransactionFilterId } from "@/lib/i18n/transa
 import { ActivityScopeEditor } from "@/features/finance/components/ActivityScopeEditor";
 import { TaxDetailsEditor } from "@/features/finance/components/TaxDetailsEditor";
 import { SupplierEditor } from "@/features/finance/components/SupplierEditor";
+import { readBankingConfig } from "@/features/banking/enable-banking";
+import { syncDueConnections } from "@/features/banking/services/connections";
 import { readSupplierDetails, type SupplierDetails } from "@/features/finance/services/supplier-details";
 import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
@@ -97,6 +99,9 @@ async function TransactionsContent({
   let transactions;
   let imports;
   let rules;
+  // Connected banks: new movements are read before the list, at most twice a day. Quiet on failure.
+  await syncDueConnections(context.supabase, context.user.id, readBankingConfig());
+
   // A failed count only hides the queue: the movements below are still listed.
   let queue: ReviewQueue | null = null;
   let failure: string | null = null;

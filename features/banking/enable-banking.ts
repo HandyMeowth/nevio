@@ -100,6 +100,8 @@ export async function startBankAuthorization(
 
 const sessionSchema = z.object({
   session_id: z.string(),
+  aspsp: z.object({ name: z.string() }).passthrough().optional(),
+  access: z.object({ valid_until: z.string() }).passthrough().optional(),
   accounts: z.array(
     z
       .object({
@@ -150,4 +152,17 @@ export async function readBankTransactions(config: BankingConfig, accountUid: st
     if (!key) break;
   }
   return all;
+}
+
+/** Ends the consent at Enable Banking. A failure is ignored: the consent then simply runs out. */
+export async function closeBankSession(config: BankingConfig, sessionId: string): Promise<void> {
+  try {
+    await fetch(`${apiBase}/sessions/${encodeURIComponent(sessionId)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${bankingToken(config)}` },
+      cache: "no-store",
+    });
+  } catch {
+    // The consent expires on its own.
+  }
 }

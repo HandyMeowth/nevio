@@ -1,5 +1,6 @@
 import { BankingError, createBankSession, readBankTransactions, readBankingConfig } from "@/features/banking/enable-banking";
 import { movementsToRows } from "@/features/banking/mapping";
+import { saveConnection } from "@/features/banking/services/connections";
 import { FinanceStoreError, importAccountCsv, listBankAccounts } from "@/features/finance/services/store";
 import { getSessionContext } from "@/lib/auth/session";
 import { signInPath } from "@/lib/auth/paths";
@@ -59,6 +60,14 @@ export async function GET(request: Request) {
       mapping: null,
       accepted: rows.accepted,
       rejected: [],
+    });
+    // Kept so the next imports need no new consent. Without the table, the import above still stands.
+    await saveConnection(context.supabase, context.user.id, {
+      accountId: nevioAccount.id,
+      bankName: session.aspsp?.name ?? "Banco",
+      sessionId: session.session_id,
+      accountUid: chosen.uid,
+      validUntil: session.access?.valid_until ?? new Date(Date.now() + 89 * 86_400_000).toISOString(),
     });
     return back(request, { bank: "done", added: String(summary.importedCount), known: String(summary.duplicateCount) });
   } catch (error) {

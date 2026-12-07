@@ -7,6 +7,8 @@ import { Card } from "@/components/ui/card";
 import { ImportWizard } from "@/features/finance/components/ImportWizard";
 import { BankConnect, type BankOutcome } from "@/features/banking/components/BankConnect";
 import { BankingError, listSpanishBanks, readBankingConfig } from "@/features/banking/enable-banking";
+import { isExpired, readConnections } from "@/features/banking/services/connections";
+import { formatDate } from "@/lib/i18n/format";
 import { FinanceStoreError, listBankAccounts } from "@/features/finance/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
@@ -34,7 +36,7 @@ function bankOutcome(params: Awaited<ImportSearchParams>): BankOutcome | null {
   if (kind === "done") {
     return { kind, added: Number(params.added) || 0, known: Number(params.known) || 0 };
   }
-  return kind === "off" || kind === "input" || kind === "bank" || kind === "cancelled" || kind === "noaccount" ? { kind } : null;
+  return kind === "off" || kind === "input" || kind === "bank" || kind === "cancelled" || kind === "noaccount" || kind === "expired" || kind === "disconnected" ? { kind } : null;
 }
 
 async function ImportContent({ searchParams }: { searchParams: ImportSearchParams }) {
@@ -53,7 +55,7 @@ async function ImportContent({ searchParams }: { searchParams: ImportSearchParam
 
   const language = uiLocale(snapshot.profile.preferredLanguage);
   const t = importerText[language];
-  let accounts;
+  let accounts: Awaited<ReturnType<typeof listBankAccounts>> | undefined;
   let failure: string | null = null;
   try {
     accounts = await listBankAccounts(context.supabase, context.user.id);
@@ -91,6 +93,17 @@ async function ImportContent({ searchParams }: { searchParams: ImportSearchParam
     }
   }
   const outcome = bankOutcome(await searchParams);
+  const now = new Date();
+  const connections = banking
+    ? ((await readConnections(context.supabase, context.user.id)) ?? []).map((connection) => ({
+        id: connection.id,
+        bank: connection.bankName,
+        account: accounts?.find((account) => account.id === connection.accountId)?.name ?? "",
+        until: formatDate(connection.validUntil.slice(0, 10), language),
+        last: connection.lastSyncedAt ? formatDate(connection.lastSyncedAt.slice(0, 10), language) : null,
+        expired: isExpired(connection, now),
+      }))
+    : [];
 
   return (
     <AppShell current="transactions" pathname="/transactions/import" locale={snapshot.profile.preferredLanguage}>
@@ -106,7 +119,7 @@ async function ImportContent({ searchParams }: { searchParams: ImportSearchParam
           </Link>
         </p>
       </header>
-      {banking ? <BankConnect locale={language} accounts={accounts.map((account) => ({ id: account.id, name: account.name }))} banks={banks} banksError={banksError} outcome={outcome} /> : null}
+      {banking ? <BankConnect locale={language} accounts={accounts.map((account) => ({ id: account.id, name: account.name }))} banks={banks} banksError={banksError} outcome={outcome} connections={connections} /> : null}
       <ImportWizard
         accounts={accounts.map((account) => ({
           id: account.id,
