@@ -1,6 +1,7 @@
 import { articles } from "@/features/guides/articles";
 import { deadlinesForYear } from "@/features/taxes/calendar";
 import { ruleChanges, type RuleChange } from "@/features/taxes/rules/changes";
+import { emailColors, emailFont, emailFrame, escapeEmailHtml } from "@/lib/email/layout";
 import { formatDate } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { siteUrl } from "@/lib/site";
@@ -86,7 +87,6 @@ export function digestEmail(digest: MonthlyDigest, locale: UiLocale): { subject:
   if (digest.guides.length > 0) {
     blocks.push([es ? "Guías nuevas o revisadas (en inglés):" : "New or checked guides:", ...digest.guides.map((guide) => `• ${guide.title}: ${guide.url}`)].join("\n"));
   }
-  blocks.push(es ? `Todas las novedades: ${siteUrl}/novedades` : `All the news: ${siteUrl}/novedades`);
   blocks.push(
     es
       ? `Recibes este correo porque te suscribiste en nevio.stackedge.ai. NEVIO no es un asesor fiscal. ${unsubscribeMarker}`
@@ -96,4 +96,60 @@ export function digestEmail(digest: MonthlyDigest, locale: UiLocale): { subject:
     subject: es ? `NEVIO · Novedades de ${monthName}` : `NEVIO · What changed in ${monthName}`,
     text: blocks.join("\n\n"),
   };
+}
+
+/**
+ * The HTML of an issue, built from the same digest as the text: one card per change with what
+ * NEVIO did and a short source link, a box for the deadlines, the guides as links. Resend fills
+ * in the unsubscribe link.
+ */
+export function digestHtml(digest: MonthlyDigest, locale: UiLocale): string {
+  const { subject, text } = digestEmail(digest, locale);
+  const es = locale === "es";
+  const c = emailColors;
+  const f = emailFont;
+  const e = escapeEmailHtml;
+  const date = (value: string) => formatDate(value, locale);
+  const intro = text.split("\n\n").slice(0, 2).map((line) => `<p style="margin:0 0 14px;font-family:${f};font-size:15px;line-height:24px;color:${c.navy}">${e(line)}</p>`).join("");
+  const changes =
+    digest.changes.length === 0
+      ? `<p style="margin:0 0 18px;font-family:${f};font-size:15px;line-height:24px;color:${c.muted}">${e(es ? "Este mes no cambió ninguna de las reglas que usa NEVIO." : "None of the rules NEVIO uses changed this month.")}</p>`
+      : digest.changes
+          .map(
+            (change) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;border:1px solid ${c.line};border-radius:14px;border-collapse:separate"><tr><td style="padding:16px 18px">
+<p style="margin:0 0 4px;font-family:${f};font-size:12px;font-weight:700;color:${c.purple}">${e(date(change.date))}</p>
+<p style="margin:0 0 8px;font-family:${f};font-size:16px;line-height:22px;font-weight:700;color:${c.navy}">${e(change.title[locale])}</p>
+<p style="margin:0 0 12px;font-family:${f};font-size:14px;line-height:22px;color:${c.navy}">${e(change.body[locale])}</p>
+<p style="margin:0 0 12px;padding:10px 12px;background:${c.soft};border-radius:10px;font-family:${f};font-size:14px;line-height:21px;color:${c.navy}"><strong>${e(es ? "Qué hizo NEVIO" : "What NEVIO did")}:</strong> ${e(change.effect[locale])}</p>
+<a href="${change.source.url}" style="font-family:${f};font-size:13px;font-weight:700;color:${c.purple};text-decoration:none">${e(es ? "Fuente" : "Source")}: ${e(change.source.publisher)} &rarr;</a>
+</td></tr></table>`,
+          )
+          .join("");
+  const deadlines =
+    digest.deadlines.length === 0
+      ? ""
+      : `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(es ? "Próximos plazos" : "Next deadlines")}</p>
+${digest.deadlines
+  .map(
+    (item) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;background:${c.navy};border-radius:12px;border-collapse:separate"><tr>
+<td style="padding:12px 16px;font-family:${f};font-size:14px;line-height:20px;color:#FFFFFF"><strong>Modelo ${e(es ? item.models : item.models.replace(" y ", " and "))}</strong> · ${e(es ? `${item.quarter}.º trimestre ${item.fiscalYear}` : `Q${item.quarter} ${item.fiscalYear}`)}</td>
+<td align="right" style="padding:12px 16px;font-family:${f};font-size:13px;line-height:20px;color:#B9A8FF;white-space:nowrap">${e(es ? `hasta el ${date(item.dueOn)}` : `by ${date(item.dueOn)}`)}</td>
+</tr></table>`,
+  )
+  .join("")}`;
+  const guides =
+    digest.guides.length === 0
+      ? ""
+      : `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(es ? "Guías nuevas (en inglés)" : "New guides")}</p>
+${digest.guides.map((guide) => `<p style="margin:0 0 8px;font-family:${f};font-size:14px;line-height:21px"><a href="${guide.url}" style="color:${c.purple};font-weight:600;text-decoration:none">${e(guide.title)} &rarr;</a></p>`).join("")}`;
+  const closing = `<p style="margin:0;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}">${e(
+    es ? "Recibes este correo porque te suscribiste en nevio.stackedge.ai. NEVIO no es un asesor fiscal." : "You get this email because you subscribed on nevio.stackedge.ai. NEVIO is not a tax adviser.",
+  )} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">${e(es ? "Darme de baja" : "Unsubscribe")}</a></p>`;
+  return emailFrame(`${intro}${changes}${deadlines}${guides}<div style="height:12px"></div>`, {
+    eyebrow: es ? "Newsletter mensual" : "Monthly newsletter",
+    title: subject.replace("NEVIO · ", ""),
+    locale,
+    action: { label: es ? "Ver todas las novedades" : "See all the news", url: `${siteUrl}/novedades` },
+    closing,
+  });
 }

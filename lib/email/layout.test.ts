@@ -8,14 +8,17 @@ describe("emailHtml", () => {
     expect(html).toContain("Tu factura va adjunta.");
     expect(html).toContain("Este correo es automático.");
     expect(html.match(/margin:0 0 16px/g)).toHaveLength(2);
-    expect(html).toContain("margin:0 0 18px;font-size:13px");
+    expect(html).toContain("margin:0;font-size:13px");
   });
 
-  it("carries the brand: the mark, the name and the purple", () => {
-    const html = emailHtml("Hola:");
+  it("carries the brand: the mark, the mascot, the name and the navy header", () => {
+    const html = emailHtml("Hola:", undefined, { eyebrow: "Newsletter", title: "Novedades de noviembre" });
     expect(html).toContain("/brand/favicon/apple-touch-icon.png");
+    expect(html).toContain("/brand/mascot/nevio-beaver-email.png");
     expect(html).toContain(">nevio<");
-    expect(html).toContain("#6A3FF2");
+    expect(html).toContain("#0B0B2B");
+    expect(html).toContain(">Newsletter<");
+    expect(html).toContain(">Novedades de noviembre<");
     // The mark is decorative: a client that blocks it still reads the name.
     expect(html).toContain('alt=""');
   });
@@ -24,7 +27,10 @@ describe("emailHtml", () => {
     const withAction = emailHtml("Hola:", { label: "Ver mis cifras", url: "https://nevio.stackedge.ai/taxes" });
     expect(withAction).toContain(">Ver mis cifras<");
     expect(withAction).toContain('href="https://nevio.stackedge.ai/taxes"');
-    expect(emailHtml("Hola:")).not.toContain("padding:12px 22px");
+    // Green, as every action button of the brand, with the raw link only as a small fallback.
+    expect(withAction).toContain('bgcolor="#16A34A"');
+    expect(withAction).toContain("Si el botón no funciona");
+    expect(emailHtml("Hola:")).not.toContain('bgcolor="#16A34A"');
   });
 
   it("escapes what a client could have typed, and links what the text holds", () => {
