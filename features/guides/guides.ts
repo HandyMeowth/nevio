@@ -1,4 +1,5 @@
 import { importGuidePublished } from "@/features/guides/import-guide-flag";
+import { howToRegisterAsAutonomoInSpain } from "@/features/guides/articles/how-to-register-as-autonomo-in-spain";
 import { deadlinesForYear, filingSourceNotes } from "@/features/taxes/calendar";
 import { annualReturn2026 } from "@/features/taxes/rules/es/annual-return";
 import { professionalWithholding2026, vatRates2026 } from "@/features/taxes/rules/es/invoice-rates";
@@ -428,6 +429,70 @@ export function guides(locale: UiLocale): Guide[] {
       sources: rates.sources,
       tool: { href: "/calculadoras/modelo-303", label: es ? "Calcular mi Modelo 303" : "Estimate my Modelo 303" },
     },
+    {
+      slug: "alta-autonomo-paso-a-paso",
+      title: es ? "Darse de alta como autónomo, paso a paso (2026)" : "Registering as autónomo, step by step (2026)",
+      description: es
+        ? "Los cinco pasos para darte de alta como autónomo en 2026, en orden: identificación, Modelo 036, alta en el RETA, cuota reducida y primer trimestre."
+        : "The five steps to register as autónomo in 2026, in order: identification, Modelo 036, RETA registration, reduced contribution and first quarter.",
+      checkedOn: "2026-12-07",
+      intro: es
+        ? "Darte de alta son dos trámites, uno en Hacienda y otro en la Seguridad Social, los dos antes de empezar a trabajar. Este es el orden, con los plazos que cuestan dinero si se pasan."
+        : "Registering takes two steps, one with the tax agency and one with the Seguridad Social, both before you start working. Here is the order, with the deadlines that cost money when missed.",
+      sections: [
+        {
+          heading: es ? "1. Prepara tu identificación" : "1. Get ready to identify yourself",
+          paragraphs: [
+            es
+              ? "Necesitas tu DNI o NIE y una forma de identificarte en internet: certificado electrónico, DNI electrónico o Cl@ve. Los dos trámites se hacen en línea."
+              : "You need your DNI or NIE and a way to sign in online: an electronic certificate, the electronic DNI or Cl@ve. Both steps are done online.",
+          ],
+        },
+        {
+          heading: es ? "2. Alta en Hacienda: Modelo 036" : "2. Tax agency: Modelo 036",
+          paragraphs: [
+            es
+              ? "El Modelo 036 es la declaración censal: dice a Hacienda qué actividad haces, dónde, desde cuándo y qué impuestos te tocan. Se presenta antes de empezar. Desde el 3 de febrero de 2025 ya no existe el 037: todos usan el 036."
+              : "Modelo 036 is the census declaration: it tells the tax agency what you do, where, from when and which taxes apply. File it before you start. Since 3 February 2025 Modelo 037 no longer exists: everyone uses 036.",
+            es
+              ? "Elige bien el epígrafe del IAE de tu actividad: decide si eres profesional o empresario, y con ello la retención de tus facturas y el Modelo 130."
+              : "Choose your activity code (epígrafe del IAE) carefully: it decides whether you are a professional or a business, and with it the withholding on your invoices and Modelo 130.",
+          ],
+        },
+        {
+          heading: es ? "3. Alta en la Seguridad Social (RETA)" : "3. Seguridad Social (RETA)",
+          paragraphs: [
+            es
+              ? "Te das de alta en el RETA en el portal Import@ss, antes de empezar y como mucho 60 días antes. Si lo haces tarde, cuenta desde el día 1 de ese mes y pagas el mes entero, y puedes perder reducciones."
+              : "You register in the RETA on the Import@ss portal, before you start and up to 60 days in advance. Registering late counts from the first of that month, you pay the whole month and you may lose reductions.",
+            es
+              ? "El alta pide una previsión de tu rendimiento neto mensual: fija tu tramo de cuota, que puedes cambiar durante el año."
+              : "The registration asks for an estimate of your monthly net income: it sets your contribution bracket, which you can change during the year.",
+          ],
+        },
+        {
+          heading: es ? "4. Pide la cuota reducida" : "4. Ask for the reduced contribution",
+          paragraphs: [
+            es
+              ? `Si es tu primera alta, o no estuviste de alta en los dos años anteriores, puedes pagar ${euros(reduced.value.monthlyMinor)} al mes durante ${reduced.value.months} meses. Se pide en la misma solicitud de alta: no se aplica sola.`
+              : `If it is your first registration, or you were not registered in the two years before, you can pay ${euros(reduced.value.monthlyMinor)} a month for ${reduced.value.months} months. You ask for it in the registration itself: it is not applied on its own.`,
+          ],
+        },
+        {
+          heading: es ? "5. Tu primer trimestre" : "5. Your first quarter",
+          paragraphs: [
+            es
+              ? "Desde la primera factura, guarda cada ingreso y gasto con su factura. Cada trimestre presentas el Modelo 303 de IVA y, en la mayoría de los casos, el Modelo 130 del IRPF. En tus dos primeros años con beneficio, puedes reducir un 20 % tu rendimiento neto en la Renta."
+              : "From the first invoice, keep every income and expense with its invoice. Every quarter you file Modelo 303 for VAT and, in most cases, Modelo 130 for income tax. In your first two profitable years, you can cut your net income by 20% in the yearly return.",
+          ],
+        },
+      ],
+      limits: es
+        ? ["No cubre el alta como sociedad ni los colectivos especiales (agrario, mar, artistas).", "El País Vasco y Navarra tienen sus propias haciendas."]
+        : ["Registration as a company and the special groups (farming, sea, artists) are not covered.", "The Basque Country and Navarre have their own tax agencies."],
+      sources: [...howToRegisterAsAutonomoInSpain.sources, ...reduced.sources],
+      tool: { href: "/calculadoras/cuota-autonomos", label: es ? "Calcular mi cuota" : "Estimate my contribution" },
+    },
   ];
   return importGuidePublished ? [...all, importGuide(locale)] : all;
 }
@@ -510,7 +575,7 @@ export function importGuide(locale: UiLocale): Guide {
         "The button names are those of the tax agency's help on the date shown and may change.",
       ],
       sources: importSources,
-      tool: { href: "/impuestos", label: "Open my taxes in NEVIO" },
+      tool: { href: "/taxes", label: "Open my taxes in NEVIO" },
     };
   }
   return {
@@ -564,7 +629,7 @@ export function importGuide(locale: UiLocale): Guide {
       "Los nombres de los botones son los de la ayuda de la Agencia Tributaria en la fecha indicada y pueden cambiar.",
     ],
     sources: importSources,
-    tool: { href: "/impuestos", label: "Abrir mis impuestos en NEVIO" },
+    tool: { href: "/taxes", label: "Abrir mis impuestos en NEVIO" },
   };
 }
 

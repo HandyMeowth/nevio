@@ -64,6 +64,23 @@ export function PersonalizedOverview({
         <p className="mt-3 text-sm leading-6 text-muted">{t.jurisdictionNote(snapshot.profile.taxJurisdiction)}</p>
       </header>
 
+      {snapshot.business && (snapshot.business.registrationStatus === "not_registered" || snapshot.business.registrationStatus === "unknown") ? (
+        <Link
+          href="/guias/alta-autonomo-paso-a-paso"
+          className="flex items-center justify-between gap-4 rounded-card border border-line bg-surface p-5 shadow-card hover:bg-brand-soft/40"
+        >
+          <span>
+            <span className="block font-semibold text-navy">{locale === "es" ? "¿Aún no te has dado de alta?" : "Not registered yet?"}</span>
+            <span className="mt-1 block text-sm leading-6 text-muted">
+              {locale === "es"
+                ? "Tu alta de autónomo en cinco pasos, en orden: Modelo 036, RETA y cuota reducida."
+                : "Your autónomo registration in five steps, in order: Modelo 036, RETA and the reduced contribution."}
+            </span>
+          </span>
+          <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0 text-brand-action" />
+        </Link>
+      ) : null}
+
       {highlight}
 
       {totalsMessage ? (
