@@ -1,3 +1,4 @@
+import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { RentaCard } from "@/features/taxes/components/RentaCard";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
@@ -361,6 +362,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           loadError={annualMessage}
         />
         <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} />
+        <GestorCard locale={language} />
       </div>
     </AppShell>
   );

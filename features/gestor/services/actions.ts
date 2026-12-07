@@ -1,0 +1,35 @@
+"use server";
+
+import { sendEmail } from "@/lib/email/send";
+import { legalOwner } from "@/lib/legal/owner";
+import { getSessionContext } from "@/lib/auth/session";
+
+export type GestorRequestState = { status: "idle" | "sent" | "error" };
+
+const needs = { quarterly: "Trimestrales (303, 130)", renta: "Renta", both: "Trimestrales y Renta" } as const;
+
+/**
+ * A person asks to have a gestor file for them. Until the partner gestoría is signed, the request goes to
+ * Benoit by email, with the person's address as reply-to so he can answer. Nothing else about them is sent.
+ */
+export async function requestGestorAction(_previous: GestorRequestState, form: FormData): Promise<GestorRequestState> {
+  const context = await getSessionContext();
+  if (!context) {
+    return { status: "error" };
+  }
+  const need = form.get("need");
+  if (need !== "quarterly" && need !== "renta" && need !== "both") {
+    return { status: "error" };
+  }
+  const email = context.user.email?.trim() ?? "";
+  if (!email.includes("@")) {
+    return { status: "error" };
+  }
+  const sent = await sendEmail({
+    to: legalOwner.email,
+    replyTo: email,
+    subject: `NEVIO: quiere que un gestor presente (${needs[need]})`,
+    text: `Una persona usuaria de NEVIO pide que un gestor presente por ella.\n\nQué: ${needs[need]}\nCuenta: ${email}\n\nResponde a este correo para escribirle directamente.`,
+  });
+  return { status: sent ? "sent" : "error" };
+}

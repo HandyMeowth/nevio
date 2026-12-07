@@ -34,6 +34,7 @@ import { householdOfRecords } from "@/features/taxes/household";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
 import { reviewAskDue } from "@/features/reviews/review-link";
+import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { buildSuggestionContext, suggestMovement, type MovementSuggestion } from "@/features/finance/suggestions";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -341,6 +342,7 @@ export function DemoTaxes({ locale, today }: Props) {
       </DetailsSection>
       <RentaCard locale={locale} rows={business(demoMovements(today))} issued={{ baseMinor: 0, withholdingMinor: 0, invoices: 0 }} situation={demoTaxSituation} entries={demoAnnualEntries} loadError={null} demo />
       <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={locale} />
+      <GestorCard locale={locale} demo />
     </div>
   );
 }

@@ -300,3 +300,7 @@ The DFP file of Renta Web has no published layout, and connecting with the perso
 ## Fundador offer (7 December 2026)
 
 Decided by Benoit on Claude's recommendation: 50% off for as long as the subscription lasts, for the first 50 subscribers (4.95 EUR a month or 49.50 EUR a year, before VAT). It is a Stripe coupon (50%, duration forever) with a promotion code limited to 50 redemptions, named by `STRIPE_FOUNDER_PROMOTION_CODE` (promo_…). While places are left, Checkout applies the code for the person, and the prices page and Settings show the offer, without the count of places left (Benoit does not want the number of subscribers to show). Without the variable, or once the places are gone, nothing shows. Reviews stay a separate ask with nothing in return, as Trustpilot requires.
+
+## Gestor who files for the person (7 December 2026)
+
+Benoit is open to a partner gestoría filing for the people who ask. Until it is signed, the Taxes screen offers "¿Prefieres que un gestor lo presente por ti?": the person picks quarterly returns, the Renta or both, and the request reaches Benoit by email with their address as reply-to. Nothing is promised beyond being told the price for NEVIO customers. The demo shows the same card and sends nothing. The overview also asks for a Trustpilot review once onboarding is 30 days old, with nothing in return.
