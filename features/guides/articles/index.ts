@@ -14,6 +14,7 @@ import { movingToSpainFromGermanyAsAutonomo } from "@/features/guides/articles/m
 import { movingToSpainFromItalyAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-italy-as-autonomo";
 import { retirementForAutonomosInSpain } from "@/features/guides/articles/retirement-for-autonomos-in-spain";
 import type { Article } from "@/features/guides/articles/types";
+import { january2027TaxDeadlinesAutonomos } from "@/features/guides/articles/january-2027-tax-deadlines-autonomos";
 import { verifactuDelayedToOctober2028 } from "@/features/guides/articles/verifactu-delayed-to-october-2028";
 import { whoMustFileModelo130 } from "@/features/guides/articles/who-must-file-modelo-130";
 
@@ -24,6 +25,7 @@ export { articleCategories, type Article, type ArticleCategory } from "@/feature
  * and add its path to `indexedPaths` in `lib/site.ts`: a test checks that both lists agree.
  */
 export const articles: readonly Article[] = [
+  january2027TaxDeadlinesAutonomos,
   autonomoInSpainAsAForeigner,
   movingToSpainFromFranceAsAutonomo,
   movingToSpainFromGermanyAsAutonomo,

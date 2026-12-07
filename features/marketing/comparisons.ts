@@ -1,0 +1,161 @@
+export type ComparisonRow = { label: string; nevio: string; other: string };
+
+export type Comparison = {
+  slug: string;
+  name: string;
+  /** One line on what the competitor is, in each language. */
+  intro: { es: string; en: string };
+  rows: { es: (nevioPrice: string) => ComparisonRow[]; en: (nevioPrice: string) => ComparisonRow[] };
+  sources: readonly { label: string; url: string }[];
+  checkedOn: { es: string; en: string };
+};
+
+const fairNote = {
+  es: (name: string) => `Datos de ${name} tomados de sus páginas públicas. Sus precios y condiciones pueden cambiar: compruébalos en su web antes de decidir. ${name} es una marca de su titular, sin relación con NEVIO.`,
+  en: (name: string) => `${name} details taken from its public pages. Its prices and terms may change: check its site before deciding. ${name} is a trademark of its owner, unrelated to NEVIO.`,
+};
+
+export function fairUseNote(name: string, locale: "es" | "en"): string {
+  return fairNote[locale](name);
+}
+
+const checked = { es: "7 de diciembre de 2026", en: "7 December 2026" };
+
+const nevioCommon = {
+  es: {
+    files: "Tú, con el fichero oficial que prepara NEVIO",
+    rules: "Sí, casilla por casilla y con el historial de cada regla",
+    bank: "Conexión con tu banco (PSD2) o fichero CSV",
+    savings: "Pantallas propias: ahorros, jubilación, deducciones de tu comunidad",
+  },
+  en: {
+    files: "You, with the official file NEVIO prepares",
+    rules: "Yes, box by box, with each rule's history",
+    bank: "Connection to your bank (PSD2) or a CSV file",
+    savings: "Screens of their own: savings, retirement, regional credits",
+  },
+};
+
+export const comparisons: readonly Comparison[] = [
+  {
+    slug: "taxdown",
+    name: "TaxDown",
+    intro: {
+      es: "TaxDown es una gestoría online: un asesor prepara y presenta por ti. NEVIO es una herramienta: calcula, explica cada cifra y te deja el fichero listo para presentar tú.",
+      en: "TaxDown is an online tax firm: an adviser prepares and files for you. NEVIO is a tool: it calculates, explains every figure and leaves the file ready for you to file.",
+    },
+    rows: {
+      es: (price) => [
+        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Desde 14,95 € al mes los 3 primeros meses con código promocional, luego el precio del plan; permanencia mínima de 3 meses, más IVA" },
+        { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Un asesor de TaxDown, como Colaborador Social de la AEAT" },
+        { label: "Asesor humano", nevio: "No: NEVIO explica, no asesora", other: "Sí, asesoría fiscal y contable" },
+        { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
+        { label: "Ahorros, jubilación y deducciones", nevio: nevioCommon.es.savings, other: "Las revisa tu asesor" },
+        { label: "Para quién encaja mejor", nevio: "Si quieres entender y controlar tus cifras, y presentar tú", other: "Si quieres delegarlo todo en una persona" },
+      ],
+      en: (price) => [
+        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "From 14.95 EUR a month for the first 3 months with a promo code, then the plan price; 3-month minimum term, plus VAT" },
+        { label: "Who files the returns", nevio: nevioCommon.en.files, other: "A TaxDown adviser, as an AEAT Colaborador Social" },
+        { label: "Human adviser", nevio: "No: NEVIO explains, it does not advise", other: "Yes, tax and accounting advice" },
+        { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
+        { label: "Savings, retirement and credits", nevio: nevioCommon.en.savings, other: "Reviewed by your adviser" },
+        { label: "Best fit", nevio: "If you want to understand and control your figures, and file yourself", other: "If you want to hand everything to a person" },
+      ],
+    },
+    sources: [
+      { label: "TaxDown, gestoría online para autónomos", url: "https://taxdown.es/pl/asesoria-autonomos" },
+      { label: "TaxDown, condiciones del plan de autónomos", url: "https://taxdown.es/influ/somos-biz-autonomos" },
+    ],
+    checkedOn: checked,
+  },
+  {
+    slug: "taxfix",
+    name: "Taxfix",
+    intro: {
+      es: "Taxfix (antes TaxScouts) es una gestoría online con asesor fiscal personal. NEVIO es una herramienta que calcula y explica tus impuestos para que los presentes tú.",
+      en: "Taxfix (formerly TaxScouts) is an online tax firm with a personal tax adviser. NEVIO is a tool that calculates and explains your taxes so you file them yourself.",
+    },
+    rows: {
+      es: (price) => [
+        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Pack Autónomos Pro 39,90 € al mes más IVA, sin permanencia; Premium 59,90 € más IVA" },
+        { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Tu asesor de Taxfix" },
+        { label: "Asesor humano", nevio: "No: NEVIO explica, no asesora", other: "Sí, asesor fiscal personal" },
+        { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
+        { label: "Para quién encaja mejor", nevio: "Si quieres controlar tus cifras por menos de un tercio del precio", other: "Si quieres un asesor que lo haga por ti" },
+      ],
+      en: (price) => [
+        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Pack Autónomos Pro 39.90 EUR a month plus VAT, no minimum term; Premium 59.90 EUR plus VAT" },
+        { label: "Who files the returns", nevio: nevioCommon.en.files, other: "Your Taxfix adviser" },
+        { label: "Human adviser", nevio: "No: NEVIO explains, it does not advise", other: "Yes, a personal tax adviser" },
+        { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
+        { label: "Best fit", nevio: "If you want to control your figures for under a third of the price", other: "If you want an adviser to do it for you" },
+      ],
+    },
+    sources: [
+      { label: "Taxfix, precios gestoría online", url: "https://taxfix.com/es-es/precios-gestoria-online/" },
+      { label: "Taxfix, producto autónomos", url: "https://taxfix.com/es-es/producto-autonomos/" },
+    ],
+    checkedOn: checked,
+  },
+  {
+    slug: "quipu",
+    name: "Quipu",
+    intro: {
+      es: "Quipu es un programa de facturación, gastos y tesorería que prepara tus modelos para que los presentes tú. NEVIO también: la diferencia está en cómo explica cada cifra y en lo que busca para que pagues menos.",
+      en: "Quipu is invoicing, expenses and cash software that prepares your returns for you to file. So does NEVIO: the difference is how it explains each figure and what it looks for so you pay less.",
+    },
+    rows: {
+      es: (price) => [
+        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Plan Solution 30 € al mes (15 € los 3 primeros meses); Premium 59 € (29,50 € los 3 primeros meses)" },
+        { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Tú, con los modelos que prepara Quipu" },
+        { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
+        { label: "Movimientos del banco", nevio: nevioCommon.es.bank, other: "Conexión y conciliación bancaria desde el plan Solution" },
+        { label: "Ahorros, jubilación y deducciones", nevio: nevioCommon.es.savings, other: "No lo indican en su web" },
+        { label: "Para quién encaja mejor", nevio: "Si quieres saber por qué pagas cada euro y dónde puedes pagar menos", other: "Si buscas tesorería, pedidos y albaranes además de impuestos" },
+      ],
+      en: (price) => [
+        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Solution plan 30 EUR a month (15 EUR for the first 3 months); Premium 59 EUR (29.50 EUR for the first 3 months)" },
+        { label: "Who files the returns", nevio: nevioCommon.en.files, other: "You, with the returns Quipu prepares" },
+        { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
+        { label: "Bank movements", nevio: nevioCommon.en.bank, other: "Bank connection and reconciliation from the Solution plan" },
+        { label: "Savings, retirement and credits", nevio: nevioCommon.en.savings, other: "Not stated on their site" },
+        { label: "Best fit", nevio: "If you want to know why you pay each euro and where you can pay less", other: "If you want cash management, orders and delivery notes on top of taxes" },
+      ],
+    },
+    sources: [{ label: "Quipu, plan de precios", url: "https://getquipu.com/es/plan-de-precios" }],
+    checkedOn: checked,
+  },
+  {
+    slug: "holded",
+    name: "Holded",
+    intro: {
+      es: "Holded es un ERP en la nube: facturación, contabilidad, CRM, proyectos e inventario. NEVIO hace una sola cosa, los impuestos de un autónomo, y la explica casilla por casilla.",
+      en: "Holded is a cloud ERP: invoicing, accounting, CRM, projects and inventory. NEVIO does one thing, an autónomo's taxes, and explains it box by box.",
+    },
+    rows: {
+      es: (price) => [
+        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Plan Plus 15 € al mes (7,50 € los 3 primeros meses), sin IVA; Básico 29 €" },
+        { label: "Para qué sirve", nevio: "Impuestos y cuota de un autónomo, de principio a fin", other: "Gestión completa de una empresa (ERP)" },
+        { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
+        { label: "Ahorros, jubilación y deducciones", nevio: nevioCommon.es.savings, other: "No lo indican en su web" },
+        { label: "Para quién encaja mejor", nevio: "Si eres autónomo y quieres tus impuestos claros sin aprender un ERP", other: "Si tienes equipo, inventario o proyectos que gestionar" },
+      ],
+      en: (price) => [
+        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Plus plan 15 EUR a month (7.50 EUR for the first 3 months), before VAT; Básico 29 EUR" },
+        { label: "What it is for", nevio: "An autónomo's taxes and contribution, end to end", other: "Running a whole business (ERP)" },
+        { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
+        { label: "Savings, retirement and credits", nevio: nevioCommon.en.savings, other: "Not stated on their site" },
+        { label: "Best fit", nevio: "If you are an autónomo and want clear taxes without learning an ERP", other: "If you have a team, stock or projects to manage" },
+      ],
+    },
+    sources: [
+      { label: "Holded, precios para autónomos", url: "https://www.holded.com/es/precios?category=autonomos" },
+      { label: "Holded, autónomos", url: "https://www.holded.com/es/autonomos" },
+    ],
+    checkedOn: checked,
+  },
+];
+
+export function comparisonBySlug(slug: string): Comparison | undefined {
+  return comparisons.find((item) => item.slug === slug);
+}
