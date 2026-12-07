@@ -493,6 +493,74 @@ export function guides(locale: UiLocale): Guide[] {
       sources: [...howToRegisterAsAutonomoInSpain.sources, ...reduced.sources],
       tool: { href: "/calculadoras/cuota-autonomos", label: es ? "Calcular mi cuota" : "Estimate my contribution" },
     },
+    {
+      slug: "cartas-de-hacienda",
+      title: es ? "Me ha llegado una carta de Hacienda: qué es y cuánto plazo tengo" : "A letter from the tax agency: what it is and how long you have",
+      description: es
+        ? "Requerimiento, propuesta de liquidación, liquidación provisional o providencia de apremio: cómo reconocer cada carta de la Agencia Tributaria, el plazo para contestar y qué preparar."
+        : "Information request, proposed assessment, provisional assessment or enforcement order: how to tell each tax agency letter apart, the time you have to answer and what to prepare.",
+      checkedOn: "2026-12-07",
+      intro: es
+        ? "La mayoría de las cartas de Hacienda a un autónomo son de cuatro tipos. El título de la notificación dice cuál es, y cada uno tiene su plazo. Lo primero es no dejarla sin abrir."
+        : "Most letters the tax agency sends an autónomo are of four kinds. The heading of the notice says which one it is, and each has its own deadline. The first thing is not to leave it unopened.",
+      sections: [
+        {
+          heading: es ? "Ábrela a tiempo" : "Open it in time",
+          paragraphs: [
+            es
+              ? "Una notificación electrónica que no abres en 10 días naturales desde que está disponible se da por rechazada, y el trámite sigue como si la hubieras leído. Los plazos empiezan a contar igualmente."
+              : "An electronic notice you do not open within 10 calendar days of it being available counts as rejected, and the procedure goes on as if you had read it. The deadlines start running all the same.",
+          ],
+        },
+        {
+          heading: es ? "Requerimiento: te piden documentos" : "Information request: they ask for documents",
+          paragraphs: [
+            es
+              ? "Te piden facturas, justificantes o explicaciones. No es una multa. Se contesta por la Sede con lo que piden, en el plazo que indica la carta, normalmente 10 días hábiles. Contesta aunque no tengas todo."
+              : "They ask for invoices, receipts or explanations. It is not a fine. You answer on the Sede with what they ask for, within the deadline in the letter, usually 10 working days. Answer even if you do not have everything.",
+          ],
+        },
+        {
+          heading: es ? "Propuesta de liquidación: la «paralela»" : "Proposed assessment: the 'paralela'",
+          paragraphs: [
+            es
+              ? "Hacienda cree que tu declaración no cuadra y propone otro resultado. Puedes presentar alegaciones con pruebas en el plazo de la carta, entre 10 y 15 días hábiles. Si no dices nada, la propuesta se convierte en liquidación."
+              : "The tax agency thinks your return does not add up and proposes another result. You can file objections with evidence within the letter's deadline, between 10 and 15 working days. If you say nothing, the proposal becomes an assessment.",
+          ],
+        },
+        {
+          heading: es ? "Liquidación provisional: hay que pagar o recurrir" : "Provisional assessment: pay or appeal",
+          paragraphs: [
+            es
+              ? "Si te la notifican entre el día 1 y el 15 del mes, pagas hasta el día 20 del mes siguiente; si es entre el 16 y el final del mes, hasta el día 5 del segundo mes siguiente. Si no estás de acuerdo, tienes un mes para el recurso de reposición o la reclamación económico-administrativa."
+              : "If it is notified between the 1st and the 15th of the month, you pay by the 20th of the next month; between the 16th and the end of the month, by the 5th of the month after. If you disagree, you have one month for an appeal for reconsideration or an economic-administrative claim.",
+          ],
+        },
+        {
+          heading: es ? "Providencia de apremio: ya hay recargo" : "Enforcement order: a surcharge already applies",
+          paragraphs: [
+            es
+              ? "Llega cuando una deuda no se pagó a tiempo. Lleva un recargo que sube cuanto más tardas en pagar. Paga en el plazo de la carta para que el recargo sea el menor posible."
+              : "It comes when a debt was not paid in time. It carries a surcharge that grows the longer you wait. Pay within the letter's deadline to keep the surcharge as small as possible.",
+          ],
+        },
+        {
+          heading: es ? "Cómo te ayuda NEVIO" : "How NEVIO helps",
+          paragraphs: [
+            es
+              ? "Si la carta es sobre un trimestre, en NEVIO tienes las cifras de tu 303 y tu 130 casilla por casilla, con la regla de cada una, y tus justificantes enlazados a cada movimiento. Es lo que suelen pedir."
+              : "If the letter is about a quarter, NEVIO has your 303 and 130 box by box, with the rule behind each, and your receipts linked to each movement. That is usually what they ask for.",
+          ],
+        },
+      ],
+      limits: es
+        ? ["Esta guía no es asesoramiento. Ante una propuesta de liquidación o una sanción, consulta a un asesor fiscal antes de contestar.", "Los plazos exactos son siempre los que indica tu carta."]
+        : ["This guide is not advice. Faced with a proposed assessment or a penalty, ask a tax adviser before you answer.", "The exact deadlines are always the ones in your letter."],
+      sources: [
+        { title: "Ley 58/2003, General Tributaria (artículos 62 y 104 a 112)", publisher: "BOE", url: "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186", consultedOn: "2026-12-07" },
+      ],
+      tool: { href: "/taxes", label: es ? "Ver mis cifras por trimestre" : "See my figures by quarter" },
+    },
   ];
   return importGuidePublished ? [...all, importGuide(locale)] : all;
 }
