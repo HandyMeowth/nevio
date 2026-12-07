@@ -325,7 +325,7 @@ export function DemoTaxes({ locale, today }: Props) {
       <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
         <BusinessTotalsCard summary={totals} invoices={invoices} message={null} locale={locale} />
       </DetailsSection>
-      <RentaCard locale={locale} rows={business(demoMovements(today))} issued={{ baseMinor: 0, withholdingMinor: 0, invoices: 0 }} situation={demoTaxSituation} entries={demoAnnualEntries} loadError={null} />
+      <RentaCard locale={locale} rows={business(demoMovements(today))} issued={{ baseMinor: 0, withholdingMinor: 0, invoices: 0 }} situation={demoTaxSituation} entries={demoAnnualEntries} loadError={null} demo />
       <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={locale} />
     </div>
   );

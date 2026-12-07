@@ -32,7 +32,7 @@ export const librosText: Record<UiLocale, LibrosText> = {
     missingVat: (count) => `${count} payment${count === 1 ? " has" : "s have"} no VAT stated and ${count === 1 ? "is" : "are"} left out.`,
     steps: [
       "Download the file. It covers 1 January to the end of the quarter you choose.",
-      "On the AEAT site, open the Modelo 303 or 130 help service and choose to import record books.",
+      "On the AEAT site, import it where you need it: the Modelo 303 help service, the Modelo 130 form, or section D1 of Renta Web for the annual return.",
       "Check what the Sede reads, then fill in the form there. NEVIO files nothing.",
     ],
     choices: "The file assumes: estimación directa, joint books (Orden HAC/773/2019, article 12), general VAT regime, the payment date as invoice and receipt date, and Social Security contributions as entries without invoice.",
@@ -63,7 +63,7 @@ export const librosText: Record<UiLocale, LibrosText> = {
     missingVat: (count) => `${count} pago${count === 1 ? "" : "s"} sin IVA indicado ${count === 1 ? "queda" : "quedan"} fuera.`,
     steps: [
       "Descarga el fichero. Va del 1 de enero al final del trimestre que elijas.",
-      "En la Sede de la AEAT, abre el servicio de ayuda del modelo 303 o 130 y elige importar libros registro.",
+      "En la Sede de la AEAT, impórtalo donde lo necesites: el servicio de ayuda del modelo 303, el formulario del modelo 130 o el apartado D1 de Renta Web para la declaración anual.",
       "Revisa lo que lee la Sede y rellena allí el modelo. NEVIO no presenta nada.",
     ],
     choices: "El fichero supone: estimación directa, llevanza conjunta (Orden HAC/773/2019, artículo 12), régimen general del IVA, la fecha del pago como fecha de factura y de recepción, y las cuotas de autónomo como asientos sin factura.",

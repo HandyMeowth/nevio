@@ -14,6 +14,7 @@ import { formatMoney } from "@/lib/i18n/format";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
 import { translateMessage, translateState } from "@/lib/i18n/messages";
 import { taxesText } from "@/lib/i18n/taxes";
+import { rentaFilingText } from "@/lib/i18n/renta-filing";
 import { SavingsBaseHelper } from "@/features/taxes/components/SavingsBaseHelper";
 
 const fiscalYear = 2026;
@@ -44,6 +45,7 @@ export function RentaCard({
   situation,
   entries,
   loadError,
+  demo = false,
 }: {
   locale: string;
   rows: AnnualOverviewInput["rows"];
@@ -51,6 +53,8 @@ export function RentaCard({
   situation: AnnualOverviewInput["situation"];
   entries: AnnualOverviewInput["entries"];
   loadError: string | null;
+  /** The demo links to the demo's own pages. */
+  demo?: boolean;
 }) {
   const language = uiLocale(locale);
   const text = taxesText[language].renta;
@@ -68,6 +72,7 @@ export function RentaCard({
       ) : null}
       {overview ? <RentaResult overview={overview} locale={language} /> : null}
       <AnnualEntriesForm entries={entries} locale={language} />
+      <RentaFilingSteps locale={language} demo={demo} />
     </Card>
   );
 }
@@ -212,6 +217,26 @@ function RentaResult({
           ))}
         </ul>
       </details>
+    </div>
+  );
+}
+
+/** How the annual return is filed with what NEVIO prepares: the record books go into Renta Web. */
+function RentaFilingSteps({ locale, demo }: { locale: UiLocale; demo: boolean }) {
+  const t = rentaFilingText[locale];
+  return (
+    <div className="mt-6 rounded-control bg-brand-soft/50 p-4">
+      <h3 className="text-base font-semibold text-navy">{t.title}</h3>
+      <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-ink">
+        {t.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+        <a href="#libros-registro" className="text-sage-ink underline underline-offset-2">{t.books}</a>
+        <Link href={demo ? "/demo/ahorros" : "/savings"} className="text-sage-ink underline underline-offset-2">{t.savings}</Link>
+        <Link href="/guias/renta-autonomo-con-nevio" className="text-sage-ink underline underline-offset-2">{t.guide}</Link>
+      </p>
     </div>
   );
 }

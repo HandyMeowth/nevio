@@ -494,6 +494,59 @@ export function guides(locale: UiLocale): Guide[] {
       tool: { href: "/calculadoras/cuota-autonomos", label: es ? "Calcular mi cuota" : "Estimate my contribution" },
     },
     {
+      slug: "renta-autonomo-con-nevio",
+      title: es ? "La Renta de un autónomo con NEVIO, paso a paso" : "An autónomo's annual return with NEVIO, step by step",
+      description: es
+        ? "Cómo llevar a Renta Web lo que NEVIO prepara durante el año: libros registro importados en el apartado D1, retenciones, pagos del 130 y deducciones."
+        : "How to take what NEVIO prepares during the year into Renta Web: record books imported into section D1, withholdings, Modelo 130 instalments and deductions.",
+      checkedOn: "2026-12-07",
+      intro: es
+        ? "Si estás en estimación directa, Renta Web puede leer tus libros registro y rellenar solo el apartado de actividades económicas. NEVIO te los da en el formato oficial."
+        : "In estimación directa, Renta Web can read your record books and fill the economic activities section itself. NEVIO gives you them in the official format.",
+      sections: [
+        {
+          heading: es ? "1. Descarga tus libros registro del año" : "1. Download the year's record books",
+          paragraphs: [
+            es
+              ? "En Impuestos, en Libros registro, elige el cuarto trimestre: el fichero va del 1 de enero al 31 de diciembre. Antes, completa el NIF y el número de factura de tus proveedores en Movimientos: sin ellos, esas líneas fallan."
+              : "In Taxes, under Record books, choose the fourth quarter: the file covers 1 January to 31 December. First, add your suppliers' tax id and invoice number in Transactions: without them those lines fail.",
+          ],
+        },
+        {
+          heading: es ? "2. Impórtalos en el apartado D1" : "2. Import them into section D1",
+          paragraphs: [
+            es
+              ? "En Renta Web, abre el apartado D1, rendimientos de actividades económicas en estimación directa, y pulsa Importar Libros Registro (XLSX). Los ingresos y gastos se reparten solos en sus casillas, y también las retenciones que te hicieron."
+              : "In Renta Web, open section D1, income from economic activities in estimación directa, and press Import record books (XLSX). Income and expenses go into their boxes by themselves, and so do the withholdings made on you.",
+          ],
+        },
+        {
+          heading: es ? "3. Revisa lo que ya pagaste" : "3. Check what you already paid",
+          paragraphs: [
+            es
+              ? "Los pagos de tus cuatro modelos 130 y las retenciones de tus clientes se restan de la cuota. En NEVIO tienes las dos cifras del año en la tarjeta de la Renta."
+              : "The instalments of your four Modelos 130 and your clients' withholdings are taken off the tax due. NEVIO shows both figures for the year on the Renta card.",
+          ],
+        },
+        {
+          heading: es ? "4. Añade tus deducciones" : "4. Add your deductions",
+          paragraphs: [
+            es
+              ? "Plan de pensiones, reducción por inicio de actividad, deducciones de tu comunidad: la pantalla Posibles ahorros te dice cuáles te aplican y con qué regla. Luego revisa cada casilla y presenta tú."
+              : "Pension plan, the new activity reduction, your region's credits: the Possible savings screen says which apply to you and under which rule. Then check every box and file it yourself.",
+          ],
+        },
+      ],
+      limits: es
+        ? ["Las casillas de la Renta 2026 se publican a principios de 2027. Esta guía describe el formulario de la Renta 2025.", "NEVIO no presenta la declaración. Revisa cada casilla antes de presentar."]
+        : ["The 2026 return's boxes are published in early 2027. This guide describes the 2025 form.", "NEVIO does not file the return. Check every box before you file."],
+      sources: [
+        { title: "Libros registro en soporte electrónico: importación en Renta Web", publisher: "Agencia Tributaria", url: "https://sede.agenciatributaria.gob.es/Sede/iva/facturacion-registro/libros-registro-iva/libro-registro-soporte-electronico.html", consultedOn: "2026-12-07" },
+        { title: "Formatos de los Libros Registro de IVA e IRPF", publisher: "Agencia Tributaria", url: "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/IVA/Fact_registro/Libros_registro/Formato_Electronico_Comun_Libros_Registro_IVA_IRPF.pdf", consultedOn: "2026-12-07" },
+      ],
+      tool: { href: "/taxes#libros-registro", label: es ? "Descargar mis libros registro" : "Download my record books" },
+    },
+    {
       slug: "cartas-de-hacienda",
       title: es ? "Me ha llegado una carta de Hacienda: qué es y cuánto plazo tengo" : "A letter from the tax agency: what it is and how long you have",
       description: es
