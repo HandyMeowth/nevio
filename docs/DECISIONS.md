@@ -320,3 +320,7 @@ From Settings the person creates a link for their gestor, without a NEVIO accoun
 ## More regional credits (7 December 2026)
 
 Possible savings now works out the home rent credit of the Comunitat Valenciana (20% up to 800 EUR, 25% up to 950 EUR at 35 or under, tapering from 27,000 to 30,000 EUR of base), Andalucía (15% up to 1,200 EUR under 35, base up to 25,000 EUR) and Galicia (10% up to 300 EUR at 35 or under, base up to 22,000 EUR), from the AEAT 2025 practical manual, beside those of Madrid and Catalonia. Each stays a "check": NEVIO cannot see every condition (deposit, payment method, landlord's tax id). The Renta card also lists where each figure goes in Renta Web, by menu path.
+
+## Push alerts for deadlines (7 December 2026)
+
+Benoit chose push alerts on top of the email reminders. On the Calendar screen, a person turns on alerts for one device: the browser subscribes through `public/sw.js` (shows the alert, opens NEVIO, caches nothing) and the subscription is stored in `push_subscriptions` (migration `20261207230000_push_subscriptions.sql`). The daily reminder job sends the alert with no amount, like the email, to everyone with a device subscribed, even without the email reminders, and drops subscriptions the browser gave up. Push stays off until `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set in Vercel; the private key is generated and pasted by Benoit, never through the chat. On iPhone the alerts need NEVIO added to the home screen. The demo shows the same card and turns nothing on.

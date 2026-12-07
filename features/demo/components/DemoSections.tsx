@@ -37,6 +37,7 @@ import { reviewAskDue } from "@/features/reviews/review-link";
 import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { emptyAnnualEntries } from "@/features/profile/annual-entries";
 import { GestorShareCard } from "@/features/gestor/components/GestorShareCard";
+import { PushToggle } from "@/features/push/components/PushToggle";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { buildSuggestionContext, suggestMovement, type MovementSuggestion } from "@/features/finance/suggestions";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -375,6 +376,7 @@ export function DemoCalendar({ locale, today }: Props) {
   return (
     <div className="space-y-6">
       <FilingCalendar selfEmployed showHeader={false} today={today} deadlines={upcomingDeadlines(today, demoModels(today))} sources={filingSourceNotes(demoModels(today))} locale={locale} />
+      <PushToggle locale={locale} publicKey="" demo />
     </div>
   );
 }

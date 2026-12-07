@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { ReminderToggle } from "@/features/reminders/components/ReminderToggle";
+import { PushToggle } from "@/features/push/components/PushToggle";
 import { readFilingModels } from "@/features/reminders/services/relevance";
 import { ReminderStoreError, readReminderChoice } from "@/features/reminders/services/store";
 import { FilingCalendar } from "@/features/taxes/components/FilingCalendar";
@@ -79,6 +80,11 @@ async function CalendarContent() {
           <ReminderToggle locale={snapshot.profile.preferredLanguage} on={remindersOn} email={context.user.email} />
         </div>
       )}
+      {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ? (
+        <div className="mt-6">
+          <PushToggle locale={uiLocale(snapshot.profile.preferredLanguage)} publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY} />
+        </div>
+      ) : null}
     </AppShell>
   );
 }

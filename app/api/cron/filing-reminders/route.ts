@@ -11,12 +11,24 @@ import { uiLocale } from "@/lib/i18n/locale";
 import { modelsLabel, remindersText } from "@/lib/i18n/reminders";
 import { siteUrl } from "@/lib/site";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { pushToUser, readVapid } from "@/features/push/services/subscriptions";
+
+const pushText = {
+  es: {
+    title: (models: string, days: number) => (days === 0 ? `Hoy acaba el plazo: ${models}` : `Plazo de ${models} en ${days} días`),
+    body: (quarter: number, dueOn: string) => `${quarter}T. Último día: ${dueOn}. Tus cifras están en NEVIO.`,
+  },
+  en: {
+    title: (models: string, days: number) => (days === 0 ? `Deadline today: ${models}` : `${models} due in ${days} days`),
+    body: (quarter: number, dueOn: string) => `Q${quarter}. Last day: ${dueOn}. Your figures are in NEVIO.`,
+  },
+} as const;
 
 const privateHeaders = { "Cache-Control": "no-store" };
 const pageSize = 200;
 const maxPages = 10;
 
-const profileSchema = z.object({ id: z.string().uuid(), preferred_language: z.string() });
+const profileSchema = z.object({ id: z.string().uuid(), preferred_language: z.string(), filing_reminders_at: z.string().nullable() });
 
 type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
 
@@ -37,13 +49,20 @@ async function remind(admin: AdminClient, profile: z.infer<typeof profileSchema>
     // 23505: this reminder already went out.
     return booked.error.code === "23505" ? "skipped" : "failed";
   }
-  const user = await admin.auth.admin.getUserById(profile.id);
-  const email = user.data.user?.email;
   const language = uiLocale(profile.preferred_language);
   const t = remindersText[language];
   const models = modelsLabel(reminder.models, language);
-  const accepted =
-    !user.error && email
+  // The alert on the person's devices, when they turned it on. No amount, like the email.
+  const pushed = await pushToUser(admin, profile.id, {
+    title: pushText[language].title(reminder.models.join(", "), reminder.daysBefore),
+    body: pushText[language].body(reminder.quarter, formatDate(reminder.dueOn, language)),
+    url: "/taxes",
+    tag: `deadline-${reminder.dueOn}`,
+  }).catch(() => 0);
+  const user = profile.filing_reminders_at && emailConfigured() ? await admin.auth.admin.getUserById(profile.id) : null;
+  const email = user?.data.user?.email;
+  const emailed =
+    user && !user.error && email
       ? await sendEmail({
           to: email,
           subject: t.subject(reminder.daysBefore, reminder.quarter, reminder.fiscalYear, reminder.models.join(", ")),
@@ -58,6 +77,7 @@ async function remind(admin: AdminClient, profile: z.infer<typeof profileSchema>
           action: { label: t.action, url: `${siteUrl}/taxes` },
         })
       : false;
+  const accepted = emailed || pushed > 0;
   if (!accepted) {
     await admin.from("filing_reminders_sent").delete().match(key);
     return "failed";
@@ -77,7 +97,7 @@ export async function GET(request: Request) {
   const today = todayIso(new Date(), "Europe/Madrid");
   // Any return due today, for anyone. Each person then gets only the returns they file.
   const due = remindersDueOn(today, upcomingDeadlines(today, filingModels));
-  if (due.length === 0 || !emailConfigured()) {
+  if (due.length === 0 || (!emailConfigured() && !readVapid())) {
     return counters(due.length, 0, 0);
   }
 
@@ -88,13 +108,19 @@ export async function GET(request: Request) {
     return Response.json({ ok: false }, { status: 401, headers: privateHeaders });
   }
 
+  // People who turned on the alerts on a device get them even without the email reminders.
+  const pushUsers = readVapid()
+    ? Array.from(new Set(z.array(z.object({ user_id: z.string().uuid() })).catch([]).parse((await admin.from("push_subscriptions").select("user_id").limit(5000)).data ?? []).map((row) => row.user_id)))
+    : [];
+  const who = pushUsers.length > 0 ? `filing_reminders_at.not.is.null,id.in.(${pushUsers.join(",")})` : "filing_reminders_at.not.is.null";
+
   let sent = 0;
   let failed = 0;
   for (let page = 0; page < maxPages; page += 1) {
     const found = await admin
       .from("profiles")
-      .select("id, preferred_language")
-      .not("filing_reminders_at", "is", null)
+      .select("id, preferred_language, filing_reminders_at")
+      .or(who)
       .is("deletion_requested_at", null)
       .order("id", { ascending: true })
       .range(page * pageSize, (page + 1) * pageSize - 1);
