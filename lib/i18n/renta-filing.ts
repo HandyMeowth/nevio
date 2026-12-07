@@ -26,3 +26,27 @@ export const rentaFilingText: Record<UiLocale, { title: string; steps: readonly 
     guide: "La guía completa",
   },
 };
+
+/** For people who are employees and self-employed at the same time. */
+export const multiActivityText: Record<UiLocale, { title: string; points: readonly string[]; socialSecurity: string; guide: string }> = {
+  en: {
+    title: "Employee and self-employed at the same time",
+    points: [
+      "Your employer sets your withholding as if your salary were your only income. What you earn as self-employed is taxed on top, at your highest rate, so the return often ends with tax to pay.",
+      "Above 6,500 EUR of activity income you also lose the reduction for employment income.",
+      "To avoid a large payment in June, you can ask your employer in writing for a higher withholding rate (art. 88.5 of the IRPF Regulation), or set the difference aside each month.",
+    ],
+    socialSecurity: "Social Security: you may get back part of what you paid twice",
+    guide: "Guide: employee and self-employed",
+  },
+  es: {
+    title: "Asalariado y autónomo a la vez",
+    points: [
+      "Tu empresa calcula tu retención como si la nómina fuera tu único ingreso. Lo que ganas como autónomo tributa encima, a tu tipo más alto, así que la Renta suele salir a pagar.",
+      "Si tu actividad supera 6.500 €, además pierdes la reducción por rendimientos del trabajo.",
+      "Para evitar un pago fuerte en junio, puedes pedir por escrito a tu empresa un tipo de retención más alto (art. 88.5 del Reglamento del IRPF), o apartar la diferencia cada mes.",
+    ],
+    socialSecurity: "Seguridad Social: puedes recuperar parte de lo cotizado dos veces",
+    guide: "Guía: asalariado y autónomo",
+  },
+};

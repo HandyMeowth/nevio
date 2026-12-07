@@ -14,8 +14,9 @@ import { formatMoney } from "@/lib/i18n/format";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
 import { translateMessage, translateState } from "@/lib/i18n/messages";
 import { taxesText } from "@/lib/i18n/taxes";
-import { rentaFilingText } from "@/lib/i18n/renta-filing";
+import { multiActivityText, rentaFilingText } from "@/lib/i18n/renta-filing";
 import { SavingsBaseHelper } from "@/features/taxes/components/SavingsBaseHelper";
+import { EmploymentIncomeHelper } from "@/features/taxes/components/EmploymentIncomeHelper";
 
 const fiscalYear = 2026;
 
@@ -71,13 +72,14 @@ export function RentaCard({
         </p>
       ) : null}
       {overview ? <RentaResult overview={overview} locale={language} /> : null}
-      <AnnualEntriesForm entries={entries} locale={language} />
+      {overview?.ok && entries.employmentNetMinor !== null && overview.estimate.activity.netMinor > 0 ? <MultiActivityNote locale={language} demo={demo} /> : null}
+      <AnnualEntriesForm entries={entries} locale={language} activityNetMinor={overview?.ok ? overview.estimate.activity.netMinor : null} />
       <RentaFilingSteps locale={language} demo={demo} />
     </Card>
   );
 }
 
-function AnnualEntriesForm({ entries, locale }: { entries: AnnualEntries; locale: UiLocale }) {
+function AnnualEntriesForm({ entries, locale, activityNetMinor }: { entries: AnnualEntries; locale: UiLocale; activityNetMinor: number | null }) {
   const text = taxesText[locale].renta;
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const [rawState, action, pending] = useActionState(saveAnnualEntriesAction, annualEntriesIdleState);
@@ -129,6 +131,7 @@ function AnnualEntriesForm({ entries, locale }: { entries: AnnualEntries; locale
               />
             </Field>
             {field.name === "savingsBaseMinor" ? <SavingsBaseHelper locale={locale} targetId={field.name} /> : null}
+            {field.name === "employmentNetMinor" ? <EmploymentIncomeHelper locale={locale} targetId={field.name} activityNetMinor={activityNetMinor} /> : null}
             </div>
           );
         })}
@@ -217,6 +220,25 @@ function RentaResult({
           ))}
         </ul>
       </details>
+    </div>
+  );
+}
+
+/** Shown once the person has a salary and an activity: why the return tends to end with tax to pay, and what to do. */
+function MultiActivityNote({ locale, demo }: { locale: UiLocale; demo: boolean }) {
+  const t = multiActivityText[locale];
+  return (
+    <div className="mt-5 rounded-control border border-coral/40 bg-coral-soft/40 p-4">
+      <h3 className="text-base font-semibold text-navy">{t.title}</h3>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-ink">
+        {t.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+        <Link href={demo ? "/demo/seguridad-social" : "/social-security"} className="text-sage-ink underline underline-offset-2">{t.socialSecurity}</Link>
+        <Link href="/guias/pluriactividad-autonomo-y-asalariado" className="text-sage-ink underline underline-offset-2">{t.guide}</Link>
+      </p>
     </div>
   );
 }

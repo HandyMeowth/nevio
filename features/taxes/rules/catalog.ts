@@ -15,6 +15,7 @@ import { simplifiedFlatExpensesRegistry } from "@/features/taxes/rules/es/simpli
 import { vatDeductionChecksRegistry } from "@/features/taxes/rules/es/vat-deduction-checks";
 import { newActivityReductionRegistry } from "@/features/taxes/rules/es/new-activity-reduction";
 import { pensionPlanLimitsRegistry } from "@/features/taxes/rules/es/pension-plan-limits";
+import { employmentIncomeRegistry } from "@/features/taxes/rules/es/employment-income";
 import { retirementPensionRegistry } from "@/features/taxes/rules/es/retirement-pension";
 import type { PendingLegalBasis, RuleSource, RuleStatus } from "@/features/taxes/rules/types";
 
@@ -49,6 +50,7 @@ const registries = [
   { topic: "income-tax", registry: professionalWithholdingRegistry },
   { topic: "income-tax", registry: annualReturnRegistry },
   { topic: "income-tax", registry: pensionPlanLimitsRegistry },
+  { topic: "income-tax", registry: employmentIncomeRegistry },
   { topic: "income-tax", registry: newActivityReductionRegistry },
   { topic: "contributions", registry: retaBracketsRegistry },
   { topic: "contributions", registry: retaRatesRegistry },

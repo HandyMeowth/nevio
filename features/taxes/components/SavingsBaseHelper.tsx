@@ -36,7 +36,8 @@ const text = {
 function toMinor(value: string): number {
   const clean = value.trim().replace(/\s/g, "");
   if (!clean) return 0;
-  const normalised = clean.includes(",") ? clean.replace(/\./g, "").replace(",", ".") : clean;
+  // "60.000" is sixty thousand, as Spanish writes it; "1234.56" keeps its decimals.
+  const normalised = clean.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(clean) ? clean.replace(/\./g, "").replace(",", ".") : clean;
   const number = Number(normalised);
   return Number.isFinite(number) && number >= 0 ? Math.round(number * 100) : 0;
 }

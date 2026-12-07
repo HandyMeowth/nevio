@@ -6,6 +6,13 @@ import { translateMessage } from "@/lib/i18n/messages";
  * The English line is the key. A line without an entry is shown in English, never dropped.
  */
 const spanish: Record<string, string> = {
+  // Employment income
+  "The net income from employment is the gross pay on the withholding certificate less the employee's Social Security contributions and the 2,000 EUR flat expense.":
+    "El rendimiento neto del trabajo es el íntegro del certificado de retenciones menos tus cotizaciones a la Seguridad Social y los 2.000 EUR de otros gastos.",
+  "The reduction for employment income is lost when income other than employment, such as the activity's net income, is above 6,500 EUR. This is the usual case for people who are employees and self-employed at the same time.":
+    "La reducción por rendimientos del trabajo se pierde si las rentas distintas del trabajo, como el rendimiento neto de la actividad, superan 6.500 EUR. Es lo habitual cuando se es asalariado y autónomo a la vez.",
+  "The extra expenses for moving for a job, for a disability, union fees and legal defence are not modelled.":
+    "No se tienen en cuenta los gastos adicionales por movilidad geográfica o discapacidad, las cuotas sindicales ni la defensa jurídica.",
   // New activity reduction
   "A person who starts an economic activity under direct estimation can reduce the positive net income by 20% in the first year it is positive and in the next year, on at most 100,000 EUR of net income.":
     "Quien inicia una actividad económica en estimación directa puede reducir un 20 % el rendimiento neto positivo en el primer año en que sea positivo y en el siguiente, sobre un máximo de 100.000 EUR de rendimiento.",
