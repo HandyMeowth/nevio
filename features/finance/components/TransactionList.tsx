@@ -37,6 +37,8 @@ export type TransactionListItem = {
   currency: string;
   /** Under the description: the account, a link to the documents. */
   meta?: ReactNode;
+  /** What NEVIO proposes for the movement, shown under it until accepted. */
+  suggestion?: ReactNode;
   /** The editors of the signed-in list. The demo has none. */
   actions?: ReactNode;
 };
@@ -104,6 +106,7 @@ export function TransactionList({ items, locale }: { items: readonly Transaction
                   {review && item.activityScope !== "unreviewed" ? <span className="rounded-pill bg-coral px-2 py-0.5 font-semibold text-white">{v.toCheck}</span> : null}
                 </p>
                 {item.meta ? <div className="mt-1 text-xs">{item.meta}</div> : null}
+                {item.suggestion}
               </div>
               <p className={`shrink-0 text-right text-base font-semibold tabular-nums ${item.amountMinor < 0 ? "text-coral-ink" : "text-sage-ink"}`}>
                 {item.amountMinor > 0 ? "+" : ""}

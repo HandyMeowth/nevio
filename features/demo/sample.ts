@@ -28,6 +28,11 @@ export function demoMovements(today: string): DemoMovement[] {
       rows.push({ bookingDate: date(month, 20), description: "AEAT Modelo 303", amountMinor: -98_000, currency: "EUR", category: "tax_payment", activityScope: "unreviewed", vatTreatment: null, withholdingPercent: null });
     }
   });
+  // Fresh from the bank in the shown month: not sorted yet, so the demo shows NEVIO's proposals.
+  const month = today.startsWith("2026-") ? Number(today.slice(5, 7)) : 12;
+  rows.push({ bookingDate: date(month, 1), description: "OPENAI *CHATGPT SUBSCR", amountMinor: -2_000, currency: "EUR", category: "uncategorized", activityScope: "unreviewed", vatTreatment: null, withholdingPercent: null });
+  rows.push({ bookingDate: date(month, 2), description: "Mercadona Clot", amountMinor: -6_430, currency: "EUR", category: "groceries", activityScope: "unreviewed", vatTreatment: null, withholdingPercent: null });
+  rows.push({ bookingDate: date(month, 3), description: "ADOBE CREATIVE CLOUD 12/26", amountMinor: -6_050, currency: "EUR", category: "uncategorized", activityScope: "unreviewed", vatTreatment: null, withholdingPercent: null });
   return rows.filter((row) => row.bookingDate <= today);
 }
 

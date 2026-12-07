@@ -22,6 +22,9 @@ import { SupplierEditor } from "@/features/finance/components/SupplierEditor";
 import { readBankingConfig } from "@/features/banking/enable-banking";
 import { syncDueConnections } from "@/features/banking/services/connections";
 import { readSupplierDetails, type SupplierDetails } from "@/features/finance/services/supplier-details";
+import { readSuggestions, type SuggestionList } from "@/features/finance/services/suggestions";
+import { SuggestionLine, SuggestionsBanner } from "@/features/finance/components/SuggestionLine";
+import { AcceptSuggestions } from "@/features/finance/components/AcceptSuggestions";
 import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
 import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions, readReviewQueue } from "@/features/finance/services/store";
@@ -161,6 +164,17 @@ async function TransactionsContent({
     }
   }
 
+  // Proposals for the movements left to sort. A failure only hides them.
+  let suggestions: SuggestionList = [];
+  try {
+    suggestions = await readSuggestions(context.supabase, context.user.id);
+  } catch (error) {
+    if (!(error instanceof FinanceStoreError)) {
+      throw error;
+    }
+  }
+  const suggestionById = new Map(suggestions.map((entry) => [entry.movement.id, entry.suggestion]));
+
   const v = transactionViewText[locale];
   const activeFilter: TransactionFilterId | null = query.missingVatOnly
     ? "missingVat"
@@ -193,6 +207,12 @@ async function TransactionsContent({
             {t.importCsv}
           </Link>
         </header>
+
+        {suggestions.length > 0 ? (
+          <div className="mt-8">
+            <SuggestionsBanner count={suggestions.length} locale={locale} action={<AcceptSuggestions locale={locale} count={suggestions.length} />} />
+          </div>
+        ) : null}
 
         <div className="mt-8">
           <TransactionFilterPills
@@ -245,6 +265,9 @@ async function TransactionsContent({
                     withholdingPercent: item.withholdingPercent,
                     amountMinor: item.amountMinor,
                     currency: item.currency,
+                    suggestion: suggestionById.has(item.id) ? (
+                      <SuggestionLine suggestion={suggestionById.get(item.id)!} locale={locale} accept={<AcceptSuggestions locale={locale} transactionId={item.id} />} />
+                    ) : undefined,
                     meta: (
                       <span className="flex flex-wrap gap-x-3 text-muted">
                         <span>{accountNames.get(item.accountId) ?? t.accountFallback}</span>

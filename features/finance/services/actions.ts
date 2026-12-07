@@ -26,6 +26,7 @@ import {
 import { createAccountSchema, importFileName, isActivityScope, issueMap } from "@/features/finance/schema";
 import { isVatTreatment, isWithholdingPercent } from "@/features/finance/invoice-amounts";
 import { isSupplierInvoiceNumber, isSupplierTaxId, normalizeSupplierTaxId, updateSupplierDetails } from "@/features/finance/services/supplier-details";
+import { acceptSuggestions, pendingLimit } from "@/features/finance/services/suggestions";
 import { getSessionContext } from "@/lib/auth/session";
 import { signInPath } from "@/lib/auth/paths";
 
@@ -458,5 +459,25 @@ export async function deleteImportAction(_state: DeleteState, formData: FormData
     return { status: "success", message: "Import deleted." };
   } catch (error) {
     return { status: "error", message: storeFailure(error, "The import could not be deleted.") };
+  }
+}
+
+export async function acceptSuggestionsAction(_state: CategoryState, formData: FormData): Promise<CategoryState> {
+  const session = await requireFinance("/transactions");
+  if (!session.ok) {
+    return { status: "error", message: session.message };
+  }
+  const failure = "The suggestions could not be saved.";
+  const scope = fieldText(formData, "scope");
+  const ids = formData.getAll("transactionId").filter((value): value is string => typeof value === "string");
+  if (scope !== "all" && (ids.length === 0 || ids.length > pendingLimit || !ids.every((id) => z.string().uuid().safeParse(id).success))) {
+    return { status: "error", message: failure };
+  }
+  try {
+    const saved = await acceptSuggestions(session.supabase, session.userId, scope === "all" ? "all" : ids);
+    refreshFinance();
+    return saved > 0 ? { status: "success", message: "Suggestions accepted." } : { status: "error", message: "Nothing left to accept." };
+  } catch (error) {
+    return { status: "error", message: storeFailure(error, failure) };
   }
 }

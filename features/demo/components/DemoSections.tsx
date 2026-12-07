@@ -33,6 +33,7 @@ import { savingsOpportunities } from "@/features/savings/opportunities";
 import { householdOfRecords } from "@/features/taxes/household";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
+import { buildSuggestionContext, suggestMovement, type MovementSuggestion } from "@/features/finance/suggestions";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
@@ -136,22 +137,33 @@ export function DemoTransactions({ locale, today }: Props) {
   const rows = demoQuarterRows(today)
     .slice()
     .sort((left, right) => (left.bookingDate === right.bookingDate ? 0 : left.bookingDate < right.bookingDate ? 1 : -1));
-  return (
-    <DemoTransactionBrowser
-      locale={locale}
-      items={rows.map((row, index) => ({
-        id: `${row.bookingDate}-${index}`,
-        bookingDate: row.bookingDate,
-        description: row.description,
-        category: row.category,
-        activityScope: row.activityScope,
-        vatTreatment: row.vatTreatment,
-        withholdingPercent: row.withholdingPercent,
-        amountMinor: row.amountMinor,
-        currency: row.currency,
-      }))}
-    />
+  // The proposals come from the same rules as the app, learning from the year's sorted movements.
+  const context = buildSuggestionContext(
+    demoMovements(today).flatMap((row) =>
+      row.activityScope === "unreviewed"
+        ? []
+        : [{ accountId: "demo", description: row.description, amountMinor: row.amountMinor, category: row.category, activityScope: row.activityScope, vatTreatment: row.vatTreatment, withholdingPercent: row.withholdingPercent }],
+    ),
   );
+  const items = rows.map((row, index) => ({
+    id: `${row.bookingDate}-${index}`,
+    bookingDate: row.bookingDate,
+    description: row.description,
+    category: row.category,
+    activityScope: row.activityScope,
+    vatTreatment: row.vatTreatment,
+    withholdingPercent: row.withholdingPercent,
+    amountMinor: row.amountMinor,
+    currency: row.currency,
+  }));
+  const suggestions: Record<string, MovementSuggestion> = {};
+  for (const item of items) {
+    const suggestion = suggestMovement({ ...item, accountId: "demo" }, context);
+    if (suggestion) {
+      suggestions[item.id] = suggestion;
+    }
+  }
+  return <DemoTransactionBrowser locale={locale} items={items} suggestions={suggestions} />;
 }
 
 export function DemoInvoices({ locale, today }: Props) {

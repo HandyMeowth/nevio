@@ -284,3 +284,7 @@ Decided by Benoit on 7 December 2026: a "Savings" screen (`/savings`, demo `/dem
 
 - VAT rates (Ley 37/1992, arts. 90 and 91) and professional withholding (RIRPF art. 95.1) are permanent law; no change for 2027 was published by 7 December 2026. Both rules now cover 2027 with the same values, so invoices can be issued from 1 January 2027. To check again against the BOE in January 2027.
 - Still 2026 only, waiting for the official 2027 texts: RETA contributions (not set by 7 December 2026), the Modelo 303 and 130 estimates, the Renta and the regional scales.
+
+## Automatic sorting proposals (7 December 2026)
+
+Benoit asked for sorting as automatic as TaxDown. For each movement still to sort, NEVIO proposes the label, business or personal, and the VAT, in this order of sources: the person's own past choices for the same counterparty (three out of four at least), a short list of work tools, the usual side of the label (salary, groceries and tax payments personal; the self-employed contribution and client receipts business), and an account the person keeps for one side (nine movements out of ten, five at least). A foreign supplier gets no VAT proposal: its invoice may carry Spanish VAT or none. A proposal is never saved on its own. The person accepts one movement or all of them in one click, and the server works the proposals out again before saving. No migration.
