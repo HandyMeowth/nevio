@@ -22,6 +22,9 @@ import { Modelo303Card } from "@/features/taxes/components/Modelo303Card";
 import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
 import { minorToDecimal } from "@/features/finance/money";
 import { estimateModelo303, isModelo303Quarter, modelo303Period, modelo303Quarters, type Modelo303Estimate } from "@/features/taxes/modelo303";
+import { WithholdingsCard } from "@/features/taxes/components/WithholdingsCard";
+import { quarterWithholdings, type QuarterWithholdings } from "@/features/taxes/withholdings";
+import { withholdingsText } from "@/lib/i18n/withholdings";
 import { Modelo349Card } from "@/features/taxes/components/Modelo349Card";
 import { modelo349Summary } from "@/features/taxes/modelo349";
 import { modelo349Text } from "@/lib/i18n/modelo349";
@@ -205,9 +208,16 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
 
   // The four quarters for the annual summary, each with its own rows and invoices.
   let vatYear: (Modelo303Estimate | null)[] | null = null;
+  let withholdings: QuarterWithholdings | null = null;
+  const shownQuarter = (isModelo303Quarter(vatQuarter ?? currentQuarter) ? (vatQuarter ?? currentQuarter) : 4) as 1 | 2 | 3 | 4;
   try {
     const byQuarter = await Promise.all(
       modelo303Quarters.map((q) => readBusinessInvoiceRows(context.supabase, context.user.id, modelo303Period(q), paidInvoices)),
+    );
+    // These rows are already the quarter's: their own date is not needed to place them.
+    withholdings = quarterWithholdings(
+      byQuarter[shownQuarter - 1].map((row) => ({ ...row, bookingDate: modelo303Period(shownQuarter).from })),
+      modelo303Period(shownQuarter),
     );
     vatYear = yearOfModelo303({
       calculatedOn: today,
@@ -274,6 +284,11 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             fileError={fileError}
           />
         </DetailsSection>
+        {withholdings ? (
+          <DetailsSection id="detalle-retenciones" title={withholdingsText[language].section} hint={o.detailsHint}>
+            <WithholdingsCard locale={language} quarter={shownQuarter} result={withholdings} />
+          </DetailsSection>
+        ) : null}
         <DetailsSection id="detalle-349" title={modelo349Text[language].section} hint={o.detailsHint}>
           <Modelo349Card
             locale={language}

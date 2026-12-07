@@ -14,6 +14,9 @@ import { RetirementNotes } from "@/features/retirement/components/RetirementNote
 import { RetirementPlanner } from "@/features/retirement/components/RetirementPlanner";
 import { retirementProps } from "@/features/retirement/props";
 import { InvoiceForm } from "@/features/invoices/components/InvoiceForm";
+import { WithholdingsCard } from "@/features/taxes/components/WithholdingsCard";
+import { quarterWithholdings } from "@/features/taxes/withholdings";
+import { withholdingsText } from "@/lib/i18n/withholdings";
 import { Modelo349Card } from "@/features/taxes/components/Modelo349Card";
 import { modelo349Summary } from "@/features/taxes/modelo349";
 import { modelo349Text } from "@/lib/i18n/modelo349";
@@ -252,6 +255,9 @@ export function DemoTaxes({ locale, today }: Props) {
         checks={checks}
         demo
       />
+      </DetailsSection>
+      <DetailsSection id="detalle-retenciones" title={withholdingsText[locale].section} hint={o.detailsHint}>
+        <WithholdingsCard locale={locale} quarter={quarter} result={quarterWithholdings(rows, period ?? modelo303Period(4))} />
       </DetailsSection>
       <DetailsSection id="detalle-349" title={modelo349Text[locale].section} hint={o.detailsHint}>
         {/* Ana invoices Spanish clients only: the card says there is nothing to file, as it would in the app. */}
