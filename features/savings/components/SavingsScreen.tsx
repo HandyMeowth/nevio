@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
 import { ArrowRight, BadgeCheck, CircleHelp, Sparkles } from "lucide-react";
 import { possibleSavingsMinor, type Opportunity, type OpportunityStatus } from "@/features/savings/opportunities";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
@@ -95,6 +96,8 @@ export function SavingsScreen({
           );
         })}
       </ul>
+
+      <ReviewAsk locale={locale} />
 
       <p className="max-w-3xl text-xs leading-5 text-muted">
         {t.disclaimer}
