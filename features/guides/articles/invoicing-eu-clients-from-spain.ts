@@ -34,6 +34,12 @@ export const invoicingEuClientsFromSpain: Article = {
       ],
     },
     {
+      heading: "How NEVIO helps",
+      paragraphs: [
+        "When you invoice a client whose country is another EU member state without VAT, NEVIO's Taxes screen sums those invoices per client, with the EU VAT number and key S, ready to copy into Modelo 349. The same total is the box 59 figure of your Modelo 303.",
+      ],
+    },
+    {
       heading: "Invoicing private individuals",
       paragraphs: [
         "When the client is a private person in another EU country, the rules change and Spanish or foreign VAT may apply depending on the service. Check the service locator before you invoice.",

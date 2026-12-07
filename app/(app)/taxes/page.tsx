@@ -22,6 +22,9 @@ import { Modelo303Card } from "@/features/taxes/components/Modelo303Card";
 import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
 import { minorToDecimal } from "@/features/finance/money";
 import { estimateModelo303, isModelo303Quarter, modelo303Period, modelo303Quarters, type Modelo303Estimate } from "@/features/taxes/modelo303";
+import { Modelo349Card } from "@/features/taxes/components/Modelo349Card";
+import { modelo349Summary } from "@/features/taxes/modelo349";
+import { modelo349Text } from "@/lib/i18n/modelo349";
 import { Modelo390Card } from "@/features/taxes/components/Modelo390Card";
 import { annualVatSummary, yearOfModelo303 } from "@/features/taxes/modelo390";
 import { modelo390Text } from "@/lib/i18n/modelo390";
@@ -269,6 +272,20 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             checks={vatChecks}
             links={{ issuesInvoices: issuedInvoices.length > 0, unlinkedReceipts }}
             fileError={fileError}
+          />
+        </DetailsSection>
+        <DetailsSection id="detalle-349" title={modelo349Text[language].section} hint={o.detailsHint}>
+          <Modelo349Card
+            locale={language}
+            quarter={vatQuarter ?? currentQuarter}
+            summary={modelo349Summary(
+              issuedInvoices.map((invoice) => ({
+                issueDate: invoice.issueDate,
+                client: { legalName: invoice.client.legal_name, taxId: invoice.client.tax_id, country: invoice.client.country ?? "ES" },
+                lines: invoice.lines,
+              })),
+              modelo303Period(isModelo303Quarter(vatQuarter ?? currentQuarter) ? ((vatQuarter ?? currentQuarter) as 1 | 2 | 3 | 4) : 4),
+            )}
           />
         </DetailsSection>
         {vatYear ? (
