@@ -1,3 +1,9 @@
+import { selfEmployedContribution2026Spain } from "@/features/guides/articles/self-employed-contribution-2026-spain";
+import { reducedContributionNewAutonomos } from "@/features/guides/articles/reduced-contribution-new-autonomos";
+import { newActivityIncomeTaxReduction } from "@/features/guides/articles/new-activity-income-tax-reduction";
+import { autonomoAndEmployeeAtTheSameTime } from "@/features/guides/articles/autonomo-and-employee-at-the-same-time";
+import { modelo303QuarterlyVatReturn } from "@/features/guides/articles/modelo-303-quarterly-vat-return";
+import { howToPayLessTaxAsAutonomoInSpain } from "@/features/guides/articles/how-to-pay-less-tax-as-autonomo-in-spain";
 import { autonomoInSpainAsAForeigner } from "@/features/guides/articles/autonomo-in-spain-as-a-foreigner";
 import { deductibleExpensesAutonomoSpain2026 } from "@/features/guides/articles/deductible-expenses-autonomo-spain-2026";
 import { invoicingEuClientsFromSpain } from "@/features/guides/articles/invoicing-eu-clients-from-spain";
@@ -29,6 +35,12 @@ export const articles: readonly Article[] = [
   deductibleExpensesAutonomoSpain2026,
   verifactuDelayedToOctober2028,
   retirementForAutonomosInSpain,
+  howToPayLessTaxAsAutonomoInSpain,
+  selfEmployedContribution2026Spain,
+  reducedContributionNewAutonomos,
+  newActivityIncomeTaxReduction,
+  autonomoAndEmployeeAtTheSameTime,
+  modelo303QuarterlyVatReturn,
 ];
 
 export function articleBySlug(slug: string): Article | null {
