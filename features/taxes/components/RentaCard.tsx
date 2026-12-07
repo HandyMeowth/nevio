@@ -17,6 +17,7 @@ import { taxesText } from "@/lib/i18n/taxes";
 import { multiActivityText, rentaFilingText } from "@/lib/i18n/renta-filing";
 import { SavingsBaseHelper } from "@/features/taxes/components/SavingsBaseHelper";
 import { EmploymentIncomeHelper } from "@/features/taxes/components/EmploymentIncomeHelper";
+import { DatosFiscalesImport } from "@/features/taxes/components/DatosFiscalesImport";
 
 const fiscalYear = 2026;
 
@@ -116,6 +117,7 @@ function AnnualEntriesForm({ entries, locale, activityNetMinor }: { entries: Ann
         <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
       </summary>
       <form onSubmit={onSubmit} className="space-y-4 border-t border-line px-4 py-4" noValidate>
+        <DatosFiscalesImport locale={locale} fiscalYear={fiscalYear} activityNetMinor={activityNetMinor} />
         {fields.map((field) => {
           const error = state.fieldErrors[field.name] || undefined;
           return (
