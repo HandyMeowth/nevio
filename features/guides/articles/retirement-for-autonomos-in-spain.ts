@@ -87,5 +87,5 @@ export const retirementForAutonomosInSpain: Article = {
       consultedOn: "2026-12-05",
     },
   ],
-  tool: { href: "/demo/jubilacion", label: "Try the retirement planner" },
+  tool: { href: "/demo/en/jubilacion", label: "Try the retirement planner" },
 };

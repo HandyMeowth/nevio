@@ -14,6 +14,7 @@ import { requestLocale } from "@/lib/i18n/request";
 import { PanelShowcase } from "@/components/marketing/PanelShowcase";
 import { DemoActivitySummary, DemoMoneySummary, DemoRetaSummary, DemoRetirementSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
 import { demoDay } from "@/features/demo/sample";
+import { demoBase } from "@/features/demo/modules";
 import { todayIso } from "@/features/taxes/calendar";
 import { uiLocale } from "@/lib/i18n/locale";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
@@ -101,7 +102,7 @@ async function HomeContent() {
               <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-7 text-base")}>
                 {t.createAnAccount}
               </Link>
-              <Link href="/demo" className={buttonClassName("secondary", "h-12 px-7 text-base")}>
+              <Link href={demoBase(ui)} className={buttonClassName("secondary", "h-12 px-7 text-base")}>
                 {t.seeDemo}
               </Link>
             </div>
@@ -119,11 +120,11 @@ async function HomeContent() {
             <PanelShowcase
               openLabel={t.panelOpen}
               tabs={[
-                { id: "taxes", label: t.panelTabs.taxes[0], caption: t.panelTabs.taxes[1], href: "/demo/impuestos", panel: <DemoTaxesSummary locale={ui} today={today} /> },
-                { id: "reta", label: t.panelTabs.reta[0], caption: t.panelTabs.reta[1], href: "/demo/seguridad-social", panel: <DemoRetaSummary locale={ui} today={today} /> },
-                { id: "retirement", label: t.panelTabs.retirement[0], caption: t.panelTabs.retirement[1], href: "/demo/jubilacion", panel: <DemoRetirementSummary locale={ui} today={today} /> },
-                { id: "money", label: t.panelTabs.money[0], caption: t.panelTabs.money[1], href: "/demo/movimientos", panel: <DemoMoneySummary locale={ui} today={today} /> },
-                { id: "activity", label: t.panelTabs.activity[0], caption: t.panelTabs.activity[1], href: "/demo/actividad", panel: <DemoActivitySummary locale={ui} today={today} /> },
+                { id: "taxes", label: t.panelTabs.taxes[0], caption: t.panelTabs.taxes[1], href: `${demoBase(ui)}/impuestos`, panel: <DemoTaxesSummary locale={ui} today={today} /> },
+                { id: "reta", label: t.panelTabs.reta[0], caption: t.panelTabs.reta[1], href: `${demoBase(ui)}/seguridad-social`, panel: <DemoRetaSummary locale={ui} today={today} /> },
+                { id: "retirement", label: t.panelTabs.retirement[0], caption: t.panelTabs.retirement[1], href: `${demoBase(ui)}/jubilacion`, panel: <DemoRetirementSummary locale={ui} today={today} /> },
+                { id: "money", label: t.panelTabs.money[0], caption: t.panelTabs.money[1], href: `${demoBase(ui)}/movimientos`, panel: <DemoMoneySummary locale={ui} today={today} /> },
+                { id: "activity", label: t.panelTabs.activity[0], caption: t.panelTabs.activity[1], href: `${demoBase(ui)}/actividad`, panel: <DemoActivitySummary locale={ui} today={today} /> },
               ]}
             />
           </div>
