@@ -16,6 +16,7 @@ import { retirementProps } from "@/features/retirement/props";
 import { InvoiceForm } from "@/features/invoices/components/InvoiceForm";
 import { SavingsScreen } from "@/features/savings/components/SavingsScreen";
 import { savingsOpportunities } from "@/features/savings/opportunities";
+import { householdOfRecords } from "@/features/taxes/household";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -496,6 +497,7 @@ export function DemoSavings({ locale, today }: Props) {
     suggestion,
     community: demoTaxSituation.community,
     simplifiedModality: demoTaxSituation.simplifiedModality,
+    household: householdOfRecords(demoTaxSituation.taxpayer, demoTaxSituation.members, 2026),
     salaried: false,
     registrationStartDate: account.business.registrationStartDate,
     businessRows: rows,

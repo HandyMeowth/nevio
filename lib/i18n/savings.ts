@@ -20,6 +20,7 @@ export type SavingsText = {
   disclaimer: string;
   items: Record<OpportunityId, { title: string; body: (item: Opportunity, f: Fmt) => string }>;
   shortcut: string;
+  noCommunity: string;
 };
 
 const n = (item: Opportunity, key: string) => Number(item.figures[key] ?? 0);
@@ -41,6 +42,7 @@ export const savingsText: Record<UiLocale, SavingsText> = {
     sources: "Fuentes",
     disclaimer: "Cada ahorro se calcula con la misma estimación de la Renta que el resto de NEVIO, con tu comunidad y suponiendo que declaras de forma individual. No incluye deducciones ni rentas que NEVIO no conoce.",
     shortcut: "Lo que podrías pagar de menos",
+    noCommunity: "No has indicado tu comunidad autónoma: NEVIO calcula con la escala de Madrid. Indícala en Ajustes para afinar.",
     items: {
       "simplified-modality": {
         title: "Estimación directa simplificada",
@@ -76,7 +78,7 @@ export const savingsText: Record<UiLocale, SavingsText> = {
       "missing-expenses": {
         title: "Gastos que no aparecen",
         body: (item, f) =>
-          `No hay ningún movimiento de actividad en: ${(item.missingCategories ?? []).map(f.category).join(", ")}. Si los pagas para tu trabajo, son deducibles con su factura. Cada 100 € de gasto te ahorran unos ${f.money(n(item, "perHundredMinor"))} de IRPF. Trabajando desde casa, los suministros cuentan al 30 % de la parte de la vivienda que usas.`,
+          `No hay ningún movimiento de actividad en: ${(item.missingCategories ?? []).map(f.category).join(", ")}. Si los pagas para tu trabajo, son deducibles con su factura.${n(item, "perHundredMinor") > 0 ? ` Cada 100 € de gasto te ahorran unos ${f.money(n(item, "perHundredMinor"))} de IRPF.` : ""} Trabajando desde casa, los suministros cuentan al 30 % de la parte de la vivienda que usas.`,
       },
     },
   },
@@ -96,6 +98,7 @@ export const savingsText: Record<UiLocale, SavingsText> = {
     sources: "Sources",
     disclaimer: "Each saving uses the same income tax estimate as the rest of NEVIO, with your community and assuming you file on your own. It leaves out tax credits and income NEVIO does not know.",
     shortcut: "What you could pay less",
+    noCommunity: "You have not set your community: NEVIO uses the Madrid scale. Set it in Settings to refine the figures.",
     items: {
       "simplified-modality": {
         title: "Simplified direct estimation",
@@ -131,7 +134,7 @@ export const savingsText: Record<UiLocale, SavingsText> = {
       "missing-expenses": {
         title: "Expenses that do not show up",
         body: (item, f) =>
-          `There is no business movement in: ${(item.missingCategories ?? []).map(f.category).join(", ")}. If you pay them for your work, they are deductible with their invoice. Each 100 EUR of expense saves you about ${f.money(n(item, "perHundredMinor"))} of income tax. Working from home, utilities count at 30% of the share of the home you use.`,
+          `There is no business movement in: ${(item.missingCategories ?? []).map(f.category).join(", ")}. If you pay them for your work, they are deductible with their invoice.${n(item, "perHundredMinor") > 0 ? ` Each 100 EUR of expense saves you about ${f.money(n(item, "perHundredMinor"))} of income tax.` : ""} Working from home, utilities count at 30% of the share of the home you use.`,
       },
     },
   },

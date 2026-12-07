@@ -5,6 +5,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { AppLoading } from "@/components/layout/AppLoading";
 import { readYearMovements } from "@/features/finance/services/store";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
+import { readAnnualEntries } from "@/features/profile/services/annual-entries-store";
+import { householdOfRecords } from "@/features/taxes/household";
 import { readTaxSituation } from "@/features/profile/services/tax-situation-store";
 import { SavingsScreen } from "@/features/savings/components/SavingsScreen";
 import { savingsOpportunities } from "@/features/savings/opportunities";
@@ -44,9 +46,10 @@ async function SavingsContent() {
   const t = savingsText[language];
   const today = todayIso(new Date(), snapshot.profile.timezone);
   const year = Number(today.slice(0, 4));
-  const [suggestion, situation, movements] = await Promise.all([
+  const [suggestion, situation, entries, movements] = await Promise.all([
     readYearSuggestion(context),
     readTaxSituation(context.supabase, context.user.id).catch(() => null),
+    readAnnualEntries(context.supabase, context.user.id, year).catch(() => null),
     readYearMovements(context.supabase, context.user.id, year).catch(() => []),
   ]);
   const opportunities = savingsOpportunities({
@@ -54,6 +57,8 @@ async function SavingsContent() {
     suggestion,
     community: situation?.community ?? null,
     simplifiedModality: situation?.simplifiedModality ?? null,
+    household: situation ? householdOfRecords(situation.taxpayer, situation.members, year) : undefined,
+    employmentNetMinor: entries?.employmentNetMinor ?? undefined,
     salaried: Boolean(snapshot.employment?.isCurrent),
     registrationStartDate: snapshot.business?.registrationStartDate ?? null,
     businessRows: movements.filter((row) => row.activityScope === "business" && row.currency === "EUR"),
@@ -68,7 +73,7 @@ async function SavingsContent() {
           <p className="mt-3 text-lg leading-8 text-muted">{t.intro}</p>
         </header>
         {snapshot.profile.taxJurisdiction === "ES" ? (
-          <SavingsScreen locale={language} opportunities={opportunities} hasActivity={Boolean(suggestion && suggestion.counts.used > 0)} />
+          <SavingsScreen locale={language} opportunities={opportunities} hasActivity={Boolean(suggestion && suggestion.counts.used > 0)} communityKnown={Boolean(situation?.community)} />
         ) : null}
       </div>
     </AppShell>

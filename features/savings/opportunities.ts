@@ -2,6 +2,7 @@ import { deductibleContributionMinor, monthlyContributionMinor } from "@/feature
 import { retaFromMovements } from "@/features/social-security/overview";
 import { estimateAnnualIrpf } from "@/features/taxes/annual-estimate";
 import type { CommunityId } from "@/features/taxes/communities";
+import type { Household } from "@/features/taxes/personal-allowance";
 import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
 import { newActivityReduction2026 } from "@/features/taxes/rules/es/new-activity-reduction";
 import { pensionPlanLimits2026 } from "@/features/taxes/rules/es/pension-plan-limits";
@@ -44,6 +45,9 @@ export type SavingsInput = {
   simplifiedModality: boolean | null;
   salaried: boolean;
   registrationStartDate: string | null;
+  /** The household and the yearly figures the person entered, as the income tax estimate uses them. */
+  household?: Household;
+  employmentNetMinor?: number;
   /** Business movements of the year, with their bank label and signed amount in cents. */
   businessRows: readonly { category: string; amountMinor: number; bookingDate: string }[];
 };
@@ -98,6 +102,8 @@ export function savingsOpportunities(input: SavingsInput): Opportunity[] {
       community,
       on,
       activity: { incomeMinor: s.incomeMinor, expensesMinor: s.expensesMinor + extraExpensesMinor, simplifiedModality: simplified },
+      household: input.household,
+      employmentNetMinor: input.employmentNetMinor,
       pensionContributionsMinor: baseReductionMinor,
       withholdingsMinor: 0,
       instalmentsMinor: 0,
@@ -113,10 +119,11 @@ export function savingsOpportunities(input: SavingsInput): Opportunity[] {
     const withoutFlat = quota(false);
     if (withFlat !== null && withoutFlat !== null) {
       const flat = simplifiedFlatExpenses2026.value;
+      const saved = Math.max(0, withoutFlat - withFlat);
       out.push({
         id: "simplified-modality",
         status: input.simplifiedModality === true ? "applied" : input.simplifiedModality === false ? "possible" : "check",
-        savingMinor: Math.max(0, withoutFlat - withFlat),
+        savingMinor: saved > 0 ? saved : null,
         figures: { percent: flat.percent, capMinor: flat.yearlyCapMinor },
         href: "/taxes",
         sources: simplifiedFlatExpenses2026.sources,
@@ -130,7 +137,7 @@ export function savingsOpportunities(input: SavingsInput): Opportunity[] {
     const limits = pensionPlanLimits2026.value;
     const deductible = deductibleContributionMinor({ individualMinor: 0, ppesMinor: limits.generalLimitMinor + limits.selfEmployedExtraMinor, netIncomeMinor: net });
     const after = quota(simplified, deductible);
-    if (deductible > 0 && after !== null) {
+    if (deductible > 0 && after !== null && today - after > 0) {
       out.push({
         id: "pension-plan",
         status: "possible",
@@ -150,6 +157,8 @@ export function savingsOpportunities(input: SavingsInput): Opportunity[] {
       community,
       on,
       activity: { incomeMinor: s.incomeMinor, expensesMinor: s.expensesMinor, simplifiedModality: simplified },
+      household: input.household,
+      employmentNetMinor: input.employmentNetMinor,
       withholdingsMinor: 0,
       instalmentsMinor: 0,
     });
@@ -158,7 +167,7 @@ export function savingsOpportunities(input: SavingsInput): Opportunity[] {
       const reduction = Math.round((Math.min(net, rule.netIncomeCapMinor) * rule.percent) / 100);
       // The reduction lowers the net income, so the general base, by the same amount.
       const after = quota(simplified, reduction);
-      if (after !== null) {
+      if (after !== null && today - after > 0) {
         out.push({
           id: "new-activity-reduction",
           status: "check",

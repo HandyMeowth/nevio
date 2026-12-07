@@ -22,11 +22,13 @@ export function SavingsScreen({
   locale,
   opportunities,
   hasActivity,
+  communityKnown = true,
   hrefs,
 }: {
   locale: UiLocale;
   opportunities: readonly Opportunity[];
   hasActivity: boolean;
+  communityKnown?: boolean;
   hrefs?: Partial<Record<string, string | null>>;
 }) {
   const t = savingsText[locale];
@@ -94,7 +96,10 @@ export function SavingsScreen({
         })}
       </ul>
 
-      <p className="max-w-3xl text-xs leading-5 text-muted">{t.disclaimer}</p>
+      <p className="max-w-3xl text-xs leading-5 text-muted">
+        {t.disclaimer}
+        {communityKnown ? null : ` ${t.noCommunity}`}
+      </p>
     </div>
   );
 }
