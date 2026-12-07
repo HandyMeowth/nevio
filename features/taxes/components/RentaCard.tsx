@@ -14,6 +14,7 @@ import { formatMoney } from "@/lib/i18n/format";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
 import { translateMessage, translateState } from "@/lib/i18n/messages";
 import { taxesText } from "@/lib/i18n/taxes";
+import { SavingsBaseHelper } from "@/features/taxes/components/SavingsBaseHelper";
 
 const fiscalYear = 2026;
 
@@ -111,7 +112,8 @@ function AnnualEntriesForm({ entries, locale }: { entries: AnnualEntries; locale
         {fields.map((field) => {
           const error = state.fieldErrors[field.name] || undefined;
           return (
-            <Field key={field.name} id={field.name} label={field.label} hint={field.hint} error={error}>
+            <div key={field.name} className="space-y-2">
+            <Field id={field.name} label={field.label} hint={field.hint} error={error}>
               <Input
                 id={field.name}
                 name={field.name}
@@ -121,6 +123,8 @@ function AnnualEntriesForm({ entries, locale }: { entries: AnnualEntries; locale
                 {...fieldProps(field.name, field.hint, error)}
               />
             </Field>
+            {field.name === "savingsBaseMinor" ? <SavingsBaseHelper locale={locale} targetId={field.name} /> : null}
+            </div>
           );
         })}
         {state.message ? (
