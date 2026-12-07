@@ -18,6 +18,8 @@ import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { transactionViewText, type TransactionFilterId } from "@/lib/i18n/transaction-view";
 import { ActivityScopeEditor } from "@/features/finance/components/ActivityScopeEditor";
 import { TaxDetailsEditor } from "@/features/finance/components/TaxDetailsEditor";
+import { SupplierEditor } from "@/features/finance/components/SupplierEditor";
+import { readSupplierDetails, type SupplierDetails } from "@/features/finance/services/supplier-details";
 import { CategoryEditor } from "@/features/finance/components/CategoryEditor";
 import { DeleteControl } from "@/features/finance/components/DeleteControl";
 import { FinanceStoreError, listBankAccounts, listCategorizationRules, listImportBatches, listTransactions, readReviewQueue } from "@/features/finance/services/store";
@@ -140,6 +142,20 @@ async function TransactionsContent({
     }
   }
 
+  // Supplier of each business payment, for the record books. Null until the columns exist.
+  let suppliers: Map<string, SupplierDetails> | null = null;
+  try {
+    suppliers = await readSupplierDetails(
+      context.supabase,
+      context.user.id,
+      transactions.items.filter((item) => item.activityScope === "business" && item.amountMinor < 0).map((item) => item.id),
+    );
+  } catch (error) {
+    if (!(error instanceof FinanceStoreError)) {
+      throw error;
+    }
+  }
+
   const v = transactionViewText[locale];
   const activeFilter: TransactionFilterId | null = query.missingVatOnly
     ? "missingVat"
@@ -244,6 +260,15 @@ async function TransactionsContent({
                             currency={item.currency}
                             vatTreatment={item.vatTreatment}
                             withholdingPercent={item.withholdingPercent}
+                            locale={locale}
+                          />
+                        ) : null}
+                        {suppliers && item.activityScope === "business" && item.amountMinor < 0 ? (
+                          <SupplierEditor
+                            key={`${item.id}:supplier:${suppliers.get(item.id)?.supplierTaxId ?? ""}:${suppliers.get(item.id)?.supplierInvoiceNumber ?? ""}`}
+                            transactionId={item.id}
+                            supplierTaxId={suppliers.get(item.id)?.supplierTaxId ?? null}
+                            supplierInvoiceNumber={suppliers.get(item.id)?.supplierInvoiceNumber ?? null}
                             locale={locale}
                           />
                         ) : null}

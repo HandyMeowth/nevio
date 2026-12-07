@@ -109,6 +109,10 @@ export type TransactionsText = {
     split: (base: string, vat: string, withheld: string | null) => string;
     notStated: string;
     saveVat: string;
+    supplierTaxId: string;
+    supplierNumber: string;
+    supplierHint: string;
+    saveSupplier: string;
     deleting: string;
     cancel: string;
   };
@@ -258,6 +262,10 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
       split: (base, vat, withheld) => `Base ${base} · VAT ${vat}${withheld === null ? "" : ` · Withheld ${withheld}`}`,
       notStated: "Not stated yet. This movement counts for no VAT total.",
       saveVat: "Save VAT details",
+      supplierTaxId: "Supplier tax id",
+      supplierNumber: "Supplier invoice number",
+      supplierHint: "For the AEAT record books. Both are on the supplier's invoice.",
+      saveSupplier: "Save supplier",
       deleting: "Deleting…",
       cancel: "Cancel",
     },
@@ -405,6 +413,10 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
       split: (base, vat, withheld) => `Base ${base} · IVA ${vat}${withheld === null ? "" : ` · Retenido ${withheld}`}`,
       notStated: "Sin indicar. Este movimiento no cuenta en ningún total de IVA.",
       saveVat: "Guardar datos de IVA",
+      supplierTaxId: "NIF del proveedor",
+      supplierNumber: "Nº de factura del proveedor",
+      supplierHint: "Para los libros registro de la AEAT. Los dos están en la factura del proveedor.",
+      saveSupplier: "Guardar proveedor",
       deleting: "Eliminando…",
       cancel: "Cancelar",
     },

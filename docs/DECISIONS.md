@@ -254,3 +254,9 @@ Decided by the owner on 7 December 2026. A public `/novedades` page lists every 
 ## Possible savings screen (7 December 2026)
 
 Decided by Benoit on 7 December 2026: a "Savings" screen (`/savings`, demo `/demo/ahorros`) lists the savings the law allows that NEVIO sees in the year's figures, each with its official rule and a status: applied, available, or check it when NEVIO cannot confirm a condition. Covered: the simplified modality's flat item, a self-employed pension plan at the deductible maximum, the 20% reduction for a new activity (art. 32.3 LIRPF), the reduced contribution of the first 12 months, the multiple activity refund, and usual expenses missing from the business movements. Every amount comes from the same annual estimate as the rest of the app. The 20% reduction is shown, never applied to the estimates. Direct filing with the AEAT stays out (D26): the Sede import guide is ready and stays unpublished until a NEVIO file has been imported and validated on the Sede.
+
+## AEAT record books (7 December 2026)
+
+- NEVIO writes the joint VAT and income tax record books (type T) in the AEAT XLSX format, from the AEAT record design LSI.xlsx and the template PLANTILLA_LIBROS_UNIFICADOS. It files nothing.
+- Benoit chose to add two fields to business payments: the supplier's tax id and the supplier's invoice number. They need the migration `20261207150000_transaction_supplier_details.sql`. Until it is applied, the fields are hidden and the books leave those columns empty.
+- The NIF, the name and the IAE heading are typed for each download and not stored, as for the Modelo 130 file.

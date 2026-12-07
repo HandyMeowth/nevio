@@ -25,6 +25,7 @@ import {
 } from "@/features/finance/services/store";
 import { createAccountSchema, importFileName, isActivityScope, issueMap } from "@/features/finance/schema";
 import { isVatTreatment, isWithholdingPercent } from "@/features/finance/invoice-amounts";
+import { isSupplierInvoiceNumber, isSupplierTaxId, normalizeSupplierTaxId, updateSupplierDetails } from "@/features/finance/services/supplier-details";
 import { getSessionContext } from "@/lib/auth/session";
 import { signInPath } from "@/lib/auth/paths";
 
@@ -346,6 +347,38 @@ export async function updateTaxDetailsAction(_state: CategoryState, formData: Fo
     await updateTransactionTaxDetails(session.supabase, session.userId, { transactionId, vatTreatment, withholdingPercent });
     refreshFinance();
     return { status: "success", message: "VAT details saved." };
+  } catch (error) {
+    return { status: "error", message: storeFailure(error, failure) };
+  }
+}
+
+/** The supplier of a business payment: its tax id and the number of its invoice, for the record books. */
+export async function updateSupplierDetailsAction(_state: CategoryState, formData: FormData): Promise<CategoryState> {
+  const session = await requireFinance("/transactions");
+  if (!session.ok) {
+    return { status: "error", message: session.message };
+  }
+  const failure = "The supplier details could not be saved.";
+  const transactionId = fieldText(formData, "transactionId");
+  if (!z.string().uuid().safeParse(transactionId).success) {
+    return { status: "error", message: failure };
+  }
+  const taxId = normalizeSupplierTaxId(fieldText(formData, "supplierTaxId"));
+  const number = fieldText(formData, "supplierInvoiceNumber").trim();
+  if (taxId !== "" && !isSupplierTaxId(taxId)) {
+    return { status: "error", message: "Enter the supplier tax id with letters and digits only, such as B12345678." };
+  }
+  if (number !== "" && !isSupplierInvoiceNumber(number)) {
+    return { status: "error", message: "Enter the invoice number in 40 characters at most." };
+  }
+  try {
+    await updateSupplierDetails(session.supabase, session.userId, {
+      transactionId,
+      supplierTaxId: taxId === "" ? null : taxId,
+      supplierInvoiceNumber: number === "" ? null : number,
+    });
+    refreshFinance();
+    return { status: "success", message: "Supplier saved." };
   } catch (error) {
     return { status: "error", message: storeFailure(error, failure) };
   }

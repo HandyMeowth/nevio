@@ -21,6 +21,9 @@ import { Modelo349Card } from "@/features/taxes/components/Modelo349Card";
 import { modelo349Summary } from "@/features/taxes/modelo349";
 import { modelo349Text } from "@/lib/i18n/modelo349";
 import { Modelo390Card } from "@/features/taxes/components/Modelo390Card";
+import { LibrosRegistroCard } from "@/features/taxes/components/LibrosRegistroCard";
+import { receivedRows } from "@/features/taxes/aeat/libros-registro";
+import { librosText } from "@/lib/i18n/libros";
 import { annualVatSummary, yearOfModelo303 } from "@/features/taxes/modelo390";
 import { modelo390Text } from "@/lib/i18n/modelo390";
 import { SavingsScreen } from "@/features/savings/components/SavingsScreen";
@@ -275,6 +278,22 @@ export function DemoTaxes({ locale, today }: Props) {
               },
             }),
           )}
+        />
+      </DetailsSection>
+      <DetailsSection id="detalle-libros" title={librosText[locale].section} hint={o.detailsHint}>
+        {/* Ana's receipts carry no supplier yet: the card says so, as it would in the app. */}
+        <LibrosRegistroCard
+          locale={locale}
+          quarter={quarter}
+          demo
+          summary={(() => {
+            const book = receivedRows(
+              rows.map((row) => ({ ...row, supplierTaxId: null, supplierInvoiceNumber: null })),
+              { type: "05", iae: "" },
+              { from: "2026-01-01", to: "2026-12-31" },
+            );
+            return { invoiceLines: 0, payments: book.rows.length, missingSupplier: book.missingSupplier, missingVat: book.missingVat };
+          })()}
         />
       </DetailsSection>
       <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>

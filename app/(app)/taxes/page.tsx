@@ -29,6 +29,10 @@ import { Modelo349Card } from "@/features/taxes/components/Modelo349Card";
 import { modelo349Summary } from "@/features/taxes/modelo349";
 import { modelo349Text } from "@/lib/i18n/modelo349";
 import { Modelo390Card } from "@/features/taxes/components/Modelo390Card";
+import { LibrosRegistroCard, type LibrosSummary } from "@/features/taxes/components/LibrosRegistroCard";
+import { issuedRows, receivedRows } from "@/features/taxes/aeat/libros-registro";
+import { readBookExpenses } from "@/features/finance/services/supplier-details";
+import { librosText } from "@/lib/i18n/libros";
 import { annualVatSummary, yearOfModelo303 } from "@/features/taxes/modelo390";
 import { modelo390Text } from "@/lib/i18n/modelo390";
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
@@ -48,7 +52,7 @@ export const metadata: Metadata = {
   title: "Taxes",
 };
 
-type TaxesSearchParams = Promise<{ vatQuarter?: string | string[]; vatCredits?: string | string[]; aeat?: string | string[]; aeat130?: string | string[] }>;
+type TaxesSearchParams = Promise<{ vatQuarter?: string | string[]; vatCredits?: string | string[]; aeat?: string | string[]; aeat130?: string | string[]; libros?: string | string[] }>;
 
 function one(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
@@ -229,6 +233,38 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
     }
   }
 
+  // Record books: what the file would hold this year, and what is still missing.
+  const librosParam = one(params.libros);
+  const librosError = librosParam === "taxid" || librosParam === "name" || librosParam === "activity" || librosParam === "read" || librosParam === "plan" ? librosParam : null;
+  let libros: LibrosSummary | null = null;
+  try {
+    const bookActivity = { type: "05" as const, iae: "" };
+    const received = receivedRows(await readBookExpenses(context.supabase, context.user.id, annualPeriod), bookActivity, annualPeriod);
+    libros = {
+      invoiceLines: issuedRows(
+        issuedInvoices.map((invoice) => ({
+          series: invoice.series,
+          number: invoice.number,
+          issueDate: invoice.issueDate,
+          rectifying: invoice.rectifiesInvoiceId !== null,
+          client: { taxId: invoice.client.tax_id, legalName: invoice.client.legal_name, country: invoice.client.country },
+          withholdingPercent: invoice.withholdingPercent,
+          withholdingMinor: invoice.withholdingMinor,
+          lines: invoice.lines,
+        })),
+        bookActivity,
+        annualPeriod,
+      ).length,
+      payments: received.rows.length,
+      missingSupplier: received.missingSupplier,
+      missingVat: received.missingVat,
+    };
+  } catch (error) {
+    if (!(error instanceof FinanceStoreError)) {
+      throw error;
+    }
+  }
+
   return (
     <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
       <div className="min-w-0 space-y-8">
@@ -306,6 +342,11 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
         {vatYear ? (
           <DetailsSection id="detalle-390" title={modelo390Text[language].section} hint={o.detailsHint}>
             <Modelo390Card locale={language} summary={annualVatSummary(vatYear)} />
+          </DetailsSection>
+        ) : null}
+        {libros ? (
+          <DetailsSection id="detalle-libros" title={librosText[language].section} hint={o.detailsHint}>
+            <LibrosRegistroCard locale={language} summary={libros} quarter={shownQuarter} error={librosError} />
           </DetailsSection>
         ) : null}
         <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
