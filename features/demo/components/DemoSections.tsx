@@ -147,12 +147,14 @@ export function DemoInvoices({ locale, today }: Props) {
         locale={locale}
         today={today}
         demo
-        clients={[{ id: "nordic-studio", label: "Nordic Studio AB" }]}
+        // Estudio Marina, not Nordic Studio: the Swedish client bears no Spanish withholding, so
+        // a form showing one would contradict the invoice listed right below it.
+        clients={[{ id: "estudio-marina", label: "Estudio Marina SL" }]}
         template={{
-          clientId: "nordic-studio",
+          clientId: "estudio-marina",
           withholdingPercent: 15,
           legalNote: "",
-          lines: [{ description: "Consultoría de producto, noviembre", quantity: "1", unitPrice: "1500,00", vatTreatment: "rate_21" }],
+          lines: [{ description: "Consultoría de producto, octubre", quantity: "1", unitPrice: "2400,00", vatTreatment: "rate_21" }],
         }}
       />
       <div className="rounded-control bg-brand-soft px-3 py-3 text-sm leading-6 text-navy">
