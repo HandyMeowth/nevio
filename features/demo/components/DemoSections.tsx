@@ -13,6 +13,7 @@ import { PpesPlans } from "@/features/retirement/components/PpesPlans";
 import { RetirementNotes } from "@/features/retirement/components/RetirementNotes";
 import { RetirementPlanner } from "@/features/retirement/components/RetirementPlanner";
 import { retirementProps } from "@/features/retirement/props";
+import { InvoiceForm } from "@/features/invoices/components/InvoiceForm";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -139,6 +140,22 @@ export function DemoInvoices({ locale, today }: Props) {
   );
   return (
     <div className="space-y-6">
+      <InvoiceForm
+        locale={locale}
+        today={today}
+        demo
+        clients={[{ id: "nordic-studio", label: "Nordic Studio AB" }]}
+        template={{
+          clientId: "nordic-studio",
+          withholdingPercent: 15,
+          legalNote: "",
+          lines: [{ description: "Consultoría de producto, noviembre", quantity: "1", unitPrice: "1500,00", vatTreatment: "rate_21" }],
+        }}
+      />
+      <div className="rounded-control bg-brand-soft px-3 py-3 text-sm leading-6 text-navy">
+        <p className="font-semibold">{t.devengo.title}</p>
+        <p className="mt-1">{t.devengo.body}</p>
+      </div>
       <InvoiceTotalsCard totals={totals} locale={locale} />
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-navy">{t.listTitle}</h2>

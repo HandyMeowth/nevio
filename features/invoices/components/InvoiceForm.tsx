@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { computeInvoice, maxInvoiceLines, type InvoiceLineInput } from "@/features/invoices/amounts";
 import { issueInvoiceAction, issueRectifyingAction, type InvoiceFormState } from "@/features/invoices/services/actions";
+import { demoText } from "@/lib/i18n/demo";
 import { formatMoney } from "@/lib/i18n/format";
 import { invoicesText } from "@/lib/i18n/invoices";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -29,16 +30,20 @@ export function InvoiceForm({
   clients,
   rectify,
   template,
+  demo = false,
 }: {
   locale: string;
   today: string;
   clients: readonly { id: string; label: string }[];
   rectify?: RectifyTarget;
   template?: InvoiceTemplate;
+  /** Public demo: the fields stay readable and nothing is issued. Absent on the real form. */
+  demo?: boolean;
 }) {
   const language = uiLocale(locale);
   const t = invoicesText[language];
   const f = t.form;
+  const locked = "disabled:cursor-default disabled:bg-surface disabled:text-ink disabled:opacity-100";
   const vatLabels = transactionsText[language].vat;
   const withholdingLabel = transactionsText[language].editors.withholding;
   const start = rectify ?? template;
@@ -64,6 +69,9 @@ export function InvoiceForm({
   // Called by hand so the lines stay in the form when the server refuses something.
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (demo) {
+      return;
+    }
     const formData = new FormData(event.currentTarget);
     startTransition(() => action(formData));
   }
@@ -79,12 +87,12 @@ export function InvoiceForm({
             <input type="hidden" name="originalId" value={rectify.originalId} />
             <input type="hidden" name="withholdingPercent" value={rectify.withholdingPercent} />
             <Field id="reason" label={f.reason} hint={f.reasonHint}>
-              <Input id="reason" name="reason" required maxLength={300} autoComplete="off" aria-describedby={describedBy("reason", f.reasonHint)} />
+              <Input id="reason" name="reason" required maxLength={300} autoComplete="off" disabled={demo} className={demo ? locked : undefined} aria-describedby={describedBy("reason", f.reasonHint)} />
             </Field>
           </>
         ) : (
           <Field id="clientId" label={f.client}>
-            <Select id="clientId" name="clientId" defaultValue={template?.clientId ?? ""} required>
+            <Select id="clientId" name="clientId" defaultValue={template?.clientId ?? ""} required disabled={demo} className={demo ? locked : undefined}>
               <option value="" disabled>
                 {f.chooseClient}
               </option>
@@ -105,6 +113,8 @@ export function InvoiceForm({
             min={rectify ? rectify.minDate : "2026-01-01"}
             max="2026-12-31"
             required
+            disabled={demo}
+            className={demo ? locked : undefined}
             aria-describedby={describedBy("issueDate", rectify ? f.rectifyDateHint : f.dateHint)}
           />
         </Field>
@@ -117,19 +127,19 @@ export function InvoiceForm({
           <div key={row.key} className="grid gap-3 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_6rem_9rem_8rem_auto] lg:items-end">
             <label className="block text-sm font-medium text-navy" htmlFor={`description-${row.key}`}>
               {f.description} {index + 1}
-              <Input id={`description-${row.key}`} name="description" value={row.description} onChange={(event) => change(row.key, "description", event.target.value)} maxLength={200} autoComplete="off" className="mt-2" />
+              <Input id={`description-${row.key}`} name="description" value={row.description} onChange={(event) => change(row.key, "description", event.target.value)} maxLength={200} autoComplete="off" disabled={demo} className={demo ? `mt-2 ${locked}` : "mt-2"} />
             </label>
             <label className="block text-sm font-medium text-navy" htmlFor={`quantity-${row.key}`}>
               {f.quantity}
-              <Input id={`quantity-${row.key}`} name="quantity" inputMode="decimal" value={row.quantity} onChange={(event) => change(row.key, "quantity", event.target.value)} autoComplete="off" className="mt-2" />
+              <Input id={`quantity-${row.key}`} name="quantity" inputMode="decimal" value={row.quantity} onChange={(event) => change(row.key, "quantity", event.target.value)} autoComplete="off" disabled={demo} className={demo ? `mt-2 ${locked}` : "mt-2"} />
             </label>
             <label className="block text-sm font-medium text-navy" htmlFor={`unitPrice-${row.key}`}>
               {f.unitPrice}
-              <Input id={`unitPrice-${row.key}`} name="unitPrice" inputMode="decimal" value={row.unitPrice} onChange={(event) => change(row.key, "unitPrice", event.target.value)} autoComplete="off" className="mt-2" />
+              <Input id={`unitPrice-${row.key}`} name="unitPrice" inputMode="decimal" value={row.unitPrice} onChange={(event) => change(row.key, "unitPrice", event.target.value)} autoComplete="off" disabled={demo} className={demo ? `mt-2 ${locked}` : "mt-2"} />
             </label>
             <label className="block text-sm font-medium text-navy" htmlFor={`vatTreatment-${row.key}`}>
               {f.vat}
-              <Select id={`vatTreatment-${row.key}`} name="vatTreatment" value={row.vatTreatment} onChange={(event) => change(row.key, "vatTreatment", event.target.value)} className="mt-2">
+              <Select id={`vatTreatment-${row.key}`} name="vatTreatment" value={row.vatTreatment} onChange={(event) => change(row.key, "vatTreatment", event.target.value)} disabled={demo} className={demo ? `mt-2 ${locked}` : "mt-2"}>
                 {(["rate_21", "rate_10", "rate_4", "no_vat"] as const).map((value) => (
                   <option key={value} value={value}>
                     {vatLabels[value]}
@@ -138,7 +148,7 @@ export function InvoiceForm({
               </Select>
             </label>
             {rows.length > 1 ? (
-              <Button type="button" variant="secondary" onClick={() => setRows((current) => current.filter((item) => item.key !== row.key))}>
+              <Button type="button" variant="secondary" disabled={demo} onClick={() => setRows((current) => current.filter((item) => item.key !== row.key))}>
                 {f.removeLine}
               </Button>
             ) : (
@@ -150,6 +160,7 @@ export function InvoiceForm({
           <Button
             type="button"
             variant="secondary"
+            disabled={demo}
             onClick={() => {
               setRows((current) => [...current, { key: nextKey, description: "", quantity: "1", unitPrice: "", vatTreatment: current[current.length - 1]?.vatTreatment ?? "rate_21" }]);
               setNextKey((value) => value + 1);
@@ -162,7 +173,7 @@ export function InvoiceForm({
 
       <div className={rectify ? "hidden" : "max-w-sm"}>
         <Field id="withholdingPercent" label={f.withholding}>
-          <Select id="withholdingPercent" name={rectify ? undefined : "withholdingPercent"} value={withholding} onChange={(event) => setWithholding(event.target.value)}>
+          <Select id="withholdingPercent" name={rectify ? undefined : "withholdingPercent"} value={withholding} onChange={(event) => setWithholding(event.target.value)} disabled={demo} className={demo ? locked : undefined}>
             {[15, 7, 0].map((value) => (
               <option key={value} value={value}>
                 {withholdingLabel(value)}
@@ -173,7 +184,7 @@ export function InvoiceForm({
       </div>
 
       <Field id="legalNote" label={f.legalNote} hint={f.legalNoteHint}>
-        <Input id="legalNote" name="legalNote" maxLength={300} defaultValue={template?.legalNote ?? ""} autoComplete="off" aria-describedby={describedBy("legalNote", f.legalNoteHint)} />
+        <Input id="legalNote" name="legalNote" maxLength={300} defaultValue={template?.legalNote ?? ""} autoComplete="off" disabled={demo} className={demo ? locked : undefined} aria-describedby={describedBy("legalNote", f.legalNoteHint)} />
       </Field>
 
       <section aria-live="polite" className="max-w-md rounded-card border border-line bg-brand-soft/40 p-5">
@@ -215,14 +226,25 @@ export function InvoiceForm({
           {errorText}
         </p>
       ) : null}
-      <p className="text-sm leading-6 text-muted">{f.warning}</p>
+      {demo ? null : <p className="text-sm leading-6 text-muted">{f.warning}</p>}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={pending}>
-          {pending ? f.issuing : rectify ? f.issueRectifying : f.issue}
-        </Button>
-        <Link href="/invoices" className={buttonClassName("secondary")}>
-          {f.back}
-        </Link>
+        {demo ? (
+          <Link
+            href="/sign-up"
+            className="inline-flex h-11 items-center justify-center rounded-control bg-sage-ink px-5 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(4,120,87,0.35)] transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-ink"
+          >
+            {demoText[language].cta}
+          </Link>
+        ) : (
+          <>
+            <Button type="submit" disabled={pending}>
+              {pending ? f.issuing : rectify ? f.issueRectifying : f.issue}
+            </Button>
+            <Link href="/invoices" className={buttonClassName("secondary")}>
+              {f.back}
+            </Link>
+          </>
+        )}
       </div>
     </form>
   );
