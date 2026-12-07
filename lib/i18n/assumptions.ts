@@ -29,6 +29,12 @@ const spanish: Record<string, string> = {
     "Tus rentas del ahorro están guardadas pero esta estimación aún no las grava: los intereses, los dividendos y las ganancias patrimoniales siguen su propia escala, que NEVIO todavía no aplica.",
   "You have not said which modality your activity falls under. NEVIO assumes estimación directa simplificada, the one that applies unless you give it up, and takes the flat item for hard-to-document expenses.":
     "No has indicado en qué modalidad tributa tu actividad. NEVIO supone estimación directa simplificada, la que se aplica salvo renuncia, y resta los gastos de difícil justificación.",
+  "Half of the savings scale, applied twice: the state half and the community half carry the same figures, because no community sets its own scale on savings. Added up, the rates run from 19 % to 30 %.":
+    "La mitad de la escala del ahorro, que se aplica dos veces: la parte estatal y la autonómica llevan las mismas cifras, porque ninguna comunidad fija su propia escala sobre el ahorro. Sumadas, los tipos van del 19 % al 30 %.",
+  "The top band reached 15 % per half for 2025 and is unchanged for 2026. It was 14 % in 2024, so a figure of 28 % at the top belongs to an older year.":
+    "El tramo más alto llegó al 15 % por mitad en 2025 y no cambia en 2026. Era del 14 % en 2024, así que un 28 % en el tramo superior corresponde a un año anterior.",
+  "The personal allowance that the general base could not absorb comes off this base before the scale applies, which the AEAT states as 'la parte que no corresponda con el mínimo personal y familiar'.":
+    "El mínimo personal y familiar que la base general no haya podido absorber se resta de esta base antes de aplicar la escala: es «la parte que no corresponda con el mínimo personal y familiar» de la AEAT.",
   "The state scale of the general taxable base, which is the same in the fifteen common-regime communities. The community scale is a separate rule and is added to this one.":
     "La escala estatal de la base liquidable general, igual en las quince comunidades de régimen común. La escala autonómica es una regla aparte y se suma a esta.",
   "The scale has not changed since Law 11/2020 added the band above 300.000 euros. Checked against the AEAT practical manual on 4 December 2026.":

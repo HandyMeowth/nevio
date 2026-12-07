@@ -1,5 +1,6 @@
 import type { CommunityId } from "@/features/taxes/communities";
-import { fullQuotaMinor } from "@/features/taxes/irpf-quota";
+import { fullQuotaMinor, savingsQuotaMinor, unusedAllowanceMinor } from "@/features/taxes/irpf-quota";
+import { savingsScale2026 } from "@/features/taxes/rules/es/savings-scale";
 import type { AppliedRule } from "@/features/taxes/modelo130";
 import { personalAllowanceMinor, type Household } from "@/features/taxes/personal-allowance";
 import { allowance2026, stateAllowance2026 } from "@/features/taxes/rules/es/irpf-allowances";
@@ -21,6 +22,8 @@ export type AnnualEstimateInput = {
   /** Net employment income for the year, from the payer's withholding certificate. */
   employmentNetMinor?: number;
   pensionContributionsMinor?: number;
+  /** Base liquidable del ahorro: interest, dividends and capital gains. */
+  savingsBaseMinor?: number;
   /** Income tax already withheld by clients and employers. */
   withholdingsMinor: number;
   /** Quarterly Modelo 130 instalments already paid. */
@@ -40,6 +43,11 @@ export type AnnualEstimate = {
   /** The state's own mínimo, which the state half uses wherever the taxpayer lives. */
   stateAllowanceMinor: number;
   quota: { stateMinor: number; communityMinor: number; totalMinor: number };
+  /** Base liquidable del ahorro and what it is taxed, on its own scale. */
+  savingsBaseMinor: number;
+  savingsQuota: { stateMinor: number; communityMinor: number; totalMinor: number };
+  /** Both bases together: this is what the withholdings and instalments are set against. */
+  totalQuotaMinor: number;
   /** Positive is left to pay, negative is a refund. */
   balanceMinor: number;
   refund: boolean;
@@ -114,9 +122,22 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
     stateAllowanceMinor,
     communityAllowanceMinor: allowanceMinor,
   });
-  const balanceMinor = quota.totalMinor - input.withholdingsMinor - input.instalmentsMinor;
+  // The allowance the general base could not absorb comes down to the savings base, which is why
+  // a small activity plus some dividends often owes nothing at all.
+  const savingsBaseMinor = Math.max(0, input.savingsBaseMinor ?? 0);
+  const savingsQuota = savingsQuotaMinor({
+    scale: savingsScale2026.value,
+    baseMinor: savingsBaseMinor,
+    stateUnusedAllowanceMinor: unusedAllowanceMinor(stateAllowanceMinor, baseMinor),
+    communityUnusedAllowanceMinor: unusedAllowanceMinor(allowanceMinor, baseMinor),
+  });
+  const totalQuotaMinor = quota.totalMinor + savingsQuota.totalMinor;
+  const balanceMinor = totalQuotaMinor - input.withholdingsMinor - input.instalmentsMinor;
 
   const rules = [stateScale, communityScale, allowanceRule].map(applied);
+  if (savingsBaseMinor > 0) {
+    rules.push(applied(savingsScale2026));
+  }
   if (activity.income.appliedRule) {
     rules.push(applied(activity.income.appliedRule));
   }
@@ -163,6 +184,9 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
       allowanceMinor,
       stateAllowanceMinor,
       quota,
+      savingsBaseMinor,
+      savingsQuota,
+      totalQuotaMinor,
       balanceMinor,
       refund: balanceMinor < 0,
       rules,

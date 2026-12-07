@@ -61,3 +61,30 @@ export function settlementMinor(input: {
   const balanceMinor = input.quotaMinor - input.withholdingsMinor - input.instalmentsMinor;
   return { balanceMinor, refund: balanceMinor < 0 };
 }
+
+/** What the general base could not absorb of the allowance, which then comes off the savings base. */
+export function unusedAllowanceMinor(allowanceMinor: number, generalBaseMinor: number): number {
+  return Math.max(0, allowanceMinor - Math.max(0, generalBaseMinor));
+}
+
+/**
+ * The tax on interest, dividends and capital gains. Both halves use the same scale, because no
+ * community sets one of its own on savings — but each half subtracts its own leftover allowance,
+ * since the state and the community do not grant the same minimum.
+ *
+ * A taxpayer whose activity earned less than their allowance carries the rest down here, which is
+ * why someone with a small activity and some dividends often owes nothing at all.
+ */
+export function savingsQuotaMinor(input: {
+  scale: ProgressiveScale;
+  /** Base liquidable del ahorro. */
+  baseMinor: number;
+  stateUnusedAllowanceMinor: number;
+  communityUnusedAllowanceMinor: number;
+}): { stateMinor: number; communityMinor: number; totalMinor: number } {
+  const half = (unused: number) =>
+    generalQuotaMinor({ scale: input.scale, baseMinor: input.baseMinor, allowanceMinor: unused });
+  const stateMinor = half(input.stateUnusedAllowanceMinor);
+  const communityMinor = half(input.communityUnusedAllowanceMinor);
+  return { stateMinor, communityMinor, totalMinor: stateMinor + communityMinor };
+}

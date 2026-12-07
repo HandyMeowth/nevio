@@ -5,7 +5,6 @@ import {
   assumedModalityAssumption,
   noCommunityMessage,
   noInstalmentsAssumption,
-  savingsNotCountedAssumption,
 } from "@/features/taxes/annual-overview";
 
 const eur = "EUR";
@@ -98,14 +97,16 @@ describe("the yearly overview", () => {
     expect(result.estimate.missing).toContain("instalments");
   });
 
-  it("says savings income is recorded but not yet taxed", () => {
+  it("taxes savings income on its own scale, apart from the activity", () => {
     const result = annualIrpfOverview({ ...base, entries: { ...base.entries, savingsBaseMinor: 500_000 } });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.estimate.assumptions).toContain(savingsNotCountedAssumption);
-    expect(result.estimate.missing).toContain("savings-base");
-    // It is stated, not silently folded into the general base.
+    // The savings base never joins the general one: different scale, different quota.
     expect(result.estimate.baseMinor).toBe(2_520_000);
+    expect(result.estimate.savingsBaseMinor).toBe(500_000);
+    expect(result.estimate.totalQuotaMinor).toBe(
+      result.estimate.quota.totalMinor + result.estimate.savingsQuota.totalMinor,
+    );
   });
 
   it("says there is nothing to estimate when the year holds no movement", () => {

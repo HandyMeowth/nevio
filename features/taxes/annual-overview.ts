@@ -28,9 +28,6 @@ export const assumedModalityAssumption =
 export const noInstalmentsAssumption =
   "You have not said what you already paid in quarterly Modelo 130 instalments, so the estimate counts none. Each one you paid comes off what is left, or adds to what you get back.";
 
-export const savingsNotCountedAssumption =
-  "Your savings income is recorded but not yet taxed in this estimate: interest, dividends and capital gains follow their own scale, which NEVIO does not apply yet.";
-
 export const noFiguresMessage =
   "NEVIO has no business movements for this year yet, so there is nothing to estimate.";
 
@@ -72,7 +69,11 @@ export function annualIrpfOverview(input: AnnualOverviewInput): AnnualOverview {
     },
     household,
     employmentNetMinor: input.entries.employmentNetMinor ?? undefined,
-    withholdingsMinor: figures.withholdingsMinor + (input.entries.employmentWithholdingsMinor ?? 0),
+    savingsBaseMinor: input.entries.savingsBaseMinor ?? undefined,
+    withholdingsMinor:
+      figures.withholdingsMinor +
+      (input.entries.employmentWithholdingsMinor ?? 0) +
+      (input.entries.savingsWithholdingsMinor ?? 0),
     instalmentsMinor: input.entries.instalmentsMinor ?? 0,
   });
   if (!result.ok) {
@@ -88,9 +89,6 @@ export function annualIrpfOverview(input: AnnualOverviewInput): AnnualOverview {
     assumptions.push(noInstalmentsAssumption);
     missing.push("instalments");
   }
-  if (input.entries.savingsBaseMinor !== null) {
-    assumptions.push(savingsNotCountedAssumption);
-    missing.push("savings-base");
-  }
+
   return { ok: true, estimate: { ...result.estimate, assumptions, missing } };
 }
