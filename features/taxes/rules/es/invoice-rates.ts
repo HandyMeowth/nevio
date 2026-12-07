@@ -70,5 +70,41 @@ export const professionalWithholding2026: TaxRule<ProfessionalWithholdingValue> 
   status: "reviewed",
 };
 
-export const vatRatesRegistry = createRuleRegistry([vatRates2026]);
-export const professionalWithholdingRegistry = createRuleRegistry([professionalWithholding2026]);
+// 2027: the rates are set by permanent law, not by a yearly text. No change for 2027 was
+// published by 7 December 2026, so the same values carry on, each with its legal basis.
+const checked2027 = "2026-12-07";
+
+export const vatRates2027: TaxRule<VatRatesValue> = {
+  ...vatRates2026,
+  id: "es.vat.rates.2027",
+  version: checked2027,
+  validFrom: "2027-01-01",
+  validTo: "2027-12-31",
+  sources: [
+    { title: "Ley 37/1992 del IVA, artículos 90 y 91 (tipos impositivos)", publisher: "BOE", url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740", consultedOn: checked2027 },
+    ...vatSources,
+  ],
+  assumptions: [
+    ...vatRates2026.assumptions.filter((line) => !line.startsWith("The temporary 2026")),
+    "No change to the rates for 2027 was published by 7 December 2026. NEVIO checks the BOE again in January 2027.",
+  ],
+};
+
+export const professionalWithholding2027: TaxRule<ProfessionalWithholdingValue> = {
+  ...professionalWithholding2026,
+  id: "es.irpf.professional-withholding.2027",
+  version: checked2027,
+  validFrom: "2027-01-01",
+  validTo: "2027-12-31",
+  sources: [
+    { title: "Reglamento del IRPF, artículo 95.1 (retención de actividades profesionales)", publisher: "BOE", url: "https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820", consultedOn: checked2027 },
+    ...withholdingSources,
+  ],
+  assumptions: [
+    ...professionalWithholding2026.assumptions,
+    "No change to these percentages for 2027 was published by 7 December 2026. NEVIO checks the BOE again in January 2027.",
+  ],
+};
+
+export const vatRatesRegistry = createRuleRegistry([vatRates2026, vatRates2027]);
+export const professionalWithholdingRegistry = createRuleRegistry([professionalWithholding2026, professionalWithholding2027]);

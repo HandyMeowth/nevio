@@ -111,7 +111,7 @@ export function InvoiceForm({
             type="date"
             defaultValue={today}
             min={rectify ? rectify.minDate : "2026-01-01"}
-            max="2026-12-31"
+            max="2027-12-31"
             required
             disabled={demo}
             className={demo ? locked : undefined}

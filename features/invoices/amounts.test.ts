@@ -137,9 +137,10 @@ describe("labels and dates", () => {
     expect(formatQuantity(105, ",")).toBe("1,05");
   });
 
-  it("allows issue dates only in the year the VAT rule covers", () => {
+  it("allows issue dates only in the years a VAT rule covers", () => {
     expect(invoiceDateAllowed("2026-12-03")).toBe(true);
-    expect(invoiceDateAllowed("2027-01-01")).toBe(false);
+    expect(invoiceDateAllowed("2027-01-01")).toBe(true);
+    expect(invoiceDateAllowed("2028-01-01")).toBe(false);
     expect(invoiceDateAllowed("2025-12-31")).toBe(false);
     expect(invoiceDateAllowed("03/12/2026")).toBe(false);
   });

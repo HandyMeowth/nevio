@@ -279,3 +279,8 @@ Decided by Benoit on 7 December 2026: a "Savings" screen (`/savings`, demo `/dem
 - Configured by `ENABLE_BANKING_APP_ID` and `ENABLE_BANKING_PRIVATE_KEY` in Vercel. Without them the card is hidden. Restricted mode (free) until a contract is signed: only accounts Benoit linked in the Enable Banking panel work, so it stays a test until then.
 - No bank session is stored yet: each import asks the bank's consent again.
 - Added the same day: `bank_connections` (migration `20261207190000_bank_connections.sql`) keeps the Enable Banking consent per NEVIO account, read and written only with the owner's session. New movements are read when the owner opens Transactions (at most every 12 hours) or presses "Leer movimientos nuevos", with a week of overlap and the import fingerprints against duplicates. No service task reads bank data. Disconnecting ends the consent at Enable Banking and keeps the imported movements.
+
+## 2027 rules, first part (7 December 2026)
+
+- VAT rates (Ley 37/1992, arts. 90 and 91) and professional withholding (RIRPF art. 95.1) are permanent law; no change for 2027 was published by 7 December 2026. Both rules now cover 2027 with the same values, so invoices can be issued from 1 January 2027. To check again against the BOE in January 2027.
+- Still 2026 only, waiting for the official 2027 texts: RETA contributions (not set by 7 December 2026), the Modelo 303 and 130 estimates, the Renta and the regional scales.

@@ -1,6 +1,6 @@
 import { parseAmount } from "@/features/finance/csv/amount";
 import { isVatTreatment, isWithholdingPercent, vatTreatments, type VatTreatment } from "@/features/finance/invoice-amounts";
-import { vatRates2026 } from "@/features/taxes/rules/es/invoice-rates";
+import { vatRates2026, vatRatesRegistry, vatRatesSubject } from "@/features/taxes/rules/es/invoice-rates";
 
 export const maxInvoiceLines = 50;
 
@@ -61,9 +61,9 @@ function divideSigned(numerator: number, denominator: number): number {
   return numerator < 0 ? -divideHalfUp(-numerator, denominator) : divideHalfUp(numerator, denominator);
 }
 
-/** The year an invoice can be issued in: the year the VAT rule in force covers. */
+/** An invoice can be issued on a date a reviewed VAT rule covers: 2026 and 2027 for now. */
 export function invoiceDateAllowed(isoDate: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(isoDate) && isoDate >= vatRates2026.validFrom && isoDate <= (vatRates2026.validTo ?? "9999-12-31") && !Number.isNaN(Date.parse(`${isoDate}T00:00:00Z`));
+  return /^\d{4}-\d{2}-\d{2}$/.test(isoDate) && !Number.isNaN(Date.parse(`${isoDate}T00:00:00Z`)) && vatRatesRegistry.applicable(vatRatesSubject, isoDate) !== null;
 }
 
 /**
