@@ -13,8 +13,8 @@ const spanish: Record<string, string> = {
     "La declaración se presenta con el modelo D-100. La Renta 2025 se presentó del 8 de abril al 30 de junio de 2026. Las fechas de la Renta 2026 aún no están publicadas.",
   "NEVIO estimates the tax of the yearly return from the activity you recorded, your community of residence and the household you declared. It does not know your savings income, your tax credits, or any income you did not record.":
     "NEVIO estima el impuesto de la declaración anual a partir de la actividad que has registrado, tu comunidad de residencia y la situación familiar que has declarado. No conoce tus rentas del ahorro, tus deducciones ni los ingresos que no hayas registrado.",
-  "The estimate covers the general base only. Interest, dividends and capital gains are taxed on the savings base, which is a different scale and is not included.":
-    "La estimación solo cubre la base general. Los intereses, los dividendos y las ganancias patrimoniales tributan en la base del ahorro, que tiene otra escala y no está incluida.",
+  "The savings base counts only what you entered: NEVIO does not read interest, dividends or capital gains from your bank, and it knows nothing you did not tell it.":
+    "La base del ahorro solo cuenta lo que hayas indicado: NEVIO no lee de tu banco los intereses, los dividendos ni las ganancias patrimoniales, y no sabe nada que no le hayas dicho.",
   "It applies no tax credits: neither the state ones nor those your community grants.":
     "No aplica ninguna deducción: ni las estatales ni las que concede tu comunidad.",
   "It assumes you file on your own rather than jointly with a spouse.":

@@ -146,7 +146,7 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
   // What the reader needs to judge the figure, not where each rule came from. The provenance of
   // every scale and amount travels in `rules`, with its sources, for the rule catalogue to show.
   const assumptions = [
-    "The estimate covers the general base only. Interest, dividends and capital gains are taxed on the savings base, which is a different scale and is not included.",
+    "The savings base counts only what you entered: NEVIO does not read interest, dividends or capital gains from your bank, and it knows nothing you did not tell it.",
     "It applies no tax credits: neither the state ones nor those your community grants.",
     "It assumes you file on your own rather than jointly with a spouse.",
     "The personal allowance is your community's for the regional half of the tax and the state's for the state half, which is how the law splits them.",
