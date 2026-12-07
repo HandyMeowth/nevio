@@ -9,19 +9,19 @@ const text = {
     title: "Oferta Fundador",
     body: (percent: number) => `−${percent} % para siempre, mientras mantengas la suscripción. Solo para los primeros abonados.`,
     prices: (monthly: string, yearly: string) => `${monthly} al mes o ${yearly} al año, sin IVA y sin permanencia.`,
-    left: (left: number, total: number) => (left === 1 ? `Queda 1 plaza de ${total}.` : `Quedan ${left} plazas de ${total}.`),
+    left: "Plazas limitadas.",
     applied: "Se aplica sola al suscribirte.",
   },
   en: {
     title: "Founder offer",
     body: (percent: number) => `${percent}% off for good, as long as you keep the subscription. Only for the first subscribers.`,
     prices: (monthly: string, yearly: string) => `${monthly} a month or ${yearly} a year, before VAT, no commitment.`,
-    left: (left: number, total: number) => (left === 1 ? `1 place left out of ${total}.` : `${left} places left out of ${total}.`),
+    left: "Limited places.",
     applied: "Applied for you when you subscribe.",
   },
 } as const;
 
-/** The Fundador offer and its places left, on the prices page and in Settings. Shown only while Stripe has places. */
+/** The Fundador offer, without the count of places left, on the prices page and in Settings. Shown only while Stripe has places. */
 export function FounderOffer({ locale, places }: { locale: UiLocale; places: FounderPlaces | null }) {
   if (!places) return null;
   const t = text[locale];
@@ -38,7 +38,8 @@ export function FounderOffer({ locale, places }: { locale: UiLocale; places: Fou
         <strong className="text-navy">{t.prices(money(founderPriceMinor(monthlyPriceMinor)), money(founderPriceMinor(yearlyPriceMinor)))}</strong>
       </p>
       <p className="mt-2 text-sm font-semibold text-[#15803d]">
-        {t.left(places.left, places.total)} {t.applied}
+        {/* The count stays private: it would tell how many people subscribed. */}
+        {t.left} {t.applied}
       </p>
     </section>
   );
