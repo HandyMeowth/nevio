@@ -115,7 +115,7 @@ export const socialText: Record<UiLocale, SocialText> = {
       eyebrow: "Calendar",
       title: "Filing dates",
       notAvailable: "Filing dates are not available for your jurisdiction.",
-      intro: "Modelo 130 and Modelo 303 windows for the rest of this year and next year.",
+      intro: "The deadlines of the returns you file, for the rest of this year and next year: 130 and 303, plus 111, 115 or 349 when your movements or invoices call for them.",
       notSelfEmployed: "No self-employment activity is saved on your profile. These dates are shown for information.",
       beforeTitle: "Before you rely on a date",
       beforeBody:
@@ -191,7 +191,7 @@ export const socialText: Record<UiLocale, SocialText> = {
       eyebrow: "Calendario",
       title: "Plazos de presentación",
       notAvailable: "Los plazos de presentación no están disponibles para tu jurisdicción.",
-      intro: "Plazos del Modelo 130 y del Modelo 303 para el resto de este año y el año que viene.",
+      intro: "Los plazos de los modelos que presentas, para el resto de este año y el año que viene: 130 y 303, y además 111, 115 o 349 cuando tus movimientos o facturas lo piden.",
       notSelfEmployed: "No hay ninguna actividad por cuenta propia guardada en tu perfil. Estas fechas se muestran a título informativo.",
       beforeTitle: "Antes de fiarte de una fecha",
       beforeBody:
