@@ -11,6 +11,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { SetAsideCalculator } from "@/features/calculators/components/SetAsideCalculator";
 import { landingText } from "@/lib/i18n/landing";
 import { requestLocale } from "@/lib/i18n/request";
+import { NewsHighlights } from "@/features/news/components/NewsHighlights";
 import { PanelShowcase } from "@/components/marketing/PanelShowcase";
 import { DemoActivitySummary, DemoMoneySummary, DemoRetaSummary, DemoRetirementSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
 import { demoDay } from "@/features/demo/sample";
@@ -272,6 +273,10 @@ async function HomeContent() {
             </Link>
           </div>
         </section>
+
+        <div className="mt-16">
+          <NewsHighlights locale={ui} />
+        </div>
 
         <section aria-labelledby="faq-heading" className="mt-16">
           <h2 id="faq-heading" className="text-3xl font-bold tracking-tight text-navy">

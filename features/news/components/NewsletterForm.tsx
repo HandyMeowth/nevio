@@ -9,7 +9,7 @@ import { newsText } from "@/lib/i18n/news";
 const idle: SubscribeState = { status: "idle" };
 
 /** The monthly newsletter sign-up: email, explicit consent, then a confirmation link by email. */
-export function NewsletterForm({ locale, subscribed = false }: { locale: UiLocale; subscribed?: boolean }) {
+export function NewsletterForm({ locale, subscribed = false, defaultEmail }: { locale: UiLocale; subscribed?: boolean; defaultEmail?: string }) {
   const t = newsText[locale];
   const [state, action, pending] = useActionState(subscribeNewsletterAction, idle);
   const message =
@@ -46,6 +46,7 @@ export function NewsletterForm({ locale, subscribed = false }: { locale: UiLocal
                 type="email"
                 required
                 autoComplete="email"
+                defaultValue={defaultEmail}
                 placeholder={t.email}
                 className="min-h-11 flex-1 rounded-control border border-white/20 bg-white px-4 text-sm text-navy placeholder:text-muted"
               />

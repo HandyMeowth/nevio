@@ -126,6 +126,7 @@ async function OverviewContent({
     <AppShell current="overview" pathname="/overview" locale={snapshot.profile.preferredLanguage}>
       <PersonalizedOverview
         snapshot={snapshot}
+        newsEmail={context.user.email ?? undefined}
         totals={totals}
         totalsMessage={totalsMessage}
         done={yearActivity && yearActivity.total.movements > 0 ? ["transactions", "taxes"] : []}
