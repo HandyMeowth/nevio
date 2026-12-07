@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FounderOffer } from "@/features/billing/components/FounderOffer";
+import type { FounderPlaces } from "@/features/billing/founder";
 import { openPortalAction, startCheckoutAction, type BillingState } from "@/features/billing/services/actions";
 import { billingText } from "@/lib/i18n/billing";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -54,6 +56,7 @@ export function BillingCard({
   failed,
   monthly,
   yearly,
+  founder = null,
 }: {
   locale: string;
   plan: "free" | "paid";
@@ -63,6 +66,8 @@ export function BillingCard({
   failed: boolean;
   monthly: string;
   yearly: string;
+  /** Places left in the Fundador offer, shown above the subscribe buttons. */
+  founder?: FounderPlaces | null;
 }) {
   const t = billingText[uiLocale(locale)].settings;
   return (
@@ -80,6 +85,11 @@ export function BillingCard({
             <p className="mt-3 text-sm leading-6 text-ink">{t.current(plan === "paid" ? t.paid : t.free)}</p>
             {renewal ? <p className="mt-1 text-sm leading-6 text-ink">{ending ? t.ends(renewal) : t.renews(renewal)}</p> : null}
             <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{t.note(monthly, yearly)}</p>
+            {!manage && founder ? (
+              <div className="mt-4">
+                <FounderOffer locale={uiLocale(locale)} places={founder} />
+              </div>
+            ) : null}
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               {manage ? (
                 <ManageButton locale={locale} />

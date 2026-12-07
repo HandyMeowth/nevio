@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { canManageSubscription } from "@/features/billing/plan";
+import { founderPromotionCodeId, readFounderPlaces } from "@/features/billing/services/founder";
 import { createStripeClient, stripeAutomaticTax, stripePriceId } from "@/features/billing/services/stripe";
 import { BillingStoreError, readSubscription, type SubscriptionRecord } from "@/features/billing/services/store";
 import { ProfileStoreError, readAccountSnapshot } from "@/features/profile/services/store";
@@ -90,10 +91,14 @@ export async function startCheckoutAction(_previous: BillingState, form: FormDat
     return { status: "error", code: "unavailable" };
   }
 
+  // While places are left, the Fundador code is applied for the person: nothing to type.
+  const founderCode = (await readFounderPlaces()) ? founderPromotionCodeId() : null;
+
   let url: string | null;
   try {
     const stripe = createStripeClient();
     const session = await stripe.checkout.sessions.create({
+      ...(founderCode ? { discounts: [{ promotion_code: founderCode }] } : {}),
       mode: "subscription",
       client_reference_id: ready.context.user.id,
       locale: ready.locale,

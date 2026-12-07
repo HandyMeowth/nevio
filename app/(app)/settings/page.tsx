@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DeleteAccountForm } from "@/features/account/components/DeleteAccountForm";
+import { readFounderPlaces } from "@/features/billing/services/founder";
 import { BillingCard } from "@/features/billing/components/BillingCard";
 import { canManageSubscription, monthlyPriceMinor, planCurrency, yearlyPriceMinor } from "@/features/billing/plan";
 import { BillingStoreError, readSubscription } from "@/features/billing/services/store";
@@ -73,6 +74,7 @@ async function SettingsContent() {
         failed={billingFailed}
         monthly={formatMoney(monthlyPriceMinor, planCurrency, language)}
         yearly={formatMoney(yearlyPriceMinor, planCurrency, language)}
+        founder={manage ? null : await readFounderPlaces()}
       />
       <section className="mb-8" aria-labelledby="your-data-heading">
         <Card className="p-5">

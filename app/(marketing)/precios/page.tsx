@@ -10,6 +10,8 @@ import { billingText } from "@/lib/i18n/billing";
 import { formatMoney } from "@/lib/i18n/format";
 import { requestLocale } from "@/lib/i18n/request";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { FounderOffer } from "@/features/billing/components/FounderOffer";
+import { readFounderPlaces } from "@/features/billing/services/founder";
 
 const monthlyEs = formatMoney(monthlyPriceMinor, planCurrency, "es");
 const yearlyEs = formatMoney(yearlyPriceMinor, planCurrency, "es");
@@ -34,6 +36,7 @@ async function Content() {
   const t = billingText[locale].page;
   const monthly = formatMoney(monthlyPriceMinor, planCurrency, locale);
   const yearly = formatMoney(yearlyPriceMinor, planCurrency, locale);
+  const places = await readFounderPlaces();
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">
       <DocumentLocale locale={locale} title={`${t.title} · NEVIO`} />
@@ -47,6 +50,7 @@ async function Content() {
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{t.title}</h1>
           <p className="mt-3 text-lg leading-8 text-muted">{t.intro}</p>
         </header>
+        <FounderOffer locale={locale} places={places} />
         <div className="grid gap-4 sm:grid-cols-2">
           <article className="rounded-card border border-line bg-surface p-5 shadow-card">
             <h2 className="text-xl font-bold tracking-tight text-navy">{t.freeName}</h2>
