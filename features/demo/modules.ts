@@ -9,6 +9,7 @@ export const demoModules = {
   taxes: "impuestos",
   "social-security": "seguridad-social",
   retirement: "jubilacion",
+  savings: "ahorros",
   calendar: "calendario",
   documents: "justificantes",
   copilot: "nevio-ai",

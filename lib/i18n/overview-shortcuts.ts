@@ -1,6 +1,6 @@
 import type { UiLocale } from "@/lib/i18n/locale";
 
-export type ShortcutId = "transactions" | "invoices" | "taxes" | "social-security" | "calendar" | "copilot";
+export type ShortcutId = "transactions" | "invoices" | "taxes" | "social-security" | "calendar" | "copilot" | "savings";
 
 export const overviewShortcutText: Record<UiLocale, { title: string; hints: Record<ShortcutId, string> }> = {
   en: {
@@ -12,6 +12,7 @@ export const overviewShortcutText: Record<UiLocale, { title: string; hints: Reco
       "social-security": "Your RETA bracket and contribution",
       calendar: "Every filing date of the year",
       copilot: "Ask about your own figures",
+      savings: "What you could pay less this year",
     },
   },
   es: {
@@ -23,6 +24,7 @@ export const overviewShortcutText: Record<UiLocale, { title: string; hints: Reco
       "social-security": "Tu tramo y tu cuota del RETA",
       calendar: "Todas las fechas del año",
       copilot: "Pregunta sobre tus propias cifras",
+      savings: "Lo que podrías pagar de menos este año",
     },
   },
 };

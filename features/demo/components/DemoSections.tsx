@@ -14,6 +14,8 @@ import { RetirementNotes } from "@/features/retirement/components/RetirementNote
 import { RetirementPlanner } from "@/features/retirement/components/RetirementPlanner";
 import { retirementProps } from "@/features/retirement/props";
 import { InvoiceForm } from "@/features/invoices/components/InvoiceForm";
+import { SavingsScreen } from "@/features/savings/components/SavingsScreen";
+import { savingsOpportunities } from "@/features/savings/opportunities";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -482,6 +484,24 @@ export function DemoRetirement({ locale, today }: Props) {
       <RetirementNotes locale={locale} />
     </div>
   );
+}
+
+/** Ana's possible savings: the same screen as the app, on her year's figures. */
+export function DemoSavings({ locale, today }: Props) {
+  const rows = business(demoMovements(today));
+  const suggestion = suggestModelo130(rows);
+  const account = demoSnapshot(locale);
+  const opportunities = savingsOpportunities({
+    today,
+    suggestion,
+    community: demoTaxSituation.community,
+    simplifiedModality: demoTaxSituation.simplifiedModality,
+    salaried: false,
+    registrationStartDate: account.business.registrationStartDate,
+    businessRows: rows,
+  });
+  const ids = productModules.map((item) => item.id);
+  return <SavingsScreen locale={locale} opportunities={opportunities} hasActivity={Boolean(suggestion && suggestion.counts.used > 0)} hrefs={demoNavHrefs(ids, locale)} />;
 }
 
 /** Ana's retirement planner, for the home page. */

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowRight, CalendarDays, FileText, HeartPulse, Landmark, Sparkles, Tag } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, BadgePercent, CalendarDays, FileText, HeartPulse, Landmark, Sparkles, Tag } from "lucide-react";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NewsHighlights } from "@/features/news/components/NewsHighlights";
@@ -47,6 +47,7 @@ export function PersonalizedOverview({
     { id: "transactions", icon: ArrowLeftRight, tone: "bg-brand-soft text-brand-action" },
     { id: "invoices", icon: FileText, tone: "bg-sage-soft text-sage-ink" },
     { id: "taxes", icon: Landmark, tone: "bg-coral-soft text-coral-ink" },
+    { id: "savings", icon: BadgePercent, tone: "bg-sage-soft text-sage-ink" },
     { id: "social-security", icon: HeartPulse, tone: "bg-brand-soft text-brand-action" },
     { id: "calendar", icon: CalendarDays, tone: "bg-sage-soft text-sage-ink" },
     { id: "copilot", icon: Sparkles, tone: "bg-coral-soft text-coral-ink" },

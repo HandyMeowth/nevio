@@ -5,7 +5,7 @@ export type ProductModule = {
   label: string;
   description: string;
   status: ModuleStatus;
-  href?: "/overview" | "/activity" | "/copilot" | "/documents" | "/invoices" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security" | "/retirement";
+  href?: "/overview" | "/activity" | "/copilot" | "/documents" | "/invoices" | "/settings" | "/transactions" | "/calendar" | "/taxes" | "/social-security" | "/retirement" | "/savings";
 };
 
 export const productModules = [
@@ -64,6 +64,13 @@ export const productModules = [
     description: "A projection of the public pension with the 2026 rules, and what a pension plan saves in income tax. Estimates in today's euros. Nothing is filed.",
     status: "shell",
     href: "/retirement",
+  },
+  {
+    id: "savings",
+    label: "Savings",
+    description: "The savings the law allows that NEVIO sees in your year's figures, each with its official rule. Estimates, not advice. Nothing is filed.",
+    status: "shell",
+    href: "/savings",
   },
   {
     id: "calendar",

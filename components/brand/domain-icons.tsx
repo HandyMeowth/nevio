@@ -11,6 +11,7 @@ import {
   Sparkles,
   TrendingUp,
   PiggyBank,
+  BadgePercent,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,6 +24,7 @@ export const domainIcons = {
   taxes: Landmark,
   "social-security": Shield,
   retirement: PiggyBank,
+  savings: BadgePercent,
   calendar: CalendarDays,
   forecasts: TrendingUp,
   copilot: Sparkles,

@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { possibleSavingsMinor, savingsOpportunities, type SavingsInput } from "@/features/savings/opportunities";
+
+const suggestion = {
+  incomeMinor: 3_000_000,
+  expensesMinor: 500_000,
+  withholdingsMinor: 0,
+  contributionsMinor: 360_000,
+  counts: { used: 30, missingDetails: 0, otherCurrency: 0, otherLabel: 0 },
+};
+
+const base: SavingsInput = {
+  today: "2026-12-07",
+  suggestion,
+  community: "MD",
+  simplifiedModality: true,
+  salaried: false,
+  registrationStartDate: "2020-03-01",
+  businessRows: [
+    { category: "telecom_software", amountMinor: -5_000, bookingDate: "2026-02-01" },
+    { category: "social_contribution", amountMinor: -30_000, bookingDate: "2026-02-28" },
+  ],
+};
+
+const byId = (input: SavingsInput) => Object.fromEntries(savingsOpportunities(input).map((item) => [item.id, item]));
+
+describe("savings opportunities", () => {
+  it("shows the flat item as applied in the simplified modality, with a positive saving", () => {
+    const item = byId(base)["simplified-modality"];
+    expect(item.status).toBe("applied");
+    expect(item.savingMinor).toBeGreaterThan(0);
+  });
+
+  it("puts a figure on the pension plan and counts it in the total", () => {
+    const all = savingsOpportunities(base);
+    const plan = all.find((item) => item.id === "pension-plan");
+    expect(plan?.savingMinor).toBeGreaterThan(0);
+    expect(possibleSavingsMinor(all)).toBe(all.filter((item) => item.status !== "applied").reduce((sum, item) => sum + (item.savingMinor ?? 0), 0));
+  });
+
+  it("offers the new activity reduction and the reduced contribution only to recent registrations", () => {
+    expect(byId(base)["new-activity-reduction"]).toBeUndefined();
+    expect(byId(base)["reduced-contribution"]).toBeUndefined();
+    const recent = byId({ ...base, registrationStartDate: "2026-03-10" });
+    expect(recent["new-activity-reduction"].status).toBe("check");
+    expect(recent["reduced-contribution"].status).toBe("check");
+    expect(recent["reduced-contribution"].figures.endsOn).toBe("2027-03-10");
+  });
+
+  it("sees the reduced contribution as applied when the payments are about 80 EUR", () => {
+    const rows = [{ category: "social_contribution", amountMinor: -8_000, bookingDate: "2026-04-30" }];
+    expect(byId({ ...base, registrationStartDate: "2026-03-10", businessRows: rows })["reduced-contribution"].status).toBe("applied");
+  });
+
+  it("lists the usual expenses missing from the business movements", () => {
+    expect(byId(base)["missing-expenses"].missingCategories).toEqual(["professional_services", "insurance", "energy"]);
+  });
+
+  it("mentions the multiple activity refund only to employees", () => {
+    expect(byId(base)["multi-activity-refund"]).toBeUndefined();
+    expect(byId({ ...base, salaried: true })["multi-activity-refund"].status).toBe("check");
+  });
+
+  it("returns no tax saving without business movements", () => {
+    const items = savingsOpportunities({ ...base, suggestion: null, businessRows: [] });
+    expect(items.every((item) => item.savingMinor === null || item.id === "reduced-contribution")).toBe(true);
+  });
+});

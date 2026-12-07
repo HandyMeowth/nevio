@@ -6,6 +6,13 @@ import { translateMessage } from "@/lib/i18n/messages";
  * The English line is the key. A line without an entry is shown in English, never dropped.
  */
 const spanish: Record<string, string> = {
+  // New activity reduction
+  "A person who starts an economic activity under direct estimation can reduce the positive net income by 20% in the first year it is positive and in the next year, on at most 100,000 EUR of net income.":
+    "Quien inicia una actividad económica en estimación directa puede reducir un 20 % el rendimiento neto positivo en el primer año en que sea positivo y en el siguiente, sobre un máximo de 100.000 EUR de rendimiento.",
+  "It does not apply when the person carried on an economic activity in the year before the start, or when more than half of the income comes from the person or company they worked for as an employee the year before.":
+    "No se aplica si ejerciste otra actividad económica el año anterior al inicio, ni si más de la mitad de tus ingresos vienen de la persona o empresa para la que trabajaste como asalariado el año anterior.",
+  "NEVIO shows the saving as a possibility. It does not apply the reduction to the estimates, because it cannot check those conditions.":
+    "NEVIO muestra el ahorro como una posibilidad. No aplica la reducción en las estimaciones, porque no puede comprobar esas condiciones.",
   // VAT deduction checks and reduced contribution
   "Since 2023, anyone registered as self-employed (RETA) at any time in the year must file the yearly income tax return, whatever the amount of their income.":
     "Desde 2023, quien haya estado de alta como autónomo (RETA) en algún momento del año debe presentar la declaración anual de la Renta, sea cual sea la cuantía de sus rendimientos.",

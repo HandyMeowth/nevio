@@ -11,6 +11,7 @@ import {
   DemoOverview,
   DemoSettings,
   DemoRetirement,
+  DemoSavings,
   DemoSocialSecurity,
   DemoTaxes,
   DemoTransactions,
@@ -29,6 +30,7 @@ import type { ProductModuleId } from "@/lib/modules";
 import { shellText } from "@/lib/i18n/shell";
 import { socialText } from "@/lib/i18n/social";
 import { retirementText } from "@/lib/i18n/retirement";
+import { savingsText } from "@/lib/i18n/savings";
 import { taxesText } from "@/lib/i18n/taxes";
 import { transactionsText } from "@/lib/i18n/transactions";
 
@@ -54,6 +56,8 @@ function moduleText(moduleId: DemoModuleId, locale: UiLocale): { eyebrow: string
       return { eyebrow: socialText[locale].reta.eyebrow, intro: socialText[locale].reta.intro, banner: socialText[locale].reta.banner };
     case "retirement":
       return { eyebrow: retirementText[locale].eyebrow, intro: retirementText[locale].intro, banner: retirementText[locale].banner };
+    case "savings":
+      return { eyebrow: savingsText[locale].eyebrow, intro: savingsText[locale].intro, banner: savingsText[locale].banner };
     case "calendar":
       return { eyebrow: socialText[locale].calendar.eyebrow, intro: socialText[locale].calendar.intro };
     case "documents":
@@ -90,6 +94,12 @@ const seo: Record<string, { es: { title: string; description: string } }> = {
     es: {
       title: "Demo: Modelo 130 y Modelo 303 calculados",
       description: "Mira el Modelo 130 y el Modelo 303 de un trimestre calculados por NEVIO, casilla a casilla y con la fuente de cada regla. Sin cuenta.",
+    },
+  },
+  ahorros: {
+    es: {
+      title: "Demo: lo que una autónoma podría pagar de menos",
+      description: "Mira los ahorros que NEVIO encuentra en las cifras de una autónoma de ejemplo: plan de pensiones, cuota reducida, reducción por inicio de actividad y gastos que faltan.",
     },
   },
   jubilacion: {
@@ -191,6 +201,7 @@ async function DemoBody({ moduleId, locale }: { moduleId: ProductModuleId; local
       {moduleId === "taxes" ? <DemoTaxes locale={locale} today={today} /> : null}
       {moduleId === "social-security" ? <DemoSocialSecurity locale={locale} today={today} /> : null}
       {moduleId === "retirement" ? <DemoRetirement locale={locale} today={today} /> : null}
+      {moduleId === "savings" ? <DemoSavings locale={locale} today={today} /> : null}
       {moduleId === "calendar" ? <DemoCalendar locale={locale} today={today} /> : null}
       {moduleId === "documents" ? <DemoDocuments locale={locale} today={today} /> : null}
       {moduleId === "copilot" ? <DemoCopilot locale={locale} today={today} /> : null}

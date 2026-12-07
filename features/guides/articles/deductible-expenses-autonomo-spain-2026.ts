@@ -4,10 +4,10 @@ export const deductibleExpensesAutonomoSpain2026: Article = {
   slug: "deductible-expenses-autonomo-spain-2026",
   category: "saving",
   language: "en",
-  checkedOn: "2026-12-04",
+  checkedOn: "2026-12-07",
   title: "Deductible expenses for autónomos in Spain in 2026",
   description:
-    "Which expenses lower an autónomo's income tax in 2026: the general rule, working from home, meals, health insurance, the 5% flat item and the 20% reduction for new activities. With the official figures.",
+    "Which expenses lower an autónomo's income tax in 2026: the general rule, working from home, meals, health insurance, the 10% flat item and the 20% reduction for new activities. With the official figures.",
   intro:
     "Every euro of deductible expense lowers your net income, and so your income tax and your Modelo 130. This article covers income tax (IRPF) under the direct estimation method, which most autónomos use. VAT has its own rules.",
   sections: [
@@ -38,9 +38,9 @@ export const deductibleExpensesAutonomoSpain2026: Article = {
       ],
     },
     {
-      heading: "The 5% flat item (simplified direct estimation)",
+      heading: "The 10% flat item (simplified direct estimation)",
       paragraphs: [
-        "In the simplified version of direct estimation, provisions and expenses that are hard to justify are covered by a flat 5% of your positive net income, up to 2,000 EUR a year. You do not need receipts for it.",
+        "In the simplified version of direct estimation, provisions and expenses that are hard to justify are covered by a flat percentage of your positive net income. You do not need receipts for it. For 2026, Real Decreto-ley 43/2026 raised it from 5% to 10% and the yearly cap from 2,000 EUR to 3,000 EUR, pending its validation by Congress.",
       ],
     },
     {
