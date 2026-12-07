@@ -1,3 +1,6 @@
+import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
+import { reviewAskDue } from "@/features/reviews/review-link";
+import { uiLocale } from "@/lib/i18n/locale";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -138,6 +141,7 @@ async function OverviewContent({
               <YearGlance locale={snapshot.profile.preferredLanguage} year={glanceYear} today={todayDate} activity={yearActivity} deadlines={deadlines} />
             ) : null}
             <SetAsideCard estimate={setAside} message={setAsideMessage} locale={snapshot.profile.preferredLanguage} />
+            {reviewAskDue(snapshot.profile.onboardingCompletedAt, new Date()) ? <ReviewAsk locale={uiLocale(snapshot.profile.preferredLanguage)} /> : null}
           </>
         }
       />

@@ -32,6 +32,8 @@ import { SavingsScreen } from "@/features/savings/components/SavingsScreen";
 import { savingsOpportunities } from "@/features/savings/opportunities";
 import { householdOfRecords } from "@/features/taxes/household";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
+import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
+import { reviewAskDue } from "@/features/reviews/review-link";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
 import { buildSuggestionContext, suggestMovement, type MovementSuggestion } from "@/features/finance/suggestions";
 import { ActivityYearView } from "@/features/activity/components/ActivityYearView";
@@ -400,6 +402,7 @@ export function DemoOverview({ locale, today }: Props) {
           <>
             <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today, demoModels(today))} />
             <SetAsideCard estimate={setAside} message={null} locale={locale} />
+            {reviewAskDue(demoSnapshot(locale).profile.onboardingCompletedAt, new Date(`${today}T12:00:00Z`)) ? <ReviewAsk locale={locale} /> : null}
           </>
         }
       />
