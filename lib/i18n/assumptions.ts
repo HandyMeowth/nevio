@@ -13,6 +13,16 @@ const spanish: Record<string, string> = {
     "La declaración se presenta con el modelo D-100. La Renta 2025 se presentó del 8 de abril al 30 de junio de 2026. Las fechas de la Renta 2026 aún no están publicadas.",
   "NEVIO estimates the tax of the yearly return from the activity you recorded, your community of residence and the household you declared. It does not know your savings income, your tax credits, or any income you did not record.":
     "NEVIO estima el impuesto de la declaración anual a partir de la actividad que has registrado, tu comunidad de residencia y la situación familiar que has declarado. No conoce tus rentas del ahorro, tus deducciones ni los ingresos que no hayas registrado.",
+  "The estimate covers the general base only. Interest, dividends and capital gains are taxed on the savings base, which is a different scale and is not included.":
+    "La estimación solo cubre la base general. Los intereses, los dividendos y las ganancias patrimoniales tributan en la base del ahorro, que tiene otra escala y no está incluida.",
+  "It applies no tax credits: neither the state ones nor those your community grants.":
+    "No aplica ninguna deducción: ni las estatales ni las que concede tu comunidad.",
+  "It assumes you file on your own rather than jointly with a spouse.":
+    "Supone que declaras de forma individual, no conjunta con tu cónyuge.",
+  "The personal allowance is your community's for the regional half of the tax and the state's for the state half, which is how the law splits them.":
+    "El mínimo personal y familiar es el de tu comunidad para la parte autonómica del impuesto y el del Estado para la parte estatal, tal y como los separa la ley.",
+  "A child counts in full only when the other parent does not claim the same child. Say so for each child, or the estimate counts them twice over the two returns.":
+    "Un hijo cuenta entero solo si el otro progenitor no lo aplica también. Indícalo en cada hijo; si no, la estimación lo cuenta dos veces entre las dos declaraciones.",
   "You have not said which modality your activity falls under. NEVIO assumes estimación directa simplificada, the one that applies unless you give it up, and takes the flat item for hard-to-document expenses.":
     "No has indicado en qué modalidad tributa tu actividad. NEVIO supone estimación directa simplificada, la que se aplica salvo renuncia, y resta los gastos de difícil justificación.",
   "The state scale of the general taxable base, which is the same in the fifteen common-regime communities. The community scale is a separate rule and is added to this one.":
@@ -105,12 +115,6 @@ const spanish: Record<string, string> = {
   "This is an estimate. NEVIO files nothing.": "Es una estimación. NEVIO no presenta nada.",
 
   // Yearly income tax
-  "The estimate covers the general base only. Interest, dividends and capital gains are taxed on the savings base, which is a different scale and is not included.":
-    "La estimación cubre solo la base general. Los intereses, los dividendos y las ganancias patrimoniales tributan en la base del ahorro, que es otra escala y no está incluida.",
-  "It applies no tax credits: neither the state ones nor those your community grants.":
-    "No aplica deducciones: ni las estatales ni las que concede tu comunidad.",
-  "It assumes you file on your own rather than jointly with a spouse.":
-    "Supone que declaras de forma individual y no conjunta con un cónyuge.",
   "The flat item for hard-to-document expenses reached its yearly cap.":
     "La partida de gastos de difícil justificación ha llegado a su límite anual.",
 };

@@ -122,13 +122,19 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
   }
   const sources = rules.flatMap((rule) => rule.sources);
 
+  // What the reader needs to judge the figure, not where each rule came from. The provenance of
+  // every scale and amount travels in `rules`, with its sources, for the rule catalogue to show.
   const assumptions = [
     "The estimate covers the general base only. Interest, dividends and capital gains are taxed on the savings base, which is a different scale and is not included.",
     "It applies no tax credits: neither the state ones nor those your community grants.",
     "It assumes you file on your own rather than jointly with a spouse.",
-    ...communityScale.assumptions,
-    ...allowanceRule.assumptions,
+    "The personal allowance is your community's for the regional half of the tax and the state's for the state half, which is how the law splits them.",
   ];
+  if ((household.descendants ?? []).length > 0) {
+    assumptions.push(
+      "A child counts in full only when the other parent does not claim the same child. Say so for each child, or the estimate counts them twice over the two returns.",
+    );
+  }
   if (activity.income.appliedRule) {
     assumptions.push(...activity.income.appliedRule.assumptions);
   }
