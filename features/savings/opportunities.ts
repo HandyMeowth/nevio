@@ -28,7 +28,10 @@ export type OpportunityId =
   | "maternity"
   | "large-family"
   | "disability-dependants"
-  | "regional-deductions";
+  | "regional-deductions"
+  | "regional-self-employment"
+  | "regional-rent"
+  | "regional-birth";
 
 export type Opportunity = {
   id: OpportunityId;
@@ -55,6 +58,10 @@ export type SavingsInput = {
   employmentNetMinor?: number;
   /** The people the person declared in their household, for the family tax credits. */
   members?: readonly StoredMember[];
+  /** The taxpayer's year of birth, for the age conditions of the regional credits. */
+  taxpayerBirthYear?: number | null;
+  /** Rent of the home paid in the year (personal movements labelled rent), in cents. */
+  homeRentMinor?: number;
   /** Business movements of the year, with their bank label and signed amount in cents. */
   businessRows: readonly { category: string; amountMinor: number; bookingDate: string }[];
 };
@@ -324,6 +331,7 @@ function familyOpportunities(input: SavingsInput, year: number): Opportunity[] {
       sources: familyCreditsSources,
     });
   }
+  out.push(...regionalOpportunities(input, year));
   if (input.community) {
     out.push({
       id: "regional-deductions",
@@ -333,6 +341,118 @@ function familyOpportunities(input: SavingsInput, year: number): Opportunity[] {
       href: "/taxes",
       sources: regionalSources,
     });
+  }
+  return out;
+}
+
+const regionalPage = (community: "comunidad-madrid" | "comunidad-autonoma-cataluna", page: string, title: string): RuleSource => ({
+  title: `Manual práctico de Renta 2025. Parte 2: ${title}`,
+  publisher: "Agencia Tributaria",
+  url: `https://sede.agenciatributaria.gob.es/Sede/en_gb/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/${community}/${page}.html`,
+  consultedOn: "2026-12-07",
+});
+
+/**
+ * The regional credits of Madrid and Catalonia that most autónomos can meet, with the amounts of the
+ * 2025 return: the 2026 ones are confirmed when each community publishes them. Each is a "check":
+ * NEVIO knows the age, the children and the rent paid, not every condition.
+ */
+export const regionalCredits = {
+  MD: {
+    selfEmploymentUnder35Minor: 103_100,
+    rentPercent: 30,
+    rentMaxMinor: 123_720,
+    rentMaxAge: 39,
+    rentBaseLimitMinor: 2_641_422,
+    birthPerChildMinor: 72_170,
+    birthBaseLimitMinor: 3_093_000,
+  },
+  CT: {
+    rentPercent: 10,
+    rentMaxMinor: 50_000,
+    rentMaxAge: 35,
+    rentBaseLimitMinor: 3_000_000,
+    birthPerChildMinor: 15_000,
+  },
+} as const;
+
+function regionalOpportunities(input: SavingsInput, year: number): Opportunity[] {
+  const out: Opportunity[] = [];
+  const community = input.community;
+  if (community !== "MD" && community !== "CT") return out;
+  const age = input.taxpayerBirthYear ? year - input.taxpayerBirthYear : null;
+  const s = input.suggestion;
+  const estimate =
+    s && s.counts.used > 0
+      ? estimateAnnualIrpf({
+          community,
+          on: `${year}-12-31`,
+          activity: { incomeMinor: s.incomeMinor, expensesMinor: s.expensesMinor, simplifiedModality: input.simplifiedModality !== false },
+          household: input.household,
+          employmentNetMinor: input.employmentNetMinor,
+          withholdingsMinor: 0,
+          instalmentsMinor: 0,
+        })
+      : null;
+  const baseMinor = estimate && estimate.ok ? estimate.estimate.baseMinor : null;
+  const newborns = (input.members ?? []).filter((member) => member.relation === "descendant" && member.birthYear === year).length;
+  const rent = input.homeRentMinor ?? 0;
+
+  if (community === "MD") {
+    const md = regionalCredits.MD;
+    if (age !== null && age < 35 && input.registrationStartDate?.startsWith(String(year))) {
+      out.push({
+        id: "regional-self-employment",
+        status: "check",
+        savingMinor: md.selfEmploymentUnder35Minor,
+        figures: { community, amountMinor: md.selfEmploymentUnder35Minor },
+        href: "/taxes",
+        sources: [regionalPage("comunidad-madrid", "fomento-autoempleo-jovenes-menores-35-anos", "fomento del autoempleo de jóvenes menores de 35 años (Comunidad de Madrid)")],
+      });
+    }
+    // Madrid also asks that the rent be more than 20% of the taxable base.
+    if (rent > 0 && age !== null && age <= md.rentMaxAge && (baseMinor === null || (baseMinor <= md.rentBaseLimitMinor && rent * 5 > baseMinor))) {
+      out.push({
+        id: "regional-rent",
+        status: "check",
+        savingMinor: Math.min(md.rentMaxMinor, Math.round((rent * md.rentPercent) / 100)),
+        figures: { community, percent: md.rentPercent, maxMinor: md.rentMaxMinor, rentMinor: rent, ageLimit: md.rentMaxAge + 1 },
+        href: "/transactions",
+        sources: [regionalPage("comunidad-madrid", "arrendamiento-vivienda-habitual", "arrendamiento de la vivienda habitual (Comunidad de Madrid)")],
+      });
+    }
+    if (newborns > 0 && (baseMinor === null || baseMinor <= md.birthBaseLimitMinor)) {
+      out.push({
+        id: "regional-birth",
+        status: "check",
+        savingMinor: newborns * md.birthPerChildMinor,
+        figures: { community, children: newborns, perChildMinor: md.birthPerChildMinor },
+        href: "/taxes",
+        sources: [regionalPage("comunidad-madrid", "nacimiento-adopcion-hijos", "nacimiento o adopción de hijos (Comunidad de Madrid)")],
+      });
+    }
+  } else {
+    const ct = regionalCredits.CT;
+    if (rent > 0 && age !== null && age <= ct.rentMaxAge && (baseMinor === null || baseMinor <= ct.rentBaseLimitMinor)) {
+      out.push({
+        id: "regional-rent",
+        status: "check",
+        savingMinor: Math.min(ct.rentMaxMinor, Math.round((rent * ct.rentPercent) / 100)),
+        figures: { community, percent: ct.rentPercent, maxMinor: ct.rentMaxMinor, rentMinor: rent, ageLimit: ct.rentMaxAge },
+        href: "/transactions",
+        sources: [regionalPage("comunidad-autonoma-cataluna", "alquiler-vivienda-habitual", "alquiler de la vivienda habitual (Cataluña)")],
+      });
+    }
+    if (newborns > 0) {
+      out.push({
+        id: "regional-birth",
+        status: "check",
+        savingMinor: newborns * ct.birthPerChildMinor,
+        figures: { community, children: newborns, perChildMinor: ct.birthPerChildMinor },
+        href: "/taxes",
+        sources: [regionalPage("comunidad-autonoma-cataluna", "nacimiento-adopcion-hijo-hija-acogimiento-familiar", "nacimiento, adopción o acogimiento (Cataluña)")],
+      });
+    }
   }
   return out;
 }

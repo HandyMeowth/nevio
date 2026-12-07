@@ -82,3 +82,15 @@ describe("family tax credits", () => {
     expect(savingsOpportunities({ ...base, community: null }).some((entry) => entry.id === "regional-deductions")).toBe(false);
   });
 });
+
+describe("regional credits", () => {
+  it("offers Madrid's 1.031 EUR to people under 35 who registered this year", () => {
+    const items = savingsOpportunities({ ...base, community: "MD", taxpayerBirthYear: 1995, registrationStartDate: "2026-02-01" });
+    expect(items.find((item) => item.id === "regional-self-employment")?.savingMinor).toBe(103_100);
+    expect(savingsOpportunities({ ...base, community: "MD", taxpayerBirthYear: 1980, registrationStartDate: "2026-02-01" }).some((item) => item.id === "regional-self-employment")).toBe(false);
+  });
+  it("caps Catalonia's rent credit at 500 EUR", () => {
+    const item = savingsOpportunities({ ...base, community: "CT", taxpayerBirthYear: 1995, homeRentMinor: 1_200_000 }).find((entry) => entry.id === "regional-rent");
+    expect(item?.savingMinor).toBe(50_000);
+  });
+});

@@ -92,6 +92,21 @@ export const savingsText: Record<UiLocale, SavingsText> = {
         body: (item, f) =>
           `Has declarado ${n(item, "people")} ${n(item, "people") === 1 ? "persona" : "personas"} con discapacidad a tu cargo. La deducción estatal es de hasta ${f.money(n(item, "perPersonMinor"))} al año por cada una, si da derecho al mínimo por descendiente o ascendiente.`,
       },
+      "regional-self-employment": {
+        title: "Madrid: deducción por autoempleo de menores de 35 años",
+        body: (item, f) =>
+          `Te diste de alta este año y tienes menos de 35. La Comunidad de Madrid deduce ${f.money(n(item, "amountMinor"))} en la Renta del año del alta, si es tu primera alta como autónomo, trabajas sobre todo en Madrid y sigues de alta al menos un año. Importe de la Renta 2025.`,
+      },
+      "regional-rent": {
+        title: "Deducción autonómica por alquiler",
+        body: (item, f) =>
+          `Has pagado ${f.money(n(item, "rentMinor"))} de alquiler de tu vivienda este año. ${communityName(item)} deduce el ${n(item, "percent")} %, hasta ${f.money(n(item, "maxMinor"))}, ${item.figures.community === "MD" ? `si tienes menos de ${n(item, "ageLimit")} años, el alquiler supera el 20 % de tu base y la fianza está depositada en la Agencia de Vivienda Social` : `si tienes ${n(item, "ageLimit")} años o menos (o estás en otro de los casos de la ley) y tu base no pasa de 30.000 €`}. Importes de la Renta 2025.`,
+      },
+      "regional-birth": {
+        title: "Deducción autonómica por nacimiento",
+        body: (item, f) =>
+          `Has declarado ${n(item, "children")} ${n(item, "children") === 1 ? "hijo nacido" : "hijos nacidos"} este año. ${communityName(item)} deduce ${f.money(n(item, "perChildMinor"))} por cada uno${item.figures.community === "MD" ? ", este año y los dos siguientes, con límites de renta" : " en la declaración individual de cada progenitor"}. Importe de la Renta 2025.`,
+      },
       "regional-deductions": {
         title: "Deducciones de tu comunidad",
         body: (item) =>
@@ -167,6 +182,21 @@ export const savingsText: Record<UiLocale, SavingsText> = {
         title: "Credit for dependants with a disability",
         body: (item, f) =>
           `You declared ${n(item, "people")} ${n(item, "people") === 1 ? "dependant" : "dependants"} with a disability. The state credit is up to ${f.money(n(item, "perPersonMinor"))} a year for each, when they give right to the allowance for descendants or ascendants.`,
+      },
+      "regional-self-employment": {
+        title: "Madrid: credit for self-employed people under 35",
+        body: (item, f) =>
+          `You registered this year and are under 35. The Community of Madrid deducts ${f.money(n(item, "amountMinor"))} in the return of the year you register, if it is your first registration, you work mainly in Madrid and you stay registered for at least a year. Amount of the 2025 return.`,
+      },
+      "regional-rent": {
+        title: "Regional rent credit",
+        body: (item, f) =>
+          `You paid ${f.money(n(item, "rentMinor"))} in rent for your home this year. ${communityName(item)} deducts ${n(item, "percent")}%, up to ${f.money(n(item, "maxMinor"))}, ${item.figures.community === "MD" ? `if you are under ${n(item, "ageLimit")}, the rent is more than 20% of your taxable base and the deposit is lodged with the Social Housing Agency` : `if you are ${n(item, "ageLimit")} or under (or in another case the law lists) and your base is not over 30,000 EUR`}. Amounts of the 2025 return.`,
+      },
+      "regional-birth": {
+        title: "Regional birth credit",
+        body: (item, f) =>
+          `You declared ${n(item, "children")} ${n(item, "children") === 1 ? "child" : "children"} born this year. ${communityName(item)} deducts ${f.money(n(item, "perChildMinor"))} for each${item.figures.community === "MD" ? ", this year and the next two, within income limits" : " on each parent's individual return"}. Amount of the 2025 return.`,
       },
       "regional-deductions": {
         title: "Your community's tax credits",

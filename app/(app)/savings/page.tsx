@@ -60,6 +60,10 @@ async function SavingsContent() {
     household: situation ? householdOfRecords(situation.taxpayer, situation.members, year) : undefined,
     employmentNetMinor: entries?.employmentNetMinor ?? undefined,
     members: situation?.members,
+    taxpayerBirthYear: situation?.taxpayer.birthYear ?? null,
+    homeRentMinor: movements
+      .filter((row) => row.activityScope === "personal" && row.category === "rent" && row.amountMinor < 0 && row.currency === "EUR")
+      .reduce((sum, row) => sum - row.amountMinor, 0),
     salaried: Boolean(snapshot.employment?.isCurrent),
     registrationStartDate: snapshot.business?.registrationStartDate ?? null,
     businessRows: movements.filter((row) => row.activityScope === "business" && row.currency === "EUR"),

@@ -518,6 +518,10 @@ export function DemoSavings({ locale, today }: Props) {
     simplifiedModality: demoTaxSituation.simplifiedModality,
     household: householdOfRecords(demoTaxSituation.taxpayer, demoTaxSituation.members, 2026),
     members: demoTaxSituation.members,
+    taxpayerBirthYear: demoTaxSituation.taxpayer.birthYear,
+    homeRentMinor: demoMovements(today)
+      .filter((row) => row.activityScope === "personal" && row.category === "rent" && row.amountMinor < 0)
+      .reduce((sum, row) => sum - row.amountMinor, 0),
     salaried: false,
     registrationStartDate: account.business.registrationStartDate,
     businessRows: rows,
