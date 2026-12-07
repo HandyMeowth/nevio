@@ -1,32 +1,26 @@
 {
-  "name": "NEVIO",
+  "id": "/",
+  "name": "NEVIO: impuestos de autónomo",
   "short_name": "NEVIO",
-  "description": "Your financial life, under control. A Stackedge product.",
-  "start_url": "/",
+  "description": "Tus impuestos de autónomo en España: IVA, IRPF, cuota y plazos, cada cifra con su regla oficial.",
+  "lang": "es",
+  "start_url": "/overview",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#F8F6FE",
   "theme_color": "#6A3FF2",
+  "categories": ["finance", "business", "productivity"],
   "icons": [
-    {
-      "src": "/brand/favicon/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/brand/favicon/favicon-32.png",
-      "sizes": "32x32",
-      "type": "image/png"
-    },
-    {
-      "src": "/brand/favicon/favicon-16.png",
-      "sizes": "16x16",
-      "type": "image/png"
-    },
-    {
-      "src": "/brand/favicon/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png"
-    }
+    { "src": "/brand/favicon/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/brand/favicon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/favicon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/favicon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/brand/favicon/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Impuestos", "url": "/taxes", "icons": [{ "src": "/brand/favicon/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ahorros", "url": "/savings", "icons": [{ "src": "/brand/favicon/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Movimientos", "url": "/transactions", "icons": [{ "src": "/brand/favicon/icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     follow: false,
   },
   applicationName: "NEVIO",
+  appleWebApp: { title: "NEVIO", statusBarStyle: "default" },
   manifest: "/brand/favicon/site.webmanifest",
   icons: {
     icon: [

@@ -1,5 +1,6 @@
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
+import { InstallApp } from "@/components/layout/InstallApp";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { ModuleNav } from "@/components/layout/ModuleNav";
 import { productModules, type ProductModuleId } from "@/lib/modules";
@@ -45,6 +46,7 @@ export function AppFrame({
         <nav aria-label="Application" className="mt-4 md:mt-6">
           <ModuleNav modules={productModules} current={current} labels={labels} laterLabel={laterLabel} interactive={interactive} hrefs={hrefs} prefetchFull={prefetchFull} />
         </nav>
+        <InstallApp locale={lang.startsWith("en") ? "en" : "es"} />
         {asideFooter}
       </aside>
       <div className="flex min-w-0 flex-col">
