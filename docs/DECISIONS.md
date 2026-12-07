@@ -260,3 +260,9 @@ Decided by Benoit on 7 December 2026: a "Savings" screen (`/savings`, demo `/dem
 - NEVIO writes the joint VAT and income tax record books (type T) in the AEAT XLSX format, from the AEAT record design LSI.xlsx and the template PLANTILLA_LIBROS_UNIFICADOS. It files nothing.
 - Benoit chose to add two fields to business payments: the supplier's tax id and the supplier's invoice number. They need the migration `20261207150000_transaction_supplier_details.sql`. Until it is applied, the fields are hidden and the books leave those columns empty.
 - The NIF, the name and the IAE heading are typed for each download and not stored, as for the Modelo 130 file.
+
+## Veri*Factu, light preparation (7 December 2026)
+
+- Real Decreto-ley 43/2026 (BOE 25 November 2026) moves the invoicing software obligation to 6 October 2028. Benoit chose a light preparation now.
+- The database writes a chained invoicing record (alta) when an invoice is issued, and a cancellation record (anulación) when the last invoice is deleted, with the AEAT hash (SHA-256, specification v0.1.2). Migration `20261207170000_invoice_records.sql`.
+- No sending to the AEAT and no QR code yet: a QR now would promise a check that does not exist. Both come before October 2028.

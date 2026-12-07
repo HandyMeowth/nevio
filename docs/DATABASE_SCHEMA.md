@@ -72,3 +72,5 @@ Identity and profile, jurisdictions and rules, finance, documents, tax, social s
 Do not collapse a payment into one boolean. Where a later feature tracks payment, distinguish expected, initiated, debited, settled, received by the authority, allocated, failed, reversed, disputed, and unknown. Receipt by an authority requires evidence.
 
 `20261207150000_transaction_supplier_details.sql` adds `transactions.supplier_tax_id` and `transactions.supplier_invoice_number`, stated by the user on a business payment made. They fill the received invoices book (RECIBIDAS_GASTOS) of the AEAT record books. Until it is applied, NEVIO reads them as not stated.
+
+`20261207170000_invoice_records.sql` adds `invoice_records`, read only for the user, written by triggers on `invoices` (alta on insert, anulación on delete) with the chained AEAT hash. Existing invoices get their record when the migration runs.

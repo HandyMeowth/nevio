@@ -22,6 +22,8 @@ import { modelo349Summary } from "@/features/taxes/modelo349";
 import { modelo349Text } from "@/lib/i18n/modelo349";
 import { Modelo390Card } from "@/features/taxes/components/Modelo390Card";
 import { LibrosRegistroCard } from "@/features/taxes/components/LibrosRegistroCard";
+import { RecordsCard } from "@/features/invoices/components/RecordsCard";
+import { buildAltaChain, checkChain } from "@/features/invoices/records";
 import { receivedRows } from "@/features/taxes/aeat/libros-registro";
 import { librosText } from "@/lib/i18n/libros";
 import { annualVatSummary, yearOfModelo303 } from "@/features/taxes/modelo390";
@@ -189,8 +191,26 @@ export function DemoInvoices({ locale, today }: Props) {
             status: invoice.paidOn ? { kind: "paid" as const, on: invoice.paidOn } : { kind: "pending" as const },
           }))}
         />
-        <p className="rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink">{t.notVerifactu}</p>
       </section>
+      {/* Ana's invoices, chained the way the database chains them in the app. */}
+      <RecordsCard
+        locale={locale}
+        check={checkChain(
+          buildAltaChain(
+            [...rows]
+              .sort((a, b) => a.issuedOn.localeCompare(b.issuedOn))
+              .map((invoice) => ({
+                issuerTaxId: "12345678Z",
+                seriesNumber: invoice.number,
+                issueDate: invoice.issuedOn,
+                invoiceType: "F1",
+                vatMinor: invoice.vatMinor,
+                totalMinor: invoice.baseMinor + invoice.vatMinor,
+                generatedAt: `${invoice.issuedOn}T10:00:00${Number(invoice.issuedOn.slice(5, 7)) >= 4 && Number(invoice.issuedOn.slice(5, 7)) <= 10 ? "+02:00" : "+01:00"}`,
+              })),
+          ),
+        )}
+      />
     </div>
   );
 }

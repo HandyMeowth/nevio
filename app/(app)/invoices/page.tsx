@@ -7,6 +7,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
+import { RecordsCard } from "@/features/invoices/components/RecordsCard";
+import { checkChain } from "@/features/invoices/records";
+import { readInvoiceRecords } from "@/features/invoices/services/records-store";
 import { AppLoading } from "@/components/layout/AppLoading";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -97,6 +100,9 @@ async function InvoicesContent() {
     year,
   );
 
+  // The chain of invoicing records. Null until its migration is applied: the old note stays.
+  const records = await readInvoiceRecords(context.supabase, context.user.id);
+
   return (
     <AppShell current="invoices" pathname="/invoices" locale={locale}>
       <div className="min-w-0 space-y-8">
@@ -104,8 +110,9 @@ async function InvoicesContent() {
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{t.title}</h1>
           <p className="mt-3 text-lg leading-8 text-muted">{t.intro}</p>
-          <p className="mt-3 rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink">{t.notVerifactu}</p>
+          {records === null ? <p className="mt-3 rounded-control bg-coral-soft px-3 py-3 text-sm leading-6 text-coral-ink">{t.notVerifactu}</p> : null}
         </header>
+        {records !== null ? <RecordsCard check={checkChain(records)} locale={language} /> : null}
 
         {failed ? (
           <p className="text-sm leading-6 text-danger" role="alert">
