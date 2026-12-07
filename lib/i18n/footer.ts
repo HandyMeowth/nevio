@@ -5,6 +5,7 @@ export type FooterText = {
   maker: string;
   productTitle: string;
   demo: string;
+  news: string;
   calculators: string;
   guides: string;
   prices: string;
@@ -24,6 +25,7 @@ export const footerText: Record<UiLocale, FooterText> = {
     maker: "A Stackedge product.",
     productTitle: "Product",
     demo: "Demo",
+    news: "News",
     calculators: "Free calculators",
     guides: "Guides",
     prices: "Prices",
@@ -41,6 +43,7 @@ export const footerText: Record<UiLocale, FooterText> = {
     maker: "Un producto de Stackedge.",
     productTitle: "Producto",
     demo: "Demo",
+    news: "Novedades",
     calculators: "Calculadoras gratuitas",
     guides: "Guías",
     prices: "Precios",

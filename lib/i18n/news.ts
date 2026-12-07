@@ -1,0 +1,95 @@
+import type { UiLocale } from "@/lib/i18n/locale";
+
+export type NewsText = {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  formTitle: string;
+  formBody: string;
+  email: string;
+  consent: string;
+  submit: string;
+  sending: string;
+  sent: string;
+  invalid: string;
+  consentMissing: string;
+  unavailable: string;
+  failed: string;
+  confirmed: string;
+  expired: string;
+  confirmFailed: string;
+  confirmSubject: string;
+  confirmText: (link: string) => string;
+  confirmAction: string;
+  timelineTitle: string;
+  timelineIntro: string;
+  effect: string;
+  source: string;
+  empty: string;
+  guidesTitle: string;
+  allRules: string;
+  inApp: string;
+};
+
+export const newsText: Record<UiLocale, NewsText> = {
+  en: {
+    eyebrow: "News",
+    title: "What changes for the self-employed in Spain",
+    intro: "Every change to the rules NEVIO uses, with its official source and what NEVIO did about it. Once a month, the summary in your inbox.",
+    formTitle: "The monthly newsletter",
+    formBody: "On the first of each month: what changed, the next deadlines and the new guides. Free, in English or Spanish, one click to leave.",
+    email: "Your email",
+    consent: "I want to receive the NEVIO monthly newsletter. I can leave at any time from any issue.",
+    submit: "Subscribe",
+    sending: "Sending…",
+    sent: "Done. Check your inbox and confirm with the link we just sent. Nothing is saved until you do.",
+    invalid: "This email address does not look right.",
+    consentMissing: "Tick the box to confirm you want it.",
+    unavailable: "The newsletter opens soon. The news below is already up to date.",
+    failed: "The email could not be sent. Try again in a few minutes.",
+    confirmed: "You are subscribed. The next issue arrives on the first of the month.",
+    expired: "This link is no longer valid. Subscribe again below.",
+    confirmFailed: "The subscription could not be saved. Try the link again in a few minutes.",
+    confirmSubject: "Confirm your NEVIO newsletter subscription",
+    confirmText: (link) => `Hello,\n\nSomeone, probably you, asked to receive the NEVIO monthly newsletter at this address.\n\nConfirm with this link within 3 days: ${link}\n\nIf it was not you, ignore this email: nothing is saved.`,
+    confirmAction: "Confirm my subscription",
+    timelineTitle: "Every change, newest first",
+    timelineIntro: "Only official sources count: the BOE, the Agencia Tributaria and the Seguridad Social.",
+    effect: "What NEVIO did",
+    source: "Source",
+    empty: "No change yet.",
+    guidesTitle: "Guides on recent changes",
+    allRules: "Every rule NEVIO uses",
+    inApp: "With an account, NEVIO also emails you when a change touches your own figures.",
+  },
+  es: {
+    eyebrow: "Novedades",
+    title: "Lo que cambia para los autónomos en España",
+    intro: "Cada cambio en las reglas que usa NEVIO, con su fuente oficial y lo que hizo NEVIO. Una vez al mes, el resumen en tu correo.",
+    formTitle: "La newsletter mensual",
+    formBody: "El día 1 de cada mes: qué cambió, los próximos plazos y las guías nuevas. Gratis, en español o en inglés, y te das de baja con un clic.",
+    email: "Tu correo",
+    consent: "Quiero recibir la newsletter mensual de NEVIO. Puedo darme de baja cuando quiera desde cualquier envío.",
+    submit: "Suscribirme",
+    sending: "Enviando…",
+    sent: "Hecho. Mira tu correo y confirma con el enlace que te acabamos de enviar. No guardamos nada hasta entonces.",
+    invalid: "Este correo no parece válido.",
+    consentMissing: "Marca la casilla para confirmar que la quieres.",
+    unavailable: "La newsletter abre pronto. Las novedades de abajo ya están al día.",
+    failed: "No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.",
+    confirmed: "Ya estás suscrito. El próximo envío llega el día 1 del mes.",
+    expired: "Este enlace ya no es válido. Suscríbete de nuevo abajo.",
+    confirmFailed: "No se pudo guardar la suscripción. Prueba el enlace de nuevo en unos minutos.",
+    confirmSubject: "Confirma tu suscripción a la newsletter de NEVIO",
+    confirmText: (link) => `Hola:\n\nAlguien, seguramente tú, pidió recibir la newsletter mensual de NEVIO en esta dirección.\n\nConfírmalo con este enlace en los próximos 3 días: ${link}\n\nSi no fuiste tú, ignora este correo: no se guarda nada.`,
+    confirmAction: "Confirmar mi suscripción",
+    timelineTitle: "Todos los cambios, del más reciente al más antiguo",
+    timelineIntro: "Solo cuentan las fuentes oficiales: el BOE, la Agencia Tributaria y la Seguridad Social.",
+    effect: "Qué hizo NEVIO",
+    source: "Fuente",
+    empty: "Aún no hay cambios.",
+    guidesTitle: "Guías sobre los últimos cambios",
+    allRules: "Todas las reglas que usa NEVIO",
+    inApp: "Con una cuenta, NEVIO además te avisa por correo cuando un cambio toca tus propias cifras.",
+  },
+};

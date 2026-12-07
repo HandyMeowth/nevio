@@ -20,6 +20,7 @@ export function MarketingFooter({ locale }: { locale: UiLocale }) {
         { label: t.demo, href: "/demo" },
         { label: t.calculators, href: "/calculadoras" },
         { label: t.guides, href: "/guias" },
+        { label: t.news, href: "/novedades" },
         { label: t.prices, href: "/precios" },
       ],
     },
