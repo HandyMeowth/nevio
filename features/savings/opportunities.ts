@@ -2,6 +2,7 @@ import { deductibleContributionMinor, monthlyContributionMinor } from "@/feature
 import { retaFromMovements } from "@/features/social-security/overview";
 import { estimateAnnualIrpf } from "@/features/taxes/annual-estimate";
 import type { CommunityId } from "@/features/taxes/communities";
+import type { StoredMember } from "@/features/taxes/household";
 import type { Household } from "@/features/taxes/personal-allowance";
 import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
 import { newActivityReduction2026 } from "@/features/taxes/rules/es/new-activity-reduction";
@@ -23,7 +24,11 @@ export type OpportunityId =
   | "new-activity-reduction"
   | "reduced-contribution"
   | "multi-activity-refund"
-  | "missing-expenses";
+  | "missing-expenses"
+  | "maternity"
+  | "large-family"
+  | "disability-dependants"
+  | "regional-deductions";
 
 export type Opportunity = {
   id: OpportunityId;
@@ -48,6 +53,8 @@ export type SavingsInput = {
   /** The household and the yearly figures the person entered, as the income tax estimate uses them. */
   household?: Household;
   employmentNetMinor?: number;
+  /** The people the person declared in their household, for the family tax credits. */
+  members?: readonly StoredMember[];
   /** Business movements of the year, with their bank label and signed amount in cents. */
   businessRows: readonly { category: string; amountMinor: number; bookingDate: string }[];
 };
@@ -235,6 +242,98 @@ export function savingsOpportunities(input: SavingsInput): Opportunity[] {
     }
   }
 
+  out.push(...familyOpportunities(input, year));
+  return out;
+}
+
+const familyCreditsSources: RuleSource[] = [
+  {
+    title: "Manual práctico de Renta 2025: deducción por maternidad (artículo 81 de la Ley del IRPF)",
+    publisher: "Agencia Tributaria",
+    url: "https://sede.agenciatributaria.gob.es/Sede/Ayuda/25Presentacion/100/8_8_2_1.html",
+    consultedOn: "2026-12-07",
+  },
+  {
+    title: "Manual práctico de Renta 2025: cuantía máxima de las deducciones por familia numerosa o personas con discapacidad a cargo (artículo 81 bis)",
+    publisher: "Agencia Tributaria",
+    url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/resultado-declaracion/deducciones-familia-numerosa-personas-discapacidad-cargo/cuantia-maxima-deducciones.html",
+    consultedOn: "2026-12-07",
+  },
+];
+
+const regionalSources: RuleSource[] = [
+  {
+    title: "Manual práctico de Renta 2025. Parte 2: guía de deducciones autonómicas",
+    publisher: "Agencia Tributaria",
+    url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/guia-deducciones-autonomicas.html",
+    consultedOn: "2026-12-07",
+  },
+];
+
+/** The state tax credits for families, as amounts in cents (Ley del IRPF, articles 81 and 81 bis). */
+export const familyCredits = {
+  maternityPerChildMinor: 120_000,
+  childcareExtraMinor: 100_000,
+  largeFamilyMinor: 120_000,
+  largeFamilySpecialMinor: 240_000,
+  largeFamilyExtraChildMinor: 60_000,
+  disabledDependantMinor: 120_000,
+} as const;
+
+/**
+ * Tax credits that come off the tax itself, and the regional ones. NEVIO does not apply them in
+ * the estimate: each depends on a condition it cannot check (who is the mother, the large family
+ * title, the disability certificate). It shows the most each can be worth.
+ */
+function familyOpportunities(input: SavingsInput, year: number): Opportunity[] {
+  const out: Opportunity[] = [];
+  const descendants = (input.members ?? []).filter((member) => member.relation === "descendant");
+  const underThree = descendants.filter((member) => member.birthYear !== null && year - member.birthYear <= 3).length;
+  if (underThree > 0) {
+    out.push({
+      id: "maternity",
+      status: "check",
+      savingMinor: underThree * familyCredits.maternityPerChildMinor,
+      figures: { children: underThree, perChildMinor: familyCredits.maternityPerChildMinor, childcareMinor: familyCredits.childcareExtraMinor },
+      href: "/taxes",
+      sources: familyCreditsSources,
+    });
+  }
+  if (descendants.length >= 3) {
+    const special = descendants.length >= 5;
+    const minimum = special ? 5 : 3;
+    out.push({
+      id: "large-family",
+      status: "check",
+      savingMinor:
+        (special ? familyCredits.largeFamilySpecialMinor : familyCredits.largeFamilyMinor) +
+        (descendants.length - minimum) * familyCredits.largeFamilyExtraChildMinor,
+      figures: { children: descendants.length, special: special ? 1 : 0 },
+      href: "/taxes",
+      sources: familyCreditsSources,
+    });
+  }
+  const disabled = (input.members ?? []).filter((member) => member.disability !== "none").length;
+  if (disabled > 0) {
+    out.push({
+      id: "disability-dependants",
+      status: "check",
+      savingMinor: disabled * familyCredits.disabledDependantMinor,
+      figures: { people: disabled, perPersonMinor: familyCredits.disabledDependantMinor },
+      href: "/taxes",
+      sources: familyCreditsSources,
+    });
+  }
+  if (input.community) {
+    out.push({
+      id: "regional-deductions",
+      status: "check",
+      savingMinor: null,
+      figures: { community: input.community },
+      href: "/taxes",
+      sources: regionalSources,
+    });
+  }
   return out;
 }
 

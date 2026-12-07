@@ -1,4 +1,5 @@
 import type { Opportunity, OpportunityId, OpportunityStatus } from "@/features/savings/opportunities";
+import { communities } from "@/features/taxes/communities";
 import type { UiLocale } from "@/lib/i18n/locale";
 
 type Fmt = { money: (minor: number) => string; date: (iso: string) => string; category: (id: string) => string };
@@ -24,6 +25,7 @@ export type SavingsText = {
 };
 
 const n = (item: Opportunity, key: string) => Number(item.figures[key] ?? 0);
+const communityName = (item: Opportunity) => communities.find((c) => c.id === item.figures.community)?.name ?? String(item.figures.community);
 
 export const savingsText: Record<UiLocale, SavingsText> = {
   es: {
@@ -74,6 +76,26 @@ export const savingsText: Record<UiLocale, SavingsText> = {
         title: "Devolución por pluriactividad",
         body: (item, f) =>
           `Si cotizas a la vez como asalariado y como autónomo y la suma pasa de ${f.money(n(item, "thresholdMinor"))} al año, la Seguridad Social te devuelve el ${n(item, "percent")} % del exceso. NEVIO no conoce lo que cotiza tu empresa: compruébalo en tus nóminas.`,
+      },
+      maternity: {
+        title: "Deducción por maternidad",
+        body: (item, f) =>
+          `Tienes ${n(item, "children")} ${n(item, "children") === 1 ? "hijo menor" : "hijos menores"} de tres años. La madre que trabaja, también como autónoma, puede deducir hasta ${f.money(n(item, "perChildMinor"))} al año por cada uno, y hasta ${f.money(n(item, "childcareMinor"))} más si paga guardería. Se resta del resultado de la Renta, aunque salga a devolver, o se cobra cada mes con el modelo 140.`,
+      },
+      "large-family": {
+        title: "Deducción por familia numerosa",
+        body: (item, f) =>
+          `Has declarado ${n(item, "children")} hijos. Con el título de familia numerosa ${n(item, "special") ? "de categoría especial" : "general"}, la deducción estatal llega a ${f.money(item.savingMinor ?? 0)} al año. Se resta del resultado de la Renta, aunque salga a devolver.`,
+      },
+      "disability-dependants": {
+        title: "Deducción por personas con discapacidad a cargo",
+        body: (item, f) =>
+          `Has declarado ${n(item, "people")} ${n(item, "people") === 1 ? "persona" : "personas"} con discapacidad a tu cargo. La deducción estatal es de hasta ${f.money(n(item, "perPersonMinor"))} al año por cada una, si da derecho al mínimo por descendiente o ascendiente.`,
+      },
+      "regional-deductions": {
+        title: "Deducciones de tu comunidad",
+        body: (item) =>
+          `${communityName(item)} tiene sus propias deducciones en la Renta: alquiler, nacimiento, guardería, estudios y otras. NEVIO no las aplica en sus estimaciones. Revisa la lista oficial de la Agencia Tributaria en Fuentes.`,
       },
       "missing-expenses": {
         title: "Gastos que no aparecen",
@@ -130,6 +152,26 @@ export const savingsText: Record<UiLocale, SavingsText> = {
         title: "Refund for multiple activities",
         body: (item, f) =>
           `If you contribute both as an employee and as self-employed and the total passes ${f.money(n(item, "thresholdMinor"))} a year, the Social Security refunds ${n(item, "percent")}% of the excess. NEVIO does not know what your employer pays: check your payslips.`,
+      },
+      maternity: {
+        title: "Maternity tax credit",
+        body: (item, f) =>
+          `You have ${n(item, "children")} ${n(item, "children") === 1 ? "child" : "children"} under three. A working mother, self-employed included, can deduct up to ${f.money(n(item, "perChildMinor"))} a year for each, and up to ${f.money(n(item, "childcareMinor"))} more for nursery fees. It comes off the result of the return, even when it is a refund, or is paid monthly with form 140.`,
+      },
+      "large-family": {
+        title: "Large family tax credit",
+        body: (item, f) =>
+          `You declared ${n(item, "children")} children. With the ${n(item, "special") ? "special" : "general"} large family certificate, the state credit reaches ${f.money(item.savingMinor ?? 0)} a year. It comes off the result of the return, even when it is a refund.`,
+      },
+      "disability-dependants": {
+        title: "Credit for dependants with a disability",
+        body: (item, f) =>
+          `You declared ${n(item, "people")} ${n(item, "people") === 1 ? "dependant" : "dependants"} with a disability. The state credit is up to ${f.money(n(item, "perPersonMinor"))} a year for each, when they give right to the allowance for descendants or ascendants.`,
+      },
+      "regional-deductions": {
+        title: "Your community's tax credits",
+        body: (item) =>
+          `${communityName(item)} has its own income tax credits: rent, birth, nursery, studies and others. NEVIO does not apply them in its estimates. Check the tax agency's official list under Sources.`,
       },
       "missing-expenses": {
         title: "Expenses that do not show up",

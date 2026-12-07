@@ -498,6 +498,7 @@ export function DemoSavings({ locale, today }: Props) {
     community: demoTaxSituation.community,
     simplifiedModality: demoTaxSituation.simplifiedModality,
     household: householdOfRecords(demoTaxSituation.taxpayer, demoTaxSituation.members, 2026),
+    members: demoTaxSituation.members,
     salaried: false,
     registrationStartDate: account.business.registrationStartDate,
     businessRows: rows,

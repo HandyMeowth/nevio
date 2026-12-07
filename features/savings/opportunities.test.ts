@@ -66,3 +66,19 @@ describe("savings opportunities", () => {
     expect(items.every((item) => item.savingMinor === null || item.id === "reduced-contribution")).toBe(true);
   });
 });
+
+describe("family tax credits", () => {
+  const child = (birthYear: number) => ({ relation: "descendant" as const, birthYear, shared: false, disability: "none" as const, needsAssistance: false });
+  it("shows the maternity credit for children under three, at most 1.200 EUR each", () => {
+    const item = savingsOpportunities({ ...base, members: [child(2025), child(2018)] }).find((entry) => entry.id === "maternity");
+    expect(item?.savingMinor).toBe(120_000);
+  });
+  it("counts a large family from three children, with 600 EUR for each child above the minimum", () => {
+    const four = savingsOpportunities({ ...base, members: [child(2010), child(2012), child(2014), child(2016)] }).find((entry) => entry.id === "large-family");
+    expect(four?.savingMinor).toBe(180_000);
+  });
+  it("points to the regional credits when the community is known", () => {
+    expect(savingsOpportunities(base).some((entry) => entry.id === "regional-deductions")).toBe(true);
+    expect(savingsOpportunities({ ...base, community: null }).some((entry) => entry.id === "regional-deductions")).toBe(false);
+  });
+});

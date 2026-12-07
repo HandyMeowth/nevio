@@ -59,6 +59,7 @@ async function SavingsContent() {
     simplifiedModality: situation?.simplifiedModality ?? null,
     household: situation ? householdOfRecords(situation.taxpayer, situation.members, year) : undefined,
     employmentNetMinor: entries?.employmentNetMinor ?? undefined,
+    members: situation?.members,
     salaried: Boolean(snapshot.employment?.isCurrent),
     registrationStartDate: snapshot.business?.registrationStartDate ?? null,
     businessRows: movements.filter((row) => row.activityScope === "business" && row.currency === "EUR"),
