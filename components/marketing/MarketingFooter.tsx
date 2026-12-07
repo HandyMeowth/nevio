@@ -22,6 +22,7 @@ export function MarketingFooter({ locale }: { locale: UiLocale }) {
         { label: t.guides, href: "/guias" },
         { label: t.news, href: "/novedades" },
         { label: t.prices, href: "/precios" },
+        { label: locale === "es" ? "NEVIO o TaxDown" : "NEVIO or TaxDown", href: "/nevio-o-taxdown" },
       ],
     },
     {
