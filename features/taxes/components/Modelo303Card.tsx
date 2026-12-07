@@ -10,6 +10,7 @@ import { modelo303BoxOrder, modelo303Quarters, type Modelo303Estimate } from "@/
 import { aeatText } from "@/lib/i18n/aeat";
 import { translateLine } from "@/lib/i18n/assumptions";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { ImportGuideLink } from "@/features/guides/components/ImportGuideLink";
 import { uiLocale } from "@/lib/i18n/locale";
 import { taxesText } from "@/lib/i18n/taxes";
 
@@ -192,6 +193,7 @@ export function Modelo303Card({
               <Button type="submit" className="mt-3">
                 {a.download}
               </Button>
+              <ImportGuideLink locale={uiLocale(locale)} />
             </div>
           </form>
           </>

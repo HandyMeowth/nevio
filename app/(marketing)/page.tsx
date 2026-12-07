@@ -11,6 +11,8 @@ import { buttonClassName } from "@/components/ui/button";
 import { SetAsideCalculator } from "@/features/calculators/components/SetAsideCalculator";
 import { landingText } from "@/lib/i18n/landing";
 import { requestLocale } from "@/lib/i18n/request";
+import { guidePathExists } from "@/features/guides/guides";
+import { articles } from "@/features/guides/articles";
 import { NewsHighlights } from "@/features/news/components/NewsHighlights";
 import { PanelShowcase } from "@/components/marketing/PanelShowcase";
 import { DemoActivitySummary, DemoMoneySummary, DemoRetaSummary, DemoRetirementSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
@@ -46,6 +48,7 @@ export default function HomePage() {
 async function HomeContent() {
   const locale = await requestLocale();
   const t = landingText[locale];
+  const articleSlugs = articles.map((article) => article.slug);
   const ui = uiLocale(locale);
   const today = demoDay(todayIso(new Date(), "Europe/Madrid"));
   const faqJsonLd = {
@@ -290,7 +293,7 @@ async function HomeContent() {
                   <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-action transition-transform group-open:rotate-90" />
                 </summary>
                 <p className="mt-3 max-w-3xl text-sm leading-6 text-muted">{item.a}</p>
-                {item.href && item.link ? (
+                {item.href && item.link && guidePathExists(item.href, articleSlugs) ? (
                   <Link href={item.href} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-action underline decoration-line underline-offset-4">
                     {item.link}
                     <ArrowRight aria-hidden="true" className="h-4 w-4" />

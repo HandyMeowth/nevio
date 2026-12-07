@@ -12,6 +12,7 @@ import { estimateModelo130Action, type Modelo130ActionState } from "@/features/t
 import { translateLine } from "@/lib/i18n/assumptions";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { translateState } from "@/lib/i18n/messages";
+import { ImportGuideLink } from "@/features/guides/components/ImportGuideLink";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
 import { isPersonalTaxId } from "@/features/taxes/aeat/tax-id";
 import { aeatText } from "@/lib/i18n/aeat";
@@ -289,6 +290,7 @@ export function Modelo130Form({
           <Button type="submit" form="modelo-130-form" formAction="/api/aeat/modelo-130" formMethod="post" data-aeat="file" className="mt-3">
             {a.download}
           </Button>
+          <ImportGuideLink locale={uiLocale(locale)} />
         </section>
       ) : null}
       {suggestion ? (

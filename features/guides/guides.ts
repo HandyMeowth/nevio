@@ -1,3 +1,4 @@
+import { importGuidePublished } from "@/features/guides/import-guide-flag";
 import { deadlinesForYear, filingSourceNotes } from "@/features/taxes/calendar";
 import { annualReturn2026 } from "@/features/taxes/rules/es/annual-return";
 import { professionalWithholding2026, vatRates2026 } from "@/features/taxes/rules/es/invoice-rates";
@@ -75,7 +76,7 @@ export function guides(locale: UiLocale): Guide[] {
   }
   const withheld = withholding.value.allowedPercents.filter((percent) => percent > 0).sort((left, right) => right - left);
 
-  return [
+  const all: Guide[] = [
     {
       slug: "pluriactividad-autonomo-y-asalariado",
       checkedOn: refund.version,
@@ -428,64 +429,148 @@ export function guides(locale: UiLocale): Guide[] {
       tool: { href: "/calculadoras/modelo-303", label: es ? "Calcular mi Modelo 303" : "Estimate my Modelo 303" },
     },
   ];
+  return importGuidePublished ? [...all, importGuide(locale)] : all;
 }
 
 export function guideBySlug(slug: string, locale: UiLocale): Guide | null {
   return guides(locale).find((guide) => guide.slug === slug) ?? null;
 }
 
+export { importGuidePublished };
+
+const importSources: RuleSource[] = [
+  {
+    title: "Modelo 303, ayuda técnica: presentación electrónica mediante formulario web",
+    publisher: "Agencia Tributaria",
+    url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/presentacion-declaraciones-ayuda-tecnica/modelo-303.html",
+    consultedOn: "2026-12-07",
+  },
+  {
+    title: "Modelo 130, ayuda técnica: presentación electrónica",
+    publisher: "Agencia Tributaria",
+    url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/presentacion-declaraciones-ayuda-tecnica/modelo-130/presentacion-electronica-modelo-130.html",
+    consultedOn: "2026-12-07",
+  },
+];
+
 /**
- * How to file Modelo 303 with the file NEVIO produces. NOT PUBLISHED: it is not in `guides()`,
- * has no page and is in no sitemap. The steps are those of the tax agency's own help page.
- * Nobody has yet imported a NEVIO file on the Sede from start to finish. Publish it only after
- * that test: move it into the list above, in both languages, and add its path to `indexedPaths`.
+ * How to file Modelo 303 and Modelo 130 with the files NEVIO produces. The steps and button names
+ * are those of the tax agency's own help pages on the day in `checkedOn`.
  */
-export const importGuideDraft: Guide = {
-  slug: "presentar-modelo-303-con-fichero",
-  title: "Cómo presentar el Modelo 303 con el fichero de NEVIO",
-  description: "Paso a paso: descarga el fichero del Modelo 303 en NEVIO, impórtalo en la Sede de la Agencia Tributaria, valídalo y preséntalo tú mismo.",
-  checkedOn: "2026-12-03",
-  intro:
-    "NEVIO prepara el fichero de tu Modelo 303 en el formato oficial. Tú lo importas en la Sede de la Agencia Tributaria, lo revisas y lo presentas con tu certificado o con Cl@ve. NEVIO no presenta nada por ti.",
-  sections: [
-    {
-      heading: "Antes de empezar",
-      paragraphs: [
-        "Necesitas un certificado electrónico, el DNI electrónico o Cl@ve.",
-        "En NEVIO, abre Impuestos, elige el trimestre del Modelo 303 y descarga el fichero para la AEAT. Revisa antes las casillas en pantalla.",
+export function importGuide(locale: UiLocale): Guide {
+  if (locale === "en") {
+    return {
+      slug: "presentar-modelo-303-con-fichero",
+      title: "How to file Modelo 303 and Modelo 130 with the NEVIO file",
+      description: "Step by step: download the file in NEVIO, import it on the tax agency's Sede, validate it and file it yourself.",
+      checkedOn: "2026-12-07",
+      intro:
+        "NEVIO prepares the file of your Modelo 303 and your Modelo 130 in the official format. You import it on the tax agency's Sede, check it and file it with your certificate or Cl@ve. NEVIO files nothing for you.",
+      sections: [
+        {
+          heading: "Before you start",
+          paragraphs: [
+            "You need an electronic certificate, the electronic DNI or Cl@ve.",
+            "In NEVIO, open Taxes, choose the quarter and download the file for the AEAT. Check the boxes on screen first. There is one file per model: the Modelo 303 file and the Modelo 130 file are filed separately.",
+          ],
+        },
+        {
+          heading: "Modelo 303 (VAT) on the Sede",
+          paragraphs: [
+            '1. Open "Modelo 303. Ejercicio 2026. Presentación y servicio de ayuda Pre303" and identify yourself.',
+            '2. Type your NIF and your name, choose the year and the period, and press "Confirmar".',
+            '3. Check your VAT census details and press "Continuar con la presentación del modelo 303".',
+            '4. Press "Importar" and choose the file you downloaded from NEVIO.',
+            '5. Press "Validar". Warnings do not stop you from filing. Errors must be fixed first.',
+            '6. Press "Presentar declaración" and choose the type of return that matches your result. To pay now, get the NRC with "Realizar pago (NRC)".',
+            '7. Tick "Conforme" and press "Firmar y Enviar".',
+          ],
+        },
+        {
+          heading: "Modelo 130 (income tax payment on account) on the Sede",
+          paragraphs: [
+            '1. Open "Modelo 130. Ejercicio 2026. Presentación y servicio de ayuda Pre 130" and identify yourself, then press "Aceptar".',
+            '2. The Sede offers to import record books. You do not need them: press "Cerrar".',
+            '3. Press "Importar" and choose the Modelo 130 file from NEVIO. Anything already typed in the form is replaced.',
+            '4. Press "Validar declaración". Use "Ir al Error" to fix errors. Warnings do not stop you from filing.',
+            '5. Press "Formalizar Ingreso / Devolución" and choose how to pay: direct debit with your IBAN, payment now with the NRC, or acknowledgement of debt.',
+            '6. Press "Firmar y enviar", tick "Conforme" and press "Firmar y enviar" again.',
+          ],
+        },
+        {
+          heading: "Keep the receipt",
+          paragraphs: [
+            "The Sede shows a PDF with the receipt number, the secure verification code, the date and time, and a full copy of the return. Keep it.",
+          ],
+        },
       ],
-    },
-    {
-      heading: "En la Sede de la Agencia Tributaria",
-      paragraphs: [
-        '1. Entra en "Modelo 303. Ejercicio 2026. Presentación y servicio de ayuda Pre303" e identifícate.',
-        '2. Escribe tu NIF y tu nombre, elige el ejercicio y el periodo y pulsa "Confirmar".',
-        '3. Revisa tus datos censales y pulsa "Continuar con la presentación del modelo 303".',
-        '4. Pulsa "Importar" y elige el fichero que has descargado de NEVIO.',
-        '5. Pulsa "Validar declaración". Los avisos no impiden presentar. Los errores hay que corregirlos antes de seguir.',
-        '6. Elige el tipo de declaración: a ingresar, con domiciliación, a compensar o a devolver, según tu resultado. Si domicilias el pago, escribe tu IBAN. Si pagas en el momento, obtén el NRC con "Realizar pago (NRC)".',
-        '7. Pulsa "Presentar declaración", marca "Conforme" y pulsa "Firmar y enviar".',
+      limits: [
+        "You file. Check each box in the tax agency's form before you sign: a return that has been filed cannot be cancelled.",
+        "NEVIO does not choose how you pay and does not know your IBAN.",
+        "The button names are those of the tax agency's help on the date shown and may change.",
       ],
-    },
-    {
-      heading: "Guarda el justificante",
-      paragraphs: [
-        "La Sede te muestra un PDF con el número de justificante, el Código Seguro de Verificación, la fecha y la hora, y la copia completa de la declaración. Guárdalo.",
-      ],
-    },
-  ],
-  limits: [
-    "Presentas tú. Comprueba cada casilla en el formulario de la Agencia Tributaria antes de firmar: una declaración presentada no se puede anular.",
-    "NEVIO no elige la forma de pago ni conoce tu IBAN.",
-    "Los nombres de los botones son los de la ayuda de la Agencia Tributaria en la fecha indicada y pueden cambiar.",
-  ],
-  sources: [
-    {
-      title: "Modelo 303, ayuda técnica: presentación electrónica mediante formulario web",
-      publisher: "Agencia Tributaria",
-      url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/presentacion-declaraciones-ayuda-tecnica/modelo-303.html",
-      consultedOn: "2026-12-03",
-    },
-  ],
-  tool: { href: "/calculadoras/modelo-303", label: "Calcular mi Modelo 303" },
-};
+      sources: importSources,
+      tool: { href: "/impuestos", label: "Open my taxes in NEVIO" },
+    };
+  }
+  return {
+    slug: "presentar-modelo-303-con-fichero",
+    title: "Cómo presentar el Modelo 303 y el Modelo 130 con el fichero de NEVIO",
+    description: "Paso a paso: descarga el fichero en NEVIO, impórtalo en la Sede de la Agencia Tributaria, valídalo y preséntalo tú mismo.",
+    checkedOn: "2026-12-07",
+    intro:
+      "NEVIO prepara el fichero de tu Modelo 303 y de tu Modelo 130 en el formato oficial. Tú lo importas en la Sede de la Agencia Tributaria, lo revisas y lo presentas con tu certificado o con Cl@ve. NEVIO no presenta nada por ti.",
+    sections: [
+      {
+        heading: "Antes de empezar",
+        paragraphs: [
+          "Necesitas un certificado electrónico, el DNI electrónico o Cl@ve.",
+          "En NEVIO, abre Impuestos, elige el trimestre y descarga el fichero para la AEAT. Revisa antes las casillas en pantalla. Hay un fichero por modelo: el del Modelo 303 y el del Modelo 130 se presentan por separado.",
+        ],
+      },
+      {
+        heading: "Modelo 303 (IVA) en la Sede",
+        paragraphs: [
+          '1. Entra en "Modelo 303. Ejercicio 2026. Presentación y servicio de ayuda Pre303" e identifícate.',
+          '2. Escribe tu NIF y tu nombre, elige el ejercicio y el periodo y pulsa "Confirmar".',
+          '3. Revisa tus datos censales y pulsa "Continuar con la presentación del modelo 303".',
+          '4. Pulsa "Importar" y elige el fichero que has descargado de NEVIO.',
+          '5. Pulsa "Validar". Los avisos no impiden presentar. Los errores hay que corregirlos antes de seguir.',
+          '6. Pulsa "Presentar declaración" y elige el tipo de declaración que corresponde a tu resultado. Si pagas en el momento, obtén el NRC con "Realizar pago (NRC)".',
+          '7. Marca "Conforme" y pulsa "Firmar y Enviar".',
+        ],
+      },
+      {
+        heading: "Modelo 130 (pago fraccionado del IRPF) en la Sede",
+        paragraphs: [
+          '1. Entra en "Modelo 130. Ejercicio 2026. Presentación y servicio de ayuda Pre 130", identifícate y pulsa "Aceptar".',
+          '2. La Sede te ofrece importar libros registro. No los necesitas: pulsa "Cerrar".',
+          '3. Pulsa "Importar" y elige el fichero del Modelo 130 de NEVIO. Lo que hubiera escrito en el formulario se sustituye.',
+          '4. Pulsa "Validar declaración". Con "Ir al Error" corriges los errores. Los avisos no impiden presentar.',
+          '5. Pulsa "Formalizar Ingreso / Devolución" y elige cómo pagar: domiciliación con tu IBAN, pago en el momento con el NRC o reconocimiento de deuda.',
+          '6. Pulsa "Firmar y enviar", marca "Conforme" y vuelve a pulsar "Firmar y enviar".',
+        ],
+      },
+      {
+        heading: "Guarda el justificante",
+        paragraphs: [
+          "La Sede te muestra un PDF con el número de justificante, el Código Seguro de Verificación, la fecha y la hora, y la copia completa de la declaración. Guárdalo.",
+        ],
+      },
+    ],
+    limits: [
+      "Presentas tú. Comprueba cada casilla en el formulario de la Agencia Tributaria antes de firmar: una declaración presentada no se puede anular.",
+      "NEVIO no elige la forma de pago ni conoce tu IBAN.",
+      "Los nombres de los botones son los de la ayuda de la Agencia Tributaria en la fecha indicada y pueden cambiar.",
+    ],
+    sources: importSources,
+    tool: { href: "/impuestos", label: "Abrir mis impuestos en NEVIO" },
+  };
+}
+
+/** True when a /guias/ path leads to a published guide or article. */
+export function guidePathExists(href: string, articleSlugs: readonly string[]): boolean {
+  if (!href.startsWith("/guias/")) return true;
+  const slug = href.slice("/guias/".length);
+  return guides("es").some((guide) => guide.slug === slug) || articleSlugs.includes(slug);
+}
