@@ -19,7 +19,8 @@ export type NewsText = {
   expired: string;
   confirmFailed: string;
   confirmSubject: string;
-  confirmText: (link: string) => string;
+  confirmText: string;
+  confirmTitle: string;
   confirmAction: string;
   timelineTitle: string;
   timelineIntro: string;
@@ -51,7 +52,8 @@ export const newsText: Record<UiLocale, NewsText> = {
     expired: "This link is no longer valid. Subscribe again below.",
     confirmFailed: "The subscription could not be saved. Try the link again in a few minutes.",
     confirmSubject: "Confirm your NEVIO newsletter subscription",
-    confirmText: (link) => `Hello,\n\nSomeone, probably you, asked to receive the NEVIO monthly newsletter at this address.\n\nConfirm with this link within 3 days: ${link}\n\nIf it was not you, ignore this email: nothing is saved.`,
+    confirmText: "Hello,\n\nSomeone, probably you, asked to receive the NEVIO monthly newsletter at this address: once a month, what changed for the self-employed in Spain, the next deadlines and the new guides.\n\nConfirm with the button below within 3 days.\n\nIf it was not you, ignore this email: nothing is saved.",
+    confirmTitle: "One click to confirm",
     confirmAction: "Confirm my subscription",
     timelineTitle: "Every change, newest first",
     timelineIntro: "Only official sources count: the BOE, the Agencia Tributaria and the Seguridad Social.",
@@ -81,7 +83,8 @@ export const newsText: Record<UiLocale, NewsText> = {
     expired: "Este enlace ya no es válido. Suscríbete de nuevo abajo.",
     confirmFailed: "No se pudo guardar la suscripción. Prueba el enlace de nuevo en unos minutos.",
     confirmSubject: "Confirma tu suscripción a la newsletter de NEVIO",
-    confirmText: (link) => `Hola:\n\nAlguien, seguramente tú, pidió recibir la newsletter mensual de NEVIO en esta dirección.\n\nConfírmalo con este enlace en los próximos 3 días: ${link}\n\nSi no fuiste tú, ignora este correo: no se guarda nada.`,
+    confirmText: "Hola:\n\nAlguien, seguramente tú, pidió recibir la newsletter mensual de NEVIO en esta dirección: una vez al mes, lo que cambió para los autónomos, los próximos plazos y las guías nuevas.\n\nConfírmalo con el botón de abajo en los próximos 3 días.\n\nSi no fuiste tú, ignora este correo: no se guarda nada.",
+    confirmTitle: "Un clic para confirmar",
     confirmAction: "Confirmar mi suscripción",
     timelineTitle: "Todos los cambios, del más reciente al más antiguo",
     timelineIntro: "Solo cuentan las fuentes oficiales: el BOE, la Agencia Tributaria y la Seguridad Social.",

@@ -1,7 +1,6 @@
 import { cronRequestAllowed } from "@/features/account/access";
-import { digestEmail, monthlyDigest, unsubscribeMarker } from "@/features/news/digest";
+import { digestEmail, digestHtml, monthlyDigest } from "@/features/news/digest";
 import { todayIso } from "@/features/taxes/calendar";
-import { emailHtml } from "@/lib/email/layout";
 import { newsletterConfigured, newsletterSegment, sendNewsletterIssue } from "@/lib/email/newsletter";
 import { readCronSecret } from "@/lib/env/parse";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -30,8 +29,7 @@ export async function GET(request: Request) {
       continue;
     }
     const issue = digestEmail(digest, locale);
-    const label = locale === "es" ? "Darme de baja" : "Unsubscribe";
-    const html = emailHtml(issue.text).replace(unsubscribeMarker, `<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#6A3FF2;font-weight:600">${label}</a>`);
+    const html = digestHtml(digest, locale);
     results[locale] = await sendNewsletterIssue(segment, issue.subject, html);
   }
   console.info(JSON.stringify({ month: digest.month, sent: Object.values(results).filter(Boolean).length }));

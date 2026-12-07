@@ -1,4 +1,4 @@
-import { emailHtml, type EmailAction } from "@/lib/email/layout";
+import { emailHtml, type EmailAction, type EmailOptions } from "@/lib/email/layout";
 import { legalOwner } from "@/lib/legal/owner";
 
 export type OutgoingEmail = {
@@ -9,6 +9,8 @@ export type OutgoingEmail = {
   /** The one thing to do, as a button in the HTML and a line at the end of the text. */
   action?: EmailAction;
   attachments?: readonly { fileName: string; content: Uint8Array }[];
+  /** Header label, title and language of the HTML frame. */
+  layout?: EmailOptions;
 };
 
 /** True when the mail provider key is set on this server. */
@@ -36,7 +38,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<boolean> {
         reply_to: email.replyTo || undefined,
         subject: email.subject,
         text: email.action ? `${email.text}\n\n${email.action.label}: ${email.action.url}` : email.text,
-        html: emailHtml(email.text, email.action),
+        html: emailHtml(email.text, email.action, email.layout),
         attachments: email.attachments?.map((file) => ({ filename: file.fileName, content: Buffer.from(file.content).toString("base64") })),
       }),
       signal: AbortSignal.timeout(20_000),

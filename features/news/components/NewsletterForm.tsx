@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Mail } from "lucide-react";
+import { CheckCircle2, Mail } from "lucide-react";
 import { subscribeNewsletterAction, type SubscribeState } from "@/features/news/actions";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { newsText } from "@/lib/i18n/news";
@@ -9,7 +9,7 @@ import { newsText } from "@/lib/i18n/news";
 const idle: SubscribeState = { status: "idle" };
 
 /** The monthly newsletter sign-up: email, explicit consent, then a confirmation link by email. */
-export function NewsletterForm({ locale }: { locale: UiLocale }) {
+export function NewsletterForm({ locale, subscribed = false }: { locale: UiLocale; subscribed?: boolean }) {
   const t = newsText[locale];
   const [state, action, pending] = useActionState(subscribeNewsletterAction, idle);
   const message =
@@ -23,7 +23,12 @@ export function NewsletterForm({ locale }: { locale: UiLocale }) {
           {t.formTitle}
         </p>
         <p className="mt-2 max-w-xl text-lg leading-7">{t.formBody}</p>
-        {state.status === "sent" ? (
+        {subscribed ? (
+          <p role="status" className="mt-5 flex items-start gap-2 rounded-control bg-white/10 px-4 py-3 text-sm leading-6 ring-1 ring-white/15">
+            <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#4ade80]" />
+            {t.confirmed}
+          </p>
+        ) : state.status === "sent" ? (
           <p role="status" className="mt-5 rounded-control bg-white/10 px-4 py-3 text-sm leading-6 ring-1 ring-white/15">
             {message}
           </p>

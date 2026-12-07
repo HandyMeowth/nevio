@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, BookOpen, CheckCircle2, ExternalLink } from "lucide-react";
+import { ArrowRight, BookOpen, ExternalLink } from "lucide-react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
@@ -44,7 +44,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
   const changes = ruleChanges();
   const months = [...new Set(changes.map((change) => change.date.slice(0, 7)))];
   const news = articles.filter((article) => article.category === "news");
-  const banner = result === "ok" ? t.confirmed : result === "caducada" ? t.expired : result === "error" ? t.confirmFailed : null;
+  const banner = result === "caducada" ? t.expired : result === "error" ? t.confirmFailed : null;
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">
       <DocumentLocale locale={locale} title={`${t.title} · NEVIO`} />
@@ -61,12 +61,11 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
 
         <div id="newsletter" className="scroll-mt-6 space-y-3">
           {banner ? (
-            <p role="status" className={`flex items-start gap-2 rounded-card px-4 py-3 text-sm ${result === "ok" ? "bg-sage-soft text-sage-ink" : "bg-coral-soft text-coral-ink"}`}>
-              {result === "ok" ? <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /> : null}
+            <p role="status" className="rounded-card bg-coral-soft px-4 py-3 text-sm text-coral-ink">
               {banner}
             </p>
           ) : null}
-          <NewsletterForm locale={locale} />
+          <NewsletterForm locale={locale} subscribed={result === "ok"} />
           <p className="text-sm leading-6 text-muted">{t.inApp}</p>
         </div>
 

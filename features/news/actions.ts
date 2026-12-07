@@ -35,6 +35,12 @@ export async function subscribeNewsletterAction(_previous: SubscribeState, form:
   }
   const t = newsText[locale];
   const link = `${siteUrl}/novedades/confirmar?${confirmationQuery(secret, email.data, locale, new Date()).toString()}`;
-  const sent = await sendEmail({ to: email.data, subject: t.confirmSubject, text: t.confirmText(link), action: { label: t.confirmAction, url: link } });
+  const sent = await sendEmail({
+    to: email.data,
+    subject: t.confirmSubject,
+    text: t.confirmText,
+    action: { label: t.confirmAction, url: link },
+    layout: { eyebrow: t.formTitle, title: t.confirmTitle, locale },
+  });
   return { status: sent ? "sent" : "failed" };
 }
