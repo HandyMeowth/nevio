@@ -384,6 +384,22 @@ export function DemoCalendar({ locale, today }: Props) {
   );
 }
 
+/** Ana's phone card: the same one the overview shows on a phone. */
+export function DemoQuickActions({ locale, today, always = false }: Props & { always?: boolean }) {
+  const rows = demoMovements(today);
+  return (
+    <QuickActions
+      locale={locale}
+      today={today}
+      deadline={upcomingDeadlines(today, demoModels(today))[0] ?? null}
+      pending={rows.filter((row) => row.activityScope === "unreviewed" || row.category === "uncategorized").length}
+      sortHref={demoHref("transactions", locale) ?? "/demo"}
+      demo
+      always={always}
+    />
+  );
+}
+
 export function DemoOverview({ locale, today }: Props) {
   const rows = demoMovements(today);
   const periods = setAsidePeriods(today);
@@ -409,14 +425,7 @@ export function DemoOverview({ locale, today }: Props) {
         done={["profile", "professional", "transactions", "documents", "taxes", "copilot"]}
         highlight={
           <>
-            <QuickActions
-              locale={locale}
-              today={today}
-              deadline={upcomingDeadlines(today, demoModels(today))[0] ?? null}
-              pending={rows.filter((row) => row.activityScope === "unreviewed" || row.category === "uncategorized").length}
-              sortHref={demoHref("transactions", locale) ?? "/demo"}
-              demo
-            />
+            <DemoQuickActions locale={locale} today={today} />
             <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today, demoModels(today))} />
             <SetAsideCard estimate={setAside} message={null} locale={locale} />
             {reviewAskDue(demoSnapshot(locale).profile.onboardingCompletedAt, new Date(`${today}T12:00:00Z`)) ? <ReviewAsk locale={locale} /> : null}

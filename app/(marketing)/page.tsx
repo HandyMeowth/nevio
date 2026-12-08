@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { readFounderPlaces } from "@/features/billing/services/founder";
-import { ArrowRight, BarChart3, CalendarClock, Calculator, Check, Coins, FileText, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BarChart3, Camera, Share2, Smartphone, CalendarClock, Calculator, Check, Coins, FileText, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
@@ -17,7 +17,8 @@ import { guidePathExists } from "@/features/guides/guides";
 import { articles } from "@/features/guides/articles";
 import { NewsHighlights } from "@/features/news/components/NewsHighlights";
 import { PanelShowcase } from "@/components/marketing/PanelShowcase";
-import { DemoActivitySummary, DemoMoneySummary, DemoRetaSummary, DemoRetirementSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
+import { appLandingText } from "@/lib/i18n/app-landing";
+import { DemoActivitySummary, DemoQuickActions, DemoMoneySummary, DemoRetaSummary, DemoRetirementSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
 import { demoDay } from "@/features/demo/sample";
 import { demoBase } from "@/features/demo/modules";
 import { todayIso } from "@/features/taxes/calendar";
@@ -87,7 +88,14 @@ async function HomeContent() {
             />
           </div>
           <div className="relative sm:mt-6 lg:mt-0">
-            <p className="inline-flex rounded-pill bg-white/80 px-3 py-1 text-xs font-semibold text-brand-action shadow-sm">{t.product}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="inline-flex rounded-pill bg-white/80 px-3 py-1 text-xs font-semibold text-brand-action shadow-sm">{t.product}</p>
+              <a href="#app" className="inline-flex items-center gap-1.5 rounded-pill bg-[#16a34a]/10 px-3 py-1 text-xs font-semibold text-[#15803d]">
+                <Smartphone aria-hidden="true" className="h-3.5 w-3.5" />
+                {appLandingText[ui].hero}
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </a>
+            </div>
             {/* The logo is already in the header: on a phone it would only push the title down. */}
             <div className="mt-5 hidden sm:block">
               <Logo markSize={64} />
@@ -142,6 +150,47 @@ async function HomeContent() {
               ]}
             />
           </div>
+        </section>
+
+        <section id="app" aria-labelledby="app-heading" className="mt-12 scroll-mt-6 overflow-hidden rounded-[2rem] bg-navy px-5 py-10 text-white shadow-card sm:px-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center lg:gap-12">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-pill bg-white/10 px-3 py-1 text-xs font-semibold text-white">
+              <Smartphone aria-hidden="true" className="h-3.5 w-3.5" />
+              {appLandingText[ui].eyebrow}
+            </p>
+            <h2 id="app-heading" className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              {appLandingText[ui].title}
+            </h2>
+            <p className="mt-3 max-w-xl text-lg leading-8 text-white/75">{appLandingText[ui].intro}</p>
+            <ul className="mt-7 space-y-5">
+              {appLandingText[ui].points.map((point, index) => {
+                const Icon = [Camera, Share2, CalendarClock][index] ?? Check;
+                return (
+                  <li key={point.title} className="flex gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
+                      <Icon aria-hidden="true" className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-white">{point.title}</span>
+                      <span className="block text-sm leading-6 text-white/70">{point.text}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <Link href="/sign-up" className={buttonClassName("primary", "mt-8 h-12 px-7 text-base bg-[#16a34a]! text-white! hover:bg-[#15803d]!")}>
+              {appLandingText[ui].cta}
+            </Link>
+            <p className="mt-3 text-sm leading-6 text-white/60">{appLandingText[ui].install}</p>
+          </div>
+          <figure aria-label={appLandingText[ui].phoneLabel} className="mx-auto mt-10 w-full max-w-[20rem] lg:mt-0">
+            <div className="rounded-[2.5rem] border-[10px] border-[#1f1b3a] bg-lavender p-3 shadow-2xl">
+              <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-[#1f1b3a]/30" />
+              <div className="text-ink">
+                <DemoQuickActions locale={ui} today={today} always />
+              </div>
+            </div>
+          </figure>
         </section>
 
         <section id="demo" aria-labelledby="demo-heading" className="mt-12 scroll-mt-6 rounded-[2rem] border border-line bg-surface p-6 shadow-card sm:p-10">

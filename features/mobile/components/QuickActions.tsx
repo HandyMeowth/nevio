@@ -18,6 +18,7 @@ export function QuickActions({
   pending,
   sortHref,
   demo = false,
+  always = false,
 }: {
   locale: UiLocale;
   today: string;
@@ -25,10 +26,12 @@ export function QuickActions({
   pending: number | null;
   sortHref: string;
   demo?: boolean;
+  /** Shown on every screen, as in the phone of the home page. */
+  always?: boolean;
 }) {
   const t = mobileText[locale];
   return (
-    <Card className="space-y-4 p-5 md:hidden">
+    <Card className={`space-y-4 p-5 ${always ? "" : "md:hidden"}`}>
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-action">{t.eyebrow}</p>
       <PhotoCapture locale={locale} today={today} demo={demo} />
       {pending !== null ? (
@@ -47,7 +50,7 @@ export function QuickActions({
           {t.nextDeadline(`Modelo ${deadline.model}`, Math.max(0, daysUntil(today, deadline.dueOn)))}
         </p>
       ) : null}
-      <InstallApp locale={locale} compact />
+      {always ? null : <InstallApp locale={locale} compact />}
     </Card>
   );
 }
