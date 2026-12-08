@@ -4,6 +4,27 @@ export const vatTreatments = ["rate_21", "rate_10", "rate_4", "no_vat"] as const
 
 export type VatTreatment = (typeof vatTreatments)[number];
 
+/**
+ * A bank movement can also be a purchase under the reverse charge (inversión del sujeto pasivo):
+ * a service from a supplier in another EU country, or from outside the EU, invoiced without VAT.
+ * The buyer self-assesses the VAT and deducts it in the same return. Never on an issued invoice.
+ */
+export const reverseChargeTreatments = ["reverse_eu", "reverse_non_eu"] as const;
+export type ReverseChargeTreatment = (typeof reverseChargeTreatments)[number];
+export const movementVatTreatments = [...vatTreatments, ...reverseChargeTreatments] as const;
+export type MovementVatTreatment = (typeof movementVatTreatments)[number];
+
+export function isMovementVatTreatment(value: string): value is MovementVatTreatment {
+  return (movementVatTreatments as readonly string[]).includes(value);
+}
+
+export function isReverseCharge(value: string | null): value is ReverseChargeTreatment {
+  return value !== null && (reverseChargeTreatments as readonly string[]).includes(value);
+}
+
+/** The rate self-assessed under the reverse charge: the general rate, as for the services NEVIO's users buy. */
+export const reverseChargeRate = "rate_21" as const;
+
 export const withholdingPercents = professionalWithholding2026.value.allowedPercents;
 
 export function isVatTreatment(value: string): value is VatTreatment {
@@ -29,6 +50,8 @@ export type InvoiceAmounts = {
   vatMinor: number;
   /** Income tax withheld by the client, positive. Always zero on an outflow. */
   withholdingMinor: number;
+  /** Reverse charge only: the VAT the buyer self-assesses and deducts. Zero otherwise. */
+  selfAssessedVatMinor: number;
 };
 
 // BigInt() calls, not literals: the project compiles to a target without BigInt literals.
@@ -50,11 +73,23 @@ function divideHalfUp(numerator: bigint, denominator: bigint): bigint {
  */
 export function deriveInvoiceAmounts(input: {
   amountMinor: number;
-  vatTreatment: VatTreatment | null;
+  vatTreatment: MovementVatTreatment | null;
   withholdingPercent: number | null;
 }): InvoiceAmounts | null {
   const { amountMinor, vatTreatment, withholdingPercent } = input;
-  if (!Number.isSafeInteger(amountMinor) || amountMinor === 0 || vatTreatment === null || !isVatTreatment(vatTreatment)) {
+  if (!Number.isSafeInteger(amountMinor) || amountMinor === 0 || vatTreatment === null) {
+    return null;
+  }
+  if (isReverseCharge(vatTreatment)) {
+    // A payment only: the bank amount is the base, no VAT was paid, the buyer self-assesses it.
+    if (amountMinor > 0 || withholdingPercent !== null) {
+      return null;
+    }
+    const base = BigInt(-amountMinor);
+    const selfAssessed = divideHalfUp(base * BigInt(vatRates2026.value[reverseChargeRate]), hundred);
+    return { direction: "outflow", baseMinor: Number(base), vatMinor: 0, withholdingMinor: 0, selfAssessedVatMinor: Number(selfAssessed) };
+  }
+  if (!isVatTreatment(vatTreatment)) {
     return null;
   }
   const vatPercent = BigInt(vatRates2026.value[vatTreatment]);
@@ -65,7 +100,7 @@ export function deriveInvoiceAmounts(input: {
     }
     const paid = BigInt(-amountMinor);
     const base = divideHalfUp(paid * hundred, hundred + vatPercent);
-    return { direction: "outflow", baseMinor: Number(base), vatMinor: Number(paid - base), withholdingMinor: 0 };
+    return { direction: "outflow", baseMinor: Number(base), vatMinor: Number(paid - base), withholdingMinor: 0, selfAssessedVatMinor: 0 };
   }
 
   if (withholdingPercent === null || !isWithholdingPercent(withholdingPercent)) {
@@ -79,13 +114,13 @@ export function deriveInvoiceAmounts(input: {
   if (vat < zero) {
     return null;
   }
-  return { direction: "inflow", baseMinor: Number(base), vatMinor: Number(vat), withholdingMinor: Number(withholding) };
+  return { direction: "inflow", baseMinor: Number(base), vatMinor: Number(vat), withholdingMinor: Number(withholding), selfAssessedVatMinor: 0 };
 }
 
 export type BusinessInvoiceRow = {
   amountMinor: number;
   currency: string;
-  vatTreatment: VatTreatment | null;
+  vatTreatment: MovementVatTreatment | null;
   withholdingPercent: number | null;
 };
 

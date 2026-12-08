@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { vatTreatments } from "@/features/finance/invoice-amounts";
+import { vatTreatments, movementVatTreatments } from "@/features/finance/invoice-amounts";
 import { decimalToMinor } from "@/features/finance/money";
 import { FinanceStoreError } from "@/features/finance/services/store";
 import type { BookExpense } from "@/features/taxes/aeat/libros-registro";
@@ -81,7 +81,7 @@ const expenseRow = z.object({
   amount: z.string(),
   currency: z.string(),
   category: z.string(),
-  vat_treatment: z.enum(vatTreatments).nullable(),
+  vat_treatment: z.enum(movementVatTreatments).nullable(),
   original_description: z.string(),
   supplier_tax_id: z.string().nullable().optional(),
   supplier_invoice_number: z.string().nullable().optional(),

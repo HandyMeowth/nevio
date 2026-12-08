@@ -5,7 +5,7 @@ export type TransactionsText = {
   categories: Record<string, string>;
   kinds: Record<string, string>;
   scopes: Record<"unreviewed" | "business" | "personal", string>;
-  vat: Record<"rate_21" | "rate_10" | "rate_4" | "no_vat", string>;
+  vat: Record<"rate_21" | "rate_10" | "rate_4" | "no_vat" | "reverse_eu" | "reverse_non_eu", string>;
   manual: {
     title: string;
     intro: string;
@@ -107,6 +107,7 @@ export type TransactionsText = {
     chooseWithholding: string;
     withholding: (percent: number) => string;
     split: (base: string, vat: string, withheld: string | null) => string;
+    reverseSplit: (base: string, vat: string) => string;
     notStated: string;
     saveVat: string;
     supplierTaxId: string;
@@ -151,7 +152,7 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
       financing: "Financing",
     },
     scopes: { unreviewed: "Not reviewed", business: "Business", personal: "Personal" },
-    vat: { rate_21: "VAT 21%", rate_10: "VAT 10%", rate_4: "VAT 4%", no_vat: "No VAT" },
+    vat: { rate_21: "VAT 21%", rate_10: "VAT 10%", rate_4: "VAT 4%", no_vat: "No VAT", reverse_eu: "Reverse charge, EU supplier", reverse_non_eu: "Reverse charge, non-EU supplier" },
     manual: {
       title: "Add an expense",
       intro: "For an expense that is not in a bank file: your self-employed contribution, a receipt, a bill you paid in cash. It counts in the quarterly estimates like any imported movement.",
@@ -260,6 +261,7 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
       chooseWithholding: "Choose the withholding",
       withholding: (percent) => (percent === 0 ? "No withholding" : `Withholding ${percent}%`),
       split: (base, vat, withheld) => `Base ${base} · VAT ${vat}${withheld === null ? "" : ` · Withheld ${withheld}`}`,
+      reverseSplit: (base, vat) => `Base ${base} · VAT self-assessed and deducted ${vat}: the result does not change`,
       notStated: "Not stated yet. This movement counts for no VAT total.",
       saveVat: "Save VAT details",
       supplierTaxId: "Supplier tax id",
@@ -302,7 +304,7 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
       financing: "Financiación",
     },
     scopes: { unreviewed: "Sin revisar", business: "Actividad", personal: "Personal" },
-    vat: { rate_21: "IVA 21 %", rate_10: "IVA 10 %", rate_4: "IVA 4 %", no_vat: "Sin IVA" },
+    vat: { rate_21: "IVA 21 %", rate_10: "IVA 10 %", rate_4: "IVA 4 %", no_vat: "Sin IVA", reverse_eu: "Inversión del sujeto pasivo, proveedor UE", reverse_non_eu: "Inversión del sujeto pasivo, proveedor fuera de la UE" },
     manual: {
       title: "Añadir un gasto",
       intro: "Para un gasto que no está en ningún fichero del banco: tu cuota de autónomos, un ticket, una factura que pagaste en efectivo. Cuenta en las estimaciones trimestrales como cualquier movimiento importado.",
@@ -411,6 +413,7 @@ export const transactionsText: Record<UiLocale, TransactionsText> = {
       chooseWithholding: "Elige la retención",
       withholding: (percent) => (percent === 0 ? "Sin retención" : `Retención ${percent} %`),
       split: (base, vat, withheld) => `Base ${base} · IVA ${vat}${withheld === null ? "" : ` · Retenido ${withheld}`}`,
+      reverseSplit: (base, vat) => `Base ${base} · IVA autorrepercutido y deducido ${vat}: el resultado no cambia`,
       notStated: "Sin indicar. Este movimiento no cuenta en ningún total de IVA.",
       saveVat: "Guardar datos de IVA",
       supplierTaxId: "NIF del proveedor",

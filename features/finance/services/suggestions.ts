@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { vatTreatments } from "@/features/finance/invoice-amounts";
+import { vatTreatments, movementVatTreatments } from "@/features/finance/invoice-amounts";
 import { decimalToMinor } from "@/features/finance/money";
 import { FinanceStoreError, listCategorizationRules } from "@/features/finance/services/store";
 import {
@@ -21,7 +21,7 @@ const rowSchema = z.object({
   amount: z.string(),
   category: z.string(),
   activity_scope: z.enum(["unreviewed", "business", "personal"]),
-  vat_treatment: z.enum(vatTreatments).nullable(),
+  vat_treatment: z.enum(movementVatTreatments).nullable(),
   withholding_percent: z.number().int().nullable(),
 });
 

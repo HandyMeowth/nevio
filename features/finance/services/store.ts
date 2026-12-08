@@ -16,10 +16,10 @@ import type { ReviewQueue } from "@/features/finance/review-queue";
 import { transactionImportUpsert } from "@/features/finance/import-scope";
 import {
   summarizeBusinessInvoices,
-  vatTreatments,
+  movementVatTreatments,
   type BusinessInvoiceRow,
   type BusinessInvoiceSummary,
-  type VatTreatment,
+  type MovementVatTreatment,
 } from "@/features/finance/invoice-amounts";
 import { totalsByCurrency, type CurrencyTotals, type TotalSourceLine } from "@/features/finance/totals";
 import { suggestModelo130, type Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
@@ -73,7 +73,7 @@ export type TransactionRecord = {
   category: string;
   categoryStatus: "uncategorized" | "suggested" | "confirmed";
   activityScope: ActivityScope;
-  vatTreatment: VatTreatment | null;
+  vatTreatment: MovementVatTreatment | null;
   withholdingPercent: number | null;
 };
 
@@ -621,7 +621,7 @@ export async function updateTransactionActivityScope(
 export async function updateTransactionTaxDetails(
   supabase: SupabaseClient,
   userId: string,
-  input: { transactionId: string; vatTreatment: VatTreatment; withholdingPercent: number | null },
+  input: { transactionId: string; vatTreatment: MovementVatTreatment; withholdingPercent: number | null },
 ) {
   const updated = await supabase
     .from("transactions")
@@ -642,7 +642,7 @@ const businessInvoiceRowSchema = z.object({
   amount: z.string(),
   currency: z.string(),
   category: z.string(),
-  vat_treatment: z.enum(vatTreatments).nullable(),
+  vat_treatment: z.enum(movementVatTreatments).nullable(),
   withholding_percent: z.number().int().nullable(),
 });
 

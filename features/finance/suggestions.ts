@@ -1,6 +1,6 @@
 import { categoryKind, isAssignableCategory, type AssignableCategoryId } from "@/features/finance/categories";
 import { categorize, type UserCategorizationRule } from "@/features/finance/rules";
-import type { VatTreatment } from "@/features/finance/invoice-amounts";
+import type { MovementVatTreatment, VatTreatment } from "@/features/finance/invoice-amounts";
 
 /**
  * Proposals for a movement that still needs a look: its label, business or personal, and its VAT.
@@ -12,7 +12,7 @@ export type SuggestionSource = "history" | "merchant" | "category" | "account";
 export type MovementSuggestion = {
   category?: AssignableCategoryId;
   activityScope?: "business" | "personal";
-  vatTreatment?: VatTreatment;
+  vatTreatment?: MovementVatTreatment;
   /** Only on a payment received, and only from the person's own past choices. */
   withholdingPercent?: number | null;
   source: SuggestionSource;
@@ -27,7 +27,7 @@ export type PendingMovement = {
   amountMinor: number;
   category: string;
   activityScope: "unreviewed" | "business" | "personal";
-  vatTreatment: VatTreatment | null;
+  vatTreatment: MovementVatTreatment | null;
 };
 
 /** A movement the person already settled. Their choices are the first source of proposals. */
@@ -37,7 +37,7 @@ export type ReviewedMovement = {
   amountMinor: number;
   category: string;
   activityScope: "business" | "personal";
-  vatTreatment: VatTreatment | null;
+  vatTreatment: MovementVatTreatment | null;
   withholdingPercent: number | null;
 };
 
@@ -191,7 +191,7 @@ const vatByCategory: Partial<Record<AssignableCategoryId, VatTreatment>> = {
   meals: "rate_10",
 };
 
-type Decision = { category: string; activityScope: "business" | "personal"; vatTreatment: VatTreatment | null; withholdingPercent: number | null };
+type Decision = { category: string; activityScope: "business" | "personal"; vatTreatment: MovementVatTreatment | null; withholdingPercent: number | null };
 
 function majority<T>(values: readonly T[], key: (value: T) => string): T | null {
   if (values.length === 0) {

@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { decimalToMinor } from "@/features/finance/money";
-import { isVatTreatment, vatTreatments } from "@/features/finance/invoice-amounts";
+import { isVatTreatment, vatTreatments, movementVatTreatments } from "@/features/finance/invoice-amounts";
 import { newShareToken, shareTokenHash } from "@/features/gestor/share-token";
 import type { BookExpense, BookInvoice } from "@/features/taxes/aeat/libros-registro";
 import { createSupabaseStatelessClient } from "@/lib/supabase/stateless";
@@ -62,7 +62,7 @@ const movementRow = z.object({
   currency: z.string(),
   description: z.string(),
   category: z.string(),
-  vat_treatment: z.enum(vatTreatments).nullable(),
+  vat_treatment: z.enum(movementVatTreatments).nullable(),
   withholding_percent: z.number().int().nullable(),
   supplier_tax_id: z.string().nullable(),
   supplier_invoice_number: z.string().nullable(),

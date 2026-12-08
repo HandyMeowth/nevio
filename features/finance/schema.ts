@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { isCategoryId } from "@/features/finance/categories";
 import { parseBookingDate } from "@/features/finance/csv/date";
-import { vatTreatments } from "@/features/finance/invoice-amounts";
+import { vatTreatments, movementVatTreatments } from "@/features/finance/invoice-amounts";
 import { currencyCodes } from "@/features/profile/options";
 
 export const transactionPageSize = 50;
@@ -243,7 +243,7 @@ export const transactionRowSchema = z
     category: z.string().regex(/^[a-z_]{1,40}$/),
     category_status: z.enum(["uncategorized", "suggested", "confirmed"]),
     activity_scope: z.enum(activityScopes),
-    vat_treatment: z.enum(vatTreatments).nullable(),
+    vat_treatment: z.enum(movementVatTreatments).nullable(),
     withholding_percent: z.number().int().nullable(),
   })
   .refine((row) => (row.category === "uncategorized") === (row.category_status === "uncategorized"), {

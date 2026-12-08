@@ -9,6 +9,7 @@ describe("deriveInvoiceAmounts", () => {
       baseMinor: 100_000,
       vatMinor: 21_000,
       withholdingMinor: 15_000,
+      selfAssessedVatMinor: 0,
     });
   });
 
@@ -19,6 +20,7 @@ describe("deriveInvoiceAmounts", () => {
       baseMinor: 100_000,
       vatMinor: 21_000,
       withholdingMinor: 7_000,
+      selfAssessedVatMinor: 0,
     });
   });
 
@@ -28,6 +30,7 @@ describe("deriveInvoiceAmounts", () => {
       baseMinor: 100_000,
       vatMinor: 21_000,
       withholdingMinor: 0,
+      selfAssessedVatMinor: 0,
     });
   });
 
@@ -37,6 +40,7 @@ describe("deriveInvoiceAmounts", () => {
       baseMinor: 50_000,
       vatMinor: 0,
       withholdingMinor: 0,
+      selfAssessedVatMinor: 0,
     });
   });
 
@@ -46,6 +50,7 @@ describe("deriveInvoiceAmounts", () => {
       baseMinor: 10_000,
       vatMinor: 2_100,
       withholdingMinor: 0,
+      selfAssessedVatMinor: 0,
     });
     expect(deriveInvoiceAmounts({ amountMinor: -11_000, vatTreatment: "rate_10", withholdingPercent: null })?.vatMinor).toBe(1_000);
     expect(deriveInvoiceAmounts({ amountMinor: -10_400, vatTreatment: "rate_4", withholdingPercent: null })?.vatMinor).toBe(400);
@@ -54,6 +59,7 @@ describe("deriveInvoiceAmounts", () => {
       baseMinor: 29_400,
       vatMinor: 0,
       withholdingMinor: 0,
+      selfAssessedVatMinor: 0,
     });
   });
 
@@ -61,7 +67,7 @@ describe("deriveInvoiceAmounts", () => {
     const inflow = deriveInvoiceAmounts({ amountMinor: 100_001, vatTreatment: "rate_21", withholdingPercent: 15 });
     expect(inflow && inflow.baseMinor + inflow.vatMinor - inflow.withholdingMinor).toBe(100_001);
     const outflow = deriveInvoiceAmounts({ amountMinor: -5_420, vatTreatment: "rate_10", withholdingPercent: null });
-    expect(outflow).toEqual({ direction: "outflow", baseMinor: 4_927, vatMinor: 493, withholdingMinor: 0 });
+    expect(outflow).toEqual({ direction: "outflow", baseMinor: 4_927, vatMinor: 493, withholdingMinor: 0, selfAssessedVatMinor: 0 });
   });
 
   it("returns nothing when a detail is missing or not allowed", () => {
@@ -94,5 +100,20 @@ describe("summarizeBusinessInvoices", () => {
       outflowBaseMinor: 39_400,
       vatPaidMinor: 2_100,
     });
+  });
+});
+
+describe("reverse charge amounts", () => {
+  it("takes the bank amount as the base and self-assesses 21%", () => {
+    expect(deriveInvoiceAmounts({ amountMinor: -9_000, vatTreatment: "reverse_eu", withholdingPercent: null })).toEqual({
+      direction: "outflow",
+      baseMinor: 9_000,
+      vatMinor: 0,
+      withholdingMinor: 0,
+      selfAssessedVatMinor: 1_890,
+    });
+  });
+  it("refuses it on money received", () => {
+    expect(deriveInvoiceAmounts({ amountMinor: 9_000, vatTreatment: "reverse_non_eu", withholdingPercent: 0 })).toBeNull();
   });
 });

@@ -50,7 +50,7 @@ export const modelo303General2026: TaxRule<Modelo303GeneralValue> = {
     "Official text: boxes 01 to 03 are for 4%, 04 to 06 for 10%, 07 to 09 for 21%. 64 adds the general regime result (46). 66 equals 64 without joint taxation. 78 cannot exceed 66. 87 = 110 - 78. 69 = 66 + 77 - 78 + 68 + 108. 71 = 69 - 70 + 109.",
     "From the printed form, not from the instruction text: in each group the first box is the base and the last the amount; 28 and 29 are current domestic purchases; 27 is the total charged; 45 the total deductible; 46 = 27 - 45.",
     "Boxes 77, 68, 108, 70 and 109 are zero here: no import VAT, no Basque or Navarre regularization, no corrective return.",
-    "Not modeled: the 0% rate, intra-community and reverse-charge operations, investment goods, the equivalence surcharge, the simplified regime, the cash-accounting scheme, the pro rata, and the annual boxes of the last period.",
+    "Reverse charge on services bought (inversión del sujeto pasivo), at the general 21% rate: from an EU supplier in boxes 10-11 and deducted in 36-37; from outside the EU in boxes 12-13 and deducted in 28-29. The result does not move. Not modeled: the 0% rate, intra-community acquisitions of goods, reverse charge on domestic operations, investment goods, the equivalence surcharge, the simplified regime, the cash-accounting scheme, the pro rata, and the annual boxes of the last period.",
   ],
   status: "reviewed",
 };

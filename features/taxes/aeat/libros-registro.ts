@@ -1,4 +1,4 @@
-import { deriveInvoiceAmounts, type VatTreatment } from "@/features/finance/invoice-amounts";
+import { deriveInvoiceAmounts, isReverseCharge, reverseChargeRate, type MovementVatTreatment, type VatTreatment } from "@/features/finance/invoice-amounts";
 import { groupVat } from "@/features/invoices/amounts";
 import { euCountries } from "@/features/taxes/modelo349";
 import { vatRates2026 } from "@/features/taxes/rules/es/invoice-rates";
@@ -44,7 +44,7 @@ export type BookExpense = {
   amountMinor: number;
   currency: string;
   category: string;
-  vatTreatment: VatTreatment | null;
+  vatTreatment: MovementVatTreatment | null;
   description: string;
   supplierTaxId: string | null;
   supplierInvoiceNumber: string | null;
@@ -297,7 +297,10 @@ export function receivedRows(expenses: readonly BookExpense[], activity: BookAct
     }
     invoiceNumber += 1;
     const spanish = supplierTaxId === "" || /^[A-Z0-9]\d{7}[A-Z0-9]$/.test(supplierTaxId);
-    const rate = ratePercent(expense.vatTreatment);
+    // Reverse charge: no VAT on the invoice, the buyer self-assesses it at the general rate and deducts it.
+    const reverse = isReverseCharge(expense.vatTreatment);
+    const rate = reverse ? ratePercent(reverseChargeRate) : ratePercent(expense.vatTreatment as VatTreatment);
+    const vatShown = reverse ? amounts.selfAssessedVatMinor : amounts.vatMinor;
     rows.push([
       ...head,
       "F1",
@@ -316,15 +319,15 @@ export function receivedRows(expenses: readonly BookExpense[], activity: BookAct
       text40(expense.description),
       "01",
       "N",
-      "N",
+      reverse ? "S" : "N",
       "N",
       null,
       null,
       euro(amounts.baseMinor + amounts.vatMinor),
       euro(amounts.baseMinor),
       { decimal: rate },
-      euro(amounts.vatMinor),
-      euro(amounts.vatMinor),
+      euro(vatShown),
+      euro(vatShown),
       null, null, null, null, null, null, null, null, null, null, null, null,
     ]);
   }

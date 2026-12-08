@@ -33,7 +33,7 @@ describe("estimateModelo303", () => {
       ],
     });
     expect(estimate.boxes).toEqual({
-      "01": 10_000, "03": 400, "04": 20_000, "06": 2_000, "07": 150_000, "09": 31_500,
+      "01": 10_000, "03": 400, "04": 20_000, "06": 2_000, "07": 150_000, "09": 31_500, "10": 0, "11": 0, "12": 0, "13": 0, "36": 0, "37": 0,
       "27": 33_900, "28": 20_000, "29": 3_100, "45": 3_100, "46": 30_800, "64": 30_800, "66": 30_800,
       "110": 0, "78": 0, "87": 0, "69": 30_800, "71": 30_800,
     });
@@ -127,5 +127,30 @@ describe("issued invoices in the Modelo 303", () => {
     expect(result.estimate.boxes["29"]).toBe(2_100);
     expect(result.estimate.boxes["71"]).toBe(18_900);
     expect(result.estimate.counts.used).toBe(2);
+  });
+});
+
+describe("reverse charge in the Modelo 303", () => {
+  it("self-assesses and deducts services bought abroad, leaving the result unchanged", () => {
+    const without = boxes({ ...base, rows: [{ amountMinor: 121_000, currency: eur, vatTreatment: "rate_21", withholdingPercent: 0 }] });
+    const estimate = boxes({
+      ...base,
+      rows: [
+        { amountMinor: 121_000, currency: eur, vatTreatment: "rate_21", withholdingPercent: 0 },
+        // An EU supplier invoices 90.00 without VAT, and a non-EU one 50.00.
+        { amountMinor: -9_000, currency: eur, vatTreatment: "reverse_eu", withholdingPercent: null },
+        { amountMinor: -5_000, currency: eur, vatTreatment: "reverse_non_eu", withholdingPercent: null },
+      ],
+    });
+    expect(estimate.boxes["10"]).toBe(9_000);
+    expect(estimate.boxes["11"]).toBe(1_890);
+    expect(estimate.boxes["36"]).toBe(9_000);
+    expect(estimate.boxes["37"]).toBe(1_890);
+    expect(estimate.boxes["12"]).toBe(5_000);
+    expect(estimate.boxes["13"]).toBe(1_050);
+    expect(estimate.boxes["28"]).toBe(5_000);
+    expect(estimate.boxes["29"]).toBe(1_050);
+    expect(estimate.boxes["27"]).toBe(without.boxes["27"] + 1_890 + 1_050);
+    expect(estimate.boxes["71"]).toBe(without.boxes["71"]);
   });
 });

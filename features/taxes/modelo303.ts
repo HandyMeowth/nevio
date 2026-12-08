@@ -1,4 +1,4 @@
-import { deriveInvoiceAmounts, type BusinessInvoiceRow } from "@/features/finance/invoice-amounts";
+import { deriveInvoiceAmounts, isVatTreatment, type BusinessInvoiceRow } from "@/features/finance/invoice-amounts";
 import type { IssuedVatLine } from "@/features/invoices/tax-rows";
 import { isIsoDate } from "@/features/taxes/rules/dates";
 import { professionalWithholding2026, vatRates2026 } from "@/features/taxes/rules/es/invoice-rates";
@@ -11,7 +11,7 @@ export const modelo303Quarters = [1, 2, 3, 4] as const;
 
 export type Modelo303Quarter = (typeof modelo303Quarters)[number];
 
-export const modelo303BoxOrder = ["01", "03", "04", "06", "07", "09", "27", "28", "29", "45", "46", "64", "66", "110", "78", "87", "69", "71"] as const;
+export const modelo303BoxOrder = ["01", "03", "04", "06", "07", "09", "10", "11", "12", "13", "27", "28", "29", "36", "37", "45", "46", "64", "66", "110", "78", "87", "69", "71"] as const;
 
 export type Modelo303Box = (typeof modelo303BoxOrder)[number];
 
@@ -82,7 +82,7 @@ export function estimateModelo303(input: Modelo303Input): Modelo303Result {
 
   const map = modelo303General2026.value;
   const boxes: Modelo303Boxes = {
-    "01": 0, "03": 0, "04": 0, "06": 0, "07": 0, "09": 0, "27": 0, "28": 0, "29": 0,
+    "01": 0, "03": 0, "04": 0, "06": 0, "07": 0, "09": 0, "10": 0, "11": 0, "12": 0, "13": 0, "27": 0, "28": 0, "29": 0, "36": 0, "37": 0,
     "45": 0, "46": 0, "64": 0, "66": 0, "110": input.earlierCreditsMinor, "78": 0, "87": 0, "69": 0, "71": 0,
   };
   const counts = { used: 0, missingDetails: 0, otherCurrency: 0, fromInvoices: 0 };
@@ -102,11 +102,23 @@ export function estimateModelo303(input: Modelo303Input): Modelo303Result {
     if (amounts.direction === "inflow") {
       if (row.vatTreatment === "no_vat") {
         receiptsWithoutVatMinor += amounts.baseMinor;
-      } else {
+      } else if (isVatTreatment(row.vatTreatment)) {
         const target = map.charged[row.vatTreatment];
         boxes[target.base] += amounts.baseMinor;
         boxes[target.amount] += amounts.vatMinor;
       }
+    } else if (row.vatTreatment === "reverse_eu") {
+      // A service bought from another EU country: charged in 10-11, deducted in 36-37. The result does not move.
+      boxes["10"] += amounts.baseMinor;
+      boxes["11"] += amounts.selfAssessedVatMinor;
+      boxes["36"] += amounts.baseMinor;
+      boxes["37"] += amounts.selfAssessedVatMinor;
+    } else if (row.vatTreatment === "reverse_non_eu") {
+      // A service bought from outside the EU: other reverse-charge operations, 12-13, deducted with the current domestic ones, 28-29.
+      boxes["12"] += amounts.baseMinor;
+      boxes["13"] += amounts.selfAssessedVatMinor;
+      boxes[map.deductibleCurrent.base] += amounts.baseMinor;
+      boxes[map.deductibleCurrent.amount] += amounts.selfAssessedVatMinor;
     } else if (row.vatTreatment !== "no_vat") {
       boxes[map.deductibleCurrent.base] += amounts.baseMinor;
       boxes[map.deductibleCurrent.amount] += amounts.vatMinor;
@@ -126,8 +138,8 @@ export function estimateModelo303(input: Modelo303Input): Modelo303Result {
     boxes[target.amount] += line.vatMinor;
   }
 
-  boxes["27"] = boxes["03"] + boxes["06"] + boxes["09"];
-  boxes["45"] = boxes["29"];
+  boxes["27"] = boxes["03"] + boxes["06"] + boxes["09"] + boxes["11"] + boxes["13"];
+  boxes["45"] = boxes["29"] + boxes["37"];
   boxes["46"] = boxes["27"] - boxes["45"];
   boxes["64"] = boxes["46"];
   boxes["66"] = boxes["64"];

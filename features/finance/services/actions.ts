@@ -24,7 +24,7 @@ import {
   updateTransactionCategory,
 } from "@/features/finance/services/store";
 import { createAccountSchema, importFileName, isActivityScope, issueMap } from "@/features/finance/schema";
-import { isVatTreatment, isWithholdingPercent } from "@/features/finance/invoice-amounts";
+import { isMovementVatTreatment, isReverseCharge, isWithholdingPercent } from "@/features/finance/invoice-amounts";
 import { isSupplierInvoiceNumber, isSupplierTaxId, normalizeSupplierTaxId, updateSupplierDetails } from "@/features/finance/services/supplier-details";
 import { acceptSuggestions, pendingLimit } from "@/features/finance/services/suggestions";
 import { getSessionContext } from "@/lib/auth/session";
@@ -333,8 +333,12 @@ export async function updateTaxDetailsAction(_state: CategoryState, formData: Fo
   if (!z.string().uuid().safeParse(transactionId).success) {
     return { status: "error", message: failure };
   }
-  if (!isVatTreatment(vatTreatment)) {
+  if (!isMovementVatTreatment(vatTreatment)) {
     return { status: "error", message: "Choose the VAT of this movement." };
+  }
+  // The reverse charge is for a payment only: a payment received never carries the withholding field's absence.
+  if (isReverseCharge(vatTreatment) && withholdingField !== null) {
+    return { status: "error", message: "The reverse charge applies to a payment, not to money received." };
   }
   let withholdingPercent: number | null = null;
   if (withholdingField !== null) {

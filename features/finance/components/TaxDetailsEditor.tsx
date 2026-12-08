@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import {
   deriveInvoiceAmounts,
+  movementVatTreatments,
   vatTreatments,
   withholdingPercents,
-  type VatTreatment,
+  type MovementVatTreatment,
 } from "@/features/finance/invoice-amounts";
 import { updateTaxDetailsAction, type CategoryState } from "@/features/finance/services/actions";
 import { formatMoney } from "@/lib/i18n/format";
@@ -29,7 +30,7 @@ export function TaxDetailsEditor({
   transactionId: string;
   amountMinor: number;
   currency: string;
-  vatTreatment: VatTreatment | null;
+  vatTreatment: MovementVatTreatment | null;
   withholdingPercent: number | null;
   locale: string;
 }) {
@@ -55,7 +56,7 @@ export function TaxDetailsEditor({
       <input type="hidden" name="transactionId" value={transactionId} />
       <Select id={`vat-${transactionId}`} name="vatTreatment" aria-label={t.vatAria} defaultValue={vatTreatment ?? ""}>
         <option value="">{t.chooseVat}</option>
-        {vatTreatments.map((treatment) => (
+        {(inflow ? vatTreatments : movementVatTreatments).map((treatment) => (
           <option key={treatment} value={treatment}>
             {text.vat[treatment]}
           </option>
@@ -78,7 +79,9 @@ export function TaxDetailsEditor({
       ) : null}
       {amounts ? (
         <p className="text-xs leading-5 text-ink">
-          {t.split(money(amounts.baseMinor), money(amounts.vatMinor), inflow ? money(amounts.withholdingMinor) : null)}
+          {amounts.selfAssessedVatMinor > 0
+            ? t.reverseSplit(money(amounts.baseMinor), money(amounts.selfAssessedVatMinor))
+            : t.split(money(amounts.baseMinor), money(amounts.vatMinor), inflow ? money(amounts.withholdingMinor) : null)}
         </p>
       ) : (
         <p className="text-xs leading-5 text-muted">{t.notStated}</p>
