@@ -11,8 +11,9 @@ export const appLandingText: Record<UiLocale, {
   phoneLabel: string;
   installOn: string;
   stores: readonly { name: string; steps: string }[];
-  /** Steps for the browser the visitor is already in. */
-  here: { iphoneSafari: string; iphoneOther: string; android: string };
+  /** Numbered steps, for the browser the visitor is in. */
+  steps: { iphone: readonly string[]; iphoneOther: readonly string[]; android: readonly string[] };
+  free: string;
 }> = {
   en: {
     hero: "New: NEVIO on your phone",
@@ -27,16 +28,17 @@ export const appLandingText: Record<UiLocale, {
     cta: "Create my account and install",
     install: "On iPhone: Safari, Share, Add to Home Screen. On Android: Chrome offers Install.",
     phoneLabel: "The first screen of NEVIO on a phone, with the sample data of the demo",
-    installOn: "Install on",
+    installOn: "Get it on",
     stores: [
       { name: "iPhone", steps: "Open nevio.stackedge.ai in Safari, tap Share, then Add to Home Screen." },
       { name: "Android", steps: "Open nevio.stackedge.ai in Chrome, tap the menu, then Install app." },
     ],
-    here: {
-      iphoneSafari: "You are already in Safari: tap Share (the square with an arrow, or ··· then Share), then Add to Home Screen.",
-      iphoneOther: "On iPhone, installing works from Safari: open nevio.stackedge.ai there, tap Share, then Add to Home Screen.",
-      android: "Tap the Chrome menu (⋮), then Install app or Add to Home screen.",
+    steps: {
+      iphone: ["Open nevio.stackedge.ai in Safari.", "Tap Share: the square with an arrow, or ··· at the bottom and then Share.", "Scroll down and tap Add to Home Screen, then Add.", "Open NEVIO from its icon on your home screen."],
+      iphoneOther: ["Copy nevio.stackedge.ai and open it in Safari: on iPhone, installing works from Safari.", "Tap Share: the square with an arrow, or ··· at the bottom and then Share.", "Scroll down and tap Add to Home Screen, then Add.", "Open NEVIO from its icon on your home screen."],
+      android: ["Open nevio.stackedge.ai in Chrome.", "Tap the menu ⋮ at the top right.", "Tap Install app (or Add to Home screen), then Install.", "Open NEVIO from its icon on your home screen."],
     },
+    free: "Free, nothing to download from a store, in a minute.",
   },
   es: {
     hero: "Nuevo: NEVIO en tu móvil",
@@ -51,15 +53,16 @@ export const appLandingText: Record<UiLocale, {
     cta: "Crear mi cuenta e instalarla",
     install: "En iPhone: Safari, Compartir, Añadir a pantalla de inicio. En Android: Chrome te ofrece Instalar.",
     phoneLabel: "La primera pantalla de NEVIO en un móvil, con los datos de ejemplo de la demo",
-    installOn: "Instalar en",
+    installOn: "Descargar en",
     stores: [
       { name: "iPhone", steps: "Abre nevio.stackedge.ai en Safari, toca Compartir y luego Añadir a pantalla de inicio." },
       { name: "Android", steps: "Abre nevio.stackedge.ai en Chrome, toca el menú y luego Instalar app." },
     ],
-    here: {
-      iphoneSafari: "Ya estás en Safari: toca Compartir (el cuadrado con la flecha, o ··· y luego Compartir) y después Añadir a pantalla de inicio.",
-      iphoneOther: "En iPhone se instala desde Safari: abre allí nevio.stackedge.ai, toca Compartir y luego Añadir a pantalla de inicio.",
-      android: "Toca el menú de Chrome (⋮) y luego Instalar app o Añadir a pantalla de inicio.",
+    steps: {
+      iphone: ["Abre nevio.stackedge.ai en Safari.", "Toca Compartir: el cuadrado con la flecha, o ··· abajo y luego Compartir.", "Baja y toca Añadir a pantalla de inicio, luego Añadir.", "Abre NEVIO desde su icono en tu pantalla de inicio."],
+      iphoneOther: ["Copia nevio.stackedge.ai y ábrelo en Safari: en iPhone se instala desde Safari.", "Toca Compartir: el cuadrado con la flecha, o ··· abajo y luego Compartir.", "Baja y toca Añadir a pantalla de inicio, luego Añadir.", "Abre NEVIO desde su icono en tu pantalla de inicio."],
+      android: ["Abre nevio.stackedge.ai en Chrome.", "Toca el menú ⋮ arriba a la derecha.", "Toca Instalar app (o Añadir a pantalla de inicio) y luego Instalar.", "Abre NEVIO desde su icono en tu pantalla de inicio."],
     },
+    free: "Gratis, sin pasar por ninguna tienda de apps, en un minuto.",
   },
 };
