@@ -7,7 +7,7 @@ export const autonomoInSpainAsAForeigner: Article = {
   checkedOn: "2026-12-04",
   title: "Becoming autónomo in Spain as a foreigner",
   description:
-    "What a foreigner needs to work as self-employed in Spain: the EU registration certificate and NIE, the two registrations with Hacienda and the Seguridad Social, tax residence and where you pay contributions.",
+    "What a foreigner needs to be self-employed in Spain: NIE and EU certificate, the two registrations, tax residence and where you pay contributions.",
   intro:
     "Spain counts self-employed people as autónomos. The steps are the same for everyone once you have the right to work here: register with the tax agency, register with the Seguridad Social, then file every quarter. This article covers what changes when you come from another country.",
   sections: [

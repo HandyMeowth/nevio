@@ -5,7 +5,7 @@ import { DemoOverviewScreen } from "@/features/demo/screens/DemoScreen";
 
 export const metadata: Metadata = {
   title: "NEVIO demo: a self-employed panel with sample figures",
-  description: "See the NEVIO panel with the figures of a fictional self-employed designer in Spain: the year's income, what to set aside for VAT and income tax, and the next deadlines. No account.",
+  description: "The NEVIO panel with the figures of a sample self-employed designer in Spain: the year's income, what to set aside for taxes and the next deadlines.",
   alternates: { canonical: "/demo/en", languages: { es: "/demo", en: "/demo/en" } },
   robots: { index: true, follow: true },
 };

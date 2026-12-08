@@ -5,9 +5,9 @@ export const invoicingEuClientsFromSpain: Article = {
   category: "filing",
   language: "en",
   checkedOn: "2026-12-04",
-  title: "Invoicing business clients in other EU countries as an autónomo",
+  title: "Invoicing EU business clients as an autónomo",
   description:
-    "What a Spanish autónomo needs before invoicing a business in another EU country: the EU VAT number (ROI), who declares the VAT, and the Modelo 349 summary with its deadlines.",
+    "Before invoicing a business in another EU country: the EU VAT number (ROI), who declares the VAT, and the Modelo 349 with its deadlines.",
   intro:
     "Many autónomos who move to Spain keep clients in their home country. When the client is a business established in another EU country, the invoice, the VAT and the returns work differently from a sale to a Spanish client.",
   sections: [

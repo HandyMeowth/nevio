@@ -7,7 +7,7 @@ export const whoMustFileModelo130: Article = {
   checkedOn: "2026-12-04",
   title: "Modelo 130: who has to file it, and the 70% rule",
   description:
-    "Modelo 130 is the quarterly income tax payment of autónomos under direct estimation. Who files it, who is exempt because most of their income already had withholding, and how the rule works in your first year.",
+    "The quarterly income tax payment of autónomos: who files Modelo 130, who is exempt because most income already had withholding, and the first year.",
   intro:
     "Modelo 130 is how autónomos pay their income tax (IRPF) in advance, four times a year. Many professionals never file it, because their clients already withhold tax on their invoices. Whether you are one of them depends on a single percentage.",
   sections: [

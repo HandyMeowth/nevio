@@ -8,7 +8,7 @@ const comparison = comparisonBySlug("holded")!;
 
 export const metadata: Metadata = {
   title: "NEVIO o Holded para autónomos",
-  description: comparison.intro.es,
+  description: comparison.metaDescription,
   alternates: { canonical: "/nevio-o-holded" },
   robots: { index: true, follow: true },
 };

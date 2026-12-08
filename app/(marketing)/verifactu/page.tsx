@@ -11,7 +11,7 @@ import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
   title: "NEVIO y Veri*Factu",
-  description: "Cuándo es obligatorio Veri*Factu para autónomos tras el Real Decreto-ley 43/2026, y qué hace ya NEVIO con tus facturas: registros encadenados por su huella, también al anular.",
+  description: "Cuándo es obligatorio Veri*Factu para autónomos tras el Real Decreto-ley 43/2026, y qué hace ya NEVIO: registros de facturación encadenados.",
   alternates: { canonical: "/verifactu" },
   robots: { index: true, follow: true },
 };

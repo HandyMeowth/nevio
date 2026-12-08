@@ -85,8 +85,8 @@ export function guides(locale: UiLocale): Guide[] {
         ? "Autónomo y asalariado a la vez: cuota, reintegro y Renta en 2026"
         : "Self-employed and employed at once in Spain: contributions, refund and tax return in 2026",
       description: es
-        ? "Qué pagas si trabajas por cuenta ajena y eres autónomo a la vez en 2026, cuándo te devuelve dinero la Seguridad Social y qué pasa con la Renta. Con fuentes oficiales."
-        : "What you pay when you have a job and are self-employed at the same time in 2026, when the Seguridad Social refunds you, and what happens with the yearly tax return. With official sources.",
+        ? "Qué pagas si tienes nómina y eres autónomo a la vez en 2026, cuándo te devuelve dinero la Seguridad Social y qué pasa con la Renta."
+        : "What you pay with a job and self-employment at once in 2026, when the Seguridad Social refunds you, and what happens with the tax return.",
       intro: es
         ? "Si tienes una nómina y además facturas como autónomo, cotizas dos veces: en el régimen de tu empleo y en el de autónomos. Esta guía resume lo que eso supone en 2026, con la fuente oficial de cada dato."
         : "If you have a payslip and also invoice as a self-employed person, you contribute twice: in the scheme of your job and in the self-employed scheme. This guide sums up what that means in 2026, with the official source of each figure.",
@@ -290,8 +290,8 @@ export function guides(locale: UiLocale): Guide[] {
         ? "IVA deducible para autónomos: tres límites que conviene revisar"
         : "Deducting VAT as a self-employed person: three limits worth checking",
       description: es
-        ? "No todo el IVA que pagas es deducible. Tres límites frecuentes en 2026: la factura completa, el coche de uso mixto y los regalos a clientes. Con la fuente de la Agencia Tributaria."
-        : "Not all the VAT you pay is deductible. Three common limits in 2026: the complete invoice, the car used for both work and private life, and gifts to clients. With the tax agency source.",
+        ? "No todo el IVA que pagas es deducible. Tres límites frecuentes en 2026: la factura completa, el coche de uso mixto y los regalos a clientes."
+        : "Not all the VAT you pay is deductible. Three common limits in 2026: the complete invoice, a car used for work and private life, and gifts to clients.",
       intro: es
         ? "En el Modelo 303 restas el IVA que has pagado en tus gastos del IVA que has cobrado. Pero ese IVA solo se resta si cumple ciertas condiciones."
         : "In Modelo 303 you subtract the VAT you paid on your expenses from the VAT you charged. But that VAT is only subtracted when certain conditions are met.",
@@ -550,8 +550,8 @@ export function guides(locale: UiLocale): Guide[] {
       slug: "cartas-de-hacienda",
       title: es ? "Me ha llegado una carta de Hacienda: qué es y cuánto plazo tengo" : "A letter from the tax agency: what it is and how long you have",
       description: es
-        ? "Requerimiento, propuesta de liquidación, liquidación provisional o providencia de apremio: cómo reconocer cada carta de la Agencia Tributaria, el plazo para contestar y qué preparar."
-        : "Information request, proposed assessment, provisional assessment or enforcement order: how to tell each tax agency letter apart, the time you have to answer and what to prepare.",
+        ? "Requerimiento, propuesta de liquidación, liquidación provisional o apremio: cómo reconocer cada carta de Hacienda, su plazo y qué preparar."
+        : "Information request, proposed or provisional assessment, enforcement order: how to tell each tax agency letter apart, its deadline and what to prepare.",
       checkedOn: "2026-12-07",
       intro: es
         ? "La mayoría de las cartas de Hacienda a un autónomo son de cuatro tipos. El título de la notificación dice cuál es, y cada uno tiene su plazo. Lo primero es no dejarla sin abrir."

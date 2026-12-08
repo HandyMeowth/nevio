@@ -5,9 +5,9 @@ export const selfEmployedContribution2026Spain: Article = {
   category: "start",
   language: "en",
   checkedOn: "2026-12-07",
-  title: "The autónomo contribution in 2026: the 15 brackets and what you pay",
+  title: "The autónomo contribution in 2026: the 15 brackets",
   description:
-    "How much an autónomo pays to the Social Security in Spain in 2026: the income-based brackets, the minimum and maximum bases, the 31.5% rate and the yearly adjustment.",
+    "What an autónomo pays to the Social Security in 2026: the 15 income brackets, the minimum and maximum bases, the 31.5% rate and the yearly adjustment.",
   intro:
     "Since 2023, what an autónomo pays each month to the Social Security (the cuota de autónomos, in the RETA scheme) depends on their real net income. You choose a bracket from what you expect to earn, pay a monthly contribution, and the Social Security adjusts it once your income for the year is known.",
   sections: [

@@ -7,7 +7,7 @@ export const movingToSpainFromGermanyAsAutonomo: Article = {
   checkedOn: "2026-12-04",
   title: "Moving from Germany to Spain as a self-employed professional",
   description:
-    "For German freelancers moving to Spain: the 2011 tax treaty, when Spain taxes your worldwide income, the A1 certificate for a temporary stay, and what to register in Spain.",
+    "For German freelancers moving to Spain: the 2011 tax treaty, when Spain taxes your worldwide income, the A1 certificate and what to register.",
   intro:
     "German citizens can work as autónomos in Spain on the same terms as Spaniards. The questions that matter are which country taxes your income, which system covers you, and what you register on each side.",
   sections: [

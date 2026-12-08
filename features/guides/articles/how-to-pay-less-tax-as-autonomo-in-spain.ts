@@ -5,9 +5,9 @@ export const howToPayLessTaxAsAutonomoInSpain: Article = {
   category: "saving",
   language: "en",
   checkedOn: "2026-12-07",
-  title: "How to pay less tax as an autónomo in Spain, legally, in 2026",
+  title: "How to pay less tax as an autónomo in Spain in 2026",
   description:
-    "Seven savings Spanish law gives autónomos in 2026: the 10% flat item, a self-employed pension plan, the 20% reduction for new activities, the 80 EUR contribution, deductible expenses, family tax credits and regional credits.",
+    "Seven legal savings for autónomos in 2026: the 10% flat item, a PPES pension plan, the 20% reduction, the 80 EUR contribution and tax credits.",
   intro:
     "Most autónomos overpay not because they do anything wrong, but because they do not claim what the law already gives them. Here are the savings that apply to most of them in 2026, each with its official source.",
   sections: [

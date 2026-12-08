@@ -7,7 +7,7 @@ export const newActivityIncomeTaxReduction: Article = {
   checkedOn: "2026-12-07",
   title: "The 20% income tax reduction for new autónomos",
   description:
-    "Autónomos who start an activity in Spain can cut their taxable net income by 20% in their first two profitable years. Who qualifies, how much it saves and why you must claim it yourself.",
+    "New autónomos can cut their taxable net income by 20% in their first two profitable years. Who qualifies, what it saves and how to claim it.",
   intro:
     "Spain's income tax law rewards people who start an activity: in the first year with a positive net income and in the next one, 20% of that net income is left out of the tax. The tax agency does not apply it for you, so many new autónomos miss it.",
   sections: [

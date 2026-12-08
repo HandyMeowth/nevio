@@ -7,7 +7,7 @@ export const autonomoAndEmployeeAtTheSameTime: Article = {
   checkedOn: "2026-12-07",
   title: "Autónomo and employee at the same time (pluriactividad)",
   description:
-    "You can work for an employer and as an autónomo in Spain at the same time. What you pay twice, the Social Security refund above 17,323.68 EUR in 2026, and what changes in your income tax.",
+    "The Social Security refund above 17,323.68 EUR in 2026, what you pay twice and what changes in your income tax when you are employee and autónomo.",
   intro:
     "Many people start their own activity while keeping a salaried job. Spain allows it: you are then registered in two schemes at once, the general one through your employer and the self-employed one (RETA) yourself. This is called pluriactividad.",
   sections: [

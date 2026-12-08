@@ -7,7 +7,7 @@ export const howToRegisterAsAutonomoInSpain: Article = {
   checkedOn: "2026-12-04",
   title: "How to register as autónomo in Spain, step by step",
   description:
-    "The order of the steps to become autónomo in Spain in 2026: identification, Modelo 036 with the tax agency, registration with the Seguridad Social, the reduced contribution and your first quarter.",
+    "The steps to become autónomo in Spain in 2026, in order: identification, Modelo 036, Social Security, the reduced contribution and your first quarter.",
   intro:
     "Becoming autónomo takes two registrations, one with the tax agency and one with the Seguridad Social, both before you start working. Here they are in order, with the deadlines that cost money when they are missed.",
   sections: [

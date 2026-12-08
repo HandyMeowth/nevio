@@ -5,9 +5,9 @@ export const retirementForAutonomosInSpain: Article = {
   category: "saving",
   language: "en",
   checkedOn: "2026-12-05",
-  title: "Retirement for autónomos in Spain: your pension and the PPES plan",
+  title: "Retirement for autónomos in Spain: pension and PPES plan",
   description:
-    "How the public pension of a self-employed worker is calculated in 2026, why the contribution base matters more than what you earn, and how a self-employed pension plan (PPES) lowers your income tax by up to 5.750 € a year.",
+    "How an autónomo's public pension is worked out in 2026, why the contribution base matters, and how a PPES plan cuts income tax by up to 5,750 EUR.",
   intro:
     "Since 2013 an autónomo retires under the same rules as an employee: same age, same formula, same years needed. What differs is the base. An employee's base follows the salary; yours is the one you choose inside your bracket, and most autónomos choose the lowest.",
   sections: [

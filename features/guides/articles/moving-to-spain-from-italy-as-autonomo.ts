@@ -7,7 +7,7 @@ export const movingToSpainFromItalyAsAutonomo: Article = {
   checkedOn: "2026-12-04",
   title: "Moving from Italy to Spain as a self-employed professional",
   description:
-    "For Italian freelancers moving to Spain: the 1977 tax treaty, when Spain taxes your worldwide income, which social security system covers you, and what to register in Spain.",
+    "For Italian freelancers moving to Spain: the 1977 tax treaty, when Spain taxes your worldwide income, your social security and what to register.",
   intro:
     "Italian citizens can work as autónomos in Spain on the same terms as Spaniards. Before you move, three questions decide most of the paperwork: which country taxes you, which system covers you, and how you keep your Italian clients.",
   sections: [

@@ -17,7 +17,7 @@ import { requestLocale } from "@/lib/i18n/request";
 export const metadata: Metadata = {
   title: "Novedades fiscales para autónomos, cada mes",
   description:
-    "Los cambios que afectan a los autónomos en España, con su fuente oficial y lo que hizo NEVIO: IVA, IRPF, cuota, plazos y facturación. Y una newsletter mensual gratuita.",
+    "Los cambios que afectan a los autónomos en España, con su fuente oficial y lo que hizo NEVIO. Y una newsletter mensual gratuita.",
   alternates: { canonical: "/novedades" },
   robots: { index: true, follow: true },
 };

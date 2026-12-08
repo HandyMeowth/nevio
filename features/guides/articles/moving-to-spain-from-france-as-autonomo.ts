@@ -7,7 +7,7 @@ export const movingToSpainFromFranceAsAutonomo: Article = {
   checkedOn: "2026-12-04",
   title: "Moving from France to Spain as a self-employed professional",
   description:
-    "For French freelancers moving to Spain: which country taxes you, where you pay social contributions, what to register in Spain and what to check before you keep French clients.",
+    "For French freelancers moving to Spain: which country taxes you, where you pay contributions, what to register and what to check about French clients.",
   intro:
     "French citizens can work as autónomos in Spain on the same terms as Spaniards. The questions that matter are which country taxes your income, which system covers you, and how you invoice the clients you keep in France.",
   sections: [

@@ -26,7 +26,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     return {};
   }
   return {
-    title: guide.title,
+    // A long title keeps its words in search results by dropping the " · NEVIO" suffix.
+    title: guide.title.length > 60 ? { absolute: guide.title } : guide.title,
     description: guide.description,
     alternates: { canonical: `/guias/${guide.slug}` },
     robots: { index: true, follow: true },

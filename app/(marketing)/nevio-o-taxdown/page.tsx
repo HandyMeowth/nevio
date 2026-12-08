@@ -8,7 +8,7 @@ const comparison = comparisonBySlug("taxdown")!;
 
 export const metadata: Metadata = {
   title: "NEVIO o TaxDown para autónomos",
-  description: comparison.intro.es,
+  description: comparison.metaDescription,
   alternates: { canonical: "/nevio-o-taxdown" },
   robots: { index: true, follow: true },
 };

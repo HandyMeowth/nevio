@@ -9,7 +9,7 @@ import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 export function GuideShell({ locale, title, children }: { locale: UiLocale; title: string; children: ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">
-      <DocumentLocale locale={locale} title={`${title} · NEVIO`} />
+      <DocumentLocale locale={locale} title={title.length > 60 ? title : `${title} · NEVIO`} />
       <div className="flex items-center justify-between gap-3">
         <Wordmark />
         <LanguageSwitch locale={locale} />

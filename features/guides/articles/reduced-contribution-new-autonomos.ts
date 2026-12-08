@@ -5,9 +5,9 @@ export const reducedContributionNewAutonomos: Article = {
   category: "start",
   language: "en",
   checkedOn: "2026-12-07",
-  title: "The 80 EUR reduced contribution for new autónomos (tarifa plana)",
+  title: "The 80 EUR contribution for new autónomos (tarifa plana)",
   description:
-    "New autónomos in Spain can pay a reduced Social Security contribution of 80 EUR a month for 12 months, and up to 24 months if their income stays low. Who qualifies and how to ask for it.",
+    "New autónomos pay 80 EUR a month to the Social Security for 12 months, up to 24 if income stays low. Who qualifies and how to ask for it.",
   intro:
     "The first year as an autónomo is when every euro counts. Spain lets most people who register for the first time, or after a break, pay a flat 80 EUR a month to the Social Security instead of the contribution of their bracket.",
   sections: [

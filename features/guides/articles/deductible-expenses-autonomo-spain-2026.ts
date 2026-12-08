@@ -7,7 +7,7 @@ export const deductibleExpensesAutonomoSpain2026: Article = {
   checkedOn: "2026-12-07",
   title: "Deductible expenses for autónomos in Spain in 2026",
   description:
-    "Which expenses lower an autónomo's income tax in 2026: the general rule, working from home, meals, health insurance, the 10% flat item and the 20% reduction for new activities. With the official figures.",
+    "Which expenses lower an autónomo's income tax in 2026: home office, meals, health insurance, the 10% flat item and the 20% reduction. Official figures.",
   intro:
     "Every euro of deductible expense lowers your net income, and so your income tax and your Modelo 130. This article covers income tax (IRPF) under the direct estimation method, which most autónomos use. VAT has its own rules.",
   sections: [

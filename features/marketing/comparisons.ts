@@ -5,6 +5,8 @@ export type Comparison = {
   name: string;
   /** One line on what the competitor is, in each language. */
   intro: { es: string; en: string };
+  /** The search result description, under 155 characters. */
+  metaDescription: string;
   rows: { es: (nevioPrice: string) => ComparisonRow[]; en: (nevioPrice: string) => ComparisonRow[] };
   sources: readonly { label: string; url: string }[];
   checkedOn: { es: string; en: string };
@@ -44,6 +46,7 @@ export const comparisons: readonly Comparison[] = [
       es: "TaxDown es una gestoría online: un asesor prepara y presenta por ti. NEVIO es una herramienta: calcula, explica cada cifra y te deja el fichero listo para presentar tú.",
       en: "TaxDown is an online tax firm: an adviser prepares and files for you. NEVIO is a tool: it calculates, explains every figure and leaves the file ready for you to file.",
     },
+    metaDescription: "NEVIO o TaxDown: una herramienta que calcula y explica tus impuestos, o una gestoría online que presenta por ti. Precio, permanencia y qué incluye.",
     rows: {
       es: (price) => [
         { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Desde 14,95 € al mes los 3 primeros meses con código promocional, luego el precio del plan; permanencia mínima de 3 meses, más IVA" },
@@ -75,6 +78,7 @@ export const comparisons: readonly Comparison[] = [
       es: "Taxfix (antes TaxScouts) es una gestoría online con asesor fiscal personal. NEVIO es una herramienta que calcula y explica tus impuestos para que los presentes tú.",
       en: "Taxfix (formerly TaxScouts) is an online tax firm with a personal tax adviser. NEVIO is a tool that calculates and explains your taxes so you file them yourself.",
     },
+    metaDescription: "NEVIO o Taxfix: calcular y presentar tú con cada cifra explicada, o un asesor que presenta por ti. Precio, permanencia y qué incluye cada uno.",
     rows: {
       es: (price) => [
         { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Pack Autónomos Pro 39,90 € al mes más IVA, sin permanencia; Premium 59,90 € más IVA" },
@@ -104,6 +108,7 @@ export const comparisons: readonly Comparison[] = [
       es: "Quipu es un programa de facturación, gastos y tesorería que prepara tus modelos para que los presentes tú. NEVIO también: la diferencia está en cómo explica cada cifra y en lo que busca para que pagues menos.",
       en: "Quipu is invoicing, expenses and cash software that prepares your returns for you to file. So does NEVIO: the difference is how it explains each figure and what it looks for so you pay less.",
     },
+    metaDescription: "NEVIO o Quipu: dos herramientas que preparan tus modelos. Lo que cambia: cada cifra explicada y la búsqueda de lo que te ahorra impuestos.",
     rows: {
       es: (price) => [
         { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Plan Solution 30 € al mes (15 € los 3 primeros meses); Premium 59 € (29,50 € los 3 primeros meses)" },
@@ -132,6 +137,7 @@ export const comparisons: readonly Comparison[] = [
       es: "Holded es un ERP en la nube: facturación, contabilidad, CRM, proyectos e inventario. NEVIO hace una sola cosa, los impuestos de un autónomo, y la explica casilla por casilla.",
       en: "Holded is a cloud ERP: invoicing, accounting, CRM, projects and inventory. NEVIO does one thing, an autónomo's taxes, and explains it box by box.",
     },
+    metaDescription: "NEVIO o Holded: un ERP completo o una herramienta solo para los impuestos de un autónomo, explicada casilla por casilla. Precio y funciones.",
     rows: {
       es: (price) => [
         { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Plan Plus 15 € al mes (7,50 € los 3 primeros meses), sin IVA; Básico 29 €" },

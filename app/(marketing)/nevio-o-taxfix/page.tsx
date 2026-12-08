@@ -8,7 +8,7 @@ const comparison = comparisonBySlug("taxfix")!;
 
 export const metadata: Metadata = {
   title: "NEVIO o Taxfix para autónomos",
-  description: comparison.intro.es,
+  description: comparison.metaDescription,
   alternates: { canonical: "/nevio-o-taxfix" },
   robots: { index: true, follow: true },
 };

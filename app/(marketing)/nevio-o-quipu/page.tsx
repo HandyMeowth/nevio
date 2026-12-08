@@ -8,7 +8,7 @@ const comparison = comparisonBySlug("quipu")!;
 
 export const metadata: Metadata = {
   title: "NEVIO o Quipu para autónomos",
-  description: comparison.intro.es,
+  description: comparison.metaDescription,
   alternates: { canonical: "/nevio-o-quipu" },
   robots: { index: true, follow: true },
 };

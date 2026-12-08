@@ -99,7 +99,7 @@ const seo: Record<string, { es: { title: string; description: string } }> = {
   ahorros: {
     es: {
       title: "Demo: lo que una autónoma podría pagar de menos",
-      description: "Mira los ahorros que NEVIO encuentra en las cifras de una autónoma de ejemplo: plan de pensiones, cuota reducida, reducción por inicio de actividad y gastos que faltan.",
+      description: "Los ahorros que NEVIO encuentra en las cifras de una autónoma de ejemplo: plan de pensiones, cuota reducida, inicio de actividad y gastos que faltan.",
     },
   },
   jubilacion: {
@@ -144,6 +144,13 @@ const seo: Record<string, { es: { title: string; description: string } }> = {
  * Title and description of a demo screen. Spanish pages have their own SEO lines; English pages
  * take the module name and its intro. Each points to the other language.
  */
+/** A search description under 155 characters: the first sentence when the intro is longer. */
+function shortDescription(text: string): string {
+  if (text.length <= 155) return text;
+  const first = text.split(/(?<=\.)\s/)[0];
+  return first.length <= 155 ? first : `${text.slice(0, 152).replace(/\s+\S*$/, "")}…`;
+}
+
 export function demoScreenMetadata(slug: string, locale: UiLocale): Metadata {
   const moduleId = moduleOfSlug(slug);
   if (!moduleId || moduleId === "overview") {
@@ -156,7 +163,7 @@ export function demoScreenMetadata(slug: string, locale: UiLocale): Metadata {
   }
   return {
     title: `Demo: ${shellText.en.modules[moduleId] ?? moduleId}`,
-    description: moduleText(moduleId, "en").intro,
+    description: shortDescription(moduleText(moduleId, "en").intro),
     alternates: { canonical: languages.en, languages },
     robots: { index: true, follow: true },
   };

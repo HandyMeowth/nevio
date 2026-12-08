@@ -5,9 +5,9 @@ export const verifactuDelayedToOctober2028: Article = {
   category: "news",
   language: "en",
   checkedOn: "2026-12-04",
-  title: "Verifactu is delayed to October 2028: what it means for autónomos",
+  title: "Verifactu delayed to October 2028: what it means",
   description:
-    "Royal Decree-law 43/2026 moves the Verifactu deadline for invoicing software to October 2028, the same date as mandatory e-invoicing for most businesses. What changes for autónomos and what does not.",
+    "Royal Decree-law 43/2026 moves Verifactu to October 2028, with mandatory e-invoicing. What changes for autónomos and what does not.",
   intro:
     "Verifactu is the set of rules that invoicing software in Spain must follow, so that every invoice it issues is recorded and cannot be changed afterwards. Autónomos were due to comply in 2027. That date has moved.",
   sections: [
