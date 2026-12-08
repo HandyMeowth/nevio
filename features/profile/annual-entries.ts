@@ -11,6 +11,8 @@ export type AnnualEntries = {
   fiscalYear: number;
   instalmentsMinor: number | null;
   employmentNetMinor: number | null;
+  /** Gross employment income, for the deduction for low employment income. */
+  employmentGrossMinor: number | null;
   employmentWithholdingsMinor: number | null;
   savingsBaseMinor: number | null;
   savingsWithholdingsMinor: number | null;
@@ -41,6 +43,7 @@ export const annualEntriesSchema = z.object({
   fiscalYear: z.number().int().min(2020).max(2100),
   instalmentsMinor: amountSchema,
   employmentNetMinor: amountSchema,
+  employmentGrossMinor: amountSchema,
   employmentWithholdingsMinor: amountSchema,
   savingsBaseMinor: amountSchema,
   savingsWithholdingsMinor: amountSchema,
@@ -60,6 +63,7 @@ export const emptyAnnualEntries = (fiscalYear: number): AnnualEntries => ({
   fiscalYear,
   instalmentsMinor: null,
   employmentNetMinor: null,
+  employmentGrossMinor: null,
   employmentWithholdingsMinor: null,
   savingsBaseMinor: null,
   savingsWithholdingsMinor: null,

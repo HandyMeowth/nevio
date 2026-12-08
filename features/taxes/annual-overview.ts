@@ -69,6 +69,7 @@ export function annualIrpfOverview(input: AnnualOverviewInput): AnnualOverview {
     },
     household,
     employmentNetMinor: input.entries.employmentNetMinor ?? undefined,
+    employmentGrossMinor: input.entries.employmentGrossMinor ?? undefined,
     savingsBaseMinor: input.entries.savingsBaseMinor ?? undefined,
     withholdingsMinor:
       figures.withholdingsMinor +

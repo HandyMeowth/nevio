@@ -1,4 +1,6 @@
 import type { CommunityId } from "@/features/taxes/communities";
+import { employmentDeductionMinor } from "@/features/taxes/salaried-return";
+import { employmentDeduction2026 } from "@/features/taxes/rules/es/salaried-return";
 import { fullQuotaMinor, savingsQuotaMinor, unusedAllowanceMinor } from "@/features/taxes/irpf-quota";
 import { savingsScale2026 } from "@/features/taxes/rules/es/savings-scale";
 import type { AppliedRule } from "@/features/taxes/modelo130";
@@ -23,6 +25,8 @@ export type AnnualEstimateInput = {
   household?: Household;
   /** Net employment income for the year, from the payer's withholding certificate. */
   employmentNetMinor?: number;
+  /** Gross employment income (íntegros del trabajo), which the low-income deduction reads. */
+  employmentGrossMinor?: number;
   pensionContributionsMinor?: number;
   /** Base liquidable del ahorro: interest, dividends and capital gains. */
   savingsBaseMinor?: number;
@@ -56,6 +60,8 @@ export type AnnualEstimate = {
   totalQuotaMinor: number;
   /** The tax credits taken off the tax. */
   credits: AppliedCredits;
+  /** Deducción por obtención de rendimientos del trabajo (D.A. 61ª), 0 when it does not apply. */
+  employmentDeductionMinor: number;
   /** Positive is left to pay, negative is a refund. */
   balanceMinor: number;
   refund: boolean;
@@ -142,11 +148,23 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
   });
   const totalQuotaMinor = quota.totalMinor + savingsQuota.totalMinor;
   const credits = applyCredits(totalQuotaMinor, baseMinor + savingsBaseMinor, input.credits);
-  const balanceMinor = totalQuotaMinor - credits.totalMinor - input.withholdingsMinor - input.instalmentsMinor;
+  // The deduction for low employment income: capped by the share of the general tax that the
+  // employment income carries, and never below a zero tax.
+  const employmentInBase = Math.max(0, input.employmentNetMinor ?? 0);
+  const otherIncomeMinor = Math.max(0, activity.income.netMinor) + Math.max(0, input.rentalNetMinor ?? 0) + savingsBaseMinor;
+  const employmentShareMinor = baseMinor > 0 ? Math.round((quota.totalMinor * Math.min(employmentInBase, baseMinor)) / baseMinor) : 0;
+  const employmentDeduction =
+    input.employmentGrossMinor !== undefined
+      ? Math.min(employmentDeductionMinor(input.employmentGrossMinor, otherIncomeMinor, employmentShareMinor), Math.max(0, totalQuotaMinor - credits.totalMinor))
+      : 0;
+  const balanceMinor = totalQuotaMinor - credits.totalMinor - employmentDeduction - input.withholdingsMinor - input.instalmentsMinor;
 
   const rules = [stateScale, communityScale, allowanceRule].map(applied);
   if (credits.totalMinor > 0) {
     rules.push(applied(taxCredits2026));
+  }
+  if (employmentDeduction > 0) {
+    rules.push(applied(employmentDeduction2026));
   }
   if (savingsBaseMinor > 0) {
     rules.push(applied(savingsScale2026));
@@ -203,6 +221,7 @@ export function estimateAnnualIrpf(input: AnnualEstimateInput): AnnualEstimateRe
       savingsQuota,
       totalQuotaMinor,
       credits,
+      employmentDeductionMinor: employmentDeduction,
       balanceMinor,
       refund: balanceMinor < 0,
       rules,

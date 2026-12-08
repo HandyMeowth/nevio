@@ -110,3 +110,32 @@ describe("the yearly estimate", () => {
     expect(withChild.estimate.quota.totalMinor).toBeLessThan(without.estimate.quota.totalMinor);
   });
 });
+
+describe("the deduction for low employment income", () => {
+  const employee: AnnualEstimateInput = {
+    community: "MD",
+    on: "2026-12-31",
+    activity: { incomeMinor: 300_000, expensesMinor: 100_000, simplifiedModality: true },
+    household: {},
+    withholdingsMinor: 0,
+    instalmentsMinor: 0,
+  };
+  // 18.000 € gross with 1.166,40 € of Social Security: 14.833,60 € net, less the art. 20 reduction.
+  const net = 1_100_000;
+
+  it("applies with a small activity and the gross pay stated", () => {
+    const result = estimateAnnualIrpf({ ...employee, employmentNetMinor: net, employmentGrossMinor: 1_800_000 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    // 590,89 less 0,2 x (18.000 - 17.094) = 409,69, within the employment share of the tax.
+    expect(result.estimate.employmentDeductionMinor).toBe(40_969);
+    expect(result.estimate.rules.some((rule) => rule.id === "es.irpf.employment-deduction.2026")).toBe(true);
+  });
+
+  it("does not apply without the gross pay or with an activity above 6.500 €", () => {
+    const noGross = estimateAnnualIrpf({ ...employee, employmentNetMinor: net });
+    const bigActivity = estimateAnnualIrpf({ ...employee, activity: { incomeMinor: 1_500_000, expensesMinor: 100_000, simplifiedModality: true }, employmentNetMinor: net, employmentGrossMinor: 1_800_000 });
+    expect(noGross.ok && noGross.estimate.employmentDeductionMinor).toBe(0);
+    expect(bigActivity.ok && bigActivity.estimate.employmentDeductionMinor).toBe(0);
+  });
+});

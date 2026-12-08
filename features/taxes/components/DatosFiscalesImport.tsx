@@ -85,6 +85,7 @@ export function DatosFiscalesImport({ locale, fiscalYear, activityNetMinor }: { 
   function fill() {
     if (!data) return;
     if (data.employment && employment) {
+      setField("employmentGrossMinor", data.employment.grossMinor);
       setField("employmentNetMinor", employment.reducedNetMinor);
       setField("employmentWithholdingsMinor", data.employment.withholdingsMinor);
     }

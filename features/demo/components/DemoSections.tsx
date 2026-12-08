@@ -99,6 +99,7 @@ const demoAnnualEntries = {
   ...emptyAnnualEntries(2026),
   instalmentsMinor: 48_000,
   employmentNetMinor: null,
+  employmentGrossMinor: null,
   employmentWithholdingsMinor: null,
   savingsBaseMinor: null,
   savingsWithholdingsMinor: null,

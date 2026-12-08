@@ -97,6 +97,11 @@ export function EmploymentIncomeHelper({ locale, targetId, activityNetMinor }: {
           type="button"
           onClick={() => {
             const input = document.getElementById(targetId) as HTMLInputElement | null;
+            // The gross pay goes in too: the deduction for low employment income reads it.
+            const gross = document.getElementById("employmentGrossMinor") as HTMLInputElement | null;
+            if (gross && result.grossMinor > 0) {
+              gross.value = asInput(result.grossMinor);
+            }
             if (input) {
               input.value = asInput(result.reducedNetMinor);
               input.focus();

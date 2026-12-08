@@ -55,6 +55,7 @@ export async function saveAnnualEntriesAction(
     fiscalYear,
     instalmentsMinor: amount(formData, "instalmentsMinor", fieldErrors),
     employmentNetMinor: amount(formData, "employmentNetMinor", fieldErrors),
+    employmentGrossMinor: amount(formData, "employmentGrossMinor", fieldErrors),
     employmentWithholdingsMinor: amount(formData, "employmentWithholdingsMinor", fieldErrors),
     savingsBaseMinor: amount(formData, "savingsBaseMinor", fieldErrors),
     savingsWithholdingsMinor: amount(formData, "savingsWithholdingsMinor", fieldErrors),

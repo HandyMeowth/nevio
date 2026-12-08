@@ -112,7 +112,8 @@ function AnnualEntriesForm({ entries, locale, activityNetMinor, savingsHref }: {
   const x = rentaExtraText[locale];
   const fields: { name: FigureName; label: string; hint?: string; group?: string; groupHint?: string }[] = [
     { name: "instalmentsMinor", label: text.instalmentsPaid, group: x.groups.payments },
-    { name: "employmentNetMinor", label: text.employmentNet, hint: text.employmentNetHint, group: x.groups.employment },
+    { name: "employmentGrossMinor", label: x.employmentGross, hint: x.employmentGrossHint, group: x.groups.employment },
+    { name: "employmentNetMinor", label: text.employmentNet, hint: text.employmentNetHint },
     { name: "employmentWithholdingsMinor", label: text.employmentWithholdings },
     { name: "savingsBaseMinor", label: text.savingsBase, hint: text.savingsBaseHint, group: x.groups.savings },
     { name: "savingsWithholdingsMinor", label: text.savingsWithholdings },
@@ -244,6 +245,9 @@ function RentaResult({
   }
   if (estimate.credits.totalMinor > 0) {
     rows.push([rentaExtraText[locale].creditsLine, -estimate.credits.totalMinor]);
+  }
+  if (estimate.employmentDeductionMinor > 0) {
+    rows.push([rentaExtraText[locale].employmentDeductionLine, -estimate.employmentDeductionMinor]);
   }
   return (
     <div className="mt-5">

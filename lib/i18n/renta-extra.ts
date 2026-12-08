@@ -21,6 +21,9 @@ export const rentaExtraText: Record<
     spouseSavings: string;
     spouseWithholdings: string;
     creditsLine: string;
+    employmentGross: string;
+    employmentGrossHint: string;
+    employmentDeductionLine: string;
     joint: { title: string; individual: string; jointLabel: string; better: (amount: string) => string; worse: (amount: string) => string; same: string; note: string };
   }
 > = {
@@ -42,6 +45,9 @@ export const rentaExtraText: Record<
     spouseSavings: "Base del ahorro de tu cónyuge",
     spouseWithholdings: "Retenciones de tu cónyuge",
     creditsLine: "Deducciones aplicadas",
+    employmentGross: "Salario bruto (íntegros del trabajo)",
+    employmentGrossHint: "Del mismo certificado. Con menos de 20.048,45 € da derecho a una deducción de hasta 590,89 €.",
+    employmentDeductionLine: "Deducción por rendimientos del trabajo",
     joint: {
       title: "¿Individual o conjunta?",
       individual: "Dos declaraciones individuales",
@@ -70,6 +76,9 @@ export const rentaExtraText: Record<
     spouseSavings: "Your spouse's savings base",
     spouseWithholdings: "Your spouse's withholdings",
     creditsLine: "Tax credits applied",
+    employmentGross: "Gross salary (íntegros del trabajo)",
+    employmentGrossHint: "From the same certificate. Under 20,048.45 EUR it gives a deduction of up to 590.89 EUR.",
+    employmentDeductionLine: "Deduction for employment income",
     joint: {
       title: "Individual or joint?",
       individual: "Two individual returns",

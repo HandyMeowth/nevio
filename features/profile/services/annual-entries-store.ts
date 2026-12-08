@@ -19,6 +19,7 @@ const rowSchema = z.object({
   spouse_general_base_minor: z.number().int().nullable().optional(),
   spouse_savings_base_minor: z.number().int().nullable().optional(),
   spouse_withholdings_minor: z.number().int().nullable().optional(),
+  employment_gross_minor: z.number().int().nullable().optional(),
 });
 
 const baseColumns =
@@ -26,6 +27,13 @@ const baseColumns =
 // Added by the 20261207210000 migration. Until it is applied, NEVIO reads and saves the base columns only.
 const extraColumns =
   "rental_net_minor, donations_minor, donations_recurring, family_credits_minor, regional_credits_minor, spouse_general_base_minor, spouse_savings_base_minor, spouse_withholdings_minor";
+
+// Added by the 20261208100000 migration, read and saved apart so the credits keep working without it.
+const grossColumn = "employment_gross_minor";
+
+function missingGrossColumn(error: { code?: string; message?: string } | null): boolean {
+  return Boolean(error && (error.code === "42703" || error.code === "PGRST204") && /employment_gross/.test(error.message ?? ""));
+}
 
 /** Postgres "undefined column": the credits migration is not applied yet. */
 function missingExtraColumns(error: { code?: string; message?: string } | null): boolean {
@@ -57,7 +65,10 @@ export async function readAnnualEntries(
 ): Promise<AnnualEntries> {
   const read = (columns: string) =>
     supabase.from("annual_tax_entries").select(columns).eq("user_id", userId).eq("fiscal_year", fiscalYear).maybeSingle();
-  let result = await read(`${baseColumns}, ${extraColumns}`);
+  let result = await read(`${baseColumns}, ${extraColumns}, ${grossColumn}`);
+  if (missingGrossColumn(result.error)) {
+    result = await read(`${baseColumns}, ${extraColumns}`);
+  }
   if (missingExtraColumns(result.error)) {
     result = await read(baseColumns);
   }
@@ -81,6 +92,7 @@ export async function readAnnualEntries(
     spouseGeneralBaseMinor: row.spouse_general_base_minor ?? null,
     spouseSavingsBaseMinor: row.spouse_savings_base_minor ?? null,
     spouseWithholdingsMinor: row.spouse_withholdings_minor ?? null,
+    employmentGrossMinor: row.employment_gross_minor ?? null,
   };
 }
 
@@ -110,7 +122,11 @@ export async function saveAnnualEntries(
     spouse_savings_base_minor: entries.spouseSavingsBaseMinor,
     spouse_withholdings_minor: entries.spouseWithholdingsMinor,
   };
-  const saved = await supabase.from("annual_tax_entries").upsert({ ...base, ...extras }, { onConflict: "user_id,fiscal_year" });
+  let saved = await supabase.from("annual_tax_entries").upsert({ ...base, ...extras, employment_gross_minor: entries.employmentGrossMinor }, { onConflict: "user_id,fiscal_year" });
+  if (missingGrossColumn(saved.error)) {
+    // The gross column is not there yet: everything else is saved, the gross pay waits for it.
+    saved = await supabase.from("annual_tax_entries").upsert({ ...base, ...extras }, { onConflict: "user_id,fiscal_year" });
+  }
   if (missingExtraColumns(saved.error)) {
     const fallback = await supabase.from("annual_tax_entries").upsert(base, { onConflict: "user_id,fiscal_year" });
     assertNoError(fallback.error);
