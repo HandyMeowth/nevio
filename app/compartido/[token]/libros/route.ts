@@ -1,6 +1,8 @@
 import { isPersonalTaxId } from "@/features/taxes/aeat/file";
 import { buildLibrosRegistro } from "@/features/taxes/aeat/libros-registro";
 import { isShareToken } from "@/features/gestor/share-token";
+import { demoShareToken, demoSharedData } from "@/features/gestor/demo-share";
+import { todayIso } from "@/features/taxes/calendar";
 import { readSharedData, ShareStoreError } from "@/features/gestor/services/shares";
 
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
@@ -17,7 +19,8 @@ function validName(value: string, max: number): boolean {
 /** The record books of a shared account. The tax id and the name are used for this file only. */
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  if (!isShareToken(token)) return new Response(null, { status: 404, headers: privateHeaders });
+  const demo = token === demoShareToken;
+  if (!demo && !isShareToken(token)) return new Response(null, { status: 404, headers: privateHeaders });
   const form = await request.formData();
   const taxId = text(form, "aeatTaxId").toUpperCase().replace(/[\s-]/g, "");
   const surnames = text(form, "aeatSurnames");
@@ -37,7 +40,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   }
   let data;
   try {
-    data = await readSharedData(token);
+    data = demo ? demoSharedData(todayIso(new Date(), "Europe/Madrid")) : await readSharedData(token);
   } catch (error) {
     if (error instanceof ShareStoreError) return new Response(null, { status: 503, headers: privateHeaders });
     throw error;

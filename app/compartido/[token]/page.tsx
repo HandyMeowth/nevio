@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { Card } from "@/components/ui/card";
 import { isShareToken } from "@/features/gestor/share-token";
+import { demoShareToken, demoSharedData } from "@/features/gestor/demo-share";
+import { todayIso } from "@/features/taxes/calendar";
+import { connection } from "next/server";
 import { quarterFigures } from "@/features/gestor/quarters";
 import { readSharedData, ShareStoreError } from "@/features/gestor/services/shares";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
@@ -35,9 +38,13 @@ function Closed() {
 
 async function Shared({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  await connection();
   let data = null;
   let failed = false;
-  if (isShareToken(token)) {
+  const demo = token === demoShareToken;
+  if (demo) {
+    data = demoSharedData(todayIso(new Date(), "Europe/Madrid"));
+  } else if (isShareToken(token)) {
     try {
       data = await readSharedData(token);
     } catch (error) {
@@ -63,6 +70,11 @@ async function Shared({ params }: { params: Promise<{ token: string }> }) {
           )
         ) : (
           <>
+            {demo ? (
+              <p className="rounded-control bg-coral-soft px-4 py-3 text-sm font-semibold text-coral-ink">
+                Ejemplo con datos ficticios: así ve un gestor lo que le comparte un cliente de NEVIO. Los ficheros también se pueden descargar.
+              </p>
+            ) : null}
             <section>
               <h1 className="text-3xl font-semibold tracking-tight text-navy">Actividad de {data.displayName} en 2026</h1>
               <p className="mt-2 text-sm leading-6 text-muted">

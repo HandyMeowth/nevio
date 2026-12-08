@@ -1,6 +1,8 @@
 import { neutralizeCsvCell } from "@/features/finance/export-format";
 import { minorToDecimal } from "@/features/finance/money";
 import { isShareToken } from "@/features/gestor/share-token";
+import { demoShareToken, demoSharedData } from "@/features/gestor/demo-share";
+import { todayIso } from "@/features/taxes/calendar";
 import { readSharedData, ShareStoreError } from "@/features/gestor/services/shares";
 
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
@@ -13,10 +15,11 @@ function cell(value: string, amount = false): string {
 /** The 2026 business movements of a shared account, as a semicolon CSV for a Spanish spreadsheet. */
 export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  if (!isShareToken(token)) return new Response(null, { status: 404, headers: privateHeaders });
+  const demo = token === demoShareToken;
+  if (!demo && !isShareToken(token)) return new Response(null, { status: 404, headers: privateHeaders });
   let data;
   try {
-    data = await readSharedData(token);
+    data = demo ? demoSharedData(todayIso(new Date(), "Europe/Madrid")) : await readSharedData(token);
   } catch (error) {
     if (error instanceof ShareStoreError) return new Response(null, { status: 503, headers: privateHeaders });
     throw error;
