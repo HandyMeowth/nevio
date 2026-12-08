@@ -156,6 +156,18 @@ function findKnownMerchant(description: string): KnownMerchant | null {
   return null;
 }
 
+/**
+ * Money moved between the person's own accounts or pockets: "To EUR Personal", "From Compte
+ * d'épargne", "Traspaso a cuenta de ahorro". It is neither income nor an expense.
+ */
+export function looksLikeOwnTransfer(description: string): boolean {
+  const text = description.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return (
+    /^(from|to|de|a|desde|hacia)\s+(eur |gbp |usd |chf )?(personal|savings|saving|pocket|vault|compte|cuenta|ahorro|hucha|mi cuenta)/.test(text) ||
+    /compte d'epargne|cuenta de ahorro|traspaso (entre|a|de) (mis )?cuentas?|transferencia (entre|a) (mis )?cuentas? propias?|savings account/.test(text)
+  );
+}
+
 /** Labels that point to one side whatever the account. */
 const scopeByCategory: Partial<Record<AssignableCategoryId, "business" | "personal">> = {
   salary: "personal",
@@ -259,6 +271,9 @@ export function suggestMovement(movement: PendingMovement, context: SuggestionCo
     } else if (known) {
       result.category = known.category;
       source = "merchant";
+    } else if (looksLikeOwnTransfer(movement.description)) {
+      result.category = "own_account_transfer";
+      source = "category";
     } else {
       const ruled = categorize(movement.description.toLowerCase(), movement.amountMinor, context.userRules);
       if (isAssignableCategory(ruled)) {
@@ -284,7 +299,8 @@ export function suggestMovement(movement: PendingMovement, context: SuggestionCo
     } else if (byCategory) {
       result.activityScope = byCategory;
       source = source ?? "category";
-    } else if (byAccount && categoryKind(category) !== "transfer") {
+    } else if (byAccount && !inflow && categoryKind(category) !== "transfer" && !looksLikeOwnTransfer(movement.description)) {
+      // Only for payments: money coming in is income only when it is known to be, never by account alone.
       result.activityScope = byAccount;
       source = source ?? "account";
     }

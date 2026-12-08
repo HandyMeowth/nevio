@@ -93,6 +93,16 @@ describe("suggestMovement", () => {
     expect(suggestMovement(pending({ accountId: "a2", description: "Ferreteria Pons", category: "other_expense" }), context)).toBeNull();
   });
 
+  it("never calls money coming in income because of the account, and sees own transfers", () => {
+    const context = buildSuggestionContext(Array.from({ length: 5 }, (_, index) => reviewed({ description: `Proveedor ${index}` })));
+    expect(suggestMovement(pending({ description: "Pro Cashback from plan", amountMinor: 365 }), context)).toBeNull();
+    for (const description of ["From Compte d'épargne", "To EUR Personal", "Traspaso a cuenta de ahorro", "From EUR Savings"]) {
+      expect(suggestMovement(pending({ description, amountMinor: 100_000 }), context)).toEqual({ category: "own_account_transfer", activityScope: "personal", source: "category" });
+    }
+    // A payment to someone else is not an own transfer.
+    expect(suggestMovement(pending({ description: "To Marta Garcia", category: "other_expense" }), context)?.category).toBeUndefined();
+  });
+
   it("has nothing to say about an unknown movement", () => {
     expect(suggestMovement(pending({ description: "Ferreteria Pons" }), buildSuggestionContext([]))).toBeNull();
   });
