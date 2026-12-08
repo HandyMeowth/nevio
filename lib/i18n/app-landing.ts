@@ -9,6 +9,8 @@ export const appLandingText: Record<UiLocale, {
   cta: string;
   install: string;
   phoneLabel: string;
+  installOn: string;
+  stores: readonly { name: string; steps: string }[];
 }> = {
   en: {
     hero: "New: NEVIO on your phone",
@@ -23,6 +25,11 @@ export const appLandingText: Record<UiLocale, {
     cta: "Create my account and install",
     install: "On iPhone: Safari, Share, Add to Home Screen. On Android: Chrome offers Install.",
     phoneLabel: "The first screen of NEVIO on a phone, with the sample data of the demo",
+    installOn: "Install on",
+    stores: [
+      { name: "iPhone", steps: "Open nevio.stackedge.ai in Safari, tap Share, then Add to Home Screen." },
+      { name: "Android", steps: "Open nevio.stackedge.ai in Chrome, tap the menu, then Install app." },
+    ],
   },
   es: {
     hero: "Nuevo: NEVIO en tu móvil",
@@ -37,5 +44,10 @@ export const appLandingText: Record<UiLocale, {
     cta: "Crear mi cuenta e instalarla",
     install: "En iPhone: Safari, Compartir, Añadir a pantalla de inicio. En Android: Chrome te ofrece Instalar.",
     phoneLabel: "La primera pantalla de NEVIO en un móvil, con los datos de ejemplo de la demo",
+    installOn: "Instalar en",
+    stores: [
+      { name: "iPhone", steps: "Abre nevio.stackedge.ai en Safari, toca Compartir y luego Añadir a pantalla de inicio." },
+      { name: "Android", steps: "Abre nevio.stackedge.ai en Chrome, toca el menú y luego Instalar app." },
+    ],
   },
 };
