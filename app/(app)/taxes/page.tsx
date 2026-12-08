@@ -268,6 +268,40 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
     }
   }
 
+  const remindersOff = (await readReminderChoice(context.supabase, context.user.id).catch(() => "unknown")) === null;
+  const rentaCard = (
+    <RentaCard
+      locale={language}
+      rows={annualRows}
+      issued={issuedIncomeTotals(issuedForTax, annualPeriod)}
+      situation={annualSituation}
+      entries={annualEntries}
+      loadError={annualMessage}
+    />
+  );
+
+  // An employee without an activity files only the Renta: the quarterly returns are not theirs.
+  if (!snapshot.business) {
+    return (
+      <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
+        <div className="min-w-0 space-y-8">
+          <header className="max-w-2xl">
+            <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{language === "es" ? "Tu Renta 2026" : "Your 2026 Renta"}</h1>
+            <p className="mt-3 text-lg leading-8 text-muted">
+              {language === "es"
+                ? "Tu salario, tus retenciones y tus deducciones, para saber antes de la campaña si te devuelven o te toca pagar."
+                : "Your salary, withholdings and credits, to know before the campaign whether you get money back or pay."}
+            </p>
+          </header>
+          {rentaCard}
+          {remindersOff ? <ReminderToggle locale={language} on={false} email={context.user.email} /> : null}
+          <GestorCard locale={language} />
+        </div>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
       <div className="min-w-0 space-y-8">
@@ -355,18 +389,9 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
         <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
           <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage ? translateMessage(businessTotalsMessage, language) : null} locale={language} />
         </DetailsSection>
-        <RentaCard
-          locale={language}
-          rows={annualRows}
-          issued={issuedIncomeTotals(issuedForTax, annualPeriod)}
-          situation={annualSituation}
-          entries={annualEntries}
-          loadError={annualMessage}
-        />
+        {rentaCard}
         {/* With the reminders off, the Renta campaign would open unnoticed: offer them here. */}
-        {(await readReminderChoice(context.supabase, context.user.id).catch(() => "unknown")) === null ? (
-          <ReminderToggle locale={language} on={false} email={context.user.email} />
-        ) : null}
+        {remindersOff ? <ReminderToggle locale={language} on={false} email={context.user.email} /> : null}
         <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} />
         <GestorCard locale={language} />
       </div>
