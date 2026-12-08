@@ -240,9 +240,14 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   const librosParam = one(params.libros);
   const librosError = librosParam === "taxid" || librosParam === "name" || librosParam === "activity" || librosParam === "read" || librosParam === "plan" ? librosParam : null;
   let libros: LibrosSummary | null = null;
+  // The year's business payments as the books read them: also the key I purchases of the 349.
+  const bookExpenses = await readBookExpenses(context.supabase, context.user.id, annualPeriod).catch(() => null);
   try {
     const bookActivity = { type: "05" as const, iae: "" };
-    const received = receivedRows(await readBookExpenses(context.supabase, context.user.id, annualPeriod), bookActivity, annualPeriod);
+    if (!bookExpenses) {
+      throw new FinanceStoreError("The payments could not be read.");
+    }
+    const received = receivedRows(bookExpenses, bookActivity, annualPeriod);
     libros = {
       invoiceLines: issuedRows(
         issuedInvoices.map((invoice) => ({
@@ -373,6 +378,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
                 lines: invoice.lines,
               })),
               modelo303Period(isModelo303Quarter(vatQuarter ?? currentQuarter) ? ((vatQuarter ?? currentQuarter) as 1 | 2 | 3 | 4) : 4),
+              bookExpenses ?? [],
             )}
           />
         </DetailsSection>

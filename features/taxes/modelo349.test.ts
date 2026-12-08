@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modelo349Summary } from "@/features/taxes/modelo349";
+import { euVatNumber, modelo349Summary, type Modelo349Acquisition } from "@/features/taxes/modelo349";
 
 const q4 = { from: "2026-10-01", to: "2026-12-31" };
 const invoice = (country: string, taxId: string, amount: number, vat: "no_vat" | "rate_21" = "no_vat", issueDate = "2026-11-03") => ({
@@ -25,5 +25,35 @@ describe("Modelo 349", () => {
     const summary = modelo349Summary([invoice("DE", "123", 100_000, "rate_21"), invoice("DE", "456", 100_000, "no_vat", "2026-07-01")], q4);
     expect(summary.operators).toEqual([]);
     expect(summary.withSpanishVat).toBe(1);
+  });
+});
+
+describe("key I: services bought from EU businesses", () => {
+  const q4 = { from: "2026-10-01", to: "2026-12-31" };
+  const pay = (overrides: Partial<Modelo349Acquisition>): Modelo349Acquisition => ({
+    bookingDate: "2026-11-06",
+    amountMinor: -9_000,
+    currency: "EUR",
+    vatTreatment: "reverse_eu",
+    description: "Anthropic",
+    supplierTaxId: "IE4276970QH",
+    ...overrides,
+  });
+
+  it("sums reverse-charged EU purchases per supplier under key I", () => {
+    const summary = modelo349Summary([], q4, [pay({}), pay({ bookingDate: "2026-12-06" }), pay({ vatTreatment: "rate_21" }), pay({ bookingDate: "2026-09-30" })]);
+    expect(summary.operators).toEqual([{ vatNumber: "IE4276970QH", name: "Anthropic", country: "IE", key: "I", baseMinor: 18_000, invoices: 2 }]);
+    expect(summary.totalMinor).toBe(18_000);
+  });
+
+  it("counts the purchases with no EU VAT number apart", () => {
+    const summary = modelo349Summary([], q4, [pay({ supplierTaxId: null }), pay({ supplierTaxId: "B12345678" })]);
+    expect(summary.operators).toEqual([]);
+    expect(summary.acquisitionsWithoutVatNumber).toBe(2);
+  });
+
+  it("reads a Greek number as EL", () => {
+    expect(euVatNumber("el 123456789")).toBe("EL123456789");
+    expect(euVatNumber("US123")).toBeNull();
   });
 });

@@ -27,7 +27,7 @@ export function Modelo349Card({ summary, quarter, locale }: { summary: Modelo349
             </thead>
             <tbody className="divide-y divide-line">
               {summary.operators.map((item) => (
-                <tr key={item.vatNumber}>
+                <tr key={`${item.key}:${item.vatNumber}`}>
                   <td className="py-2 pr-4 text-ink">{item.name}</td>
                   <td className="py-2 pr-4 font-mono text-xs">{item.vatNumber}</td>
                   <td className="py-2 pr-4">{item.key}</td>
@@ -43,6 +43,7 @@ export function Modelo349Card({ summary, quarter, locale }: { summary: Modelo349
         </div>
       )}
       {summary.withSpanishVat > 0 ? <p className="mt-3 text-sm text-amber-800">{t.spanishVat(summary.withSpanishVat)}</p> : null}
+      {summary.acquisitionsWithoutVatNumber > 0 ? <p className="mt-3 text-sm text-amber-800">{t.withoutVatNumber(summary.acquisitionsWithoutVatNumber)}</p> : null}
       <ul className="mt-4 list-disc space-y-1 pl-5 text-xs leading-5 text-muted">
         {t.notes.map((note) => (
           <li key={note}>{note}</li>
