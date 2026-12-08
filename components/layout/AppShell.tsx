@@ -1,5 +1,7 @@
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { AppFrame } from "@/components/layout/AppFrame";
+import { cache } from "react";
+import { getSessionContext } from "@/lib/auth/session";
 import { AppServiceWorker } from "@/features/mobile/components/AppServiceWorker";
 import { KeepAccountButton } from "@/features/account/components/KeepAccountButton";
 import { readDeletionLabel } from "@/features/account/status";
@@ -8,6 +10,25 @@ import { uiLocale } from "@/lib/i18n/locale";
 import { shellText } from "@/lib/i18n/shell";
 import { effectiveLocale } from "@/lib/locale";
 import type { ProductModuleId } from "@/lib/modules";
+
+/**
+ * The menu entries an employee without an activity has no use for: invoices and the
+ * self-employed contribution. Hidden, not blocked: the pages still open from a link.
+ */
+const readHiddenModules = cache(async (): Promise<ProductModuleId[]> => {
+  const context = await getSessionContext();
+  if (!context) {
+    return [];
+  }
+  const [business, employment] = await Promise.all([
+    context.supabase.from("business_activities").select("user_id", { count: "exact", head: true }).eq("user_id", context.user.id),
+    context.supabase.from("employment_records").select("user_id", { count: "exact", head: true }).eq("user_id", context.user.id),
+  ]);
+  if (business.error || employment.error) {
+    return [];
+  }
+  return business.count === 0 && (employment.count ?? 0) > 0 ? ["invoices", "social-security"] : [];
+});
 
 export async function AppShell({
   current,
@@ -25,10 +46,12 @@ export async function AppShell({
   const lang = effectiveLocale(pathname, locale);
   const text = shellText[uiLocale(lang)];
   const deletionOn = await readDeletionLabel();
+  const hidden = await readHiddenModules();
 
   return (
     <AppFrame
       current={current}
+      hidden={hidden}
       lang={lang}
       labels={text.modules}
       laterLabel={text.later}

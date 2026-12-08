@@ -11,6 +11,7 @@ import { productModules, type ProductModuleId } from "@/lib/modules";
  */
 export function AppFrame({
   current,
+  hidden = [],
   lang,
   labels,
   laterLabel,
@@ -23,6 +24,8 @@ export function AppFrame({
   children,
 }: {
   current: ProductModuleId;
+  /** Modules left out of the menu for this person. */
+  hidden?: readonly ProductModuleId[];
   lang: string;
   labels: Partial<Record<string, string>>;
   laterLabel: string;
@@ -44,7 +47,7 @@ export function AppFrame({
       <aside className="print:hidden border-b border-white/10 bg-sidebar px-4 py-4 text-white md:flex md:min-h-screen md:flex-col md:border-b-0 md:border-r md:px-4 md:py-6">
         <Wordmark tone="light" />
         <nav aria-label="Application" className="mt-4 md:mt-6">
-          <ModuleNav modules={productModules} current={current} labels={labels} laterLabel={laterLabel} interactive={interactive} hrefs={hrefs} prefetchFull={prefetchFull} />
+          <ModuleNav modules={productModules.filter((module) => !hidden.includes(module.id))} current={current} labels={labels} laterLabel={laterLabel} interactive={interactive} hrefs={hrefs} prefetchFull={prefetchFull} />
         </nav>
         <InstallApp locale={lang.startsWith("en") ? "en" : "es"} />
         {asideFooter}

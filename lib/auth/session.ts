@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { connection } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readSupabasePublicConfig } from "@/lib/env/parse";
@@ -25,7 +26,10 @@ function displayNameFromMetadata(metadata: unknown): string {
   return typeof value === "string" ? value.trim().slice(0, 80) : "";
 }
 
-export async function getSessionContext(): Promise<SessionContext | null> {
+/** Read once per request: the app shell and the page share the same session. */
+export const getSessionContext = cache(readSessionContext);
+
+async function readSessionContext(): Promise<SessionContext | null> {
   if (!readSupabasePublicConfig(process.env)) {
     return null;
   }
