@@ -1,5 +1,6 @@
 "use client";
 
+import { parseHandoff, rentaHandoffKey } from "@/features/calculators/renta-handoff";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useActionState } from "react";
 import Link from "next/link";
@@ -48,9 +49,25 @@ function readStoredDraft(storageKey: string) {
   }
 }
 
-function resumeStored(raw: string | null, displayName: string, language: string) {
+function readCalculatorRaw(): string | null {
+  try {
+    return window.localStorage.getItem(rentaHandoffKey);
+  } catch {
+    return null;
+  }
+}
+
+function resumeStored(raw: string | null, displayName: string, language: string, calculator: string | null) {
   if (!raw) {
-    return resumeDraft(null, displayName, language);
+    // Coming from the public Renta calculator: an employee, with the salary already typed.
+    const handoff = parseHandoff(calculator, Date.now());
+    const draft = resumeDraft(null, displayName, language);
+    if (handoff) {
+      draft.salaried = true;
+      draft.selfEmployed = false;
+      draft.grossAnnualIncome = (handoff.grossMinor / 100).toFixed(2);
+    }
+    return draft;
   }
   try {
     return resumeDraft(JSON.parse(raw) as unknown, displayName, language);
@@ -114,7 +131,8 @@ export function OnboardingWizard({
   const [rawErrors, setErrors] = useState<Record<string, string>>({});
   const [state, action, pending] = useActionState(completeOnboardingAction, idle);
   const [seenAction, setSeenAction] = useState(state);
-  const baseDraft = resumeStored(storedRaw, initialDisplayName, initialLocale);
+  const calculatorRaw = useSyncExternalStore(subscribeToDraft, readCalculatorRaw, () => null);
+  const baseDraft = resumeStored(storedRaw, initialDisplayName, initialLocale, calculatorRaw);
   const draft = override ?? baseDraft;
   const steps = stepsFor(draft);
   const step = steps[Math.min(stepIndex, steps.length - 1)] ?? "welcome";

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { writeHandoff } from "@/features/calculators/renta-handoff";
 import { buttonClassName } from "@/components/ui/button";
 import { describedBy, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,12 @@ export function RentaCalculator({ locale }: { locale: UiLocale }) {
       childrenShared: shared,
     });
   }, [community, grossMinor, social, withheld, several, second, birthYear, children, underThree, shared]);
+  // Kept in this browser so the account opened next can reuse the figures.
+  useEffect(() => {
+    if (result) {
+      writeHandoff({ grossMinor: result.employment.grossMinor, socialMinor: result.employment.socialMinor, withheldMinor: result.withheldMinor });
+    }
+  }, [result]);
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
   const amountField = (id: string, label: string, hint: string, value: string, set: (value: string) => void) => (
     <Field id={id} label={label} hint={hint}>

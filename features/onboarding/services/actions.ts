@@ -49,8 +49,9 @@ export async function completeOnboardingAction(
     return failure(error);
   }
 
-  // Straight to the step that makes NEVIO useful: the first movements.
-  redirect("/transactions/import?bienvenida=1");
+  // Straight to the step that makes NEVIO useful: the first movements, or the Renta for an employee.
+  const answers = (payload ?? {}) as { salaried?: unknown; selfEmployed?: unknown };
+  redirect(answers.salaried === true && answers.selfEmployed !== true ? "/taxes#renta" : "/transactions/import?bienvenida=1");
 }
 
 export async function saveProfileAction(_state: AccountActionState, formData: FormData): Promise<AccountActionState> {
