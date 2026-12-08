@@ -6,6 +6,7 @@ import { professionalWithholding2026, vatRates2026 } from "@/features/taxes/rule
 import { retaMultiActivityRefund2026 } from "@/features/taxes/rules/es/reta-multi-activity-refund";
 import { retaReducedContribution2026 } from "@/features/taxes/rules/es/reta-reduced-contribution";
 import { vatDeductionChecks2026 } from "@/features/taxes/rules/es/vat-deduction-checks";
+import { employmentDeduction2026, filingObligation2026 } from "@/features/taxes/rules/es/salaried-return";
 import type { RuleSource } from "@/features/taxes/rules/types";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -230,13 +231,13 @@ export function guides(locale: UiLocale): Guide[] {
       ],
       limits: es
         ? [
-            "NEVIO suma las cifras de tu actividad, pero no calcula el impuesto de la declaración anual.",
-            "No conoce tus otras rentas, tu situación familiar ni tus deducciones.",
+            "NEVIO estima tu Renta con las cifras que le das: revisa siempre el borrador de la Agencia Tributaria.",
+            "Solo tiene en cuenta las rentas y deducciones que introduces.",
             "No es asesoramiento fiscal.",
           ]
         : [
-            "NEVIO adds up the figures of your activity, but computes no tax for the yearly return.",
-            "It does not know your other income, your family situation or your deductions.",
+            "NEVIO estimates your Renta from the figures you give it: always check the tax agency's draft.",
+            "It counts only the income and credits you enter.",
             "This is not tax advice.",
           ],
       sources: yearly.sources,
@@ -613,6 +614,99 @@ export function guides(locale: UiLocale): Guide[] {
         { title: "Ley 58/2003, General Tributaria (artículos 62 y 104 a 112)", publisher: "BOE", url: "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186", consultedOn: "2026-12-07" },
       ],
       tool: { href: "/taxes", label: es ? "Ver mis cifras por trimestre" : "See my figures by quarter" },
+    },
+    {
+      slug: "renta-2026-me-sale-a-devolver",
+      checkedOn: filingObligation2026.version,
+      title: es ? "¿Te sale a devolver la Renta 2026? Cómo saberlo con tu nómina" : "Will your 2026 Renta be a refund? Work it out from your payslip",
+      description: es
+        ? "Si te retuvieron más IRPF del que te toca, Hacienda te lo devuelve. Cómo saberlo antes de la campaña y quién está obligado a declarar."
+        : "If more income tax was withheld than you owe, Hacienda pays it back. How to know before the campaign, who has to file, and when it is worth filing anyway.",
+      intro: es
+        ? "Tu empresa te retiene IRPF en cada nómina con una estimación. La declaración de la Renta compara esa retención con el impuesto real del año: si te retuvieron de más, te devuelven la diferencia; si te retuvieron de menos, pagas."
+        : "Your employer withholds income tax from every payslip using an estimate. The Renta compares what was withheld with the real tax for the year: too much withheld and you get the difference back, too little and you pay.",
+      sections: [
+        {
+          heading: es ? "Por qué sale a devolver" : "Why it comes out as a refund",
+          paragraphs: [
+            es
+              ? "Las causas más habituales: cambiaste de trabajo o tuviste dos pagadores, estuviste parte del año en paro, tienes hijos o un ascendiente a cargo que la empresa no conocía, o cobras cerca del salario mínimo y te aplica la deducción por obtención de rendimientos del trabajo."
+              : "The usual causes: you changed jobs or had two payers, you were unemployed part of the year, you have children or a dependent parent your employer did not know about, or you earn close to the minimum wage and the deduction for employment income applies.",
+          ],
+        },
+        {
+          heading: es ? "Quién está obligado a declarar" : "Who has to file",
+          paragraphs: [
+            es
+              ? `Con solo rendimientos del trabajo, declaras si cobras más de ${euros(filingObligation2026.value.onePayerMinor)} brutos al año de un pagador. El límite baja a ${euros(filingObligation2026.value.severalPayersMinor)} si el segundo y demás pagadores te pagaron, juntos, más de ${euros(filingObligation2026.value.secondPayersMinor)}.`
+              : `With employment income only, you file if you earn more than ${euros(filingObligation2026.value.onePayerMinor)} gross a year from one payer. The limit falls to ${euros(filingObligation2026.value.severalPayersMinor)} when the second and other payers paid you more than ${euros(filingObligation2026.value.secondPayersMinor)} together.`,
+            es
+              ? "Si no estás obligado pero te sale a devolver, preséntala igualmente: es la única forma de recuperar lo que te retuvieron de más. Si eres autónomo, declaras siempre."
+              : "If you do not have to file but the result is a refund, file anyway: it is the only way to get back what was over-withheld. If you are self-employed, you always file.",
+          ],
+        },
+        {
+          heading: es ? "Cómo calcularlo antes de la campaña" : "How to work it out before the campaign",
+          paragraphs: [
+            es
+              ? "Necesitas tres cifras del certificado de retenciones que te da tu empresa (o de la suma de tus nóminas): el salario bruto, tus cotizaciones a la Seguridad Social y las retenciones de IRPF. Con tu comunidad, tu edad y tus hijos, la calculadora de NEVIO te da el resultado línea a línea."
+              : "You need three figures from the withholding certificate your employer gives you (or the sum of your payslips): gross pay, your Social Security contributions and the income tax withheld. With your region, your age and your children, NEVIO's calculator gives the result line by line.",
+            es
+              ? "Cuando abra la campaña, compara tu cálculo con el borrador de la Agencia Tributaria. Si no coinciden, busca qué falta antes de confirmar."
+              : "When the campaign opens, compare your figure with the tax agency's draft. If they differ, find out what is missing before you confirm it.",
+          ],
+        },
+      ],
+      limits: es
+        ? ["La calculadora cubre la declaración individual de un asalariado en régimen común: sin deducciones autonómicas, plan de pensiones ni alquileres.", "País Vasco y Navarra tienen su propio impuesto.", "No es asesoramiento fiscal."]
+        : ["The calculator covers the individual return of an employee in the common regime: no regional credits, pension plan or rental income.", "The Basque Country and Navarre have their own tax.", "This is not tax advice."],
+      sources: [...filingObligation2026.sources, ...employmentDeduction2026.sources.slice(0, 1)],
+      tool: { href: "/calculadoras/renta", label: es ? "Calcular mi Renta 2026" : "Work out my 2026 Renta" },
+    },
+    {
+      slug: "deduccion-rendimientos-trabajo-salario-minimo-2026",
+      checkedOn: employmentDeduction2026.version,
+      title: es ? `Deducción de ${euros(employmentDeduction2026.value.fullMinor)} en la Renta 2026 para sueldos bajos` : `The ${euros(employmentDeduction2026.value.fullMinor)} deduction for low salaries in the 2026 Renta`,
+      description: es
+        ? "Quién cobra hasta el salario mínimo no paga IRPF en la Renta 2026. Cuánto es la deducción, hasta qué sueldo llega y cómo recuperar lo retenido."
+        : "Employees on the minimum wage pay no income tax in the 2026 Renta. How much the deduction is, up to which salary, and how to get back what was withheld.",
+      intro: es
+        ? "Para que subir el salario mínimo no haga pagar IRPF a quien lo cobra, la ley añade una deducción en la Renta para los rendimientos del trabajo más bajos. En 2026 se amplió con la subida del salario mínimo."
+        : "So that raising the minimum wage does not make those who earn it pay income tax, the law adds a deduction in the Renta for the lowest employment income. In 2026 it grew with the minimum wage.",
+      sections: [
+        {
+          heading: es ? "Cuánto es" : "How much it is",
+          paragraphs: [
+            es
+              ? `${euros(employmentDeduction2026.value.fullMinor)} al año si tus rendimientos íntegros del trabajo no pasan de ${euros(employmentDeduction2026.value.fullUpToMinor)}. Por encima, baja 0,2 € por cada euro de más y desaparece al llegar a ${euros(employmentDeduction2026.value.limitMinor)}.`
+              : `${euros(employmentDeduction2026.value.fullMinor)} a year if your gross employment income is no more than ${euros(employmentDeduction2026.value.fullUpToMinor)}. Above that it falls by 0.20 EUR per extra euro and disappears at ${euros(employmentDeduction2026.value.limitMinor)}.`,
+            es
+              ? `Ejemplo: con 18.000 € brutos, la deducción es ${euros(employmentDeduction2026.value.fullMinor - Math.round(((1_800_000 - employmentDeduction2026.value.fullUpToMinor) * employmentDeduction2026.value.slopeHundredths) / 100))}. Nunca puede ser mayor que el impuesto que corresponde a tu salario.`
+              : `Example: with 18,000 EUR gross, the deduction is ${euros(employmentDeduction2026.value.fullMinor - Math.round(((1_800_000 - employmentDeduction2026.value.fullUpToMinor) * employmentDeduction2026.value.slopeHundredths) / 100))}. It can never be more than the tax on your salary.`,
+          ],
+        },
+        {
+          heading: es ? "Quién la tiene" : "Who gets it",
+          paragraphs: [
+            es
+              ? `Los asalariados con rendimientos del trabajo por debajo del límite y sin más de ${euros(employmentDeduction2026.value.otherIncomeLimitMinor)} de otras rentas. Si además eres autónomo con un rendimiento neto mayor, no se aplica.`
+              : `Employees with employment income below the limit and no more than ${euros(employmentDeduction2026.value.otherIncomeLimitMinor)} of other income. If you are also self-employed with a higher net income, it does not apply.`,
+          ],
+        },
+        {
+          heading: es ? "Cómo se recupera" : "How you get it",
+          paragraphs: [
+            es
+              ? "Tu empresa sigue reteniendo IRPF durante el año: la deducción se aplica al presentar la Renta, y lo retenido de más te lo devuelven. Si no presentas la declaración, no lo recuperas, aunque no estés obligado."
+              : "Your employer keeps withholding income tax during the year: the deduction applies when you file the Renta, and the over-withholding is paid back. If you do not file, you do not get it back, even if you are not obliged to file.",
+          ],
+        },
+      ],
+      limits: es
+        ? ["Las cifras son las del ejercicio 2026, que se declara en 2027.", "País Vasco y Navarra tienen sus propias reglas.", "No es asesoramiento fiscal."]
+        : ["The figures are those of the 2026 tax year, filed in 2027.", "The Basque Country and Navarre have their own rules.", "This is not tax advice."],
+      sources: employmentDeduction2026.sources,
+      tool: { href: "/calculadoras/renta", label: es ? "Ver cuánto me devuelven" : "See what I get back" },
     },
   ];
   return importGuidePublished ? [...all, importGuide(locale)] : all;
