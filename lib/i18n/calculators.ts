@@ -15,7 +15,7 @@ export type CalculatorsText = {
   ctaButton: string;
   home: string;
   all: string;
-  tools: Record<"reta" | "m130" | "m303" | "setAside", Tool>;
+  tools: Record<"reta" | "m130" | "m303" | "setAside" | "renta", Tool>;
   m303: {
     quarter: string;
     sales: string;
@@ -88,6 +88,16 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
         summary: "The VAT return of a quarter, box by box.",
         intro: "Enter what you invoiced and spent in the quarter, without VAT. You get the result of the return and each box.",
         notes: ["Only the general regime is covered, for the quarters of 2026.", "All VAT paid is treated as deductible. That is not always the case.", "Sales to other countries, the equivalence surcharge and investment goods are not covered.", "NEVIO files nothing. Check every box on the AEAT site."],
+      },
+      renta: {
+        title: "Income tax return 2026 for employees",
+        summary: "Will Hacienda give you money back? Your Renta from your salary, free.",
+        intro: "Enter the figures of your withholding certificate. You see whether you get money back or pay, and whether you have to file.",
+        notes: [
+          "Individual return of an employee with employment income only, common regime, 2026 rules.",
+          "Regional credits, pension plans, mortgage, rent, donations and the joint return are not applied here: with a free account, NEVIO adds them.",
+          "NEVIO files nothing. Check your draft in Renta Web before you confirm it.",
+        ],
       },
       setAside: {
         title: "How much to set aside this quarter",
@@ -166,6 +176,16 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
         summary: "La declaración trimestral de IVA, casilla por casilla.",
         intro: "Escribe lo que has facturado y gastado en el trimestre, sin IVA. Verás el resultado de la declaración y cada casilla.",
         notes: ["Solo cubre el régimen general, para los trimestres de 2026.", "Todo el IVA pagado se trata como deducible. No siempre lo es.", "No cubre operaciones con otros países, el recargo de equivalencia ni los bienes de inversión.", "NEVIO no presenta nada. Revisa cada casilla en la Sede de la AEAT."],
+      },
+      renta: {
+        title: "Renta 2026 para asalariados",
+        summary: "¿Te sale a devolver? Tu renta a partir de tu nómina, gratis.",
+        intro: "Escribe las cifras de tu certificado de retenciones. Verás si Hacienda te devuelve o te toca pagar, y si estás obligado a declarar.",
+        notes: [
+          "Declaración individual de un asalariado solo con rendimientos del trabajo, régimen común, reglas de 2026.",
+          "No se aplican aquí las deducciones autonómicas, el plan de pensiones, la hipoteca, el alquiler, los donativos ni la declaración conjunta: con una cuenta gratis, NEVIO los suma.",
+          "NEVIO no presenta nada. Revisa tu borrador en Renta Web antes de confirmarlo.",
+        ],
       },
       setAside: {
         title: "Cuánto apartar este trimestre",

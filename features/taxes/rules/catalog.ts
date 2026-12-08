@@ -16,6 +16,7 @@ import { vatDeductionChecksRegistry } from "@/features/taxes/rules/es/vat-deduct
 import { newActivityReductionRegistry } from "@/features/taxes/rules/es/new-activity-reduction";
 import { pensionPlanLimitsRegistry } from "@/features/taxes/rules/es/pension-plan-limits";
 import { employmentIncomeRegistry } from "@/features/taxes/rules/es/employment-income";
+import { employmentDeductionRegistry, filingObligationRegistry } from "@/features/taxes/rules/es/salaried-return";
 import { taxCreditsRegistry } from "@/features/taxes/rules/es/tax-credits";
 import { rentalIncomeRegistry } from "@/features/taxes/rules/es/rental-income";
 import { retirementPensionRegistry } from "@/features/taxes/rules/es/retirement-pension";
@@ -53,6 +54,8 @@ const registries = [
   { topic: "income-tax", registry: annualReturnRegistry },
   { topic: "income-tax", registry: pensionPlanLimitsRegistry },
   { topic: "income-tax", registry: employmentIncomeRegistry },
+  { topic: "income-tax", registry: employmentDeductionRegistry },
+  { topic: "income-tax", registry: filingObligationRegistry },
   { topic: "income-tax", registry: taxCreditsRegistry },
   { topic: "income-tax", registry: rentalIncomeRegistry },
   { topic: "income-tax", registry: newActivityReductionRegistry },

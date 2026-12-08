@@ -80,6 +80,7 @@ export const landingText: Record<UiLocale, LandingText> = {
     demoIntro: "Type what you invoiced. The answer is calculated here, with the same rules as the app. Nothing is sent or saved.",
     demoMore: "More free calculators:",
     demoOthers: [
+      { label: "Income tax return for employees", href: "/calculadoras/renta" },
       { label: "Self-employed contribution 2026", href: "/calculadoras/cuota-autonomos" },
       { label: "Modelo 130, fourth quarter", href: "/calculadoras/modelo-130" },
       { label: "Modelo 303", href: "/calculadoras/modelo-303" },
@@ -165,6 +166,7 @@ export const landingText: Record<UiLocale, LandingText> = {
     demoIntro: "Escribe lo que has facturado. La respuesta se calcula aquí mismo, con las mismas reglas que la aplicación. No se envía ni se guarda nada.",
     demoMore: "Más calculadoras gratuitas:",
     demoOthers: [
+      { label: "Renta para asalariados", href: "/calculadoras/renta" },
       { label: "Cuota de autónomos 2026", href: "/calculadoras/cuota-autonomos" },
       { label: "Modelo 130 del cuarto trimestre", href: "/calculadoras/modelo-130" },
       { label: "Modelo 303", href: "/calculadoras/modelo-303" },

@@ -8,12 +8,13 @@ import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
   title: "Calculadoras para autónomos",
-  description: "Calculadoras gratuitas para autónomos en España: cuota de autónomos 2026, Modelo 130, Modelo 303 y cuánto apartar para impuestos. Sin cuenta.",
+  description: "Calculadoras gratuitas: Renta 2026 para asalariados, cuota de autónomos, Modelo 130, Modelo 303 y cuánto apartar. Sin cuenta.",
   alternates: { canonical: "/calculadoras" },
   robots: { index: true, follow: true },
 };
 
 const tools = [
+  { key: "renta", href: "/calculadoras/renta" },
   { key: "reta", href: "/calculadoras/cuota-autonomos" },
   { key: "m130", href: "/calculadoras/modelo-130" },
   { key: "m303", href: "/calculadoras/modelo-303" },
