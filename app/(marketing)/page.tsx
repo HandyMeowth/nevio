@@ -200,7 +200,8 @@ async function HomeContent() {
           <figure aria-label={appLandingText[ui].phoneLabel} className="mx-auto mt-10 w-full max-w-[20rem] lg:mt-0">
             <div className="rounded-[2.5rem] border-[10px] border-[#1f1b3a] bg-lavender p-3 shadow-2xl">
               <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-[#1f1b3a]/30" />
-              <div className="text-ink">
+              {/* A picture of the app: nothing in it opens the camera or a link. */}
+              <div className="pointer-events-none select-none text-ink" inert>
                 <DemoQuickActions locale={ui} today={today} always />
               </div>
             </div>
