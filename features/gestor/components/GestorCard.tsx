@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { UserCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { requestGestorAction, type GestorRequestState } from "@/features/gestor/services/actions";
+import { gestorPartner, partnerLink } from "@/features/gestor/partner";
 import type { UiLocale } from "@/lib/i18n/locale";
 
 const text = {
@@ -19,6 +20,10 @@ const text = {
     sent: "Hecho. Te escribiremos a tu correo.",
     error: "No se pudo enviar. Vuelve a intentarlo.",
     demo: "En la demo no se envía nada.",
+    partnerBody: (name: string, percent: number, months: number) =>
+      `NEVIO prepara tus cifras y el fichero oficial. ${name}, gestoría colaboradora, revisa y presenta por ti, con un ${percent} % de descuento en sus servicios recurrentes durante ${months} meses para clientes de NEVIO.`,
+    partnerGo: (name: string) => `Ir a ${name}`,
+    partnerShare: "Cuando contrates, comparte tus cifras con un enlace de solo lectura desde Ajustes.",
   },
   en: {
     title: "Would you rather have a gestor file for you?",
@@ -32,6 +37,10 @@ const text = {
     sent: "Done. We will write to your email.",
     error: "It could not be sent. Try again.",
     demo: "In the demo, nothing is sent.",
+    partnerBody: (name: string, percent: number, months: number) =>
+      `NEVIO prepares your figures and the official file. ${name}, our partner gestoría, checks and files for you, with ${percent}% off their recurring services for ${months} months for NEVIO customers.`,
+    partnerGo: (name: string) => `Go to ${name}`,
+    partnerShare: "Once you sign up, share your figures with a read-only link from Settings.",
   },
 } as const;
 
@@ -44,6 +53,34 @@ export function GestorCard({ locale, demo = false }: { locale: UiLocale; demo?: 
   const [state, action, pending] = useActionState(requestGestorAction, idle);
   const [demoSent, setDemoSent] = useState(false);
   const done = state.status === "sent" || demoSent;
+  const [need, setNeed] = useState<"quarterly" | "renta" | "both">("both");
+  // With the partner's landing page agreed, the card sends the person there instead of collecting a request.
+  if (gestorPartner.landingUrl) {
+    return (
+      <Card className="p-5">
+        <h2 className="flex items-center gap-2 text-xl font-semibold text-navy">
+          <UserCheck aria-hidden="true" className="h-5 w-5 text-brand-action" />
+          {t.title}
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink">{t.partnerBody(gestorPartner.name, gestorPartner.discountPercent, gestorPartner.months)}</p>
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <fieldset className="flex flex-wrap gap-3 text-sm text-ink">
+            <legend className="mb-1 text-sm font-medium text-navy">{t.need}</legend>
+            {(["quarterly", "renta", "both"] as const).map((item) => (
+              <label key={item} className="flex items-center gap-2">
+                <input type="radio" name="need" value={item} checked={need === item} onChange={() => setNeed(item)} />
+                {t[item]}
+              </label>
+            ))}
+          </fieldset>
+          <a href={partnerLink(gestorPartner.landingUrl, need)} target="_blank" rel="noopener" className={green}>
+            {t.partnerGo(gestorPartner.name)}
+          </a>
+        </div>
+        <p className="mt-3 text-xs leading-5 text-muted">{t.partnerShare}</p>
+      </Card>
+    );
+  }
   return (
     <Card className="p-5">
       <h2 className="flex items-center gap-2 text-xl font-semibold text-navy">
