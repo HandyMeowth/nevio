@@ -89,14 +89,7 @@ async function HomeContent() {
             />
           </div>
           <div className="relative sm:mt-6 lg:mt-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="inline-flex rounded-pill bg-white/80 px-3 py-1 text-xs font-semibold text-brand-action shadow-sm">{t.product}</p>
-              <a href="#app" className="inline-flex items-center gap-1.5 rounded-pill bg-[#16a34a]/10 px-3 py-1 text-xs font-semibold text-[#15803d]">
-                <Smartphone aria-hidden="true" className="h-3.5 w-3.5" />
-                {appLandingText[ui].hero}
-                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-              </a>
-            </div>
+            <p className="inline-flex rounded-pill bg-white/80 px-3 py-1 text-xs font-semibold text-brand-action shadow-sm">{t.product}</p>
             {/* The logo is already in the header: on a phone it would only push the title down. */}
             <div className="mt-5 hidden sm:block">
               <Logo markSize={64} />
