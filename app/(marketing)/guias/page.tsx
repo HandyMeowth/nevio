@@ -12,7 +12,7 @@ const title = "Guías para autónomos, con fuentes oficiales";
 export const metadata: Metadata = {
   title,
   description:
-    "Guías cortas y artículos para autónomos en España: alta, declaraciones, gastos deducibles, venir a España desde otro país y cambios de ley. Cada cifra con su fuente oficial y su fecha de comprobación.",
+    "Guías para autónomos en España: alta, declaraciones, gastos deducibles, venir a España desde otro país y cambios de ley, con su fuente oficial.",
   alternates: { canonical: "/guias" },
   robots: { index: true, follow: true },
 };

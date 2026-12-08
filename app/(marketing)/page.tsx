@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { readFounderPlaces } from "@/features/billing/services/founder";
 import { ArrowRight, BarChart3, CalendarClock, Calculator, Check, Coins, FileText, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
@@ -27,7 +29,7 @@ export const metadata: Metadata = {
     absolute: "NEVIO: tus impuestos de autónomo, sin pagar de más",
   },
   description:
-    "Importa los movimientos de tu banco y NEVIO prepara tu Modelo 303 y tu Modelo 130, te dice cuánto apartar y te señala a qué puedes tener derecho. Cada cifra con su fuente oficial. Tú presentas en la Sede de la AEAT.",
+    "Tus impuestos de autónomo en un sitio: NEVIO clasifica tus movimientos, prepara tus modelos 303 y 130 y tu Renta, y te dice cuánto apartar. Gratis para empezar.",
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
 };
@@ -50,7 +52,10 @@ async function HomeContent() {
   const t = landingText[locale];
   const articleSlugs = articles.map((article) => article.slug);
   const ui = uiLocale(locale);
+  // The demo date and the countdown are today's, not the build's.
+  await connection();
   const today = demoDay(todayIso(new Date(), "Europe/Madrid"));
+  const founder = await readFounderPlaces();
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -68,7 +73,7 @@ async function HomeContent() {
       <main id="main" lang={locale}>
         <section className="relative mt-6 overflow-hidden rounded-[2rem] bg-gradient-to-br from-white via-lavender to-brand-soft px-5 py-8 shadow-card sm:mt-8 sm:px-10 sm:py-10 lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-8 lg:py-12">
           <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-brand-soft blur-2xl" />
-          <div className="relative mx-auto w-32 sm:w-56 lg:mx-0 lg:w-full lg:max-w-sm">
+          <div className="relative mx-auto hidden w-32 sm:block sm:w-56 lg:mx-0 lg:w-full lg:max-w-sm">
             {/* A soft ground shadow drawn in CSS: a filter on the image itself shows the image box on iOS Safari. */}
             <div aria-hidden="true" className="absolute inset-x-[12%] bottom-[-2%] h-[7%] rounded-full bg-brand-action/20 blur-md" />
             <Image
@@ -81,7 +86,7 @@ async function HomeContent() {
               className="relative h-auto w-full"
             />
           </div>
-          <div className="relative mt-6 lg:mt-0">
+          <div className="relative sm:mt-6 lg:mt-0">
             <p className="inline-flex rounded-pill bg-white/80 px-3 py-1 text-xs font-semibold text-brand-action shadow-sm">{t.product}</p>
             {/* The logo is already in the header: on a phone it would only push the title down. */}
             <div className="mt-5 hidden sm:block">
@@ -103,7 +108,7 @@ async function HomeContent() {
               })}
             </ul>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-7 text-base")}>
+              <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-7 text-base bg-[#16a34a]! text-white! hover:bg-[#15803d]!")}>
                 {t.createAnAccount}
               </Link>
               <Link href={demoBase(ui)} className={buttonClassName("secondary", "h-12 px-7 text-base")}>
@@ -111,6 +116,11 @@ async function HomeContent() {
               </Link>
             </div>
             <p className="mt-4 text-sm font-medium text-muted">{t.priceLine}</p>
+            {founder ? (
+              <p className="mt-2 inline-flex rounded-pill bg-[#16a34a]/10 px-3 py-1 text-sm font-semibold text-[#15803d]">
+                {ui === "es" ? "Oferta Fundador: −50 % para siempre, 4,95 € al mes. Plazas limitadas." : "Founder offer: 50% off for good, 4.95 EUR a month. Limited places."}
+              </p>
+            ) : null}
           </div>
         </section>
 
@@ -144,7 +154,7 @@ async function HomeContent() {
             <SetAsideCalculator locale={locale} />
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-7 text-base")}>
+            <Link href="/sign-up" className={buttonClassName("primary", "h-12 px-7 text-base bg-[#16a34a]! text-white! hover:bg-[#15803d]!")}>
               {t.createAnAccount}
             </Link>
             <p className="text-sm leading-6 text-muted">

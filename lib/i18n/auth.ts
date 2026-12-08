@@ -38,13 +38,13 @@ export const authText: Record<UiLocale, AuthText> = {
     },
     signUp: {
       title: "Create your account",
-      lede: "NEVIO stores the password with Supabase Auth, not in an application table. Email delivery depends on the Supabase project's own email settings.",
+      lede: "Free, no card. You will get an email to confirm your address, then NEVIO sets up your account in about a minute.",
       already: "Already have an account?",
       signIn: "Sign in",
     },
     forgot: {
       title: "Reset your password",
-      lede: "Enter the email on the account. If Supabase email is configured, it sends the reset link. NEVIO does not ask you to paste the link or a one-time code.",
+      lede: "Enter the email on your account and we will send you a link to choose a new password. NEVIO never asks you to paste the link or a one-time code.",
       back: "Back to sign in",
     },
     reset: {
@@ -83,7 +83,7 @@ export const authText: Record<UiLocale, AuthText> = {
     },
     signUp: {
       title: "Crea tu cuenta",
-      lede: "Tu contraseña la guarda el servicio de autenticación, no una tabla de la aplicación. Recibirás un correo para confirmar tu dirección.",
+      lede: "Gratis y sin tarjeta. Recibirás un correo para confirmar tu dirección y NEVIO prepara tu cuenta en un minuto.",
       already: "¿Ya tienes cuenta?",
       signIn: "Iniciar sesión",
     },

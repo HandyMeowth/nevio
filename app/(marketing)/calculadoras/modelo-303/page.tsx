@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { ToolCta, ToolPage } from "@/components/marketing/ToolPage";
 import { Modelo303Calculator } from "@/features/calculators/components/Modelo303Calculator";
 import { todayIso } from "@/features/taxes/calendar";
@@ -22,6 +23,8 @@ export default function Page() {
 
 async function Content() {
   const locale = await requestLocale();
+  // The quarter shown is today's, not the build's.
+  await connection();
   return (
     <ToolPage locale={locale} tool="m303">
       <Modelo303Calculator locale={locale} today={todayIso(new Date(), "Europe/Madrid")} />
