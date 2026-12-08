@@ -17,7 +17,7 @@ export type RemindersText = {
 export const remindersText: Record<UiLocale, RemindersText> = {
   en: {
     title: "Email reminders",
-    intro: "NEVIO can write to you 15 days and 3 days before each filing deadline, and when a rule behind your figures changes. The emails give the date, the returns due and what changed. They contain no amount.",
+    intro: "NEVIO can write to you 15 days and 3 days before each filing deadline, when the Renta campaign opens and 10 days before it ends, and when a rule behind your figures changes. The emails give the date, the returns due and what changed. They contain no amount.",
     on: (email) => `Reminders are on. They go to ${email}.`,
     off: "Reminders are off.",
     turnOn: "Turn reminders on",
@@ -37,7 +37,7 @@ export const remindersText: Record<UiLocale, RemindersText> = {
   },
   es: {
     title: "Recordatorios por email",
-    intro: "NEVIO puede escribirte 15 días y 3 días antes de cada plazo de presentación, y cuando cambia una regla que hay detrás de tus cifras. Los correos indican la fecha, los modelos que vencen y qué ha cambiado. No contienen ningún importe.",
+    intro: "NEVIO puede escribirte 15 días y 3 días antes de cada plazo de presentación, cuando empieza la campaña de la Renta y 10 días antes de que acabe, y cuando cambia una regla que hay detrás de tus cifras. Los correos indican la fecha, los modelos que vencen y qué ha cambiado. No contienen ningún importe.",
     on: (email) => `Los recordatorios están activados. Llegan a ${email}.`,
     off: "Los recordatorios están desactivados.",
     turnOn: "Activar los recordatorios",
@@ -98,5 +98,50 @@ export const ruleAlertsText: Record<UiLocale, RuleAlertsText> = {
         `Para dejar de recibir estos correos, desactívalos aquí: ${calendarUrl}`,
       ].join("\n\n"),
     action: "Ver todas las reglas",
+  },
+};
+
+type RentaReminderText = {
+  subject: (kind: "opens" | "closing", year: number) => string;
+  body: (parts: { kind: "opens" | "closing"; year: number; endsOn: string; calendarUrl: string }) => string;
+  pushTitle: (kind: "opens" | "closing", year: number) => string;
+  pushBody: (kind: "opens" | "closing", endsOn: string) => string;
+  action: string;
+};
+
+export const rentaReminderText: Record<UiLocale, RentaReminderText> = {
+  en: {
+    subject: (kind, year) => (kind === "opens" ? `The ${year} Renta campaign opens today` : `10 days left to file your ${year} Renta`),
+    body: ({ kind, year, endsOn, calendarUrl }) =>
+      [
+        "Hello,",
+        kind === "opens"
+          ? `The campaign for the ${year} income tax return (Renta) opens today. You can file until ${endsOn}.`
+          : `The campaign for the ${year} income tax return (Renta) ends on ${endsOn}. 10 days are left.`,
+        "In NEVIO you have your estimate and the steps to follow in Renta Web, menu by menu. Compare it with the AEAT draft before you confirm it.",
+        "If you pay by direct debit, the AEAT closes that option a few days before the end of the campaign.",
+        "NEVIO files nothing for you, and its figures are estimates.",
+        `To stop these reminders, turn them off here: ${calendarUrl}`,
+      ].join("\n\n"),
+    pushTitle: (kind, year) => (kind === "opens" ? `Renta ${year}: the campaign opens today` : `Renta ${year}: 10 days left`),
+    pushBody: (kind, endsOn) => (kind === "opens" ? `You can file until ${endsOn}. Your estimate is in NEVIO.` : `Last day: ${endsOn}. Your estimate is in NEVIO.`),
+    action: "See my Renta",
+  },
+  es: {
+    subject: (kind, year) => (kind === "opens" ? `Hoy empieza la campaña de la Renta ${year}` : `Quedan 10 días para presentar la Renta ${year}`),
+    body: ({ kind, year, endsOn, calendarUrl }) =>
+      [
+        "Hola:",
+        kind === "opens"
+          ? `Hoy empieza la campaña de la declaración de la Renta ${year}. Puedes presentarla hasta el ${endsOn}.`
+          : `La campaña de la declaración de la Renta ${year} termina el ${endsOn}. Quedan 10 días.`,
+        "En NEVIO tienes tu estimación y los pasos a seguir en Renta Web, menú a menú. Compárala con el borrador de la AEAT antes de confirmarlo.",
+        "Si pagas con domiciliación, la AEAT cierra esa opción unos días antes del final de la campaña.",
+        "NEVIO no presenta nada por ti, y sus cifras son estimaciones.",
+        `Para dejar de recibir estos recordatorios, desactívalos aquí: ${calendarUrl}`,
+      ].join("\n\n"),
+    pushTitle: (kind, year) => (kind === "opens" ? `Renta ${year}: hoy empieza la campaña` : `Renta ${year}: quedan 10 días`),
+    pushBody: (kind, endsOn) => (kind === "opens" ? `Puedes presentarla hasta el ${endsOn}. Tu estimación está en NEVIO.` : `Último día: ${endsOn}. Tu estimación está en NEVIO.`),
+    action: "Ver mi Renta",
   },
 };

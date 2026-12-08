@@ -22,5 +22,6 @@ export async function setRemindersAction(_previous: ReminderState, form: FormDat
     throw error;
   }
   revalidatePath("/calendar");
+  revalidatePath("/taxes");
   return { status: "idle" };
 }

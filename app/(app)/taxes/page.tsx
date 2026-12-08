@@ -1,3 +1,5 @@
+import { ReminderToggle } from "@/features/reminders/components/ReminderToggle";
+import { readReminderChoice } from "@/features/reminders/services/store";
 import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { RentaCard } from "@/features/taxes/components/RentaCard";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
@@ -361,6 +363,10 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           entries={annualEntries}
           loadError={annualMessage}
         />
+        {/* With the reminders off, the Renta campaign would open unnoticed: offer them here. */}
+        {(await readReminderChoice(context.supabase, context.user.id).catch(() => "unknown")) === null ? (
+          <ReminderToggle locale={language} on={false} email={context.user.email} />
+        ) : null}
         <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} />
         <GestorCard locale={language} />
       </div>
