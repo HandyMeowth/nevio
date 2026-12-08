@@ -27,6 +27,13 @@ export function RentaCalculator({ locale }: { locale: UiLocale }) {
   const [children, setChildren] = useState("0");
   const [underThree, setUnderThree] = useState("0");
   const [shared, setShared] = useState(true);
+  const [regional, setRegional] = useState("");
+  const [family, setFamily] = useState("");
+  const [donations, setDonations] = useState("");
+  const [married, setMarried] = useState(false);
+  const [spouseGross, setSpouseGross] = useState("");
+  const [spouseSocial, setSpouseSocial] = useState("");
+  const [spouseWithheld, setSpouseWithheld] = useState("");
 
   const grossMinor = toMinor(gross);
   const result = useMemo(() => {
@@ -44,8 +51,10 @@ export function RentaCalculator({ locale }: { locale: UiLocale }) {
       children: Number(children) || 0,
       childrenUnderThree: Number(underThree) || 0,
       childrenShared: shared,
+      credits: { regionalMinor: toMinor(regional), familyMinor: toMinor(family), donationsMinor: toMinor(donations) },
+      spouse: married ? { grossMinor: toMinor(spouseGross), socialMinor: toMinor(spouseSocial), withheldMinor: toMinor(spouseWithheld) } : null,
     });
-  }, [community, grossMinor, social, withheld, several, second, birthYear, children, underThree, shared]);
+  }, [community, grossMinor, social, withheld, several, second, birthYear, children, underThree, shared, regional, family, donations, married, spouseGross, spouseSocial, spouseWithheld]);
   // Kept in this browser so the account opened next can reuse the figures.
   useEffect(() => {
     if (result) {
@@ -114,6 +123,29 @@ export function RentaCalculator({ locale }: { locale: UiLocale }) {
         ) : null}
       </div>
 
+      <details className="group rounded-card border border-line bg-surface p-4">
+        <summary className="cursor-pointer list-none font-semibold text-navy [&::-webkit-details-marker]:hidden">
+          <span className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>
+          {t.more}
+        </summary>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {amountField("regional", t.regional, t.regionalHint, regional, setRegional)}
+          {amountField("family", t.family, t.familyHint, family, setFamily)}
+          {amountField("donations", t.donations, t.donationsHint, donations, setDonations)}
+          <label className="flex items-center gap-3 self-end pb-3 text-sm font-medium text-navy sm:col-span-2">
+            <input type="checkbox" checked={married} onChange={(event) => setMarried(event.target.checked)} className="h-5 w-5 accent-[#16a34a]" />
+            {t.married}
+          </label>
+          {married ? (
+            <>
+              <div className="sm:col-span-2">{amountField("spouse-gross", t.spouseGross, t.grossHint, spouseGross, setSpouseGross)}</div>
+              {amountField("spouse-social", t.spouseSocial, t.socialHint, spouseSocial, setSpouseSocial)}
+              {amountField("spouse-withheld", t.spouseWithheld, t.withheldHint, spouseWithheld, setSpouseWithheld)}
+            </>
+          ) : null}
+        </div>
+      </details>
+
       <section aria-live="polite" className="rounded-card border border-line bg-surface p-5 shadow-card">
         {result ? (
           <>
@@ -134,6 +166,7 @@ export function RentaCalculator({ locale }: { locale: UiLocale }) {
                 [t.lines.reduction, -result.employment.reductionMinor],
                 [t.lines.base, result.baseMinor],
                 [t.lines.quota, result.quotaMinor],
+                ...(result.credits.totalMinor > 0 ? [[t.creditsLine, -result.credits.totalMinor] as const] : []),
                 [t.lines.deduction, -result.deductionMinor],
                 [t.lines.tax, result.taxMinor],
                 [t.lines.withheld, -result.withheldMinor],
@@ -144,6 +177,21 @@ export function RentaCalculator({ locale }: { locale: UiLocale }) {
                 </div>
               ))}
             </dl>
+            {result.joint ? (
+              <div className="mt-5 rounded-control border border-line bg-brand-soft/40 p-4">
+                <p className="font-semibold text-navy">{t.jointTitle}</p>
+                <p className="mt-1 text-sm leading-6 text-ink">
+                  {t.jointLine(
+                    t.outcome(result.joint.individualResultMinor, money(Math.abs(result.joint.individualResultMinor))),
+                    t.outcome(result.joint.jointResultMinor, money(Math.abs(result.joint.jointResultMinor))),
+                  )}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[#15803d]">
+                  {result.joint.better === "joint" ? t.jointBetter : result.joint.better === "individual" ? t.individualBetter : t.sameBoth}
+                </p>
+                {result.joint.deductionLeftOut ? <p className="mt-1 text-xs leading-5 text-muted">{t.jointNote}</p> : null}
+              </div>
+            ) : null}
           </>
         ) : (
           <p className="text-sm text-muted">{t.empty}</p>

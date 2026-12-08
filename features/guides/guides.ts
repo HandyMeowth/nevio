@@ -658,8 +658,8 @@ export function guides(locale: UiLocale): Guide[] {
         },
       ],
       limits: es
-        ? ["La calculadora cubre la declaración individual de un asalariado en régimen común: sin deducciones autonómicas, plan de pensiones ni alquileres.", "País Vasco y Navarra tienen su propio impuesto.", "No es asesoramiento fiscal."]
-        : ["The calculator covers the individual return of an employee in the common regime: no regional credits, pension plan or rental income.", "The Basque Country and Navarre have their own tax.", "This is not tax advice."],
+        ? ["La calculadora cubre a un asalariado en régimen común, con la comparación individual o conjunta: sin plan de pensiones, alquileres ni ahorro, y las deducciones autonómicas son las que escribes tú.", "País Vasco y Navarra tienen su propio impuesto.", "No es asesoramiento fiscal."]
+        : ["The calculator covers an employee in the common regime, with the individual or joint comparison: no pension plan, rental income or savings, and the regional credits are the ones you enter.", "The Basque Country and Navarre have their own tax.", "This is not tax advice."],
       sources: [...filingObligation2026.sources, ...employmentDeduction2026.sources.slice(0, 1)],
       tool: { href: "/calculadoras/renta", label: es ? "Calcular mi Renta 2026" : "Work out my 2026 Renta" },
     },

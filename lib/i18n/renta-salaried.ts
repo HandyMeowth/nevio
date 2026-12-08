@@ -34,6 +34,25 @@ export const rentaSalariedText: Record<
     ctaButton: string;
     selfEmployed: string;
     selfEmployedLink: string;
+    more: string;
+    regional: string;
+    regionalHint: string;
+    family: string;
+    familyHint: string;
+    donations: string;
+    donationsHint: string;
+    married: string;
+    spouseGross: string;
+    spouseSocial: string;
+    spouseWithheld: string;
+    creditsLine: string;
+    jointTitle: string;
+    jointLine: (individual: string, joint: string) => string;
+    jointBetter: string;
+    individualBetter: string;
+    sameBoth: string;
+    jointNote: string;
+    outcome: (minor: number, amount: string) => string;
   }
 > = {
   en: {
@@ -78,6 +97,25 @@ export const rentaSalariedText: Record<
     ctaButton: "Create my free account",
     selfEmployed: "Also self-employed, or about to be? NEVIO adds your activity, your quarters and your contribution.",
     selfEmployedLink: "See how",
+    more: "More: regional credits, family, donations, joint return",
+    regional: "Regional credits you meet",
+    regionalHint: "The amount of your region's own credits (rent, childcare, studies…). Check the conditions in the AEAT manual.",
+    family: "State family credits",
+    familyHint: "Maternity, large family or disabled dependants, per year.",
+    donations: "Donations to NGOs and foundations",
+    donationsHint: "The amount you gave. The credit is worked out for you.",
+    married: "I am married: compare with a joint return",
+    spouseGross: "Spouse's gross salary",
+    spouseSocial: "Spouse's Social Security",
+    spouseWithheld: "Spouse's withholdings",
+    creditsLine: "Credits",
+    jointTitle: "Individual or joint",
+    jointLine: (individual, joint) => `Two individual returns: ${individual}. One joint return: ${joint}.`,
+    jointBetter: "The joint return comes out better for you.",
+    individualBetter: "Two individual returns come out better for you.",
+    sameBoth: "Both options give the same result.",
+    outcome: (minor, amount) => (minor < 0 ? `${amount} back` : minor > 0 ? `${amount} to pay` : "nothing to pay"),
+    jointNote: "The joint figure leaves out the deduction for low salaries: the individual one may be better than it looks here.",
   },
   es: {
     community: "Comunidad donde viviste en 2026",
@@ -121,5 +159,24 @@ export const rentaSalariedText: Record<
     ctaButton: "Crear mi cuenta gratis",
     selfEmployed: "¿También eres autónomo, o vas a serlo? NEVIO suma tu actividad, tus trimestres y tu cuota.",
     selfEmployedLink: "Ver cómo",
+    more: "Más: deducciones autonómicas, familia, donativos, conjunta",
+    regional: "Deducciones autonómicas que cumples",
+    regionalHint: "El importe de las deducciones propias de tu comunidad (alquiler, guardería, estudios…). Revisa los requisitos en el manual de la AEAT.",
+    family: "Deducciones familiares del Estado",
+    familyHint: "Maternidad, familia numerosa o personas con discapacidad a cargo, al año.",
+    donations: "Donativos a ONG y fundaciones",
+    donationsHint: "Lo que donaste. La deducción se calcula sola.",
+    married: "Estoy casado/a: comparar con la declaración conjunta",
+    spouseGross: "Salario bruto de tu cónyuge",
+    spouseSocial: "Seguridad Social de tu cónyuge",
+    spouseWithheld: "Retenciones de tu cónyuge",
+    creditsLine: "Deducciones",
+    jointTitle: "Individual o conjunta",
+    jointLine: (individual, joint) => `Dos declaraciones individuales: ${individual}. Una conjunta: ${joint}.`,
+    jointBetter: "Os sale mejor la declaración conjunta.",
+    individualBetter: "Os salen mejor las dos declaraciones individuales.",
+    sameBoth: "Las dos opciones dan lo mismo.",
+    outcome: (minor, amount) => (minor < 0 ? `${amount} a devolver` : minor > 0 ? `${amount} a pagar` : "nada que pagar"),
+    jointNote: "La cifra conjunta no incluye la deducción para sueldos bajos: la individual puede ser mejor de lo que parece aquí.",
   },
 };

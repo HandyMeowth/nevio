@@ -95,7 +95,7 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
         intro: "Enter the figures of your withholding certificate. You see whether you get money back or pay, and whether you have to file.",
         notes: [
           "Individual return of an employee with employment income only, common regime, 2026 rules.",
-          "Regional credits, pension plans, mortgage, rent, donations and the joint return are not applied here: with a free account, NEVIO adds them.",
+          "Regional and family credits are the amounts you enter: check that you meet each one. Pension plans, rental income and savings are not covered here: with a free account, NEVIO adds them.",
           "NEVIO files nothing. Check your draft in Renta Web before you confirm it.",
         ],
       },
@@ -183,7 +183,7 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
         intro: "Escribe las cifras de tu certificado de retenciones. Verás si Hacienda te devuelve o te toca pagar, y si estás obligado a declarar.",
         notes: [
           "Declaración individual de un asalariado solo con rendimientos del trabajo, régimen común, reglas de 2026.",
-          "No se aplican aquí las deducciones autonómicas, el plan de pensiones, la hipoteca, el alquiler, los donativos ni la declaración conjunta: con una cuenta gratis, NEVIO los suma.",
+          "Las deducciones autonómicas y familiares son los importes que escribes: comprueba que cumples cada una. El plan de pensiones, los alquileres y el ahorro no se incluyen aquí: con una cuenta gratis, NEVIO los suma.",
           "NEVIO no presenta nada. Revisa tu borrador en Renta Web antes de confirmarlo.",
         ],
       },

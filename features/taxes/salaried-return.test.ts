@@ -49,3 +49,22 @@ describe("salariedReturn", () => {
     expect(older.taxMinor).toBeLessThan(alone.taxMinor);
   });
 });
+
+describe("credits and the joint return", () => {
+  it("takes the regional credit off, never below zero, and pays the family credit beyond the tax", () => {
+    const plain = salariedReturn({ ...base, grossMinor: 3_000_000, socialMinor: 195_000 });
+    const regional = salariedReturn({ ...base, grossMinor: 3_000_000, socialMinor: 195_000, credits: { regionalMinor: 30_000 } });
+    expect(regional.taxMinor).toBe(plain.taxMinor - 30_000);
+    const family = salariedReturn({ ...base, grossMinor: 1_200_000, socialMinor: 78_000, credits: { familyMinor: 120_000 } });
+    expect(family.taxMinor).toBeLessThan(0);
+  });
+  it("favours the joint return when the spouse has no income", () => {
+    const result = salariedReturn({ ...base, grossMinor: 3_000_000, socialMinor: 195_000, withheldMinor: 450_000, spouse: { grossMinor: 0, socialMinor: 0, withheldMinor: 0 } });
+    expect(result.joint?.better).toBe("joint");
+    expect(result.joint && result.joint.jointResultMinor).toBeLessThan(result.joint?.individualResultMinor ?? 0);
+  });
+  it("favours two individual returns with two similar salaries", () => {
+    const result = salariedReturn({ ...base, grossMinor: 3_000_000, socialMinor: 195_000, withheldMinor: 450_000, spouse: { grossMinor: 3_000_000, socialMinor: 195_000, withheldMinor: 450_000 } });
+    expect(result.joint?.better).toBe("individual");
+  });
+});
