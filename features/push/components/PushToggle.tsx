@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BellRing } from "lucide-react";
-import { subscribePushAction, unsubscribePushAction } from "@/features/push/services/actions";
+import { subscribePushAction, testPushAction, unsubscribePushAction } from "@/features/push/services/actions";
 import type { UiLocale } from "@/lib/i18n/locale";
 
 const text = {
@@ -16,6 +16,9 @@ const text = {
     unsupported: "Este navegador no admite avisos. En iPhone, abre NEVIO desde la pantalla de inicio.",
     failed: "No se pudo activar. Vuelve a intentarlo.",
     demo: "En la demo no se activa nada.",
+    test: "Enviar un aviso de prueba",
+    testSent: "Enviado: debería aparecer en unos segundos.",
+    testFailed: "No llegó. Desactiva y vuelve a activar los avisos.",
   },
   en: {
     title: "Alerts on this device",
@@ -27,6 +30,9 @@ const text = {
     unsupported: "This browser does not support alerts. On iPhone, open NEVIO from the home screen.",
     failed: "It could not be turned on. Try again.",
     demo: "In the demo, nothing is turned on.",
+    test: "Send a test alert",
+    testSent: "Sent: it should show in a few seconds.",
+    testFailed: "It did not arrive. Turn the alerts off and on again.",
   },
 } as const;
 
@@ -46,6 +52,7 @@ export function PushToggle({ locale, publicKey, demo = false }: { locale: UiLoca
   const [status, setStatus] = useState<Status>("loading");
   const [busy, setBusy] = useState(false);
   const [demoOn, setDemoOn] = useState(false);
+  const [test, setTest] = useState<"idle" | "sent" | "failed">("idle");
 
   useEffect(() => {
     let cancelled = false;
@@ -121,9 +128,18 @@ export function PushToggle({ locale, publicKey, demo = false }: { locale: UiLoca
         ) : status === "on" ? (
           <>
             <span className="font-semibold text-sage-ink">{t.active}</span>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => setTest((await testPushAction(locale)) ? "sent" : "failed")}
+              className={green}
+            >
+              {t.test}
+            </button>
             <button type="button" disabled={busy} onClick={turnOff} className="rounded-control px-3 py-2 font-semibold text-navy ring-1 ring-line hover:bg-paper">
               {t.off}
             </button>
+            {test === "sent" ? <span className="text-sage-ink">{t.testSent}</span> : test === "failed" ? <span className="text-danger">{t.testFailed}</span> : null}
           </>
         ) : status === "off" || status === "failed" ? (
           <>
