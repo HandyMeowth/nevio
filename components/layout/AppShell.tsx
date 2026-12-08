@@ -1,5 +1,6 @@
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { AppFrame } from "@/components/layout/AppFrame";
+import { AppServiceWorker } from "@/features/mobile/components/AppServiceWorker";
 import { KeepAccountButton } from "@/features/account/components/KeepAccountButton";
 import { readDeletionLabel } from "@/features/account/status";
 import { SignOutButton } from "@/features/auth/components/SignOutButton";
@@ -47,6 +48,7 @@ export async function AppShell({
         ) : null
       }
     >
+      <AppServiceWorker />
       <DocumentLocale locale={lang} title={uiLocale(lang) === "es" ? `${text.modules[current]} · NEVIO` : undefined} />
       {children}
     </AppFrame>

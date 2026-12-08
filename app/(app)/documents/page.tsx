@@ -1,3 +1,6 @@
+import { PhotoCapture } from "@/features/mobile/components/PhotoCapture";
+import { isShareError } from "@/features/mobile/photo";
+import { mobileText } from "@/lib/i18n/mobile";
 import { DocumentCards } from "@/features/documents/components/DocumentCards";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -36,7 +39,7 @@ export const metadata: Metadata = {
   title: "Documents",
 };
 
-type DocumentsSearchParams = Promise<{ transaction?: string | string[] }>;
+type DocumentsSearchParams = Promise<{ transaction?: string | string[]; compartido?: string | string[] }>;
 
 export default function DocumentsPage({ searchParams }: { searchParams: DocumentsSearchParams }) {
   return (
@@ -75,6 +78,8 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
   const t = documentsText[language];
 
   const params = await searchParams;
+  const shared = Array.isArray(params.compartido) ? (params.compartido[0] ?? "") : (params.compartido ?? "");
+  const shareError = isShareError(shared) ? mobileText[language].shareErrors[shared] : null;
   const requested = Array.isArray(params.transaction) ? (params.transaction[0] ?? "") : (params.transaction ?? "");
 
   let documents: DocumentRecord[] | null = null;
@@ -117,6 +122,14 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
           </p>
         ) : (
           <>
+            {shareError ? (
+              <p className="max-w-2xl text-sm leading-6 text-danger" role="alert">
+                {shareError}
+              </p>
+            ) : null}
+            <div className="max-w-2xl md:hidden">
+              <PhotoCapture locale={language} today={todayIso(new Date(), snapshot.profile.timezone)} />
+            </div>
             <Card className="max-w-2xl space-y-4 p-5">
               <h2 className="text-xl font-semibold text-navy">{t.uploadTitle}</h2>
               <UploadForm

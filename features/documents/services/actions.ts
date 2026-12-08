@@ -88,6 +88,34 @@ export async function uploadDocumentAction(_previous: DocumentState, formData: F
   return { status: "success" };
 }
 
+export type CaptureState = { status: "success"; documentId: string } | { status: "error"; code: DocumentErrorCode };
+
+/** A photo taken on the phone: saved like any upload, and its id returned so the page can open it. */
+export async function captureDocumentAction(formData: FormData): Promise<CaptureState> {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { status: "error", code: "no-file" };
+  }
+  if (file.size > maxDocumentBytes) {
+    return { status: "error", code: "too-large" };
+  }
+  let documentId: string;
+  try {
+    const context = await requireAccount();
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const checked = checkUpload({ name: file.name, bytes });
+    if (!checked.ok) {
+      return { status: "error", code: checked.reason };
+    }
+    documentId = await createDocument(context.supabase, context.user.id, { fileName: checked.fileName, mimeType: checked.mimeType, bytes, transactionId: null });
+  } catch (error) {
+    const failed = failure(error);
+    return failed.status === "error" ? failed : { status: "error", code: "save" };
+  }
+  refresh();
+  return { status: "success", documentId };
+}
+
 export async function deleteDocumentAction(_previous: DocumentState, formData: FormData): Promise<DocumentState> {
   const documentId = formData.get("documentId");
   if (typeof documentId !== "string" || !isUuid(documentId)) {

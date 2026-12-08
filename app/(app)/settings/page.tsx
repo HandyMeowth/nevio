@@ -1,3 +1,4 @@
+import { InstallApp } from "@/features/mobile/components/InstallApp";
 import { GestorShareCard } from "@/features/gestor/components/GestorShareCard";
 import { readActiveShare } from "@/features/gestor/services/shares";
 import { ProfileCard } from "@/features/settings/components/ProfileCard";
@@ -80,6 +81,9 @@ async function SettingsContent() {
       />
       <div className="mb-8">
         <GestorShareCard locale={language} active={await readActiveShare(context.supabase, context.user.id).catch(() => "missing" as const)} />
+      </div>
+      <div className="mb-8">
+        <InstallApp locale={language} />
       </div>
       <section className="mb-8" aria-labelledby="your-data-heading">
         <Card className="p-5">

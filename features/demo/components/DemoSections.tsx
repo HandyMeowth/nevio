@@ -2,7 +2,7 @@ import { RetaOverview } from "@/features/social-security/components/RetaOverview
 import { retaFromMovements, retaScale } from "@/features/social-security/overview";
 import { retaOverviewText } from "@/lib/i18n/reta-overview";
 import { socialText } from "@/lib/i18n/social";
-import { demoBase, demoNavHrefs } from "@/features/demo/modules";
+import { demoBase, demoHref, demoNavHrefs } from "@/features/demo/modules";
 import { productModules } from "@/lib/modules";
 import { Select } from "@/components/ui/select";
 import { shellText } from "@/lib/i18n/shell";
@@ -36,6 +36,9 @@ import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
 import { reviewAskDue } from "@/features/reviews/review-link";
 import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { emptyAnnualEntries } from "@/features/profile/annual-entries";
+import { QuickActions } from "@/features/mobile/components/QuickActions";
+import { PhotoCapture } from "@/features/mobile/components/PhotoCapture";
+import { InstallApp } from "@/features/mobile/components/InstallApp";
 import { GestorShareCard } from "@/features/gestor/components/GestorShareCard";
 import { PushToggle } from "@/features/push/components/PushToggle";
 import { DemoTransactionBrowser } from "@/features/demo/components/DemoTransactionBrowser";
@@ -406,6 +409,14 @@ export function DemoOverview({ locale, today }: Props) {
         done={["profile", "professional", "transactions", "documents", "taxes", "copilot"]}
         highlight={
           <>
+            <QuickActions
+              locale={locale}
+              today={today}
+              deadline={upcomingDeadlines(today, demoModels(today))[0] ?? null}
+              pending={rows.filter((row) => row.activityScope === "unreviewed" || row.category === "uncategorized").length}
+              sortHref={demoHref("transactions", locale) ?? "/demo"}
+              demo
+            />
             <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today, demoModels(today))} />
             <SetAsideCard estimate={setAside} message={null} locale={locale} />
             {reviewAskDue(demoSnapshot(locale).profile.onboardingCompletedAt, new Date(`${today}T12:00:00Z`)) ? <ReviewAsk locale={locale} /> : null}
@@ -416,11 +427,14 @@ export function DemoOverview({ locale, today }: Props) {
   );
 }
 
-export function DemoDocuments({ locale }: Props) {
+export function DemoDocuments({ locale, today }: Props) {
   const t = documentsText[locale];
   const d = demoText[locale];
   return (
     <section className="space-y-4">
+      <div className="max-w-2xl md:hidden">
+        <PhotoCapture locale={locale} today={today} demo />
+      </div>
       <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>
       <DocumentCards
         locale={locale}
@@ -505,6 +519,7 @@ export function DemoSettings({ locale }: Props) {
         <span className="rounded-pill bg-brand-soft px-3 py-1 font-semibold text-brand-action">{d.planValue}</span>
       </p>
       <GestorShareCard locale={locale} active={null} demo />
+      <InstallApp locale={locale} />
     </div>
   );
 }

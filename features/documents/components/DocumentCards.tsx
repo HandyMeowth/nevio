@@ -47,7 +47,7 @@ export function DocumentCards({ items, locale }: { items: readonly DocumentCardI
           const kind = kindOf(item.mimeType);
           const Icon = kind.icon;
           return (
-            <li key={item.id} className="flex flex-col rounded-card border border-line bg-surface p-4 shadow-card">
+            <li key={item.id} id={`document-${item.id}`} className="scroll-mt-24 flex flex-col rounded-card border border-line bg-surface p-4 shadow-card">
               <div className="flex items-start gap-3">
                 <span className={`relative grid h-14 w-12 shrink-0 place-items-center rounded-md ${kind.tone}`}>
                   <Icon aria-hidden="true" className="h-6 w-6" />

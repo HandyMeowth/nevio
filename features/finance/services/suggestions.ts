@@ -59,6 +59,19 @@ function toPending(row: Row & { amountMinor: number }): PendingMovement {
 
 export type SuggestionList = { movement: PendingMovement; suggestion: MovementSuggestion }[];
 
+/** How many movements still need a look: a category, the activity or the VAT detail. */
+export async function countPendingMovements(supabase: SupabaseClient, userId: string): Promise<number> {
+  const result = await supabase
+    .from("transactions")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .or("category.eq.uncategorized,activity_scope.eq.unreviewed,and(activity_scope.eq.business,vat_treatment.is.null)");
+  if (result.error || result.count === null) {
+    throw new FinanceStoreError("The movements to sort could not be counted.");
+  }
+  return result.count;
+}
+
 /** Proposals for the movements that still need a look, newest first. */
 export async function readSuggestions(supabase: SupabaseClient, userId: string, onlyIds?: readonly string[]): Promise<SuggestionList> {
   let pendingQuery = supabase

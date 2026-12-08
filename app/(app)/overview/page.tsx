@@ -1,3 +1,5 @@
+import { QuickActions } from "@/features/mobile/components/QuickActions";
+import { countPendingMovements } from "@/features/finance/services/suggestions";
 import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
 import { reviewAskDue } from "@/features/reviews/review-link";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -127,6 +129,9 @@ async function OverviewContent({
   const deadlines =
     snapshot.profile.taxJurisdiction === "ES" ? upcomingDeadlines(todayDate, await readFilingModels(context.supabase, context.user.id, Number(todayDate.slice(0, 4)))) : [];
 
+  // The phone card: a failed count hides the line, the rest still shows.
+  const pending = await countPendingMovements(context.supabase, context.user.id).catch(() => null);
+
   return (
     <AppShell current="overview" pathname="/overview" locale={snapshot.profile.preferredLanguage}>
       <PersonalizedOverview
@@ -137,6 +142,7 @@ async function OverviewContent({
         done={yearActivity && yearActivity.total.movements > 0 ? ["transactions", "taxes"] : []}
         highlight={
           <>
+            <QuickActions locale={uiLocale(snapshot.profile.preferredLanguage)} today={todayDate} deadline={deadlines[0] ?? null} pending={pending} sortHref="/transactions" />
             {glanceReady ? (
               <YearGlance locale={snapshot.profile.preferredLanguage} year={glanceYear} today={todayDate} activity={yearActivity} deadlines={deadlines} />
             ) : null}
