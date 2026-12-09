@@ -20,7 +20,7 @@ const uploadDate = "2026-12-09";
 export const productVideos: Record<UiLocale, { day: ProductVideo; demo: ProductVideo; spotlight: ProductVideo }> = {
   es: {
     day: { src: "/videos/nevio-dia-ana-es.mp4", poster: "/videos/nevio-dia-ana.jpg", duration: "2:39", durationIso: "PT2M39S" },
-    demo: { src: "/videos/nevio-demo-es.mp4", poster: "/videos/nevio-demo.jpg", duration: "2:04", durationIso: "PT2M4S" },
+    demo: { src: "/videos/nevio-demo-es.mp4", poster: "/videos/nevio-demo.jpg", duration: "2:03", durationIso: "PT2M3S" },
     spotlight: { src: "/videos/nevio-spotlight-es.mp4", poster: "/videos/nevio-spotlight.jpg", duration: "0:35", durationIso: "PT35S" },
   },
   en: {

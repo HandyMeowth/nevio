@@ -17,6 +17,7 @@ import { guidePathExists } from "@/features/guides/guides";
 import { articles } from "@/features/guides/articles";
 import { NewsHighlights } from "@/features/news/components/NewsHighlights";
 import { PanelShowcase } from "@/components/marketing/PanelShowcase";
+import { VideoTabs } from "@/components/marketing/VideoTabs";
 import { InstallBadges } from "@/features/mobile/components/InstallBadges";
 import { appLandingText } from "@/lib/i18n/app-landing";
 import { DemoActivitySummary, DemoQuickActions, DemoMoneySummary, DemoRetaSummary, DemoRetirementSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
@@ -158,28 +159,13 @@ async function HomeContent() {
             {t.videosTitle}
           </h2>
           <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{t.videosIntro}</p>
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {[
-              { video: videos.day, title: t.videoDayTitle },
-              { video: videos.demo, title: t.videoDemoTitle },
-            ].map(({ video, title }) => (
-              <figure key={video.src} className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
-                {/* Nothing loads before the click: the poster is the thumbnail. */}
-                <video
-                  src={video.src}
-                  poster={video.poster}
-                  controls
-                  preload="none"
-                  playsInline
-                  aria-label={title}
-                  className="aspect-video w-full bg-navy"
-                />
-                <figcaption className="flex items-center justify-between gap-3 px-5 py-4">
-                  <span className="text-base font-semibold text-navy">{title}</span>
-                  <span className="text-sm text-muted">{video.duration}</span>
-                </figcaption>
-              </figure>
-            ))}
+          <div className="mt-6">
+            <VideoTabs
+              tabs={[
+                { id: "day", label: t.videoDayTitle, ...videos.day },
+                { id: "demo", label: t.videoDemoTitle, ...videos.demo },
+              ]}
+            />
           </div>
         </section>
 
