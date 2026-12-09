@@ -15,8 +15,8 @@ export function VideoTabs({ tabs }: { tabs: readonly VideoTab[] }) {
     return null;
   }
   return (
-    <div className="max-w-4xl">
-      <div role="tablist" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+    <div className="mx-auto max-w-4xl">
+      <div role="tablist" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:justify-center">
         {tabs.map((tab) => (
           <button
             key={tab.id}
