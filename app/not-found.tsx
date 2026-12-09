@@ -1,10 +1,24 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { buttonClassName } from "@/components/ui/button";
 import { notFoundText } from "@/lib/i18n/not-found";
 import { requestLocale } from "@/lib/i18n/request";
 
-export default async function NotFound() {
+/**
+ * Reading the visitor's language needs the request headers, which Next cannot prerender.
+ * The Suspense boundary keeps that read out of the prerendered shell, the same way the legal
+ * and the guide pages do it. Without it the build fails on /_not-found.
+ */
+export default function NotFound() {
+  return (
+    <Suspense fallback={null}>
+      <NotFoundContent />
+    </Suspense>
+  );
+}
+
+async function NotFoundContent() {
   const locale = await requestLocale();
   const t = notFoundText[locale];
   const links = [
