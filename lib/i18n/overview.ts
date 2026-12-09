@@ -131,7 +131,7 @@ const spanishChecklist: Record<string, { title: string; detail: (ready: boolean)
   },
   documents: {
     title: "Documentos",
-    detail: () => "Guarda facturas y tickets y asócialos a tus movimientos. NEVIO no los lee.",
+    detail: () => "Guarda facturas y tickets y asócialos a tus movimientos. NEVIO solo los lee cuando se lo pides.",
     linkLabel: "Abrir documentos",
   },
   taxes: {

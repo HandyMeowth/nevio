@@ -123,7 +123,7 @@ const seo: Record<string, { es: { title: string; description: string } }> = {
   justificantes: {
     es: {
       title: "Demo: facturas y tickets junto a los movimientos",
-      description: "Así se guardan los justificantes en NEVIO, atados a cada movimiento del banco. NEVIO guarda el archivo y no lo lee.",
+      description: "Así se guardan los justificantes en NEVIO, atados a cada movimiento del banco. NEVIO solo lee un documento cuando se lo pides.",
     },
   },
   "nevio-ai": {

@@ -45,7 +45,7 @@ export const documentsText: Record<UiLocale, DocumentsText> = {
   en: {
     eyebrow: "Records",
     title: "Documents",
-    intro: "Keep your invoices and receipts next to your bank movements. NEVIO stores the file and does not read it: amounts stay the ones you state.",
+    intro: "Keep your invoices and receipts next to your bank movements. NEVIO reads a document only when you ask it to, and saves no figure until you have checked it.",
     uploadTitle: "Add a document",
     file: "File",
     fileHint: "PDF, JPG or PNG. Up to 4 MB.",
@@ -94,7 +94,7 @@ export const documentsText: Record<UiLocale, DocumentsText> = {
   es: {
     eyebrow: "Justificantes",
     title: "Documentos",
-    intro: "Guarda tus facturas y tickets junto a tus movimientos bancarios. NEVIO guarda el archivo y no lo lee: los importes siguen siendo los que tú indicas.",
+    intro: "Guarda tus facturas y tickets junto a tus movimientos bancarios. NEVIO solo lee un documento cuando se lo pides, y no guarda ninguna cifra hasta que la compruebas.",
     uploadTitle: "Añadir un documento",
     file: "Archivo",
     fileHint: "PDF, JPG o PNG. Hasta 4 MB.",

@@ -56,9 +56,9 @@ export function situationLabel(input: { salaried: boolean; selfEmployed: boolean
 
 export function jurisdictionNote(code: string): string {
   if (code === "ES") {
-    return "Spain is recorded as your tax jurisdiction. No Spanish tax or social-security rule is active in this version.";
+    return "Spain is recorded as your tax jurisdiction. The tax and social-security figures are estimates for 2026, not official assessments.";
   }
-  return "Tax rules are not active for this jurisdiction. Spain is the first jurisdiction under research, and it is not active yet either.";
+  return "There are no tax rules for this jurisdiction. Spain is the first jurisdiction covered.";
 }
 
 export type ChecklistItem = {
@@ -100,7 +100,7 @@ export function dashboardChecklist(input: { salaried: boolean; selfEmployed: boo
     {
       id: "documents",
       title: "Documents",
-      detail: "Store invoices and receipts and attach them to your movements. NEVIO does not read them.",
+      detail: "Store invoices and receipts and attach them to your movements. NEVIO reads them only when you ask.",
       state: "open",
       href: "/documents",
       linkLabel: "Open documents",

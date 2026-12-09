@@ -33,7 +33,7 @@ export const productModules = [
   {
     id: "documents",
     label: "Documents",
-    description: "Store invoices and receipts and attach them to transactions. NEVIO does not read their content.",
+    description: "Store invoices and receipts and attach them to transactions. NEVIO reads one only when you ask.",
     status: "shell",
     href: "/documents",
   },
