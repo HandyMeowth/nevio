@@ -160,6 +160,40 @@ export const comparisons: readonly Comparison[] = [
     ],
     checkedOn: checked,
   },
+  {
+    slug: "xolo",
+    name: "Xolo",
+    intro: {
+      es: "Xolo es una gestoría online para autónomos, con atención en español y en inglés. Su plan más barato, Lite, solo factura: el cálculo y la presentación de tus impuestos quedan a tu cargo. NEVIO calcula, explica cada cifra y te deja el fichero listo para presentar.",
+      en: "Xolo is an online tax firm for autónomos, with support in Spanish and English. Its cheapest plan, Lite, only invoices: working out and filing your taxes is left to you. NEVIO works them out, explains every figure and leaves the file ready to file.",
+    },
+    metaDescription: "NEVIO o Xolo: con Xolo Lite calculas y presentas tus impuestos tú solo; NEVIO te los deja calculados y explicados. Precio y condiciones.",
+    rows: {
+      es: (price) => [
+        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Lite 15 € al mes más IVA, sin presentación de impuestos; con presentación: Local 39 €, Global 59 €, Premium 99 €, más IVA" },
+        { label: "Quién calcula tus impuestos", nevio: "NEVIO: el 303, el 130 y cuánto apartar, cada trimestre", other: "En Lite, tú; en Local, Global y Premium, Xolo" },
+        { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "En Lite, tú; en los demás planes, Xolo" },
+        { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
+        { label: "En inglés", nevio: "Sí: la aplicación y las guías", other: "Sí: atención en inglés y en español" },
+        { label: "Darse de baja", nevio: "Sin permanencia", other: "Sin permanencia mínima, con 30 días de preaviso: se cobra el mes siguiente" },
+        { label: "Para quién encaja mejor", nevio: "Si quieres tus impuestos calculados y explicados, y presentar tú", other: "Si quieres que una gestoría presente por ti, o solo facturar con Lite" },
+      ],
+      en: (price) => [
+        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Lite 15 EUR a month plus VAT, no tax filing; with filing: Local 39 EUR, Global 59 EUR, Premium 99 EUR, plus VAT" },
+        { label: "Who works out your taxes", nevio: "NEVIO: Modelo 303, Modelo 130 and how much to set aside, every quarter", other: "On Lite, you; on Local, Global and Premium, Xolo" },
+        { label: "Who files the returns", nevio: nevioCommon.en.files, other: "On Lite, you; on the other plans, Xolo" },
+        { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
+        { label: "In English", nevio: "Yes: the app and the guides", other: "Yes: support in English and Spanish" },
+        { label: "Cancelling", nevio: "No minimum term", other: "No minimum term, 30 days' notice: the next month is billed" },
+        { label: "Best fit", nevio: "If you want your taxes worked out and explained, and to file yourself", other: "If you want a tax firm to file for you, or only to invoice with Lite" },
+      ],
+    },
+    sources: [
+      { label: "Xolo, pricing (Spain)", url: "https://www.xolo.io/es-en/pricing" },
+      { label: "Xolo, conditions of the Lite plan", url: "https://www.xolo.io/es-en/faq/xolo-spain/category/lite-plan/article/what-are-the-conditions-of-service-for-the-lite-plan" },
+    ],
+    checkedOn: { es: "9 de diciembre de 2026", en: "9 December 2026" },
+  },
 ];
 
 export function comparisonBySlug(slug: string): Comparison | undefined {

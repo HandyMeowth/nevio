@@ -12,6 +12,7 @@ import { modelo390AnnualVatSummary } from "@/features/guides/articles/modelo-390
 import { movingToSpainFromFranceAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-france-as-autonomo";
 import { movingToSpainFromGermanyAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-germany-as-autonomo";
 import { movingToSpainFromItalyAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-italy-as-autonomo";
+import { movingToSpainFromTheUkAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-the-uk-as-autonomo";
 import { retirementForAutonomosInSpain } from "@/features/guides/articles/retirement-for-autonomos-in-spain";
 import type { Article } from "@/features/guides/articles/types";
 import { taxRefundSpainEmployees2026 } from "@/features/guides/articles/tax-refund-spain-employees-2026";
@@ -32,6 +33,7 @@ export const articles: readonly Article[] = [
   movingToSpainFromFranceAsAutonomo,
   movingToSpainFromGermanyAsAutonomo,
   movingToSpainFromItalyAsAutonomo,
+  movingToSpainFromTheUkAsAutonomo,
   howToRegisterAsAutonomoInSpain,
   modelo390AnnualVatSummary,
   whoMustFileModelo130,
