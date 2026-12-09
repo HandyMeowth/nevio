@@ -58,7 +58,7 @@ export const demoText: Record<UiLocale, DemoText> = {
       turns: (figures) => [
         {
           question: "How much should I set aside for this quarter?",
-          answer: `${figures.total} in all: ${figures.vat} of VAT for the quarter and ${figures.incomeTax} of income tax on account since 1 January. The next filing is Modelo ${figures.model}, due ${figures.dueOn}.`,
+          answer: `${figures.total} in all: ${figures.vat} of VAT for the quarter and ${figures.incomeTax} to set aside for income tax since 1 January. That second figure is deliberately prudent and is not the payment on account: your Modelo 130 comes out the same or lower. The next filing is Modelo ${figures.model}, due ${figures.dueOn}.`,
         },
         {
           question: "Why does my Modelo 303 come out at that?",
@@ -110,7 +110,7 @@ export const demoText: Record<UiLocale, DemoText> = {
       turns: (figures) => [
         {
           question: "¿Cuánto tengo que apartar este trimestre?",
-          answer: `${figures.total} en total: ${figures.vat} de IVA del trimestre y ${figures.incomeTax} de IRPF a cuenta desde el 1 de enero. Lo siguiente que presentas es el Modelo ${figures.model}, hasta el ${figures.dueOn}.`,
+          answer: `${figures.total} en total: ${figures.vat} de IVA del trimestre y ${figures.incomeTax} que conviene apartar para el IRPF desde el 1 de enero. Esa segunda cifra es prudente a propósito y no es el pago fraccionado: tu Modelo 130 sale igual o más bajo. Lo siguiente que presentas es el Modelo ${figures.model}, hasta el ${figures.dueOn}.`,
         },
         {
           question: "¿Por qué mi Modelo 303 da ese resultado?",

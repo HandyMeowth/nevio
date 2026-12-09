@@ -1,0 +1,16 @@
+# Line endings are LF in the repository, whatever the editor on the machine does.
+# Without this, an editor once rewrote 46 files with CRLF: 9.152 added and 9.152 removed
+# lines with no change of content, which hid the real diffs and conflicted on every rebase.
+* text=auto eol=lf
+
+# Binary files git must never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.xlsx binary

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { estimateModelo130 } from "@/features/taxes/modelo130";
 import { estimateModelo303 } from "@/features/taxes/modelo303";
+import { ruleCatalog } from "@/features/taxes/rules/catalog";
 import { translateLine } from "@/lib/i18n/assumptions";
 
 describe("translateLine", () => {
@@ -46,5 +47,32 @@ describe("translateLine", () => {
         }
       }
     }
+  });
+
+  /**
+   * The page that justifies every figure is Spanish. It once showed 85 of its 136 assumptions in
+   * English, because the earlier tests only covered the Modelo 303 and the Modelo 130, and the
+   * community scales and the allowances were never looked at. This covers the whole catalog.
+   */
+  it("has a Spanish text for every assumption of every rule in the catalog", () => {
+    const untranslated: string[] = [];
+    for (const rule of ruleCatalog()) {
+      for (const line of rule.assumptions) {
+        if (translateLine(line, "es") === line) {
+          untranslated.push(`${rule.id}: ${line}`);
+        }
+      }
+      const reason = rule.pendingLegalBasis?.reason;
+      if (reason && translateLine(reason, "es") === reason) {
+        untranslated.push(`${rule.id} (pending): ${reason}`);
+      }
+    }
+    expect(untranslated, untranslated.join("\n")).toEqual([]);
+  });
+
+  it("translates the ministry table sentence of every community scale", () => {
+    expect(
+      translateLine("Taken from the ministry's own table 117 of chapter IV, checked band by band: each printed quota follows from the band below it.", "es"),
+    ).toContain("tabla 117 del capítulo IV");
   });
 });

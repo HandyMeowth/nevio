@@ -2,6 +2,13 @@ import type { UiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 
 /**
+ * The sixteen community scales carry the same sentence, differing only by the table number of the
+ * ministry's chapter IV. One pattern covers them all, instead of sixteen near-identical entries.
+ */
+const ministryTable =
+  /^Taken from the ministry's own table (\d+) of chapter IV, checked band by band: each printed quota follows from the band below it\.$/;
+
+/**
  * Spanish text for the assumption lines that the tax rules and the calculations return in English.
  * The English line is the key. A line without an entry is shown in English, never dropped.
  */
@@ -57,8 +64,6 @@ const spanish: Record<string, string> = {
     "Un hijo cuenta entero solo si el otro progenitor no lo aplica también. Indícalo en cada hijo; si no, la estimación lo cuenta dos veces entre las dos declaraciones.",
   "You have not said what you already paid in quarterly Modelo 130 instalments, so the estimate counts none. Each one you paid comes off what is left, or adds to what you get back.":
     "No has indicado cuánto has ingresado ya en los pagos fraccionados del Modelo 130, así que la estimación no cuenta ninguno. Cada pago que hiciste resta de lo que queda por pagar, o suma a lo que te devuelven.",
-  "Your savings income is recorded but not yet taxed in this estimate: interest, dividends and capital gains follow their own scale, which NEVIO does not apply yet.":
-    "Tus rentas del ahorro están guardadas pero esta estimación aún no las grava: los intereses, los dividendos y las ganancias patrimoniales siguen su propia escala, que NEVIO todavía no aplica.",
   "You have not said which modality your activity falls under. NEVIO assumes estimación directa simplificada, the one that applies unless you give it up, and takes the flat item for hard-to-document expenses.":
     "No has indicado en qué modalidad tributa tu actividad. NEVIO supone estimación directa simplificada, la que se aplica salvo renuncia, y resta los gastos de difícil justificación.",
   "Half of the savings scale, applied twice: the state half and the community half carry the same figures, because no community sets its own scale on savings. Added up, the rates run from 19 % to 30 %.":
@@ -144,12 +149,12 @@ const spanish: Record<string, string> = {
     "Cada movimiento se sitúa en el trimestre de su fecha bancaria. La declaración sigue la fecha de la factura, así que un movimiento puede corresponder a otro trimestre.",
   "All the VAT paid on business movements is treated as deductible, as current purchases. NEVIO does not know whether an expense is deductible, or in what share.":
     "Todo el IVA soportado en los movimientos de actividad se trata como deducible, como operaciones corrientes. NEVIO no sabe si un gasto es deducible ni en qué proporción.",
-  "Receipts stated as \"No VAT\" are in no box here. Exempt and non-Spanish operations have their own boxes, which are not modeled.":
-    "Los cobros indicados como «Sin IVA» no están en ninguna casilla. Las operaciones exentas y las no sujetas en España tienen sus propias casillas, que no se han modelado.",
   "Official text: boxes 01 to 03 are for 4%, 04 to 06 for 10%, 07 to 09 for 21%. 64 adds the general regime result (46). 66 equals 64 without joint taxation. 78 cannot exceed 66. 87 = 110 - 78. 69 = 66 + 77 - 78 + 68 + 108. 71 = 69 - 70 + 109.":
     "Texto oficial: las casillas 01 a 03 son para el 4 %, 04 a 06 para el 10 % y 07 a 09 para el 21 %. La 64 suma el resultado del régimen general (46). La 66 es igual a la 64 sin tributación conjunta. La 78 no puede superar la 66. 87 = 110 - 78. 69 = 66 + 77 - 78 + 68 + 108. 71 = 69 - 70 + 109.",
   "From the printed form, not from the instruction text: in each group the first box is the base and the last the amount; 28 and 29 are current domestic purchases; 27 is the total charged; 45 the total deductible; 46 = 27 - 45.":
     "Según el formulario impreso, no el texto de las instrucciones: en cada grupo la primera casilla es la base y la última la cuota; 28 y 29 son operaciones interiores corrientes; 27 es el total devengado; 45 el total a deducir; 46 = 27 - 45.",
+  "Receipts stated as \"No VAT\" are in no box here. Exempt and non-Spanish operations have their own boxes, which are not modeled.":
+    "Los cobros indicados como «Sin IVA» no están en ninguna casilla de esta estimación. Las operaciones exentas y las no sujetas al IVA español tienen sus propias casillas, que no se modelan.",
   "Boxes 77, 68, 108, 70 and 109 are zero here: no import VAT, no Basque or Navarre regularization, no corrective return.":
     "Las casillas 77, 68, 108, 70 y 109 son cero aquí: sin IVA a la importación, sin regularización del País Vasco o Navarra, sin autoliquidación rectificativa.",
   "Reverse charge on services bought (inversión del sujeto pasivo), at the general 21% rate: from an EU supplier in boxes 10-11 and deducted in 36-37; from outside the EU in boxes 12-13 and deducted in 28-29. The result does not move. Not modeled: the 0% rate, intra-community acquisitions of goods, reverse charge on domestic operations, investment goods, the equivalence surcharge, the simplified regime, the cash-accounting scheme, the pro rata, and the annual boxes of the last period.":
@@ -159,12 +164,160 @@ const spanish: Record<string, string> = {
   // Yearly income tax
   "The flat item for hard-to-document expenses reached its yearly cap.":
     "La partida de gastos de difícil justificación ha llegado a su límite anual.",
+
+  "Public holidays are not handled. Only Saturday and Sunday count as non-working days.":
+    "No se tienen en cuenta los días festivos. Solo el sábado y el domingo cuentan como días inhábiles.",
+  "The validity start is the first fiscal year this calendar computes. It is not a claim that the legal text began on that day.":
+    "La fecha de inicio de vigencia es el primer ejercicio que calcula este calendario. No afirma que el texto legal empezase a aplicarse ese día.",
+  // Rule assumptions shown on /reglas. Every rule of the catalog is covered; a test enforces it.
+  "\"No VAT\" covers exempt operations and operations outside Spanish VAT. It is not the 0% rate, which is not offered.":
+    "«Sin IVA» cubre las operaciones exentas y las operaciones no sujetas al IVA español. No es el tipo del 0 %, que no se ofrece.",
+  "A descendant counts in full only when the other parent does not claim the same child; otherwise the amount is halved (art. 61.1ª Ley IRPF).":
+    "Un descendiente cuenta por entero solo si el otro progenitor no aplica el mínimo por el mismo hijo; si lo aplica, el importe se prorratea por mitades (art. 61.1ª Ley IRPF).",
+  "Add back the Social Security contributions already included in the year's expenses, then subtract the generic-expense deduction.":
+    "Se suman de nuevo las cotizaciones a la Seguridad Social ya incluidas en los gastos del año y después se resta la deducción por otros gastos.",
+  "Canarias is the only community that changed its scale for 2026.":
+    "Canarias es la única comunidad que cambió su escala para 2026.",
+  "Confirmed inside the ministry's own document: Asturias and Illes Balears raise state amounts by 10 % and print 6.105, 1.265, 1.540, 2.640, 2.970, 4.400, 4.950, 3.080, 3.300 and 9.900 — exactly these figures times 1,1.":
+    "Confirmado en el propio documento del ministerio: Asturias e Illes Balears incrementan un 10 % los importes estatales y publican 6.105, 1.265, 1.540, 2.640, 2.970, 4.400, 4.950, 3.080, 3.300 y 9.900, exactamente esas cifras multiplicadas por 1,1.",
+  "Contributions above the limit can be carried to the next five years. NEVIO does not track that carry-over.":
+    "Las aportaciones que superan el límite pueden trasladarse a los cinco años siguientes. NEVIO no lleva ese arrastre.",
+  "Employees with gross employment income below 20,048.45 EUR and no more than 6,500 EUR of other income deduct 590.89 EUR, less 0.2 per euro above 17,094 EUR.":
+    "Quien tiene rendimientos íntegros del trabajo por debajo de 20.048,45 EUR y no más de 6.500 EUR de otras rentas deduce 590,89 EUR, menos 0,2 por cada euro que pase de 17.094 EUR.",
+  "General 21%, reduced 10%, super-reduced 4%. The user states the rate of each movement. NEVIO does not decide which rate applies to a good or a service.":
+    "General 21 %, reducido 10 %, superreducido 4 %. El tipo de cada movimiento lo indicas tú. NEVIO no decide qué tipo corresponde a un bien o a un servicio.",
+  "Illes Balears raises by 10 % only what its norm lists: the over-65 and over-75 increments, the second, third and fourth-or-later descendants, the ascendants and the disability amounts. The general taxpayer amount, the first descendant and the under-three increment keep the state figure.":
+    "Illes Balears incrementa un 10 % solo lo que enumera su norma: los incrementos por mayores de 65 y de 75 años, el segundo, el tercero y el cuarto descendiente y siguientes, los ascendientes y los importes por discapacidad. El mínimo general del contribuyente, el primer descendiente y el incremento por menores de tres años mantienen la cifra estatal.",
+  "La Rioja raises by 10 % only the disability amount for descendants: 3.300 euros, and 9.900 from a 65 % degree. The taxpayer's and the ascendants' amounts, and the assistance amount, stay at the state figures, as its norm says.":
+    "La Rioja incrementa un 10 % solo el importe por discapacidad de descendientes: 3.300 euros, y 9.900 a partir de un grado del 65 %. Los importes del contribuyente y de los ascendientes, y el de asistencia, se quedan en las cifras estatales, como dice su norma.",
+  "No change to the rates for 2027 was published by 7 December 2026. NEVIO checks the BOE again in January 2027.":
+    "A 7 de diciembre de 2026 no se había publicado ningún cambio de los tipos para 2027. NEVIO vuelve a revisar el BOE en enero de 2027.",
+  "No change to these percentages for 2027 was published by 7 December 2026. NEVIO checks the BOE again in January 2027.":
+    "A 7 de diciembre de 2026 no se había publicado ningún cambio de estos porcentajes para 2027. NEVIO vuelve a revisar el BOE en enero de 2027.",
+  "Only employment income is checked: 22,000 EUR from one payer, 15,876 EUR when the second and further payers paid more than 1,500 EUR together.":
+    "Solo se comprueban los rendimientos del trabajo: 22.000 EUR con un único pagador, 15.876 EUR cuando el segundo pagador y siguientes pagaron más de 1.500 EUR en conjunto.",
+  "Other reasons to file (a payer not obliged to withhold, alimony, rental imputations, capital income) are not checked.":
+    "No se comprueban otros motivos para estar obligado a declarar: un pagador no obligado a retener, pensiones compensatorias, imputaciones de rentas inmobiliarias o rendimientos del capital.",
+  "Other withholding percentages are not offered.":
+    "No se ofrecen otros porcentajes de retención.",
+  "Professional activities: 15% in general, 7% in the year the activity starts and the two following years. 0 means the client withheld nothing.":
+    "Actividades profesionales: 15 % en general y 7 % en el año de inicio de la actividad y en los dos siguientes. Un 0 significa que el cliente no te retuvo nada.",
+  "Reduced bracket 3 is over 900 EUR and under 1,166.70 EUR. General bracket 1 starts at 1,166.70 EUR.":
+    "El tramo 3 de la tabla reducida va por encima de 900 EUR y por debajo de 1.166,70 EUR. El tramo 1 de la tabla general empieza en 1.166,70 EUR.",
+  "Since 2026 the Seguridad Social also computes the base on the best 302 of the last 304 months and keeps the better of both. NEVIO uses the 25-year formula, which is never the more favourable one.":
+    "Desde 2026 la Seguridad Social calcula además la base con los mejores 302 de los últimos 304 meses y se queda con el resultado más favorable de los dos. NEVIO usa la fórmula de 25 años, que nunca es la más favorable.",
+  "The 2026 rules are applied to a retirement that may be decades away. The age, the years for 100% and the formula keep changing by law until 2027 and may change again.":
+    "Se aplican las reglas de 2026 a una jubilación que puede estar a décadas de distancia. La edad, los años para el 100 % y la fórmula siguen cambiando por ley hasta 2027 y pueden volver a cambiar.",
+  "The 90-day registration condition for the 3% is not checked.":
+    "No se comprueba la condición de 90 días de alta para el 3 %.",
+  "The Valencian norm adds a condition NEVIO does not check: an ascendant counts only if their yearly income stays under 8.000 euros.":
+    "La norma valenciana añade una condición que NEVIO no comprueba: un ascendiente solo cuenta si sus rentas anuales no llegan a 8.000 euros.",
+  "The amounts Andalucía sets for the community half of the tax. Norm: art. 23 bis Ley 5/2021, introducido por art. primero.Dos Decreto-ley 7/2022, vigor 2022.":
+    "Los importes que fija Andalucía para la parte autonómica del impuesto. Norma: art. 23 bis Ley 5/2021, introducido por art. primero.Dos Decreto-ley 7/2022, vigor 2022.",
+  "The amounts Canarias sets for the community half of the tax. Norm: art. 18 quater TR aprobado por D.Leg. 1/2009, introducido por DF Décima.Veinticuatro Ley 5/2024, vigor 2024.":
+    "Los importes que fija Canarias para la parte autonómica del impuesto. Norma: art. 18 quater TR aprobado por D.Leg. 1/2009, introducido por DF Décima.Veinticuatro Ley 5/2024, vigor 2024.",
+  "The amounts Comunitat Valenciana sets for the community half of the tax. Norm: art. 2 bis Ley 13/1997, introducido por art. 3 Decreto-ley 14/2022, vigor 28/10/2022.":
+    "Los importes que fija Comunitat Valenciana para la parte autonómica del impuesto. Norma: art. 2 bis Ley 13/1997, introducido por art. 3 Decreto-ley 14/2022, vigor 28/10/2022.",
+  "The amounts Galicia sets for the community half of the tax. Norm: art. 4 bis TR aprobado por D.Leg. 1/2011, introducido por art. 2 Ley 7/2022, vigor 2022.":
+    "Los importes que fija Galicia para la parte autonómica del impuesto. Norma: art. 4 bis TR aprobado por D.Leg. 1/2011, introducido por art. 2 Ley 7/2022, vigor 2022.",
+  "The amounts Illes Balears sets for the community half of the tax. Norm: art. 2 TR aprobado por D. Leg. 1/2014, redacción actual dada por art. primero Ley 11/2013.":
+    "Los importes que fija Illes Balears para la parte autonómica del impuesto. Norma: art. 2 TR aprobado por D. Leg. 1/2014, redacción actual dada por art. primero Ley 11/2013.",
+  "The amounts La Rioja sets for the community half of the tax. Norm: art. 31 bis Ley 10/2017, introducido por art. 1.Dos Ley 2/2018, vigor 2018.":
+    "Los importes que fija La Rioja para la parte autonómica del impuesto. Norma: art. 31 bis Ley 10/2017, introducido por art. 1.Dos Ley 2/2018, vigor 2018.",
+  "The amounts Madrid sets for the community half of the tax. Norm: arts. 2 a 2 quater TR aprobado por D.Leg. 1/2010, redacción actual dada por art. único.Dos a Cinco Ley 13/2023.":
+    "Los importes que fija Madrid para la parte autonómica del impuesto. Norma: arts. 2 a 2 quater TR aprobado por D.Leg. 1/2010, redacción actual dada por art. único.Dos a Cinco Ley 13/2023.",
+  "The amounts Principado de Asturias sets for the community half of the tax. Norm: arts. 2 bis a 2 quinquies TR aprobado por D.Leg. 2/2014, introducidos por art. único.Dos Ley 3/2025, vigor 2025.":
+    "Los importes que fija Principado de Asturias para la parte autonómica del impuesto. Norma: arts. 2 bis a 2 quinquies TR aprobado por D.Leg. 2/2014, introducidos por art. único.Dos Ley 3/2025, vigor 2025.",
+  "The amounts the state sets for the community half of the tax. Norm: Ley 35/2006, arts. 57 a 61.":
+    "Los importes que fija el Estado para la parte autonómica del impuesto. Norma: Ley 35/2006, arts. 57 a 61.",
+  "The assistance amount is added for the taxpayer or a dependant who needs help from another person, has reduced mobility, or reaches a 65 % degree of disability.":
+    "El importe por gastos de asistencia se añade cuando el contribuyente o una persona a su cargo necesita ayuda de otra persona, tiene movilidad reducida o alcanza un grado de discapacidad del 65 %.",
+  "The base is assumed constant and in today's euros: no inflation, no revaluation, no gaps.":
+    "Se supone una base constante y en euros de hoy: sin inflación, sin revalorización y sin lagunas de cotización.",
+  "The bracket is selected from monthly net income in cents. Zero and a loss are at or below 670 EUR, so they use reduced bracket 1.":
+    "El tramo se elige a partir del rendimiento neto mensual en céntimos. Un cero y unas pérdidas están en 670 EUR o por debajo, así que usan el tramo 1 de la tabla reducida.",
+  "The community half of the general scale for Andalucía, added to the state scale. Regional norm: art. 23 Ley 5/2021; la escala actual, en vigor desde 2022, se fija en la redacción dada por art. primero.Uno Decreto- ley 7/2022; se reguló por primera vez en DA única Ley 11/2010, vigor 2011.":
+    "La parte autonómica de la escala general de Andalucía, que se suma a la escala estatal. Norma autonómica: art. 23 Ley 5/2021; la escala actual, en vigor desde 2022, se fija en la redacción dada por art. primero.Uno Decreto- ley 7/2022; se reguló por primera vez en DA única Ley 11/2010, vigor 2011.",
+  "The community half of the general scale for Aragón, added to the state scale. Regional norm: art. 110-1 TR aprobado por D.Leg. 1/2005; la escala actual, en vigor desde 2023, se fija en la redacción dada por art. 64.Uno Ley 17/2023, se reguló por primera vez la escala autonómica en art. 1.1 Ley 12/2010, vigor 2011.":
+    "La parte autonómica de la escala general de Aragón, que se suma a la escala estatal. Norma autonómica: art. 110-1 TR aprobado por D.Leg. 1/2005; la escala actual, en vigor desde 2023, se fija en la redacción dada por art. 64.Uno Ley 17/2023, se reguló por primera vez la escala autonómica en art. 1.1 Ley 12/2010, vigor 2011.",
+  "The community half of the general scale for Canarias, added to the state scale. Regional norm: art. 18 bis TR aprobado por D.Leg. 1/2009; se regula por primera vez una escala autonómica, distinta a la prevista con carácter supletorio en la normativa estatal, en DA 5ª Ley 1/2011, vigor 2011; la escala actual, en vigor desde 2025, se fija en la redacción dada por DF Undécima. Diecisiete Ley 9/2025.":
+    "La parte autonómica de la escala general de Canarias, que se suma a la escala estatal. Norma autonómica: art. 18 bis TR aprobado por D.Leg. 1/2009; se regula por primera vez una escala autonómica, distinta a la prevista con carácter supletorio en la normativa estatal, en DA 5ª Ley 1/2011, vigor 2011; la escala actual, en vigor desde 2025, se fija en la redacción dada por DF Undécima. Diecisiete Ley 9/2025.",
+  "The community half of the general scale for Cantabria, added to the state scale. Regional norm: art. 1 TR aprobado por D.Leg. 62/2008, medida introducida por art. 11.Uno Ley 11/2010, vigor 2011, la escala actual, en vigor desde 2024, se fija en la redacción dada por el art. 3.Uno Ley 3/2023.":
+    "La parte autonómica de la escala general de Cantabria, que se suma a la escala estatal. Norma autonómica: art. 1 TR aprobado por D.Leg. 62/2008, medida introducida por art. 11.Uno Ley 11/2010, vigor 2011, la escala actual, en vigor desde 2024, se fija en la redacción dada por el art. 3.Uno Ley 3/2023.",
+  "The community half of the general scale for Castilla y León, added to the state scale. Regional norm: art. 1 TR aprobado por D.Leg. 1/2013, redacción actual dada por art 1.1 Ley 2/2022, regulado por primera vez por art. 1 Ley 13/2005, vigor 2006.":
+    "La parte autonómica de la escala general de Castilla y León, que se suma a la escala estatal. Norma autonómica: art. 1 TR aprobado por D.Leg. 1/2013, redacción actual dada por art 1.1 Ley 2/2022, regulado por primera vez por art. 1 Ley 13/2005, vigor 2006.",
+  "The community half of the general scale for Castilla-La Mancha, added to the state scale. Regional norm: art. 13 bis Ley 8/2013, introducido por art. 1 Ley 9/2014, que fija la escala actual, en vigor desde 2015; se reguló por primera vez la escala autonómica en art. Único Ley 18/2010, vigor 2011.":
+    "La parte autonómica de la escala general de Castilla-La Mancha, que se suma a la escala estatal. Norma autonómica: art. 13 bis Ley 8/2013, introducido por art. 1 Ley 9/2014, que fija la escala actual, en vigor desde 2015; se reguló por primera vez la escala autonómica en art. Único Ley 18/2010, vigor 2011.",
+  "The community half of the general scale for Cataluña, added to the state scale. Regional norm: art. 611-1 Libro sexto del Código tributario de Cataluña aprobado por D.Leg. 1/2024; la escala actual, en vigor desde 2025, se fija en la redacción dada por art. 3.1 Decreto ley 5/2025, se regula por primera vez una escala, que coincidía con la prevista con carácter supletorio en la normativa estatal, en DA tercera de la Ley 19/2010, vigor 2010; el art único Ley 24/2010, vigor 2011, estableció por primera vez una escala distinta a la estatal.":
+    "La parte autonómica de la escala general de Cataluña, que se suma a la escala estatal. Norma autonómica: art. 611-1 Libro sexto del Código tributario de Cataluña aprobado por D.Leg. 1/2024; la escala actual, en vigor desde 2025, se fija en la redacción dada por art. 3.1 Decreto ley 5/2025, se regula por primera vez una escala, que coincidía con la prevista con carácter supletorio en la normativa estatal, en DA tercera de la Ley 19/2010, vigor 2010; el art único Ley 24/2010, vigor 2011, estableció por primera vez una escala distinta a la estatal.",
+  "The community half of the general scale for Comunitat Valenciana, added to the state scale. Regional norm: art. 2 Ley 13/1997, medida introducida por art. 23 Ley 14/2007, vigor 2008; la escala actual, en vigor desde 2026, se fija en la redacción dada por art. 18 Ley 5/2026.":
+    "La parte autonómica de la escala general de Comunitat Valenciana, que se suma a la escala estatal. Norma autonómica: art. 2 Ley 13/1997, medida introducida por art. 23 Ley 14/2007, vigor 2008; la escala actual, en vigor desde 2026, se fija en la redacción dada por art. 18 Ley 5/2026.",
+  "The community half of the general scale for Extremadura, added to the state scale. Regional norm: art. 1 TR aprobado por D.Leg. 1/2018; la escala actual, en vigor desde 2026, se fija en la redacción dada por DF segunda.Uno Ley 2/2026; se reguló por primera vez la escala autonómica en art. 1 Ley 19/2010, vigor 2011.":
+    "La parte autonómica de la escala general de Extremadura, que se suma a la escala estatal. Norma autonómica: art. 1 TR aprobado por D.Leg. 1/2018; la escala actual, en vigor desde 2026, se fija en la redacción dada por DF segunda.Uno Ley 2/2026; se reguló por primera vez la escala autonómica en art. 1 Ley 19/2010, vigor 2011.",
+  "The community half of the general scale for Galicia, added to the state scale. Regional norm: art. 4 TR aprobado por D.Leg. 1/2011, de 28 de julio; la escala actual, en vigor desde 2022, se fija en la redacción dada por art. 1 Ley 7/2022; se reguló por primera vez la escala autonómica en art. 1.Cinco Ley 15/2010, vigor 2011.":
+    "La parte autonómica de la escala general de Galicia, que se suma a la escala estatal. Norma autonómica: art. 4 TR aprobado por D.Leg. 1/2011, de 28 de julio; la escala actual, en vigor desde 2022, se fija en la redacción dada por art. 1 Ley 7/2022; se reguló por primera vez la escala autonómica en art. 1.Cinco Ley 15/2010, vigor 2011.",
+  "The community half of the general scale for Illes Balears, added to the state scale. Regional norm: art. 1 TR aprobado por D. Leg. 1/2014; se regula por primera vez una escala autonómica en art. 8 Ley 6/2010, vigor 2011; la tarifa actual, en vigor desde 2024, se fija en la redacción dada por DF segunda.1 Ley 12/2023.":
+    "La parte autonómica de la escala general de Illes Balears, que se suma a la escala estatal. Norma autonómica: art. 1 TR aprobado por D. Leg. 1/2014; se regula por primera vez una escala autonómica en art. 8 Ley 6/2010, vigor 2011; la tarifa actual, en vigor desde 2024, se fija en la redacción dada por DF segunda.1 Ley 12/2023.",
+  "The community half of the general scale for La Rioja, added to the state scale. Regional norm: art. 31 Ley 10/2017, redacción actual dada por art. 1.Uno Ley 13/2023; se regula por primera vez una escala distinta a la prevista con carácter supletorio en la normativa estatal en art. 1 Ley 6/2007, vigor 2008; la escala actual, en vigor desde 2024, se fija por art. 1. Uno Ley 13/2023.":
+    "La parte autonómica de la escala general de La Rioja, que se suma a la escala estatal. Norma autonómica: art. 31 Ley 10/2017, redacción actual dada por art. 1.Uno Ley 13/2023; se regula por primera vez una escala distinta a la prevista con carácter supletorio en la normativa estatal en art. 1 Ley 6/2007, vigor 2008; la escala actual, en vigor desde 2024, se fija por art. 1. Uno Ley 13/2023.",
+  "The community half of the general scale for Madrid, added to the state scale. Regional norm: art. 1 TR aprobado por D.Leg. 1/2010; la escala actual, en vigor desde 2023, se fija en la redacción dada por art. único.Uno Ley 13/2023; la tarifa autonómica se reguló por primera vez en art. 1.Uno Ley 4/2006, vigor 2007.":
+    "La parte autonómica de la escala general de Madrid, que se suma a la escala estatal. Norma autonómica: art. 1 TR aprobado por D.Leg. 1/2010; la escala actual, en vigor desde 2023, se fija en la redacción dada por art. único.Uno Ley 13/2023; la tarifa autonómica se reguló por primera vez en art. 1.Uno Ley 4/2006, vigor 2007.",
+  "The community half of the general scale for Principado de Asturias, added to the state scale. Regional norm: art. 2 TR aprobado por D.Leg. 2/2014; la escala actual, en vigor desde 2025, se fija en la redacción dada por art. único.Uno Ley 3/2025; se reguló por primera la escala autonómica en art. 2 Ley 5/2010, vigor 2011.":
+    "La parte autonómica de la escala general de Principado de Asturias, que se suma a la escala estatal. Norma autonómica: art. 2 TR aprobado por D.Leg. 2/2014; la escala actual, en vigor desde 2025, se fija en la redacción dada por art. único.Uno Ley 3/2025; se reguló por primera la escala autonómica en art. 2 Ley 5/2010, vigor 2011.",
+  "The community half of the general scale for Región de Murcia, added to the state scale. Regional norm: art. 2 TR aprobado por D.Leg. 1/2010, la escala actual, en vigor desde 2019, se fija en redacción dada por art. 56.Dos Ley 14/2018; regulado por primera vez en art. 1 Ley 7/2008, vigor 2009.":
+    "La parte autonómica de la escala general de Región de Murcia, que se suma a la escala estatal. Norma autonómica: art. 2 TR aprobado por D.Leg. 1/2010, la escala actual, en vigor desde 2019, se fija en redacción dada por art. 56.Dos Ley 14/2018; regulado por primera vez en art. 1 Ley 7/2008, vigor 2009.",
+  "The deduction is 7% of that sum, or 3% for a company partner.":
+    "La deducción es el 7 % de esa suma, o el 3 % para un socio de sociedad.",
+  "The deduction never exceeds the part of the state and regional tax that matches the employment income in the base. With employment income only, that is the whole tax.":
+    "La deducción nunca supera la parte de la cuota estatal y autonómica que corresponde a los rendimientos del trabajo incluidos en la base. Con rendimientos solo del trabajo, es la cuota entera.",
+  "The five 2026 rates are stored separately. Their total is calculated and is not a figure copied from the page.":
+    "Los cinco tipos de 2026 se guardan por separado. Su total se calcula y no es una cifra copiada de la página.",
+  "The limits of the 2025 manual are kept for 2026: article 96 has not changed them.":
+    "Se mantienen para 2026 los límites del manual de 2025: el artículo 96 no los ha cambiado.",
+  "The minimum-pension top-up (complemento a mínimos), the gender-gap supplement and early or delayed retirement are not modelled.":
+    "No se modelan el complemento a mínimos, el complemento para la reducción de la brecha de género ni la jubilación anticipada o demorada.",
+  "The ministry also publishes a Valencian scale applying from 2027. It is deliberately left out: this rule covers 2026 only.":
+    "El ministerio publica además una escala valenciana que se aplica desde 2027. Se deja fuera a propósito: esta regla cubre solo 2026.",
+  "The monthly contribution is the chosen base times that total, rounded to the cent, half up.":
+    "La cuota mensual es la base elegida por ese total, redondeada al céntimo, con el medio céntimo hacia arriba.",
+  "The percentage and the division into months are rounded to the cent, half up.":
+    "El porcentaje y el reparto en meses se redondean al céntimo, con el medio céntimo hacia arriba.",
+  "The percentage is 19% when net turnover in the last income-tax return filed was under 250,000 EUR, and 20% otherwise.":
+    "El porcentaje es el 19 % cuando el importe neto de la cifra de negocios de la última declaración de la renta presentada fue inferior a 250.000 EUR, y el 20 % en los demás casos.",
+  "The plan for a spouse and the plans for people with a disability have their own limits and are not modelled.":
+    "El plan a favor del cónyuge y los planes para personas con discapacidad tienen sus propios límites y no se modelan.",
+  "The published scale prints 1.237,30 euros of quota at 13.748 euros, where 9 % of that base is 1.237,32. The two cents are the official text's and are carried as printed, so the estimate matches what the AEAT applies.":
+    "La escala publicada imprime 1.237,30 euros de cuota en 13.748 euros, donde el 9 % de esa base da 1.237,32. Los dos céntimos son del texto oficial y se recogen tal como están impresos, para que la estimación coincida con lo que aplica la AEAT.",
+  "The published scale prints 1.720,50 euros of quota at 20.200 euros, a cent below its own arithmetic. The official figure is carried as printed.":
+    "La escala publicada imprime 1.720,50 euros de cuota en 20.200 euros, un céntimo por debajo de su propia aritmética. La cifra oficial se recoge tal como está impresa.",
+  "The published scale prints 11.377,62 euros of quota at 70.000 euros, where 21,50 % of the band below gives 11.377,61. The cent is the official text's and is carried as printed.":
+    "La escala publicada imprime 11.377,62 euros de cuota en 70.000 euros, donde el 21,50 % del tramo anterior da 11.377,61. El céntimo es del texto oficial y se recoge tal como está impreso.",
+  "The self-employed extra applies only to contributions to a simplified employment plan for the self-employed (PPES), a sectoral plan or the person's own employment plan.":
+    "El límite adicional para autónomos se aplica solo a las aportaciones a un plan de pensiones de empleo simplificado de trabajadores por cuenta propia (PPES), a un plan sectorial o al propio plan de empleo de la persona.",
+  "The state amounts, which apply in any community that does not set its own.":
+    "Los importes estatales, que se aplican en cualquier comunidad que no fije los suyos.",
+  "The temporary 2026 energy rates are not modeled. The user states the rate printed on the invoice.":
+    "No se modelan los tipos temporales de la energía de 2026. El tipo que indicas es el que figura en la factura.",
+  "The user states the percentage printed on the invoice. NEVIO does not decide which one applies.":
+    "El porcentaje que indicas es el que figura en la factura. NEVIO no decide cuál corresponde.",
+  "There is no 2027 bracket table. The 2027 tables are not published.":
+    "No hay tabla de tramos para 2027. Las tablas de 2027 no están publicadas.",
+  "This draft is stored so it can be re-checked, and no calculation uses it.":
+    "Este borrador se guarda para poder volver a revisarlo, y ningún cálculo lo usa.",
+  "This rule is superseded for 2026.":
+    "Esta regla está sustituida para 2026.",
+  "When the sum after adding back contributions is zero or negative, the deduction is zero.":
+    "Cuando la suma, después de volver a añadir las cotizaciones, es cero o negativa, la deducción es cero.",
 };
 
 /** An assumption or a pending-basis reason in the reader's language. Unknown lines come back unchanged. */
 export function translateLine(line: string, locale: UiLocale): string {
   if (locale === "en") {
     return line;
+  }
+  const table = ministryTable.exec(line);
+  if (table) {
+    return `Tomada de la tabla ${table[1]} del capítulo IV del propio documento del ministerio, comprobada tramo a tramo: cada cuota impresa se deduce del tramo anterior.`;
   }
   return spanish[line] ?? translateMessage(line, locale);
 }

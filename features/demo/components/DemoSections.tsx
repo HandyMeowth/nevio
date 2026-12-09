@@ -13,6 +13,7 @@ import { PpesPlans } from "@/features/retirement/components/PpesPlans";
 import { RetirementNotes } from "@/features/retirement/components/RetirementNotes";
 import { RetirementPlanner } from "@/features/retirement/components/RetirementPlanner";
 import { retirementProps } from "@/features/retirement/props";
+import { retirementText } from "@/lib/i18n/retirement";
 import { InvoiceForm } from "@/features/invoices/components/InvoiceForm";
 import { WithholdingsCard } from "@/features/taxes/components/WithholdingsCard";
 import { quarterWithholdings } from "@/features/taxes/withholdings";
@@ -92,12 +93,15 @@ type Props = { locale: UiLocale; today: string };
 
 /** Ana's tax situation, as the tax situation screen would store it: Madrid, born in 1992, alone, simplified modality. */
 /**
- * What Ana stated for the year. She paid her three earlier quarters, so the demo shows the
- * estimate as a real user sees it once the instalments are counted, not an inflated refund.
+ * What Ana stated for the year. Her instalments are zero, and that follows from her own movements:
+ * her clients withheld 4.470 EUR against a cumulative Modelo 130 of 101,25 EUR, so every quarter
+ * came out negative and she paid nothing. A figure was once written here instead, which made the
+ * Modelo 130 card ("assuming you paid nothing in quarters 1 to 3") and the Renta card below it
+ * state two different things about the same person on the same screen.
  */
 const demoAnnualEntries = {
   ...emptyAnnualEntries(2026),
-  instalmentsMinor: 48_000,
+  instalmentsMinor: 0,
   employmentNetMinor: null,
   employmentGrossMinor: null,
   employmentWithholdingsMinor: null,
@@ -604,7 +608,11 @@ export function DemoRetirement({ locale, today }: Props) {
   const props = retirementProps(locale, suggestModelo130(business(demoMovements(today))), today);
   return (
     <div className="space-y-6">
-      <RetirementPlanner {...props} defaultAge={34} defaultYears={9} defaultCommunity="MD" />
+      {props ? (
+        <RetirementPlanner {...props} defaultAge={34} defaultYears={9} defaultCommunity="MD" />
+      ) : (
+        <p className="text-sm leading-6 text-muted">{retirementText[locale].noBrackets}</p>
+      )}
       <PpesPlans locale={locale} />
       <RetirementNotes locale={locale} />
     </div>
@@ -638,5 +646,8 @@ export function DemoSavings({ locale, today }: Props) {
 /** Ana's retirement planner, for the home page. */
 export function DemoRetirementSummary({ locale, today }: Props) {
   const props = retirementProps(locale, suggestModelo130(business(demoMovements(today))), today);
+  if (!props) {
+    return <p className="text-sm leading-6 text-muted">{retirementText[locale].noBrackets}</p>;
+  }
   return <RetirementPlanner {...props} defaultAge={34} defaultYears={9} defaultCommunity="MD" />;
 }

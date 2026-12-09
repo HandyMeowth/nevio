@@ -45,7 +45,14 @@ export function retaFromMovements(suggestion: Modelo130Suggestion | null, calcul
   return result.ok ? result.estimate : null;
 }
 
-/** Every 2026 bracket with its lowest monthly contribution, for the scale on the page. */
+/**
+ * Every 2026 bracket with its lowest monthly contribution, for the scale on the page.
+ *
+ * The lookup date is fixed on purpose. Both callers only ask for the scale once `estimateReta`
+ * has returned an estimate, and that function refuses any fiscal year other than 2026, so the
+ * scale is never shown next to figures of another year. Call this somewhere without that guard
+ * and the fixed date becomes a silently stale scale: pass the day in instead.
+ */
 export function retaScale(rateHundredthsOfPercent: number): RetaScaleStep[] {
   const rule = retaBracketsRegistry.applicable(retaBracketsSubject, "2026-12-31");
   if (!rule) {

@@ -55,7 +55,7 @@ async function RetirementContent() {
         </header>
         {snapshot.profile.taxJurisdiction === "ES" ? (
           <>
-            <RetirementPlanner {...props} />
+            {props ? <RetirementPlanner {...props} /> : <p className="text-sm leading-6 text-muted">{t.noBrackets}</p>}
             <PpesPlans locale={language} />
             <RetirementNotes locale={language} />
           </>

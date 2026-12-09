@@ -2,6 +2,8 @@ import type { UiLocale } from "@/lib/i18n/locale";
 
 export type RetirementText = {
   eyebrow: string;
+  /** Shown in place of the planner when no bracket table covers today. */
+  noBrackets: string;
   title: string;
   intro: string;
   banner: string;
@@ -69,6 +71,7 @@ export type RetirementText = {
 export const retirementText: Record<UiLocale, RetirementText> = {
   en: {
     eyebrow: "Retirement",
+    noBrackets: "The contribution tables for this year are not published yet, so the planner has no contribution bases to work from. NEVIO shows it again once they are.",
     title: "Your retirement",
     intro: "What your public pension could be if you keep contributing as today, and the two levers that change it: a higher contribution base and a pension plan.",
     banner: "Projections with the 2026 rules, in today's euros. Not advice. NEVIO sells no financial product.",
@@ -141,6 +144,7 @@ export const retirementText: Record<UiLocale, RetirementText> = {
   },
   es: {
     eyebrow: "Jubilación",
+    noBrackets: "Las tablas de cotización de este año aún no se han publicado, así que el planificador no tiene bases de cotización con las que trabajar. NEVIO lo vuelve a mostrar cuando se publiquen.",
     title: "Tu jubilación",
     intro: "Cuánto podría ser tu pensión pública si sigues cotizando como hoy, y las dos palancas que la cambian: una base de cotización más alta y un plan de pensiones.",
     banner: "Proyecciones con las reglas de 2026, en euros de hoy. No es asesoramiento. NEVIO no vende ningún producto financiero.",

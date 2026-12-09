@@ -46,8 +46,14 @@ export function setAsidePeriods(today: string): { quarter: Modelo303Quarter; qua
 }
 
 /**
- * A rough amount to keep aside for the next quarterly returns, from the business movements with VAT details.
+ * A prudent amount to keep aside for the next quarterly returns, from the business movements with VAT details.
  * It is not a return: payments already made for earlier quarters, credits and reductions are not subtracted.
+ *
+ * It also leaves out, on purpose, the flat item for hard-to-document expenses of simplified direct
+ * estimation, which the Modelo 130 does apply. The reserve is therefore higher than the payment on
+ * account, never lower, which is the safe direction for someone putting money aside. Do not "fix"
+ * this by adding the flat item without also deciding how the figure is named: calling it the payment
+ * on account while it is computed this way is what once made two public pages disagree by 384 EUR.
  */
 export function estimateSetAside(input: { today: string; quarterRows: readonly Row[]; yearRows: readonly Row[] }): SetAsideEstimate | null {
   const periods = setAsidePeriods(input.today);

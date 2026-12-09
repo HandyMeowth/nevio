@@ -47,6 +47,10 @@ function amount(text: string, emptyIsZero: boolean): number | null {
  * A rough amount to keep aside from one quarter's invoices, by the same two rules as the app:
  * VAT charged minus VAT paid, and the Modelo 130 percentage of income minus expenses, less what
  * clients already withheld. It is not a return: earlier quarters, credits and reductions are left out.
+ *
+ * The flat item for hard-to-document expenses is left out too: this calculator never asks whether the
+ * reader is in the simplified modality, so it cannot apply it. The reserve is higher than the Modelo
+ * 130, never lower, and the notes on the page say so.
  */
 export function quickSetAside(input: QuickSetAsideInput): QuickSetAsideResult {
   const incomeMinor = amount(input.income, false);

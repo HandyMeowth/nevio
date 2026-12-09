@@ -103,7 +103,7 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
         title: "How much to set aside this quarter",
         summary: "VAT and income tax to keep apart from what you invoice.",
         intro: "Enter what you invoiced and spent in the quarter. You get the VAT and the income tax to keep aside.",
-        notes: ["It is a rough guide, not a return: earlier quarters, credits and reductions are left out.", "All VAT paid is treated as deductible. That is not always the case.", "The percentages are those of 2026."],
+        notes: ["It is a prudent reserve, not a return: earlier quarters, credits, reductions and the flat item for hard-to-document expenses of simplified direct estimation are all left out. Your Modelo 130 comes out the same or lower.", "All VAT paid is treated as deductible. That is not always the case.", "The percentages are those of 2026."],
       },
     },
     m303: {
@@ -191,7 +191,7 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
         title: "Cuánto apartar este trimestre",
         summary: "El IVA y el IRPF que conviene separar de lo que facturas.",
         intro: "Escribe lo que has facturado y gastado en el trimestre. Verás el IVA y el IRPF que conviene apartar.",
-        notes: ["Es una orientación, no una declaración: no cuenta trimestres anteriores, compensaciones ni reducciones.", "Todo el IVA pagado se trata como deducible. No siempre lo es.", "Los porcentajes son los de 2026."],
+        notes: ["Es una reserva prudente, no una declaración: no cuenta trimestres anteriores, compensaciones, reducciones ni el forfait de gastos de difícil justificación de la estimación directa simplificada. Tu Modelo 130 sale igual o más bajo.", "Todo el IVA pagado se trata como deducible. No siempre lo es.", "Los porcentajes son los de 2026."],
       },
     },
     m303: {

@@ -216,8 +216,8 @@ export const overviewText: Record<UiLocale, OverviewText> = {
       title: "To set aside",
       vat: (quarter, from, to, charged, paid) => `VAT of quarter ${quarter} (${from} – ${to}): charged ${charged} minus paid ${paid}`,
       incomeTax: (percent, income, expenses, withheld) =>
-        `Income tax on account since 1 January: ${percent}% of receipts ${income} minus expenses ${expenses}, minus ${withheld} already withheld by clients`,
-      note: "A rough figure from the business movements with VAT details. It does not subtract what you already paid for earlier quarters, VAT credits or reductions, and it leaves out your monthly social contribution.",
+        `Income tax to set aside since 1 January: ${percent}% of receipts ${income} minus expenses ${expenses}, minus ${withheld} already withheld by clients`,
+      note: "A prudent figure from the business movements with VAT details, not the payment on account itself: it applies neither the flat item for hard-to-document expenses nor the low-income reduction, so your Modelo 130 comes out the same or lower. It does not subtract what you already paid for earlier quarters or VAT credits, and it leaves out your monthly social contribution.",
       leftOut: "Business movements without VAT details, left out:",
       link: "See the full estimates",
       vatLabel: "VAT",
@@ -318,8 +318,8 @@ export const overviewText: Record<UiLocale, OverviewText> = {
       title: "Para reservar",
       vat: (quarter, from, to, charged, paid) => `IVA del trimestre ${quarter} (${from} – ${to}): repercutido ${charged} menos soportado ${paid}`,
       incomeTax: (percent, income, expenses, withheld) =>
-        `Pago fraccionado del IRPF desde el 1 de enero: ${percent} % de ingresos ${income} menos gastos ${expenses}, menos ${withheld} ya retenidos por tus clientes`,
-      note: "Cifra orientativa a partir de los movimientos de actividad con datos de IVA. No resta lo que ya pagaste en trimestres anteriores, ni las cuotas de IVA a compensar, ni las reducciones, y no incluye tu cuota mensual de autónomos.",
+        `IRPF que conviene apartar desde el 1 de enero: ${percent} % de ingresos ${income} menos gastos ${expenses}, menos ${withheld} ya retenidos por tus clientes`,
+      note: "Cifra prudente a partir de los movimientos de actividad con datos de IVA, no es el pago fraccionado: no aplica el forfait de gastos de difícil justificación ni la reducción por rendimientos bajos, así que tu Modelo 130 sale igual o más bajo. No resta lo que ya pagaste en trimestres anteriores ni las cuotas de IVA a compensar, y no incluye tu cuota mensual de autónomos.",
       leftOut: "Movimientos de actividad sin datos de IVA, no incluidos:",
       link: "Ver las estimaciones completas",
       vatLabel: "IVA",
