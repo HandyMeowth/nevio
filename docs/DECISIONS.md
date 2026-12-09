@@ -360,3 +360,7 @@ The Modelo 349 card now also lists key I: business payments marked "reverse char
 ## Ayuda T, partner gestoría (8 December 2026)
 
 Ayuda T answered: customers who come from NEVIO get 20% off their recurring services for a year, through a landing page of theirs, and NEVIO sees the stage of each lead in their CRM without personal data; the full integration comes with their new platform in May 2027. Until then the hand-over is manual: the person goes to their landing page from the gestor card (tagged utm_source=nevio, utm_campaign = quarterly, renta or both), and once signed up shares a read-only gestor link from Settings. `features/gestor/partner.ts` holds the partner; the card switches from the email request to the landing page as soon as `landingUrl` is set.
+
+## Product videos on the home page (9 December 2026)
+
+Decided with Benoit: the three NEVIO videos (A day in the life of Ana, the full demo, the sorting spotlight), in Spanish and in English, are served from `public/videos` and not from YouTube, because the Stackedge channel cannot be reached for now. The two films sit in a "Vídeo" section after the panel, with Benoit's own thumbnails as posters and nothing loaded before the click; the spotlight plays as a silent loop under "Cómo funciona", beside the sorting step. The demo screens under /demo stay unchanged, so the demo keeps matching the live dashboard. Benoit asked for no transcript on the page. Two VideoObjects describe the films for search, without a transcript.

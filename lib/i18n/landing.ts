@@ -23,6 +23,13 @@ export type LandingText = {
   demoIntro: string;
   demoMore: string;
   demoOthers: readonly { label: string; href: string }[];
+  /** The product videos on the home page: two films, then the sorting loop beside the steps. */
+  videosEyebrow: string;
+  videosTitle: string;
+  videosIntro: string;
+  videoDayTitle: string;
+  videoDemoTitle: string;
+  spotlightLabel: string;
   stepsTitle: string;
   steps: readonly { title: string; text: string }[];
   everythingTitle: string;
@@ -113,6 +120,12 @@ export const landingText: Record<UiLocale, LandingText> = {
         link: "See the rules",
       },
     ],
+    videosEyebrow: "Video",
+    videosTitle: "See NEVIO at work",
+    videosIntro: "Two short films with the sample figures of Ana, a self-employed designer in Madrid: her day with NEVIO, then a full tour of the panel.",
+    videoDayTitle: "A day in the life of Ana",
+    videoDemoTitle: "The full demo",
+    spotlightLabel: "Video: NEVIO sorts four new bank movements, and you accept them in one click.",
     stepsTitle: "How it works",
     steps: [
       { title: "Import your movements", text: "Download a CSV file from your bank and import it. NEVIO never asks for your bank password." },
@@ -199,6 +212,12 @@ export const landingText: Record<UiLocale, LandingText> = {
         link: "Ver las reglas",
       },
     ],
+    videosEyebrow: "Vídeo",
+    videosTitle: "NEVIO en acción",
+    videosIntro: "Dos vídeos cortos con las cifras de ejemplo de Ana, diseñadora autónoma en Madrid: su día con NEVIO y, después, un recorrido completo por el panel.",
+    videoDayTitle: "Un día en la vida de Ana",
+    videoDemoTitle: "La demo completa",
+    spotlightLabel: "Vídeo: NEVIO clasifica cuatro movimientos nuevos del banco y los aceptas con un clic.",
     stepsTitle: "Cómo funciona",
     steps: [
       { title: "Importa tus movimientos", text: "Descarga un fichero CSV de tu banco e impórtalo. NEVIO nunca te pide la contraseña del banco." },

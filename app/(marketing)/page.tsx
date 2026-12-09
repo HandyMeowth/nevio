@@ -25,6 +25,7 @@ import { demoBase } from "@/features/demo/modules";
 import { todayIso } from "@/features/taxes/calendar";
 import { uiLocale } from "@/lib/i18n/locale";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { productVideos, videoObject } from "@/features/marketing/videos";
 
 export const metadata: Metadata = {
   title: {
@@ -67,6 +68,11 @@ async function HomeContent() {
       acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
   };
+  const videos = productVideos[locale];
+  const videosJsonLd = [
+    videoObject(videos.day, t.videoDayTitle, t.videosIntro, locale),
+    videoObject(videos.demo, t.videoDemoTitle, t.videosIntro, locale),
+  ];
   return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-5 pb-16 pt-6 sm:px-8">
       <DocumentLocale locale={locale} title={t.tabTitle} />
@@ -143,6 +149,37 @@ async function HomeContent() {
                 { id: "activity", label: t.panelTabs.activity[0], caption: t.panelTabs.activity[1], href: `${demoBase(ui)}/actividad`, panel: <DemoActivitySummary locale={ui} today={today} /> },
               ]}
             />
+          </div>
+        </section>
+
+        <section id="video" aria-labelledby="video-heading" className="mt-12 scroll-mt-6">
+          <p className="inline-flex rounded-pill bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-action">{t.videosEyebrow}</p>
+          <h2 id="video-heading" className="mt-4 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
+            {t.videosTitle}
+          </h2>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{t.videosIntro}</p>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            {[
+              { video: videos.day, title: t.videoDayTitle },
+              { video: videos.demo, title: t.videoDemoTitle },
+            ].map(({ video, title }) => (
+              <figure key={video.src} className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
+                {/* Nothing loads before the click: the poster is the thumbnail. */}
+                <video
+                  src={video.src}
+                  poster={video.poster}
+                  controls
+                  preload="none"
+                  playsInline
+                  aria-label={title}
+                  className="aspect-video w-full bg-navy"
+                />
+                <figcaption className="flex items-center justify-between gap-3 px-5 py-4">
+                  <span className="text-base font-semibold text-navy">{title}</span>
+                  <span className="text-sm text-muted">{video.duration}</span>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </section>
 
@@ -263,6 +300,18 @@ async function HomeContent() {
               </li>
             ))}
           </ol>
+          {/* The sorting of step 2, as a silent loop beside the steps. */}
+          <video
+            src={videos.spotlight.src}
+            poster={videos.spotlight.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={t.spotlightLabel}
+            className="mx-auto mt-6 aspect-video w-full max-w-4xl rounded-3xl border border-line bg-navy shadow-card"
+          />
         </section>
 
         <section aria-labelledby="rights-heading" className="mt-16">
@@ -357,6 +406,7 @@ async function HomeContent() {
             ))}
           </div>
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videosJsonLd) }} />
         </section>
       </main>
 
