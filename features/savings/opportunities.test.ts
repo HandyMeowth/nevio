@@ -101,9 +101,9 @@ describe("family tax credits", () => {
     const four = savingsOpportunities({ ...base, members: [child(2010), child(2012), child(2014), child(2016)] }).find((entry) => entry.id === "large-family");
     expect(four?.savingMinor).toBe(180_000);
   });
-  it("points to the regional credits when the community is known", () => {
-    expect(savingsOpportunities({ ...base, community: "RI" }).some((entry) => entry.id === "regional-deductions")).toBe(true);
-    // Where NEVIO lists every credit of the community, the pointer to the official list is dropped.
+  it("drops the pointer to the official list, now that NEVIO lists the credits of every community", () => {
+    // The pointer stays in the code for a year whose lists are not in yet.
+    expect(savingsOpportunities({ ...base, community: "RI" }).some((entry) => entry.id === "regional-deductions")).toBe(false);
     expect(savingsOpportunities({ ...base, community: "CT" }).some((entry) => entry.id === "regional-deductions")).toBe(false);
     expect(savingsOpportunities({ ...base, community: null }).some((entry) => entry.id === "regional-deductions")).toBe(false);
   });

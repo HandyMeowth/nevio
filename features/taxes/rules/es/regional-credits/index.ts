@@ -13,6 +13,7 @@ import { regionalCreditsGa2026 } from "@/features/taxes/rules/es/regional-credit
 import { regionalCreditsIb2026 } from "@/features/taxes/rules/es/regional-credits/ib";
 import { regionalCreditsMc2026 } from "@/features/taxes/rules/es/regional-credits/mc";
 import { regionalCreditsMd2026 } from "@/features/taxes/rules/es/regional-credits/md";
+import { regionalCreditsRi2026 } from "@/features/taxes/rules/es/regional-credits/ri";
 import { regionalCreditsVc2026 } from "@/features/taxes/rules/es/regional-credits/vc";
 import type { TaxRule } from "@/features/taxes/rules/types";
 
@@ -31,6 +32,7 @@ export const regionalCredits2026: Partial<Record<CommunityId, TaxRule<RegionalCr
   IB: regionalCreditsIb2026,
   MC: regionalCreditsMc2026,
   MD: regionalCreditsMd2026,
+  RI: regionalCreditsRi2026,
   VC: regionalCreditsVc2026,
 };
 
