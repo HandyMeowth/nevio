@@ -384,3 +384,7 @@ An invoice to a client in another EU member state with a line without VAT now ca
 ## US guide (10 December 2026)
 
 "Moving from the US to Spain as a self-employed professional", in the "moving" family listed last on /guias (Benoit's target stays autónomos already in Spain): right to work, Spanish residence, the 1990 treaty and its 2019 protocol, the US return that citizens keep filing, and the US-Spain Social Security agreement, under which a self-employed resident of Spain pays in Spain only, with the Spanish certificate of coverage attached to Schedule SE.
+
+## Dossier for the gestor (10 December 2026)
+
+Benoit's "light gestor mode": no gestor accounts and no shared access, a ZIP the autónomo downloads per quarter and sends to their gestor. From the record books card (same fields: NIF, name, activity, quarter; not stored), "Descargar el dossier para mi gestor" returns `NEVIO-dossier-2026-<q>T.zip` with a Spanish LEEME.txt, the AEAT record books to the end of the quarter, the quarter's Modelo 303 boxes (the same year chain as the Taxes screen), the Modelo 349 operators (keys S and I) and the quarter's issued invoices as PDF. CSVs use semicolons, decimal commas and a BOM for Spanish spreadsheets. A gestor SaaS (multi-client access) is set aside until NEVIO has paying autónomos and Ayuda T's feedback.

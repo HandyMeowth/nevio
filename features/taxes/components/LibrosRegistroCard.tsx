@@ -84,9 +84,15 @@ export function LibrosRegistroCard({
           </label>
         </div>
         <p className="text-sm leading-6 text-muted">{a.privacy}</p>
-        <Button type="submit" disabled={demo} className="bg-[#16a34a]! text-white! hover:bg-[#15803d]!">
-          {t.download}
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={demo} className="bg-[#16a34a]! text-white! hover:bg-[#15803d]!">
+            {t.download}
+          </Button>
+          <Button type="submit" formAction="/api/aeat/dossier" disabled={demo} className="bg-[#16a34a]! text-white! hover:bg-[#15803d]!">
+            {t.dossier}
+          </Button>
+        </div>
+        <p className="text-sm leading-6 text-muted">{t.dossierHint}</p>
         {demo ? <p className="text-sm text-muted">{t.demo}</p> : null}
       </form>
       <p className="mt-4 text-xs leading-5 text-muted">

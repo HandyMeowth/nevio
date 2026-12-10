@@ -17,6 +17,8 @@ type LibrosText = {
   iae: string;
   iaeHint: string;
   download: string;
+  dossier: string;
+  dossierHint: string;
   demo: string;
   sources: string;
   errors: Record<"taxid" | "name" | "activity" | "read" | "plan", string>;
@@ -44,6 +46,8 @@ export const librosText: Record<UiLocale, LibrosText> = {
     iae: "IAE group or heading",
     iaeHint: "4 characters, as in your census declaration. For example 0751.",
     download: "Download the record books",
+    dossier: "Download the dossier for my gestor (ZIP)",
+    dossierHint: "For your gestor, in Spanish: these record books, the quarter's Modelo 303 boxes, the Modelo 349 operators and the invoices issued in the quarter as PDF. You send it yourself; NEVIO keeps nothing of what you type above.",
     demo: "In the demo the file cannot be downloaded.",
     sources: "AEAT record design and template, consulted 7 December 2026.",
     errors: {
@@ -75,6 +79,8 @@ export const librosText: Record<UiLocale, LibrosText> = {
     iae: "Grupo o epígrafe del IAE",
     iaeHint: "4 caracteres, como en tu declaración censal. Por ejemplo 0751.",
     download: "Descargar los libros registro",
+    dossier: "Descargar el dossier para mi gestor (ZIP)",
+    dossierHint: "Para tu gestor: estos libros registro, las casillas del Modelo 303 del trimestre, los operadores del Modelo 349 y las facturas emitidas en el trimestre en PDF. Lo envías tú; NEVIO no guarda lo que escribes arriba.",
     demo: "En la demo no se puede descargar el fichero.",
     sources: "Diseño de registro y plantilla de la AEAT, consultados el 7 de diciembre de 2026.",
     errors: {
