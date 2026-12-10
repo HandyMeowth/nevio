@@ -380,3 +380,7 @@ Two English articles, to answer what Xolo keeps for its paid plans, free and hon
 ## Invoices to EU business clients: reverse charge mention, EU VAT numbers, VIES check (10 December 2026)
 
 An invoice to a client in another EU member state with a line without VAT now carries «Inversión del sujeto pasivo» in its legal note (added unless the user wrote it; the invoicing rules require it when the client declares the VAT), and both parties' tax numbers are printed as EU VAT numbers (ES prefix for the issuer, EL for Greece). Creating a client in another EU country checks its VAT number with the European Commission's VIES service and says valid, not recognised, or could not be checked; the client is saved in every case.
+
+## US guide (10 December 2026)
+
+"Moving from the US to Spain as a self-employed professional", in the "moving" family listed last on /guias (Benoit's target stays autónomos already in Spain): right to work, Spanish residence, the 1990 treaty and its 2019 protocol, the US return that citizens keep filing, and the US-Spain Social Security agreement, under which a self-employed resident of Spain pays in Spain only, with the Spanish certificate of coverage attached to Schedule SE.

@@ -13,6 +13,7 @@ import { movingToSpainFromFranceAsAutonomo } from "@/features/guides/articles/mo
 import { movingToSpainFromGermanyAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-germany-as-autonomo";
 import { movingToSpainFromItalyAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-italy-as-autonomo";
 import { movingToSpainFromTheUkAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-the-uk-as-autonomo";
+import { movingToSpainFromTheUsAsAutonomo } from "@/features/guides/articles/moving-to-spain-from-the-us-as-autonomo";
 import { beckhamLawForAutonomosInSpain } from "@/features/guides/articles/beckham-law-for-autonomos-in-spain";
 import { roiRegistrationAndViesCheckSpain } from "@/features/guides/articles/roi-registration-and-vies-check-spain";
 import { retirementForAutonomosInSpain } from "@/features/guides/articles/retirement-for-autonomos-in-spain";
@@ -36,6 +37,7 @@ export const articles: readonly Article[] = [
   movingToSpainFromGermanyAsAutonomo,
   movingToSpainFromItalyAsAutonomo,
   movingToSpainFromTheUkAsAutonomo,
+  movingToSpainFromTheUsAsAutonomo,
   beckhamLawForAutonomosInSpain,
   howToRegisterAsAutonomoInSpain,
   modelo390AnnualVatSummary,
