@@ -88,6 +88,8 @@ import { copilotText } from "@/lib/i18n/copilot";
 import { documentsText } from "@/lib/i18n/documents";
 import { demoText } from "@/lib/i18n/demo";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { HaciendaViewCard } from "@/features/taxes/components/HaciendaViewCard";
+import { haciendaView } from "@/features/taxes/hacienda-view";
 import { FilingChoiceCard } from "@/features/taxes/components/FilingChoiceCard";
 import { invoicesText } from "@/lib/i18n/invoices";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -279,6 +281,16 @@ export function DemoTaxes({ locale, today }: Props) {
         calendarHref={`${demoBase(locale)}/calendario`}
         m130={defaultModelo130(suggestion, quarter, today, demoTaxSituation.simplifiedModality)}
         m303={vat && vat.ok ? vat.estimate : null}
+      />
+      <HaciendaViewCard
+        locale={locale}
+        view={haciendaView({
+          year: 2026,
+          invoices: demoInvoices(today).map((invoice) => ({ client: invoice.client, clientTaxId: "", issueDate: invoice.issuedOn, baseMinor: invoice.baseMinor, vatMinor: invoice.vatMinor, withholdingMinor: invoice.withholdingMinor, intraEu: false })),
+          ownIncomeMinor: suggestion ? suggestion.incomeMinor : null,
+          ownWithholdingsMinor: null,
+          expensesWithoutDocument: checks?.withoutDocument ?? 0,
+        })}
       />
       <FilingChoiceCard locale={locale} settingsHref={`${demoBase(locale)}/ajustes`} />
       {checks && checks.expenses > 0 && period && isModelo303Quarter(quarter) ? (

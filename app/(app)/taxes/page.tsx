@@ -4,6 +4,9 @@ import { readReminderChoice } from "@/features/reminders/services/store";
 import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { RentaCard } from "@/features/taxes/components/RentaCard";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
+import { HaciendaViewCard } from "@/features/taxes/components/HaciendaViewCard";
+import { haciendaView } from "@/features/taxes/hacienda-view";
+import { isIntraEuReverseCharge } from "@/features/invoices/eu";
 import { FilingChoiceCard } from "@/features/taxes/components/FilingChoiceCard";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { defaultModelo130, quarterDueOn, quarterOf } from "@/features/taxes/overview";
@@ -367,6 +370,24 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             m303={screen.modelo303 && vatQuarter === currentQuarter && creditsText === "" ? vatEstimate : null}
           />
         )}
+        <HaciendaViewCard
+          locale={language}
+          view={haciendaView({
+            year: 2026,
+            invoices: issuedInvoices.map((invoice) => ({
+              client: invoice.client.legal_name,
+              clientTaxId: invoice.client.tax_id,
+              issueDate: invoice.issueDate,
+              baseMinor: invoice.baseMinor,
+              vatMinor: invoice.vatMinor,
+              withholdingMinor: invoice.withholdingMinor,
+              intraEu: isIntraEuReverseCharge(invoice.client.country, invoice.lines.map((line) => line.vatTreatment)),
+            })),
+            ownIncomeMinor: suggestion ? suggestion.incomeMinor : null,
+            ownWithholdingsMinor: suggestion ? suggestion.withholdingsMinor : null,
+            expensesWithoutDocument: vatChecks?.withoutDocument ?? 0,
+          })}
+        />
         <FilingChoiceCard locale={language} settingsHref="/settings" />
         {screen.vatChecks && vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
           <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
