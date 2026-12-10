@@ -5,6 +5,7 @@ import { ruleCatalog } from "@/features/taxes/rules/catalog";
 import { regionalCreditRules2026, regionalCredits2026, regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { regionalCreditsAn2026 } from "@/features/taxes/rules/es/regional-credits/an";
 import { regionalCreditsAr2026 } from "@/features/taxes/rules/es/regional-credits/ar";
+import { regionalCreditsAs2026 } from "@/features/taxes/rules/es/regional-credits/as";
 import { regionalCreditsCl2026 } from "@/features/taxes/rules/es/regional-credits/cl";
 import { regionalCreditsCm2026 } from "@/features/taxes/rules/es/regional-credits/cm";
 import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
@@ -29,6 +30,7 @@ const cl = find(regionalCreditsCl2026);
 const cm = find(regionalCreditsCm2026);
 const mc = find(regionalCreditsMc2026);
 const ar = find(regionalCreditsAr2026);
+const asturias = find(regionalCreditsAs2026);
 
 describe("regional credits, every community's list", () => {
   it("has a well-formed list: unique ids, both languages, an official page for each credit", () => {
@@ -56,7 +58,7 @@ describe("regional credits, every community's list", () => {
   });
 
   it("is in the public catalog, flagged as the 2025 amounts until the 2026 manual is out", () => {
-    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ar.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.cm.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.mc.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
+    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ar.2026", "es.irpf.regional-credits.as.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.cm.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.mc.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
       const rule = ruleCatalog().find((item) => item.id === id);
       expect(rule?.topic, id).toBe("income-tax");
       expect(rule?.pendingLegalBasis?.recheckOn, id).toBe("2027-03-31");
@@ -347,5 +349,31 @@ describe("Aragón, the 2025 manual", () => {
     expect(creditFigure(ar("ar.nursery"), { ...nothing, grossBaseMinor: 3_500_000 })).toEqual({ status: "excluded", reason: "base" });
     expect(creditFigure(ar("ar.rent-after-foreclosure"), nothing)).toEqual({ status: "check", upToMinor: 48_000 });
     expect(creditFigure(ar("ar.donations"), nothing)).toEqual({ status: "check", upToMinor: null });
+  });
+});
+
+describe("Principado de Asturias, the 2025 manual", () => {
+  it("has the twenty-seven credits of the official page", () => {
+    expect(regionalCreditsAs2026.value.credits).toHaveLength(27);
+  });
+
+  it("works out the rent credit at any age, at 30 % up to 1,500 EUR for 35 or under", () => {
+    const rent = asturias("as.rent");
+    const paid = { ...nothing, homeRentMinor: 600_000 };
+    expect(creditFigure(rent, { ...paid, age: 50 })).toEqual({ status: "amount", amountMinor: 50_000 });
+    expect(creditFigure(rent, { ...paid, age: 35 })).toEqual({ status: "amount", amountMinor: 150_000 });
+    expect(creditFigure(rent, { ...paid, age: 35, homeRentMinor: 300_000 })).toEqual({ status: "amount", amountMinor: 90_000 });
+    expect(creditFigure(rent, paid)).toEqual({ status: "amount", amountMinor: 50_000 });
+    expect(creditFigure(rent, { ...paid, age: 35, grossBaseMinor: 3_500_001 })).toEqual({ status: "excluded", reason: "base" });
+  });
+
+  it("rules the young people's credits out past 35 and keeps the general amounts elsewhere", () => {
+    expect(creditFigure(asturias("as.young-living-costs"), { ...nothing, age: 36 })).toEqual({ status: "excluded", reason: "age" });
+    expect(creditFigure(asturias("as.young-living-costs"), { ...nothing, age: 30, grossBaseMinor: 2_800_001 })).toEqual({ status: "excluded", reason: "base" });
+    expect(creditFigure(asturias("as.leaving-home"), { ...nothing, age: 30 })).toEqual({ status: "check", upToMinor: 100_000 });
+    // Registering as self-employed counts only in a municipality at risk of depopulation, which NEVIO does not know.
+    expect(creditFigure(asturias("as.self-employed-depopulated"), { ...nothing, age: 30, registeredThisYear: true })).toEqual({ status: "check", upToMinor: 100_000 });
+    expect(creditFigure(asturias("as.electric-vehicle"), nothing)).toEqual({ status: "check", upToMinor: 750_000 });
+    expect(creditFigure(asturias("as.nursery"), { ...nothing, grossBaseMinor: 3_000_000 })).toEqual({ status: "check", upToMinor: 50_000 });
   });
 });
