@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Landmark, Receipt } from "lucide-react";
+import { buttonClassName } from "@/components/ui/button";
+import { ArrowRight, CalendarClock, Download, Landmark, Receipt } from "lucide-react";
 import type { Modelo130Estimate } from "@/features/taxes/modelo130";
 import type { Modelo303Estimate } from "@/features/taxes/modelo303";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
@@ -173,6 +174,10 @@ export function TaxesOverview({ locale, today, year, quarter, dueOn, calendarHre
               <p className="mt-4 rounded-control bg-paper px-3 py-2 text-sm leading-6 text-ink">
                 {money(charged)} − {money(paid)} = <span className="font-semibold text-navy">{money(m303.boxes["46"])}</span>
               </p>
+              <a href="#aeat-file" className={buttonClassName("primary", "mt-4 self-start bg-[#16a34a]! text-white! hover:bg-[#15803d]!")}>
+                <Download aria-hidden="true" className="h-4 w-4" />
+                {t.file303}
+              </a>
             </>
           ) : (
             <p className="mt-4 text-sm leading-6 text-muted">{t.m303Missing}</p>

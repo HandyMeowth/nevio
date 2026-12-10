@@ -36,6 +36,7 @@ export type TaxOverviewText = {
   m303Missing: string;
   change130: string;
   boxes303: string;
+  file303: string;
   details130: string;
   details303: string;
   detailsTotals: string;
@@ -80,6 +81,7 @@ export const taxOverviewText: Record<UiLocale, TaxOverviewText> = {
     m303Missing: "No VAT details in this quarter yet.",
     change130: "Change the figures",
     boxes303: "See the boxes",
+    file303: "Download the file for the AEAT",
     details130: "Modelo 130 in detail",
     details303: "Modelo 303 in detail",
     detailsTotals: "Business movements in 2026",
@@ -122,6 +124,7 @@ export const taxOverviewText: Record<UiLocale, TaxOverviewText> = {
     m303Missing: "Aún no hay datos de IVA en este trimestre.",
     change130: "Cambiar las cifras",
     boxes303: "Ver las casillas",
+    file303: "Descargar el fichero para la AEAT",
     details130: "El Modelo 130 en detalle",
     details303: "El Modelo 303 en detalle",
     detailsTotals: "Movimientos de actividad en 2026",

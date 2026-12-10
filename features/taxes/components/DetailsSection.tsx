@@ -10,9 +10,15 @@ import { useEffect, useRef, type ReactNode } from "react";
 export function DetailsSection({ id, title, hint, defaultOpen = false, children }: { id: string; title: string; hint?: string; defaultOpen?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
+    // Opens when the link points at the section or at something inside it, such as #aeat-file.
     const openIfTargeted = () => {
-      if (window.location.hash === `#${id}` && ref.current) {
+      const hash = window.location.hash.slice(1);
+      const target = hash ? document.getElementById(hash) : null;
+      if (ref.current && target && (target === ref.current || ref.current.contains(target))) {
         ref.current.open = true;
+        if (target !== ref.current) {
+          target.scrollIntoView({ block: "start" });
+        }
       }
     };
     openIfTargeted();
