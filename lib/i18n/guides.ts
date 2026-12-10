@@ -20,7 +20,7 @@ export type GuidesText = {
   englishTag: string;
   categories: Record<"moving" | "start" | "filing" | "saving" | "news", string>;
   articleCheckedOn: (date: string) => string;
-  search: { label: string; placeholder: string; clear: string; results: (count: number) => string; empty: string };
+  search: { label: string; topics: string; read: string; all: string; placeholder: string; clear: string; results: (count: number) => string; empty: string };
 };
 
 export const guidesText: Record<UiLocale, GuidesText> = {
@@ -52,6 +52,9 @@ export const guidesText: Record<UiLocale, GuidesText> = {
     articleCheckedOn: (date) => `Article · sources checked on ${date}`,
     search: {
       label: "Search the guides and articles",
+      topics: "Topics",
+      read: "Read",
+      all: "Everything",
       placeholder: "VAT, Modelo 130, Beckham Law, deductible expenses...",
       clear: "Clear the search",
       results: (count) => (count === 1 ? "1 result" : `${count} results`),
@@ -86,6 +89,9 @@ export const guidesText: Record<UiLocale, GuidesText> = {
     articleCheckedOn: (date) => `Article · sources checked on ${date}`,
     search: {
       label: "Busca en las guías y los artículos",
+      topics: "Temas",
+      read: "Leer",
+      all: "Todo",
       placeholder: "IVA, Modelo 130, Ley Beckham, gastos deducibles...",
       clear: "Borrar la búsqueda",
       results: (count) => (count === 1 ? "1 resultado" : `${count} resultados`),

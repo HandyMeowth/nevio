@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeSearch, searchGuides, type GuideSearchItem } from "@/components/marketing/GuideSearch";
 
-const item = (slug: string, title: string, description = "", extra = ""): GuideSearchItem => ({ slug, title, description, group: "Guías", extra });
+const item = (slug: string, title: string, description = "", extra = ""): GuideSearchItem => ({ slug, title, description, group: "Guías", groupKey: "guides", extra });
 const items = [
   item("a", "Cuota reducida para nuevos autónomos", "La tarifa plana"),
   item("b", "Declaración de la Renta", "Quién está obligado", "Modelo 100"),
