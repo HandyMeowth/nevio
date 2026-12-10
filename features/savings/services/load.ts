@@ -3,7 +3,8 @@ import "server-only";
 import { readYearMovements } from "@/features/finance/services/store";
 import { readAnnualEntries } from "@/features/profile/services/annual-entries-store";
 import { readTaxSituation } from "@/features/profile/services/tax-situation-store";
-import { savingsOpportunities, type Opportunity } from "@/features/savings/opportunities";
+import { savingsOpportunities, type Opportunity, type SavingsInput } from "@/features/savings/opportunities";
+import { regionalCreditsView, type RegionalCreditsView } from "@/features/savings/regional";
 import { householdOfRecords } from "@/features/taxes/household";
 import { readYearSuggestion } from "@/features/taxes/services/year-suggestion";
 import type { AccountSnapshot } from "@/features/profile/account";
@@ -14,7 +15,7 @@ export async function loadSavings(
   context: SessionContext,
   snapshot: AccountSnapshot,
   today: string,
-): Promise<{ opportunities: Opportunity[]; hasActivity: boolean; communityKnown: boolean }> {
+): Promise<{ opportunities: Opportunity[]; hasActivity: boolean; communityKnown: boolean; regional: RegionalCreditsView | null }> {
   const year = Number(today.slice(0, 4));
   const [suggestion, situation, entries, movements] = await Promise.all([
     readYearSuggestion(context),
@@ -22,7 +23,7 @@ export async function loadSavings(
     readAnnualEntries(context.supabase, context.user.id, year).catch(() => null),
     readYearMovements(context.supabase, context.user.id, year).catch(() => []),
   ]);
-  const opportunities = savingsOpportunities({
+  const input: SavingsInput = {
     today,
     suggestion,
     community: situation?.community ?? null,
@@ -39,6 +40,12 @@ export async function loadSavings(
     taxRegime: snapshot.business?.taxRegime ?? null,
     vatRegime: snapshot.business?.vatRegime ?? null,
     businessRows: movements.filter((row) => row.activityScope === "business" && row.currency === "EUR"),
-  });
-  return { opportunities, hasActivity: Boolean(suggestion && suggestion.counts.used > 0), communityKnown: Boolean(situation?.community) };
+  };
+  const opportunities = savingsOpportunities(input);
+  return {
+    opportunities,
+    hasActivity: Boolean(suggestion && suggestion.counts.used > 0),
+    communityKnown: Boolean(situation?.community),
+    regional: regionalCreditsView(input),
+  };
 }

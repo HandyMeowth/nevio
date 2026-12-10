@@ -7,6 +7,7 @@ import { retaBracketsRegistry } from "@/features/taxes/rules/es/reta-brackets";
 import { retaNetIncomeRegistry } from "@/features/taxes/rules/es/reta-net-income";
 import { annualReturnRegistry } from "@/features/taxes/rules/es/annual-return";
 import { irpfAllowanceRules2026 } from "@/features/taxes/rules/es/irpf-allowances";
+import { regionalCreditRules2026 } from "@/features/taxes/rules/es/regional-credits";
 import { irpfCommunityScaleRules2026 } from "@/features/taxes/rules/es/irpf-community-scales";
 import { irpfStateScaleRegistry } from "@/features/taxes/rules/es/irpf-scales";
 import { savingsScaleRegistry } from "@/features/taxes/rules/es/savings-scale";
@@ -57,6 +58,8 @@ const registries = [
   // every figure comes from a rule in this list, and these decide half of everyone's yearly tax.
   { topic: "income-tax", registry: { rules: irpfCommunityScaleRules2026 } },
   { topic: "income-tax", registry: { rules: irpfAllowanceRules2026 } },
+  // The communities' own credits, one rule per community, as each list is read from the manual.
+  { topic: "income-tax", registry: { rules: regionalCreditRules2026 } },
   { topic: "income-tax", registry: savingsScaleRegistry },
   { topic: "income-tax", registry: professionalWithholdingRegistry },
   { topic: "income-tax", registry: annualReturnRegistry },

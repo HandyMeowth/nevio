@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
 import { ArrowRight, BadgeCheck, CircleHelp, Sparkles } from "lucide-react";
+import { RegionalCredits } from "@/features/savings/components/RegionalCredits";
 import { possibleSavingsMinor, type Opportunity, type OpportunityStatus } from "@/features/savings/opportunities";
+import type { RegionalCreditsView } from "@/features/savings/regional";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { savingsText } from "@/lib/i18n/savings";
@@ -25,12 +27,15 @@ export function SavingsScreen({
   hasActivity,
   communityKnown = true,
   hrefs,
+  regional = null,
 }: {
   locale: UiLocale;
   opportunities: readonly Opportunity[];
   hasActivity: boolean;
   communityKnown?: boolean;
   hrefs?: Partial<Record<string, string | null>>;
+  /** The community's full list of credits. Null when NEVIO has none for that community. */
+  regional?: RegionalCreditsView | null;
 }) {
   const t = savingsText[locale];
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
@@ -96,6 +101,8 @@ export function SavingsScreen({
           );
         })}
       </ul>
+
+      {regional ? <RegionalCredits locale={locale} view={regional} /> : null}
 
       <ReviewAsk locale={locale} />
 

@@ -171,6 +171,14 @@ const spanish: Record<string, string> = {
     "Las compras de bienes a otro país de la UE se liquidan con el Modelo 309, no periódico, y las importaciones y las ventas de inmuebles sujetas se liquidan aparte. NEVIO no prepara ninguna de ellas.",
   "The validity start is the first fiscal year NEVIO applies this rule. It is not a claim that the legal text began on that day.":
     "La fecha de inicio de vigencia es el primer ejercicio en que NEVIO aplica esta regla. No afirma que el texto legal empezase a aplicarse ese día.",
+  "NEVIO lists every credit the community's page gives and puts a figure only on those it can work out from your age, your children and the home rent you recorded.":
+    "NEVIO lista todas las deducciones de la página de la comunidad y solo pone cifra a las que puede calcular con tu edad, tus hijos y el alquiler de vivienda que has registrado.",
+  "Each credit has conditions NEVIO cannot check. Read the official page before you count on it.":
+    "Cada deducción tiene condiciones que NEVIO no puede comprobar. Lee la página oficial antes de contar con ella.",
+  "The amounts and limits are those of a single return. A joint return has its own.":
+    "Los importes y los límites son los de la declaración individual. La conjunta tiene los suyos.",
+  "These are the amounts of the 2025 return, from the Agencia Tributaria's 2025 manual. The manual for the 2026 return is not published yet.":
+    "Son los importes de la Renta 2025, según el manual 2025 de la Agencia Tributaria. El manual de la Renta 2026 aún no se ha publicado.",
   "Public holidays are not handled. Only Saturday and Sunday count as non-working days.":
     "No se tienen en cuenta los días festivos. Solo el sábado y el domingo cuentan como días inhábiles.",
   "The validity start is the first fiscal year this calendar computes. It is not a claim that the legal text began on that day.":

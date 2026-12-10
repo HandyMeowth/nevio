@@ -1,0 +1,20 @@
+import type { CommunityId } from "@/features/taxes/communities";
+import type { RegionalCreditsValue } from "@/features/taxes/regional-credits";
+import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
+import type { TaxRule } from "@/features/taxes/rules/types";
+
+/** One rule per community, added as each community's manual pages are read. A community not here has no list yet. */
+export const regionalCredits2026: Partial<Record<CommunityId, TaxRule<RegionalCreditsValue>>> = {
+  CT: regionalCreditsCt2026,
+};
+
+export const regionalCreditRules2026: readonly TaxRule<RegionalCreditsValue>[] = Object.values(regionalCredits2026);
+
+/** The community's list for that day. Null when NEVIO has none, or outside the rule's window: it lists nothing rather than guess. */
+export function regionalCreditsOn(community: CommunityId | null | undefined, on: string): TaxRule<RegionalCreditsValue> | null {
+  const rule = community ? regionalCredits2026[community] : undefined;
+  if (!rule || rule.status === "draft" || rule.status === "superseded") {
+    return null;
+  }
+  return rule.validFrom <= on && (rule.validTo === null || on <= rule.validTo) ? rule : null;
+}

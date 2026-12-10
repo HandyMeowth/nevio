@@ -7,6 +7,7 @@ import type { StoredMember } from "@/features/taxes/household";
 import type { Household } from "@/features/taxes/personal-allowance";
 import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
 import { newActivityReduction2026 } from "@/features/taxes/rules/es/new-activity-reduction";
+import { ctBirthPerChildMinor, ctRent } from "@/features/taxes/rules/es/regional-credits/ct";
 import { pensionPlanLimits2026 } from "@/features/taxes/rules/es/pension-plan-limits";
 import { retaMultiActivityRefund2026 } from "@/features/taxes/rules/es/reta-multi-activity-refund";
 import { retaReducedContribution2026 } from "@/features/taxes/rules/es/reta-reduced-contribution";
@@ -419,12 +420,13 @@ export const regionalCredits = {
     birthPerChildMinor: 72_170,
     birthBaseLimitMinor: 3_093_000,
   },
+  // Read from the community's rule, so this card and the full list show the same figures.
   CT: {
-    rentPercent: 10,
-    rentMaxMinor: 50_000,
-    rentMaxAge: 35,
-    rentBaseLimitMinor: 3_000_000,
-    birthPerChildMinor: 15_000,
+    rentPercent: ctRent.percent,
+    rentMaxMinor: ctRent.maxMinor,
+    rentMaxAge: ctRent.maxAge,
+    rentBaseLimitMinor: ctRent.netBaseLimitMinor,
+    birthPerChildMinor: ctBirthPerChildMinor,
   },
   // 20% up to 800 EUR, 25% up to 950 EUR at 35 or under. Full below 27,000 EUR of base, nothing above 30,000.
   VC: {
