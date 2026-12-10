@@ -1,4 +1,4 @@
-import type { CreditAmount, CreditCategory, CreditFigure } from "@/features/taxes/regional-credits";
+import type { CreditAmount, CreditCategory, CreditExclusion, CreditFigure } from "@/features/taxes/regional-credits";
 import type { UiLocale } from "@/lib/i18n/locale";
 
 type Money = (minor: number) => string;
@@ -11,7 +11,7 @@ export type RegionalCreditsText = {
   status: Record<CreditFigure["status"], string>;
   upTo: (amount: string) => string;
   noFigure: string;
-  excluded: string;
+  excluded: Record<CreditExclusion, string>;
   howLabel: string;
   how: (amount: CreditAmount, money: Money) => string;
   source: string;
@@ -37,11 +37,18 @@ export const regionalCreditsText: Record<UiLocale, RegionalCreditsText> = {
     status: { amount: "Calculada", check: "Compruébalo", excluded: "No te corresponde" },
     upTo: (amount) => `hasta ${amount}`,
     noFigure: "Sin cifra",
-    excluded: "Tu base, menos el mínimo personal y familiar, supera el límite de renta de esta deducción.",
+    excluded: {
+      "net-base": "Tu base, menos el mínimo personal y familiar, supera el límite de renta de esta deducción.",
+      base: "Tu base imponible supera el límite de renta de esta deducción.",
+      age: "Superas la edad máxima de esta deducción.",
+      "rent-share": "El alquiler que has registrado no supera la parte de tu base que exige esta deducción.",
+    },
     howLabel: "Cómo se calcula",
     how: (amount, money) => {
       if (amount.kind === "fixed") {
-        return amount.per === "newborn" ? `${money(amount.amountMinor)} por cada menor nacido, adoptado o acogido en el año.` : `${money(amount.amountMinor)}.`;
+        if (amount.per === "newborn") return `${money(amount.amountMinor)} por cada menor nacido, adoptado o acogido en el año.`;
+        if (amount.per === "recent-child") return `${money(amount.amountMinor)} por cada hijo nacido o adoptado en el año o en los dos anteriores.`;
+        return `${money(amount.amountMinor)}.`;
       }
       if (amount.kind === "full") {
         return `El importe de ${amount.of.es}.`;
@@ -53,6 +60,7 @@ export const regionalCreditsText: Record<UiLocale, RegionalCreditsText> = {
       if (amount.basisMaxMinor !== undefined) parts.push(`sobre ${money(amount.basisMaxMinor)} como máximo`);
       if (amount.maxMinor !== undefined) parts.push(`hasta ${money(amount.maxMinor)} al año`);
       if (amount.quotaLimitPercent !== undefined) parts.push(`con el límite del ${percentEs(amount.quotaLimitPercent)} % de tu cuota autonómica`);
+      if (amount.minRentSharePercent !== undefined) parts.push(`si el alquiler supera el ${percentEs(amount.minRentSharePercent)} % de tu base`);
       return `${parts.join(", ")}.`;
     },
     source: "Página oficial",
@@ -74,11 +82,18 @@ export const regionalCreditsText: Record<UiLocale, RegionalCreditsText> = {
     status: { amount: "Worked out", check: "Check it", excluded: "Not for you" },
     upTo: (amount) => `up to ${amount}`,
     noFigure: "No figure",
-    excluded: "Your base, less the personal and family allowance, is over this credit's income limit.",
+    excluded: {
+      "net-base": "Your base, less the personal and family allowance, is over this credit's income limit.",
+      base: "Your taxable base is over this credit's income limit.",
+      age: "You are over this credit's age limit.",
+      "rent-share": "The rent you recorded is not more than the share of your base this credit asks for.",
+    },
     howLabel: "How it is worked out",
     how: (amount, money) => {
       if (amount.kind === "fixed") {
-        return amount.per === "newborn" ? `${money(amount.amountMinor)} for each child born, adopted or fostered in the year.` : `${money(amount.amountMinor)}.`;
+        if (amount.per === "newborn") return `${money(amount.amountMinor)} for each child born, adopted or fostered in the year.`;
+        if (amount.per === "recent-child") return `${money(amount.amountMinor)} for each child born or adopted in the year or the two before it.`;
+        return `${money(amount.amountMinor)}.`;
       }
       if (amount.kind === "full") {
         return `The amount of ${amount.of.en}.`;
@@ -90,6 +105,7 @@ export const regionalCreditsText: Record<UiLocale, RegionalCreditsText> = {
       if (amount.basisMaxMinor !== undefined) parts.push(`on ${money(amount.basisMaxMinor)} at most`);
       if (amount.maxMinor !== undefined) parts.push(`up to ${money(amount.maxMinor)} a year`);
       if (amount.quotaLimitPercent !== undefined) parts.push(`capped at ${amount.quotaLimitPercent}% of the community's tax`);
+      if (amount.minRentSharePercent !== undefined) parts.push(`if the rent is more than ${amount.minRentSharePercent}% of your base`);
       return `${parts.join(", ")}.`;
     },
     source: "Official page",

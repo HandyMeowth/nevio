@@ -12,7 +12,7 @@ export type RegionalCreditsView = {
   pending: PendingLegalBasis | null;
 };
 
-type Input = Pick<SavingsInput, "today" | "suggestion" | "community" | "simplifiedModality" | "household" | "employmentNetMinor" | "members" | "taxpayerBirthYear" | "homeRentMinor">;
+type Input = Pick<SavingsInput, "today" | "suggestion" | "community" | "simplifiedModality" | "household" | "employmentNetMinor" | "members" | "taxpayerBirthYear" | "homeRentMinor" | "registrationStartDate">;
 
 /**
  * The community's credits against the year's figures. Null when NEVIO has no list for the community.
@@ -39,13 +39,16 @@ export function regionalCreditsView(input: Input): RegionalCreditsView | null {
         })
       : null;
   const estimate = result && result.ok ? result.estimate : null;
+  const children = (input.members ?? []).filter((member) => member.relation === "descendant");
   const facts: CreditFacts = {
     age: input.taxpayerBirthYear ? year - input.taxpayerBirthYear : null,
     homeRentMinor: input.homeRentMinor ?? 0,
-    newborns: (input.members ?? []).filter((member) => member.relation === "descendant" && member.birthYear === year).length,
+    newborns: children.filter((member) => member.birthYear === year).length,
+    recentChildren: children.filter((member) => member.birthYear !== null && member.birthYear !== undefined && member.birthYear >= year - 2 && member.birthYear <= year).length,
+    registeredThisYear: Boolean(input.registrationStartDate?.startsWith(String(year))),
     // The larger of the two allowances gives the lower base: a limit rules a credit out only when both readings pass it.
     netBaseMinor: estimate ? estimate.baseMinor + estimate.savingsBaseMinor - Math.max(estimate.allowanceMinor, estimate.stateAllowanceMinor) : null,
-    communityQuotaMinor: estimate ? estimate.quota.communityMinor + estimate.savingsQuota.communityMinor : null,
+    grossBaseMinor: estimate ? estimate.baseMinor + estimate.savingsBaseMinor : null,
   };
   return {
     community: input.community,

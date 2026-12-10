@@ -7,7 +7,9 @@ import type { StoredMember } from "@/features/taxes/household";
 import type { Household } from "@/features/taxes/personal-allowance";
 import type { Modelo130Suggestion } from "@/features/taxes/modelo130-suggestion";
 import { newActivityReduction2026 } from "@/features/taxes/rules/es/new-activity-reduction";
+import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { ctBirthPerChildMinor, ctRent } from "@/features/taxes/rules/es/regional-credits/ct";
+import { mdBirth, mdRent, mdSelfEmploymentMinor } from "@/features/taxes/rules/es/regional-credits/md";
 import { pensionPlanLimits2026 } from "@/features/taxes/rules/es/pension-plan-limits";
 import { retaMultiActivityRefund2026 } from "@/features/taxes/rules/es/reta-multi-activity-refund";
 import { retaReducedContribution2026 } from "@/features/taxes/rules/es/reta-reduced-contribution";
@@ -381,7 +383,8 @@ function familyOpportunities(input: SavingsInput, year: number): Opportunity[] {
     });
   }
   out.push(...regionalOpportunities(input, year));
-  if (input.community) {
+  // With the community's full list on the screen, the pointer to the official list has nothing to add.
+  if (input.community && !regionalCreditsOn(input.community, `${year}-12-31`)) {
     out.push({
       id: "regional-deductions",
       status: "check",
@@ -412,13 +415,13 @@ const regionalPage = (
  */
 export const regionalCredits = {
   MD: {
-    selfEmploymentUnder35Minor: 103_100,
-    rentPercent: 30,
-    rentMaxMinor: 123_720,
-    rentMaxAge: 39,
-    rentBaseLimitMinor: 2_641_422,
-    birthPerChildMinor: 72_170,
-    birthBaseLimitMinor: 3_093_000,
+    selfEmploymentUnder35Minor: mdSelfEmploymentMinor,
+    rentPercent: mdRent.percent,
+    rentMaxMinor: mdRent.maxMinor,
+    rentMaxAge: mdRent.maxAge,
+    rentBaseLimitMinor: mdRent.baseLimitMinor,
+    birthPerChildMinor: mdBirth.perChildMinor,
+    birthBaseLimitMinor: mdBirth.baseLimitMinor,
   },
   // Read from the community's rule, so this card and the full list show the same figures.
   CT: {

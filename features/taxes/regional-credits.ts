@@ -12,7 +12,14 @@ export type CreditCategory = (typeof creditCategories)[number];
  * `fact` names a figure NEVIO already holds; without it the person brings the figure.
  */
 export type CreditAmount =
-  | { kind: "fixed"; amountMinor: number; per?: "newborn" }
+  | {
+      kind: "fixed";
+      amountMinor: number;
+      /** Counted per child born this year, or per child born this year or in the two before. */
+      per?: "newborn" | "recent-child";
+      /** Given in the year the person first registers the activity. */
+      fact?: "new-registration";
+    }
   | {
       kind: "percent";
       percent: number;
@@ -23,8 +30,10 @@ export type CreditAmount =
       maxMinor?: number;
       /** The most of the paid amount that counts. */
       basisMaxMinor?: number;
-      /** A cap as a share of the community's own tax (cuota íntegra autonómica). */
+      /** A cap as a share of the community's own tax (cuota íntegra autonómica). Stated, never turned into a figure. */
       quotaLimitPercent?: number;
+      /** The rent has to be more than this share of the base. */
+      minRentSharePercent?: number;
     }
   | { kind: "full"; of: CreditText }
   | { kind: "formula"; text: CreditText };
@@ -38,8 +47,14 @@ export type RegionalCredit = {
   amount: CreditAmount;
   /** The age route NEVIO can check by itself. Other routes, when there are any, are in `who`. */
   maxAge?: number;
+  /** True when age is the only way in: past it the credit is ruled out, not left to check. */
+  ageIsOnlyRoute?: boolean;
+  /** Parents filing on their own split it, so NEVIO shows the whole as a ceiling, not as the person's amount. */
+  shared?: boolean;
   /** General base plus savings base less the personal and family allowance, on a single return. */
   netBaseLimitMinor?: number;
+  /** General base plus savings base, on a single return. */
+  baseLimitMinor?: number;
   /** The page of the Agencia Tributaria's manual, under the community's folder. */
   page: string;
 };
@@ -60,10 +75,14 @@ export type CreditFacts = {
   homeRentMinor: number;
   /** Children born or adopted this year, from the household. */
   newborns: number;
+  /** Children born this year or in the two before it. */
+  recentChildren: number;
+  /** The activity was registered this year. */
+  registeredThisYear: boolean;
   /** General base plus savings base less the allowance. Null without an estimate. */
   netBaseMinor: number | null;
-  /** The community's own tax before credits. Null without an estimate. */
-  communityQuotaMinor: number | null;
+  /** General base plus savings base. Null without an estimate. */
+  grossBaseMinor: number | null;
 };
 
 /**
@@ -74,41 +93,57 @@ export type CreditFacts = {
 export type CreditFigure =
   | { status: "amount"; amountMinor: number }
   | { status: "check"; upToMinor: number | null }
-  | { status: "excluded"; reason: "net-base" };
+  | { status: "excluded"; reason: CreditExclusion };
+
+export type CreditExclusion = "net-base" | "base" | "age" | "rent-share";
 
 function percentOf(amountMinor: number, percent: number): number {
   return Math.round((amountMinor * percent) / 100);
 }
 
-function ceiling(amount: Extract<CreditAmount, { kind: "percent" }>, facts: CreditFacts): number | null {
+/** The ceiling the page states in euros. A cap tied to the year's tax moves with it, so it is said in words only. */
+function ceiling(amount: Extract<CreditAmount, { kind: "percent" }>): number | null {
   const caps: number[] = [];
   if (amount.maxMinor !== undefined) caps.push(amount.maxMinor);
   if (amount.basisMaxMinor !== undefined) caps.push(percentOf(amount.basisMaxMinor, amount.percent));
-  if (amount.quotaLimitPercent !== undefined && facts.communityQuotaMinor !== null) {
-    caps.push(percentOf(Math.max(0, facts.communityQuotaMinor), amount.quotaLimitPercent));
-  }
   return caps.length > 0 ? Math.min(...caps) : null;
 }
 
 /** One credit against what NEVIO knows. It never guesses a figure the person has to bring. */
 export function creditFigure(credit: RegionalCredit, facts: CreditFacts): CreditFigure {
+  if (credit.ageIsOnlyRoute && credit.maxAge !== undefined && facts.age !== null && facts.age > credit.maxAge) {
+    return { status: "excluded", reason: "age" };
+  }
   if (credit.netBaseLimitMinor !== undefined && facts.netBaseMinor !== null && facts.netBaseMinor > credit.netBaseLimitMinor) {
     return { status: "excluded", reason: "net-base" };
   }
+  if (credit.baseLimitMinor !== undefined && facts.grossBaseMinor !== null && facts.grossBaseMinor > credit.baseLimitMinor) {
+    return { status: "excluded", reason: "base" };
+  }
+  // Past the age NEVIO can check, another route may still open the credit: it stays a "check".
+  const ageOk = credit.maxAge === undefined || (facts.age !== null && facts.age <= credit.maxAge);
   const amount = credit.amount;
   if (amount.kind === "fixed") {
-    if (amount.per === "newborn" && facts.newborns > 0) {
-      return { status: "amount", amountMinor: amount.amountMinor * facts.newborns };
+    if (amount.per) {
+      const count = amount.per === "newborn" ? facts.newborns : facts.recentChildren;
+      if (count > 0) {
+        const worked = amount.amountMinor * count;
+        return credit.shared ? { status: "check", upToMinor: worked } : { status: "amount", amountMinor: worked };
+      }
+    }
+    if (amount.fact === "new-registration" && facts.registeredThisYear && ageOk) {
+      return { status: "amount", amountMinor: amount.amountMinor };
     }
     return { status: "check", upToMinor: amount.amountMinor };
   }
   if (amount.kind === "percent") {
-    const top = ceiling(amount, facts);
+    const top = ceiling(amount);
     if (amount.fact === "home-rent" && facts.homeRentMinor > 0) {
+      if (amount.minRentSharePercent !== undefined && facts.grossBaseMinor !== null && facts.homeRentMinor * 100 <= facts.grossBaseMinor * amount.minRentSharePercent) {
+        return { status: "excluded", reason: "rent-share" };
+      }
       const worked = percentOf(facts.homeRentMinor, amount.percent);
       const capped = top === null ? worked : Math.min(top, worked);
-      // Past the age NEVIO can check, another route may still open the credit: it stays a "check".
-      const ageOk = credit.maxAge === undefined || (facts.age !== null && facts.age <= credit.maxAge);
       return ageOk ? { status: "amount", amountMinor: capped } : { status: "check", upToMinor: capped };
     }
     return { status: "check", upToMinor: top };

@@ -47,7 +47,7 @@ export function RegionalCredits({ locale, view }: { locale: UiLocale; view: Regi
                 </p>
               </div>
             </div>
-            <p className="mt-2 text-sm leading-6 text-ink">{figure.status === "excluded" ? t.excluded : credit.who[locale]}</p>
+            <p className="mt-2 text-sm leading-6 text-ink">{figure.status === "excluded" ? t.excluded[figure.reason] : credit.who[locale]}</p>
             <p className="mt-1 text-sm leading-6 text-muted">
               {t.howLabel}: {t.how(credit.amount, money)}{" "}
               <a href={source.url} target="_blank" rel="noreferrer" className="font-semibold text-brand-action underline underline-offset-2">

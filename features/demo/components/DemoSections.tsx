@@ -31,6 +31,7 @@ import { annualVatSummary, yearOfModelo303 } from "@/features/taxes/modelo390";
 import { modelo390Text } from "@/lib/i18n/modelo390";
 import { SavingsScreen } from "@/features/savings/components/SavingsScreen";
 import { savingsOpportunities } from "@/features/savings/opportunities";
+import { regionalCreditsView } from "@/features/savings/regional";
 import { householdOfRecords } from "@/features/taxes/household";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
@@ -628,7 +629,7 @@ function demoOpportunities(locale: "es" | "en", today: string) {
   const rows = business(demoMovements(today));
   const suggestion = suggestModelo130(rows);
   const account = demoSnapshot(locale);
-  const opportunities = savingsOpportunities({
+  const input = {
     today,
     suggestion,
     community: demoTaxSituation.community,
@@ -642,15 +643,15 @@ function demoOpportunities(locale: "es" | "en", today: string) {
     salaried: false,
     registrationStartDate: account.business.registrationStartDate,
     businessRows: rows,
-  });
-  return { opportunities, hasActivity: Boolean(suggestion && suggestion.counts.used > 0) };
+  };
+  return { opportunities: savingsOpportunities(input), regional: regionalCreditsView(input), hasActivity: Boolean(suggestion && suggestion.counts.used > 0) };
 }
 
 /** Ana's possible savings: the same screen as the app, on her year's figures. */
 export function DemoSavings({ locale, today }: Props) {
-  const { opportunities, hasActivity } = demoOpportunities(locale, today);
+  const { opportunities, hasActivity, regional } = demoOpportunities(locale, today);
   const ids = productModules.map((item) => item.id);
-  return <SavingsScreen locale={locale} opportunities={opportunities} hasActivity={hasActivity} hrefs={demoNavHrefs(ids, locale)} />;
+  return <SavingsScreen locale={locale} opportunities={opportunities} hasActivity={hasActivity} hrefs={demoNavHrefs(ids, locale)} regional={regional} />;
 }
 
 /** Ana's retirement planner, for the home page. */
