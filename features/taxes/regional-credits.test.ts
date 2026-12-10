@@ -6,6 +6,7 @@ import { regionalCreditRules2026, regionalCredits2026, regionalCreditsOn } from 
 import { regionalCreditsAn2026 } from "@/features/taxes/rules/es/regional-credits/an";
 import { regionalCreditsAr2026 } from "@/features/taxes/rules/es/regional-credits/ar";
 import { regionalCreditsAs2026 } from "@/features/taxes/rules/es/regional-credits/as";
+import { regionalCreditsCb2026 } from "@/features/taxes/rules/es/regional-credits/cb";
 import { regionalCreditsCl2026 } from "@/features/taxes/rules/es/regional-credits/cl";
 import { regionalCreditsCm2026 } from "@/features/taxes/rules/es/regional-credits/cm";
 import { regionalCreditsCn2026 } from "@/features/taxes/rules/es/regional-credits/cn";
@@ -35,6 +36,7 @@ const ar = find(regionalCreditsAr2026);
 const asturias = find(regionalCreditsAs2026);
 const ib = find(regionalCreditsIb2026);
 const cn = find(regionalCreditsCn2026);
+const cb = find(regionalCreditsCb2026);
 
 describe("regional credits, every community's list", () => {
   it("has a well-formed list: unique ids, both languages, an official page for each credit", () => {
@@ -62,7 +64,7 @@ describe("regional credits, every community's list", () => {
   });
 
   it("is in the public catalog, flagged as the 2025 amounts until the 2026 manual is out", () => {
-    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ar.2026", "es.irpf.regional-credits.as.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.cm.2026", "es.irpf.regional-credits.cn.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.ib.2026", "es.irpf.regional-credits.mc.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
+    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ar.2026", "es.irpf.regional-credits.as.2026", "es.irpf.regional-credits.cb.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.cm.2026", "es.irpf.regional-credits.cn.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.ib.2026", "es.irpf.regional-credits.mc.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
       const rule = ruleCatalog().find((item) => item.id === id);
       expect(rule?.topic, id).toBe("income-tax");
       expect(rule?.pendingLegalBasis?.recheckOn, id).toBe("2027-03-31");
@@ -432,5 +434,30 @@ describe("Canarias, the 2025 manual", () => {
     expect(creditFigure(cn("cn.nursery"), nothing)).toEqual({ status: "check", upToMinor: 53_000 });
     expect(creditFigure(cn("cn.donations-nonprofits"), nothing)).toEqual({ status: "check", upToMinor: null });
     expect(creditFigure(cn("cn.single-parent"), { ...nothing, grossBaseMinor: 4_645_501 })).toEqual({ status: "excluded", reason: "base" });
+  });
+});
+
+describe("Cantabria, the 2025 manual", () => {
+  it("has the twenty-one credits of the official page", () => {
+    expect(regionalCreditsCb2026.value.credits).toHaveLength(21);
+  });
+
+  it("works out the rent credit under 36, with no income limit", () => {
+    const rent = cb("cb.rent");
+    const paid = { ...nothing, homeRentMinor: 600_000, grossBaseMinor: 2_000_000 };
+    expect(creditFigure(rent, { ...paid, age: 35 })).toEqual({ status: "amount", amountMinor: 30_000 });
+    expect(creditFigure(rent, { ...paid, age: 35, homeRentMinor: 250_000 })).toEqual({ status: "amount", amountMinor: 25_000 });
+    // From 36 on, those of 65 or over and people with a disability still have it.
+    expect(creditFigure(rent, { ...paid, age: 36 })).toEqual({ status: "check", upToMinor: 30_000 });
+    expect(creditFigure(rent, { ...paid, age: 35, homeRentMinor: 200_000 })).toEqual({ status: "excluded", reason: "rent-share" });
+    expect(creditFigure(rent, { ...paid, age: 35, grossBaseMinor: 5_000_000 })).toEqual({ status: "amount", amountMinor: 30_000 });
+  });
+
+  it("gives ceilings to the rest and rules out by age and by net base", () => {
+    expect(creditFigure(cb("cb.birth"), { ...nothing, recentChildren: 1 })).toEqual({ status: "check", upToMinor: 140_000 });
+    expect(creditFigure(cb("cb.residence-depopulation"), { ...nothing, age: 40 })).toEqual({ status: "excluded", reason: "age" });
+    expect(creditFigure(cb("cb.residence-depopulation"), { ...nothing, age: 39 })).toEqual({ status: "check", upToMinor: null });
+    expect(creditFigure(cb("cb.health-costs"), { ...nothing, netBaseMinor: 2_294_601 })).toEqual({ status: "excluded", reason: "net-base" });
+    expect(creditFigure(cb("cb.health-costs"), nothing)).toEqual({ status: "check", upToMinor: 50_000 });
   });
 });
