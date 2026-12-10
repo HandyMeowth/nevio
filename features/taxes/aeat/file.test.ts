@@ -195,7 +195,7 @@ describe("buildModelo130File", () => {
     expect(at(page, 432, 1)).toBe(" ");
   });
 
-  it("files a negative result as a result to deduct (B), with the sign in the signed boxes", () => {
+  it("files a negative result as a result to deduct (B): sign kept in [03] and [07], dropped in [14], [17] and [19]", () => {
     const negative = buildModelo130File({
       year: 2026,
       quarter: 4,
@@ -207,7 +207,10 @@ describe("buildModelo130File", () => {
     }).slice(328, 928);
     expect(at(negative, 13, 1)).toBe("B");
     expect(at(negative, 143, 17)).toBe("N0000000000150000");
-    expect(at(negative, 415, 17)).toBe("N0000000000005000");
+    expect(at(negative, 211, 17)).toBe("N0000000000005000");
+    expect(at(negative, 330, 17)).toBe("00000000000005000");
+    expect(at(negative, 381, 17)).toBe("00000000000005000");
+    expect(at(negative, 415, 17)).toBe("00000000000005000");
   });
 
   it("files a zero result as N", () => {

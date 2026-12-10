@@ -199,21 +199,35 @@ export function modelo130DeclarationType(resultMinor: number): "I" | "N" | "B" {
 }
 
 /**
+ * With type B the AEAT form reads boxes [14], [17] and [19] as an amount to deduct: it rejects
+ * them with a minus sign (errors E010220, E010250, E010270) and adds the sign itself when it
+ * imports them. Checked on the AEAT form in December 2026.
+ */
+function modelo130AmountsToDeduct(boxes: Readonly<Record<string, number>>): Record<string, number> {
+  const result: Record<string, number> = { ...boxes };
+  for (const box of ["14", "17", "19"]) {
+    if (result[box] !== undefined) result[box] = Math.abs(result[box]);
+  }
+  return result;
+}
+
+/**
  * The Modelo 130 file for the fourth quarter of 2026, page 01 of layout DR130e15v12.
  * A draft to import on the AEAT site, where every box stays editable. Not a complementary return.
  */
 export function buildModelo130File(input: Modelo130FileInput): string {
   const period = `${input.quarter}T`;
+  const type = modelo130DeclarationType(input.boxes["19"] ?? 0);
   const page = buildPage(modelo130Page1, modelo130Page1Length, {
     byNumber: {
-      6: modelo130DeclarationType(input.boxes["19"] ?? 0),
+      6: type,
       7: aeatText(input.taxId, 9),
       8: aeatText(input.surnames, 60),
       9: aeatText(input.firstName, 20),
       10: String(input.year),
       11: period,
     },
-    byBox: input.boxes,
+    byBox: type === "B" ? modelo130AmountsToDeduct(input.boxes) : input.boxes,
   });
   return envelope("130", input.year, period, input.developer, page);
 }
