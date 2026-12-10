@@ -9,6 +9,8 @@ import { ProfileStoreError, readAccountSnapshot } from "@/features/profile/servi
 import { signInPath } from "@/lib/auth/paths";
 import { getSessionContext, type SessionContext } from "@/lib/auth/session";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
+import { viaMetadata } from "@/lib/referral";
+import { readVia } from "@/lib/referral-server";
 import { siteUrl } from "@/lib/site";
 
 export type BillingState = { status: "idle" } | { status: "error"; code: "unavailable" | "save" };
@@ -94,6 +96,7 @@ export async function startCheckoutAction(_previous: BillingState, form: FormDat
   // While places are left, the Fundador code is applied for the person: nothing to type.
   const founderCode = (await readFounderPlaces()) ? founderPromotionCodeId() : null;
 
+  const via = await readVia();
   let url: string | null;
   try {
     const stripe = createStripeClient();
@@ -105,8 +108,8 @@ export async function startCheckoutAction(_previous: BillingState, form: FormDat
       line_items: [{ price, quantity: 1 }],
       success_url: `${siteUrl}/settings?billing=success`,
       cancel_url: `${siteUrl}/settings?billing=cancel`,
-      metadata: { user_id: ready.context.user.id },
-      subscription_data: { metadata: { user_id: ready.context.user.id } },
+      metadata: { user_id: ready.context.user.id, ...viaMetadata(via) },
+      subscription_data: { metadata: { user_id: ready.context.user.id, ...viaMetadata(via) } },
       // The shape of this integration, as set by the Stripe implementation plan: hosted Checkout, on the web.
       ui_mode: "hosted_page",
       origin_context: "web",
