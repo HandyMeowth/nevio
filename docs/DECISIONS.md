@@ -32,6 +32,8 @@ Changed 3 December 2026 by the owner: the landing and the free calculators are i
 
 Changed on 2026-12-02: action buttons are green (`sage-500`, hover `sage-ink`) instead of violet, by the owner's decision, so that an action stands out. Known gap: white text on `sage-500` does not reach WCAG AA contrast. Using `sage-ink` as the fill would. Open until the owner decides.
 
+Restored on 2026-12-10: the primary button had drifted back to violet. It is green again (`#16a34a`, hover `#15803d`) everywhere it is used, app and demo alike.
+
 The N symbol is a clean geometric vector in `public/brand/logo/nevio-symbol.svg`. It is not a crop of a brand board. Wordmark lockup files set NEVIO in Inter as SVG text; outlined letter paths are still a production task. Favicon PNG files are rasterized from that vector.
 
 No beaver reference render is in the repository. `public/brand/mascot/` reserves the approved pose names. Those files are not created, and no substitute animal is drawn. The internal gallery is `/brand`.
