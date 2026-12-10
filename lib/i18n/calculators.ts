@@ -15,7 +15,7 @@ export type CalculatorsText = {
   ctaButton: string;
   home: string;
   all: string;
-  tools: Record<"reta" | "m130" | "m303" | "setAside" | "renta", Tool>;
+  tools: Record<"reta" | "m130" | "m303" | "setAside" | "renta" | "fairRate", Tool>;
   m303: {
     quarter: string;
     sales: string;
@@ -98,6 +98,12 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
           "Regional and family credits are the amounts you enter: check that you meet each one. Pension plans, rental income and savings are not covered here: with a free account, NEVIO adds them.",
           "NEVIO files nothing. Check your draft in Renta Web before you confirm it.",
         ],
+      },
+      fairRate: {
+        title: "Hourly rate calculator for the self-employed",
+        summary: "What to charge an hour to keep what you want each month.",
+        intro: "Say what you want left each month. The calculator gives the lowest hourly rate, with the 2026 self-employed contribution and income tax inside.",
+        notes: ["For one person with no other income, in simplified direct estimation, with the 2026 rules. Your own return can differ: family, other income, tax credits.", "The contribution is the lowest one of your income bracket. A higher base costs more.", "Amounts are without VAT. Navarra and the Basque Country have their own income tax and are not covered.", "NEVIO gives no tax advice."],
       },
       setAside: {
         title: "How much to set aside this quarter",
@@ -186,6 +192,12 @@ export const calculatorsText: Record<UiLocale, CalculatorsText> = {
           "Las deducciones autonómicas y familiares son los importes que escribes: comprueba que cumples cada una. El plan de pensiones, los alquileres y el ahorro no se incluyen aquí: con una cuenta gratis, NEVIO los suma.",
           "NEVIO no presenta nada. Revisa tu borrador en Renta Web antes de confirmarlo.",
         ],
+      },
+      fairRate: {
+        title: "Calculadora de tarifa por hora para autónomos",
+        summary: "Cuánto cobrar por hora para que te quede lo que quieres al mes.",
+        intro: "Di cuánto quieres que te quede al mes. La calculadora te da la tarifa mínima por hora, con la cuota de autónomos y el IRPF de 2026 dentro.",
+        notes: ["Para una persona sin otros ingresos, en estimación directa simplificada, con las reglas de 2026. Tu Renta real puede cambiar: familia, otros ingresos, deducciones.", "La cuota es la mínima de tu tramo de rendimientos. Una base más alta cuesta más.", "Importes sin IVA. Navarra y el País Vasco tienen su propio IRPF y no están cubiertos.", "NEVIO no da asesoramiento fiscal."],
       },
       setAside: {
         title: "Cuánto apartar este trimestre",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
 import { ArrowRight, BadgeCheck, CircleHelp, Sparkles } from "lucide-react";
+import { FairRateCalculator } from "@/features/calculators/components/FairRateCalculator";
 import { YearEndSimulator } from "@/features/savings/components/YearEndSimulator";
 import type { YearEndBase } from "@/features/savings/year-end";
 import { RegionalCredits } from "@/features/savings/components/RegionalCredits";
@@ -58,6 +59,13 @@ export function SavingsScreen({
       </section>
 
       {yearEnd ? <YearEndSimulator locale={locale} today={yearEnd.today} base={yearEnd.base} /> : null}
+      {yearEnd ? (
+        <FairRateCalculator
+          locale={locale}
+          today={yearEnd.today}
+          defaults={{ monthlyExpensesMinor: Math.round(yearEnd.base.expensesMinor / Math.max(1, Number(yearEnd.today.slice(5, 7)))), community: yearEnd.base.community }}
+        />
+      ) : null}
 
       {sorted.length === 0 ? <p className="text-sm text-muted">{t.none}</p> : null}
 
