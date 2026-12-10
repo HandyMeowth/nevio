@@ -12,4 +12,6 @@ export type ArticleCategory = (typeof articleCategories)[number];
 export type Article = Guide & {
   category: ArticleCategory;
   language: "en";
+  /** An interactive block shown after the intro. */
+  widget?: "beckham-check";
 };

@@ -4,6 +4,7 @@ export const beckhamLawForAutonomosInSpain: Article = {
   slug: "beckham-law-for-autonomos-in-spain",
   category: "moving",
   language: "en",
+  widget: "beckham-check",
   checkedOn: "2026-12-10",
   title: "The Beckham Law and autónomos: who can use it, and who cannot",
   description:

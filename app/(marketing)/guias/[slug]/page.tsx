@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BeckhamCheck } from "@/components/marketing/BeckhamCheck";
 import { GuideShell } from "@/components/marketing/GuideShell";
 import { buttonClassName } from "@/components/ui/button";
 import { articleBySlug, articles } from "@/features/guides/articles";
@@ -73,6 +74,7 @@ async function Content({ params }: { params: Params }) {
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{guide.title}</h1>
           <p className="mt-3 text-lg leading-8 text-muted">{guide.intro}</p>
         </header>
+        {article?.widget === "beckham-check" ? <BeckhamCheck /> : null}
         {guide.sections.map((section) => (
           <section key={section.heading}>
             <h2 className="text-2xl font-bold tracking-tight text-navy">{section.heading}</h2>
