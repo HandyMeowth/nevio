@@ -10,6 +10,7 @@ import { regionalCreditsCl2026 } from "@/features/taxes/rules/es/regional-credit
 import { regionalCreditsCm2026 } from "@/features/taxes/rules/es/regional-credits/cm";
 import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
 import { regionalCreditsGa2026 } from "@/features/taxes/rules/es/regional-credits/ga";
+import { regionalCreditsIb2026 } from "@/features/taxes/rules/es/regional-credits/ib";
 import { regionalCreditsMc2026 } from "@/features/taxes/rules/es/regional-credits/mc";
 import { regionalCreditsMd2026 } from "@/features/taxes/rules/es/regional-credits/md";
 import { regionalCreditsVc2026 } from "@/features/taxes/rules/es/regional-credits/vc";
@@ -31,6 +32,7 @@ const cm = find(regionalCreditsCm2026);
 const mc = find(regionalCreditsMc2026);
 const ar = find(regionalCreditsAr2026);
 const asturias = find(regionalCreditsAs2026);
+const ib = find(regionalCreditsIb2026);
 
 describe("regional credits, every community's list", () => {
   it("has a well-formed list: unique ids, both languages, an official page for each credit", () => {
@@ -58,7 +60,7 @@ describe("regional credits, every community's list", () => {
   });
 
   it("is in the public catalog, flagged as the 2025 amounts until the 2026 manual is out", () => {
-    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ar.2026", "es.irpf.regional-credits.as.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.cm.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.mc.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
+    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ar.2026", "es.irpf.regional-credits.as.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.cm.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.ib.2026", "es.irpf.regional-credits.mc.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
       const rule = ruleCatalog().find((item) => item.id === id);
       expect(rule?.topic, id).toBe("income-tax");
       expect(rule?.pendingLegalBasis?.recheckOn, id).toBe("2027-03-31");
@@ -375,5 +377,34 @@ describe("Principado de Asturias, the 2025 manual", () => {
     expect(creditFigure(asturias("as.self-employed-depopulated"), { ...nothing, age: 30, registeredThisYear: true })).toEqual({ status: "check", upToMinor: 100_000 });
     expect(creditFigure(asturias("as.electric-vehicle"), nothing)).toEqual({ status: "check", upToMinor: 750_000 });
     expect(creditFigure(asturias("as.nursery"), { ...nothing, grossBaseMinor: 3_000_000 })).toEqual({ status: "check", upToMinor: 50_000 });
+  });
+});
+
+describe("Illes Balears, the 2025 manual", () => {
+  it("has the twenty-four credits of the official page", () => {
+    expect(regionalCreditsIb2026.value.credits).toHaveLength(24);
+  });
+
+  it("works out the rent credit under 36 and the credit for a first registration", () => {
+    const rent = ib("ib.rent");
+    const paid = { ...nothing, homeRentMinor: 600_000 };
+    expect(creditFigure(rent, { ...paid, age: 35 })).toEqual({ status: "amount", amountMinor: 53_000 });
+    expect(creditFigure(rent, { ...paid, age: 35, homeRentMinor: 200_000 })).toEqual({ status: "amount", amountMinor: 30_000 });
+    // Past 35 the self-employed with 183 days registered, among others, still have it at a higher rate.
+    expect(creditFigure(rent, { ...paid, age: 40 })).toEqual({ status: "check", upToMinor: 53_000 });
+    expect(creditFigure(rent, { ...paid, age: 35, grossBaseMinor: 4_290_001 })).toEqual({ status: "excluded", reason: "base" });
+    // Between the usual limit and that of large families, only a family has it.
+    expect(creditFigure(rent, { ...paid, age: 35, grossBaseMinor: 3_500_000 })).toEqual({ status: "check", upToMinor: 53_000 });
+    const start = ib("ib.self-employment");
+    expect(creditFigure(start, { ...nothing, registeredThisYear: true })).toEqual({ status: "amount", amountMinor: 100_000 });
+    expect(creditFigure(start, nothing)).toEqual({ status: "check", upToMinor: 100_000 });
+    expect(creditFigure(start, { ...nothing, registeredThisYear: true, grossBaseMinor: 3_300_001 })).toEqual({ status: "excluded", reason: "base" });
+  });
+
+  it("gives ceilings to the rest", () => {
+    expect(creditFigure(ib("ib.birth"), { ...nothing, newborns: 1 })).toEqual({ status: "check", upToMinor: 80_000 });
+    expect(creditFigure(ib("ib.home-sustainability"), nothing)).toEqual({ status: "check", upToMinor: 500_000 });
+    expect(creditFigure(ib("ib.donations-research"), nothing)).toEqual({ status: "check", upToMinor: null });
+    expect(creditFigure(ib("ib.languages"), { ...nothing, grossBaseMinor: 3_300_001 })).toEqual({ status: "excluded", reason: "base" });
   });
 });
