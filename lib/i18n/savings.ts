@@ -22,6 +22,8 @@ export type SavingsText = {
   items: Record<OpportunityId, { title: string; body: (item: Opportunity, f: Fmt) => string }>;
   shortcut: string;
   noCommunity: string;
+  glanceCta: string;
+  glanceOthers: (count: number) => string;
 };
 
 const n = (item: Opportunity, key: string) => Number(item.figures[key] ?? 0);
@@ -45,6 +47,8 @@ export const savingsText: Record<UiLocale, SavingsText> = {
     disclaimer: "Cada ahorro se calcula con la misma estimación de la Renta que el resto de NEVIO, con tu comunidad y suponiendo que declaras de forma individual. No incluye deducciones ni rentas que NEVIO no conoce.",
     shortcut: "Lo que podrías pagar de menos",
     noCommunity: "No has indicado tu comunidad autónoma: NEVIO calcula con la escala de Madrid. Indícala en Ajustes para afinar.",
+    glanceCta: "Ver cómo pagar menos",
+    glanceOthers: (count) => (count === 1 ? "y 1 punto más que comprobar" : `y ${count} puntos más que comprobar`),
     items: {
       "simplified-modality": {
         title: "Estimación directa simplificada",
@@ -136,6 +140,8 @@ export const savingsText: Record<UiLocale, SavingsText> = {
     disclaimer: "Each saving uses the same income tax estimate as the rest of NEVIO, with your community and assuming you file on your own. It leaves out tax credits and income NEVIO does not know.",
     shortcut: "What you could pay less",
     noCommunity: "You have not set your community: NEVIO uses the Madrid scale. Set it in Settings to refine the figures.",
+    glanceCta: "See how to pay less",
+    glanceOthers: (count) => (count === 1 ? "and 1 more point to check" : `and ${count} more points to check`),
     items: {
       "simplified-modality": {
         title: "Simplified direct estimation",

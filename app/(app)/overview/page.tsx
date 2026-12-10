@@ -17,6 +17,8 @@ import { todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
 import { readFilingModels } from "@/features/reminders/services/relevance";
 import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
 import { shownReserve, taxesScreen } from "@/features/taxes/regime-view";
+import { SavingsGlance } from "@/features/savings/components/SavingsGlance";
+import { loadSavings } from "@/features/savings/services/load";
 import { estimateSetAside, setAsidePeriods, type SetAsideEstimate } from "@/features/taxes/set-aside";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
@@ -130,6 +132,9 @@ async function OverviewContent({
   const deadlines =
     snapshot.profile.taxJurisdiction === "ES" ? upcomingDeadlines(todayDate, await readFilingModels(context.supabase, context.user.id, Number(todayDate.slice(0, 4)))) : [];
 
+  // The "pay less" card: Spain only, and a failed read hides it.
+  const savings = snapshot.profile.taxJurisdiction === "ES" ? await loadSavings(context, snapshot, todayDate).catch(() => null) : null;
+
   // The phone card: a failed count hides the line, the rest still shows.
   const pending = await countPendingMovements(context.supabase, context.user.id).catch(() => null);
   const screen = taxesScreen(snapshot.business?.taxRegime, snapshot.business?.vatRegime);
@@ -146,9 +151,6 @@ async function OverviewContent({
         highlight={
           <>
             <QuickActions locale={uiLocale(snapshot.profile.preferredLanguage)} today={todayDate} deadline={deadlines[0] ?? null} pending={pending} sortHref="/transactions" />
-            {glanceReady ? (
-              <YearGlance locale={snapshot.profile.preferredLanguage} year={glanceYear} today={todayDate} activity={yearActivity} deadlines={deadlines} />
-            ) : null}
             <SetAsideCard
               estimate={reserveApplies ? setAside : null}
               message={setAsideMessage}
@@ -157,6 +159,10 @@ async function OverviewContent({
               vat={screen.vatReserve}
               vatCaution={screen.vatCaution}
             />
+            {savings ? <SavingsGlance locale={uiLocale(snapshot.profile.preferredLanguage)} opportunities={savings.opportunities} href="/savings" /> : null}
+            {glanceReady ? (
+              <YearGlance locale={snapshot.profile.preferredLanguage} year={glanceYear} today={todayDate} activity={yearActivity} deadlines={deadlines} />
+            ) : null}
             {reviewAskDue(snapshot.profile.onboardingCompletedAt, new Date()) ? <ReviewAsk locale={uiLocale(snapshot.profile.preferredLanguage)} /> : null}
           </>
         }

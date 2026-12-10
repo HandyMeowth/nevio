@@ -10,6 +10,8 @@ export type GlanceText = {
   net: string;
   chartTitle: string;
   chartSummary: (year: number) => string;
+  incomeLegend: string;
+  expenseLegend: string;
   months: readonly string[];
   empty: string;
   importCsv: string;
@@ -29,8 +31,10 @@ export const glanceText: Record<UiLocale, GlanceText> = {
     taxSocial: "Taxes and contributions",
     other: "Other movements",
     net: "Net",
-    chartTitle: "Income by month",
-    chartSummary: (year) => `Income of each month of ${year}, from your bank movements.`,
+    chartTitle: "Income and expenses by month",
+    chartSummary: (year) => `Income and expenses of each month of ${year}, from your bank movements.`,
+    incomeLegend: "Income",
+    expenseLegend: "Expenses",
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     empty: "No movement this year yet. Import a bank CSV to see your figures.",
     importCsv: "Import a CSV",
@@ -48,8 +52,10 @@ export const glanceText: Record<UiLocale, GlanceText> = {
     taxSocial: "Impuestos y cotizaciones",
     other: "Otros movimientos",
     net: "Neto",
-    chartTitle: "Ingresos por mes",
-    chartSummary: (year) => `Ingresos de cada mes de ${year}, según tus movimientos bancarios.`,
+    chartTitle: "Ingresos y gastos por mes",
+    chartSummary: (year) => `Ingresos y gastos de cada mes de ${year}, según tus movimientos bancarios.`,
+    incomeLegend: "Ingresos",
+    expenseLegend: "Gastos",
     months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
     empty: "Aún no hay movimientos este año. Importa un CSV del banco para ver tus cifras.",
     importCsv: "Importar un CSV",

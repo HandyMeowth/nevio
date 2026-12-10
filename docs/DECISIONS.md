@@ -388,3 +388,7 @@ An invoice to a client in another EU member state with a line without VAT now ca
 ## Dossier for the gestor (10 December 2026)
 
 Benoit's "light gestor mode": no gestor accounts and no shared access, a ZIP the autónomo downloads per quarter and sends to their gestor. From the record books card (same fields: NIF, name, activity, quarter; not stored), "Descargar el dossier para mi gestor" returns `NEVIO-dossier-2026-<q>T.zip` with a Spanish LEEME.txt, the AEAT record books to the end of the quarter, the quarter's Modelo 303 boxes (the same year chain as the Taxes screen), the Modelo 349 operators (keys S and I) and the quarter's issued invoices as PDF. CSVs use semicolons, decimal commas and a BOM for Spanish spreadsheets. A gestor SaaS (multi-client access) is set aside until NEVIO has paying autónomos and Ayuda T's feedback.
+
+## Overview made more visual (10 December 2026)
+
+Benoit's line: NEVIO takes the autónomo up to filing, visually and simply, then they file themselves (guided) or through a gestor. On the overview (app and demo alike): the amount to set aside comes first; a new "Lo que podrías pagar de menos" card shows the year's possible saving and its three largest items with one green button to Savings (the same opportunities, now read by a shared loader); the monthly chart shows income and expenses as paired bars with a legend, tooltips and a screen-reader list; the year's figures sit two per row on a phone.

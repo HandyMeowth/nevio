@@ -76,6 +76,7 @@ import { FilingCalendar } from "@/features/taxes/components/FilingCalendar";
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
 import { Modelo303Card } from "@/features/taxes/components/Modelo303Card";
 import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
+import { SavingsGlance } from "@/features/savings/components/SavingsGlance";
 import { deductionChecks } from "@/features/taxes/deduction-checks";
 import { estimateModelo303, isModelo303Quarter, modelo303Period } from "@/features/taxes/modelo303";
 import { suggestModelo130 } from "@/features/taxes/modelo130-suggestion";
@@ -431,8 +432,9 @@ export function DemoOverview({ locale, today }: Props) {
         highlight={
           <>
             <DemoQuickActions locale={locale} today={today} />
-            <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today, demoModels(today))} />
             <SetAsideCard estimate={setAside} message={null} locale={locale} />
+            <SavingsGlance locale={locale} opportunities={demoOpportunities(locale, today).opportunities} href={demoNavHrefs(["savings"], locale).savings ?? "/demo"} />
+            <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today, demoModels(today))} />
             {reviewAskDue(demoSnapshot(locale).profile.onboardingCompletedAt, new Date(`${today}T12:00:00Z`)) ? <ReviewAsk locale={locale} /> : null}
           </>
         }
@@ -619,8 +621,8 @@ export function DemoRetirement({ locale, today }: Props) {
   );
 }
 
-/** Ana's possible savings: the same screen as the app, on her year's figures. */
-export function DemoSavings({ locale, today }: Props) {
+/** Ana's savings opportunities, read the same way as the app's loader. */
+function demoOpportunities(locale: "es" | "en", today: string) {
   const rows = business(demoMovements(today));
   const suggestion = suggestModelo130(rows);
   const account = demoSnapshot(locale);
@@ -639,8 +641,14 @@ export function DemoSavings({ locale, today }: Props) {
     registrationStartDate: account.business.registrationStartDate,
     businessRows: rows,
   });
+  return { opportunities, hasActivity: Boolean(suggestion && suggestion.counts.used > 0) };
+}
+
+/** Ana's possible savings: the same screen as the app, on her year's figures. */
+export function DemoSavings({ locale, today }: Props) {
+  const { opportunities, hasActivity } = demoOpportunities(locale, today);
   const ids = productModules.map((item) => item.id);
-  return <SavingsScreen locale={locale} opportunities={opportunities} hasActivity={Boolean(suggestion && suggestion.counts.used > 0)} hrefs={demoNavHrefs(ids, locale)} />;
+  return <SavingsScreen locale={locale} opportunities={opportunities} hasActivity={hasActivity} hrefs={demoNavHrefs(ids, locale)} />;
 }
 
 /** Ana's retirement planner, for the home page. */

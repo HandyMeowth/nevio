@@ -5,13 +5,19 @@ import { CalendarDays } from "lucide-react";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { YearActivity } from "@/features/activity/monthly";
-import { monthlyPoints, smoothPath } from "@/features/dashboard/chart";
+import { monthlyBars } from "@/features/dashboard/chart";
 import { daysUntil, type FilingDeadline } from "@/features/taxes/calendar";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { glanceText } from "@/lib/i18n/glance";
 import { uiLocale } from "@/lib/i18n/locale";
 
 const box = { width: 640, height: 220, padding: 18 };
+
+/** A bar with 4 px rounded top corners, square on the baseline. */
+function topRounded(x: number, y: number, width: number, height: number): string {
+  const r = Math.min(4, width / 2, height);
+  return `M${x} ${y + height} V${y + r} Q${x} ${y} ${x + r} ${y} H${x + width - r} Q${x + width} ${y} ${x + width} ${y + r} V${y + height} Z`;
+}
 
 /**
  * Every filing date of the year, so the strip can show the quarters that are over too.
@@ -44,10 +50,9 @@ export function YearGlance({
   const t = glanceText[language];
   const money = (minor: number) => formatMoney(minor, "EUR", language);
   const incomes = Array.from({ length: 12 }, (_, index) => activity?.months.find((month) => month.month === index + 1)?.incomeMinor ?? 0);
-  const points = monthlyPoints(incomes, box);
-  const line = smoothPath(points);
+  const expenses = Array.from({ length: 12 }, (_, index) => activity?.months.find((month) => month.month === index + 1)?.expensesMinor ?? 0);
+  const bars = monthlyBars(incomes, expenses, box);
   const floor = box.height - box.padding;
-  const area = points.length > 0 ? `${line} L${points[points.length - 1].x} ${floor} L${points[0].x} ${floor} Z` : "";
   // Every outflow that moves the net is shown, so the figures add up on screen.
   const stats: readonly (readonly [string, number, string])[] = activity
     ? [
@@ -69,11 +74,11 @@ export function YearGlance({
       </div>
 
       {activity ? (
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {stats.map(([label, minor, tone]) => (
-            <Card key={label} className="p-5">
+            <Card key={label} className="p-4 sm:p-5">
               <dt className="text-sm font-medium text-muted">{label}</dt>
-              <dd className={`mt-2 text-3xl font-bold tracking-tight tabular-nums ${tone}`}>{money(minor)}</dd>
+              <dd className={`mt-2 text-lg font-bold tracking-tight tabular-nums sm:text-3xl ${tone}`}>{money(minor)}</dd>
             </Card>
           ))}
         </dl>
@@ -97,14 +102,18 @@ export function YearGlance({
                 {t.seeActivity}
               </Link>
             </div>
+            <p className="mt-2 flex gap-4 text-xs text-muted" aria-hidden="true">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-brand-action" />
+                {t.incomeLegend}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-coral" />
+                {t.expenseLegend}
+              </span>
+            </p>
             <figure className="mt-3">
               <svg viewBox={`0 0 ${box.width} ${box.height}`} className="h-auto w-full" role="img" aria-label={t.chartSummary(year)}>
-                <defs>
-                  <linearGradient id="glance-area" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="var(--brand-action)" stopOpacity="0.28" />
-                    <stop offset="1" stopColor="var(--brand-action)" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
                 {[0.25, 0.5, 0.75].map((share) => (
                   <line
                     key={share}
@@ -116,12 +125,21 @@ export function YearGlance({
                     strokeWidth="1"
                   />
                 ))}
+                {bars.map((pair, index) => (
+                  <g key={pair.month}>
+                    {pair.income.height > 0 ? (
+                      <path d={topRounded(pair.x, pair.income.y, pair.width, pair.income.height)} fill="var(--brand-action)">
+                        <title>{`${t.months[index]} · ${t.incomeLegend}: ${money(incomes[index])}`}</title>
+                      </path>
+                    ) : null}
+                    {pair.expense.height > 0 ? (
+                      <path d={topRounded(pair.x + pair.width + 2, pair.expense.y, pair.width, pair.expense.height)} fill="var(--coral)">
+                        <title>{`${t.months[index]} · ${t.expenseLegend}: ${money(Math.abs(expenses[index]))}`}</title>
+                      </path>
+                    ) : null}
+                  </g>
+                ))}
                 <line x1={box.padding} x2={box.width - box.padding} y1={floor} y2={floor} stroke="var(--line)" strokeWidth="1.5" />
-                <path d={area} fill="url(#glance-area)" />
-                <path d={line} fill="none" stroke="var(--brand-action)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                {points.map((point, index) =>
-                  incomes[index] > 0 ? <circle key={index} cx={point.x} cy={point.y} r="4.5" fill="var(--brand-action)" stroke="white" strokeWidth="2" /> : null,
-                )}
               </svg>
               <figcaption className="mt-1 grid grid-cols-12 text-center text-xs text-muted" aria-hidden="true">
                 {t.months.map((month) => (
@@ -131,7 +149,7 @@ export function YearGlance({
               <ul className="sr-only">
                 {incomes.map((minor, index) => (
                   <li key={t.months[index]}>
-                    {t.months[index]}: {money(minor)}
+                    {t.months[index]}: {t.incomeLegend} {money(minor)}, {t.expenseLegend} {money(Math.abs(expenses[index]))}
                   </li>
                 ))}
               </ul>

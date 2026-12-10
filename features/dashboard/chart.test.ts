@@ -29,3 +29,17 @@ describe("smoothPath", () => {
     expect(smoothPath([])).toBe("");
   });
 });
+
+describe("monthly bars", () => {
+  it("draws income and expenses on one scale, expenses by size", async () => {
+    const { monthlyBars } = await import("@/features/dashboard/chart");
+    const incomes = [1000, ...Array(11).fill(0)];
+    const expenses = [-500, ...Array(11).fill(0)];
+    const bars = monthlyBars(incomes, expenses, { width: 640, height: 220, padding: 18 });
+    expect(bars).toHaveLength(12);
+    expect(bars[0].income.height).toBe(184);
+    expect(bars[0].expense.height).toBe(92);
+    expect(bars[0].income.y + bars[0].income.height).toBe(202);
+    expect(bars[1].income.height).toBe(0);
+  });
+});
