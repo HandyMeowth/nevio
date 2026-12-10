@@ -20,6 +20,7 @@ export type GuidesText = {
   englishTag: string;
   categories: Record<"moving" | "start" | "filing" | "saving" | "news", string>;
   articleCheckedOn: (date: string) => string;
+  search: { label: string; placeholder: string; clear: string; results: (count: number) => string; empty: string };
 };
 
 export const guidesText: Record<UiLocale, GuidesText> = {
@@ -49,6 +50,13 @@ export const guidesText: Record<UiLocale, GuidesText> = {
       news: "Law changes",
     },
     articleCheckedOn: (date) => `Article · sources checked on ${date}`,
+    search: {
+      label: "Search the guides and articles",
+      placeholder: "VAT, Modelo 130, Beckham Law, deductible expenses...",
+      clear: "Clear the search",
+      results: (count) => (count === 1 ? "1 result" : `${count} results`),
+      empty: "Nothing matches. Try another word, such as IVA, 303 or cuota.",
+    },
   },
   es: {
     eyebrow: "Guías",
@@ -76,5 +84,12 @@ export const guidesText: Record<UiLocale, GuidesText> = {
       news: "Cambios de ley",
     },
     articleCheckedOn: (date) => `Article · sources checked on ${date}`,
+    search: {
+      label: "Busca en las guías y los artículos",
+      placeholder: "IVA, Modelo 130, Ley Beckham, gastos deducibles...",
+      clear: "Borrar la búsqueda",
+      results: (count) => (count === 1 ? "1 resultado" : `${count} resultados`),
+      empty: "No hay resultados. Prueba con otra palabra, como IVA, 303 o cuota.",
+    },
   },
 };
