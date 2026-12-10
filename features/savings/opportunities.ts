@@ -1,4 +1,4 @@
-import type { TaxRegime } from "@/features/profile/account";
+import type { TaxRegime, VatRegime } from "@/features/profile/account";
 import { deductibleContributionMinor, monthlyContributionMinor } from "@/features/retirement/estimate";
 import { retaFromMovements } from "@/features/social-security/overview";
 import { estimateAnnualIrpf } from "@/features/taxes/annual-estimate";
@@ -11,6 +11,7 @@ import { pensionPlanLimits2026 } from "@/features/taxes/rules/es/pension-plan-li
 import { retaMultiActivityRefund2026 } from "@/features/taxes/rules/es/reta-multi-activity-refund";
 import { retaReducedContribution2026 } from "@/features/taxes/rules/es/reta-reduced-contribution";
 import { simplifiedFlatExpenses2026 } from "@/features/taxes/rules/es/simplified-flat-expenses";
+import { vatDeductionChecks2026 } from "@/features/taxes/rules/es/vat-deduction-checks";
 import type { RuleSource } from "@/features/taxes/rules/types";
 
 /**
@@ -26,6 +27,7 @@ export type OpportunityId =
   | "reduced-contribution"
   | "multi-activity-refund"
   | "missing-expenses"
+  | "missing-expenses-vat"
   | "maternity"
   | "large-family"
   | "disability-dependants"
@@ -70,6 +72,8 @@ export type SavingsInput = {
    * Modules drops the ones that only exist inside estimación directa.
    */
   taxRegime?: TaxRegime | null;
+  /** The activity's VAT regime. Only used for the VAT version of the missing expenses, under módulos. */
+  vatRegime?: VatRegime | null;
 };
 
 /** Expense labels most autónomos have and that are deductible when they serve the activity. */
@@ -251,6 +255,24 @@ export function savingsOpportunities(input: SavingsInput): Opportunity[] {
         missingCategories: missing,
         href: "/transactions",
         sources: expenseSources,
+      });
+    }
+  }
+
+  // 6 bis. Under módulos real expenses no longer lower the income tax, but in the general VAT regime
+  // their VAT is still deductible. No figure: the saving depends on invoices NEVIO has not seen.
+  if (hasActivity && input.taxRegime === "modules" && input.vatRegime === "general") {
+    const seen = new Set(input.businessRows.filter((row) => row.amountMinor < 0).map((row) => row.category));
+    const missing = commonExpenseCategories.filter((category) => !seen.has(category));
+    if (missing.length > 0) {
+      out.push({
+        id: "missing-expenses-vat",
+        status: "check",
+        savingMinor: null,
+        figures: {},
+        missingCategories: missing,
+        href: "/transactions",
+        sources: vatDeductionChecks2026.sources,
       });
     }
   }

@@ -17,6 +17,11 @@ describe("ruleCatalog", () => {
     }
   });
 
+  it("lists the community half of the Renta: fifteen scales and the allowances", () => {
+    expect(rules.filter((rule) => rule.subject === "irpf.scale.community").length).toBe(15);
+    expect(rules.filter((rule) => rule.subject === "irpf.allowance").length).toBeGreaterThan(1);
+  });
+
   it("has a name in both languages for every subject", () => {
     for (const rule of rules) {
       expect(rulesText.en.subjects[rule.subject], rule.subject).toBeTruthy();

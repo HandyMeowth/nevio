@@ -51,6 +51,14 @@ describe("what a módulos activity is shown", () => {
     expect(modulesNoteOnTaxes(onboardingText.es.business.taxRegimeModulesNote, false)).not.toContain("El IVA de abajo");
   });
 
+  it("keeps the VAT caveat of the módulos note only while the VAT regime is unconfirmed", () => {
+    const note = onboardingText.es.business.taxRegimeModulesNote;
+    expect(modulesNoteOnTaxes(note, taxesScreen("modules", "general").vatCaution)).not.toContain("El IVA de abajo");
+    expect(modulesNoteOnTaxes(note, taxesScreen("modules", "unknown").vatCaution)).toContain("El IVA de abajo");
+    expect(modulesNoteOnTaxes(note, taxesScreen("modules", null).vatCaution)).toContain("El IVA de abajo");
+    expect(modulesNoteOnTaxes(note, taxesScreen("modules", "recargo_equivalencia").vatCaution)).not.toContain("El IVA de abajo");
+  });
+
   it("says the VAT figure assumes the general regime", () => {
     expect(onboardingText.en.business.taxRegimeModulesNote).toContain(
       "The VAT below is only right if you are in the general VAT regime.",

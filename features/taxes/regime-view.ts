@@ -54,7 +54,11 @@ export function shownReserve(
   return estimate.totalMinor;
 }
 
-/** The módulos note mentions the VAT below. Drop that sentence when the 303 is not on the page. */
+/**
+ * The módulos note mentions the VAT below. Keep that sentence only where a Modelo 303 is shown and
+ * the VAT regime was never confirmed as general: said to someone who answered "general", it doubts
+ * their own answer, and on a screen with no VAT figure there is nothing "below".
+ */
 export function modulesNoteOnTaxes(note: string, showVatLine: boolean): string {
   if (showVatLine) {
     return note;

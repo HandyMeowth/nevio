@@ -388,6 +388,12 @@ export const irpfCommunityScales2026: Record<CommunityId, TaxRule<ProgressiveSca
   },
 };
 
+/**
+ * Every community scale, for the public list of rules. They share one subject and one period, so they
+ * cannot sit in a registry, which allows a single rule per subject and day: the community picks the rule.
+ */
+export const irpfCommunityScaleRules2026: readonly TaxRule<ProgressiveScale>[] = Object.values(irpfCommunityScales2026);
+
 /** The scale a taxpayer's community charges on top of the state one, for 2026. */
 export function communityScale2026(community: CommunityId): TaxRule<ProgressiveScale> {
   return irpfCommunityScales2026[community];

@@ -319,6 +319,9 @@ const communityAllowances: Partial<Record<CommunityId, TaxRule<PersonalAllowance
   },
 };
 
+/** The state allowance and each community's own, for the public list of rules. One subject, so no registry: the community picks the rule. */
+export const irpfAllowanceRules2026: readonly TaxRule<PersonalAllowance>[] = [stateAllowance2026, ...Object.values(communityAllowances)];
+
 /** The allowance a taxpayer's community applies, falling back to the state amounts. */
 export function allowance2026(community: CommunityId): TaxRule<PersonalAllowance> {
   return communityAllowances[community] ?? stateAllowance2026;

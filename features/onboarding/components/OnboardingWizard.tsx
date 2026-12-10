@@ -25,6 +25,7 @@ import { issueMap, onboardingSchema } from "@/features/profile/schema";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateErrors, translateMessage } from "@/lib/i18n/messages";
 import { currencyLabel, timezoneLabel } from "@/lib/i18n/names";
+import { modulesNoteOnTaxes } from "@/features/taxes/regime-view";
 import { onboardingText } from "@/lib/i18n/onboarding";
 
 // The draft is kept per account. A shared key would show one person's answers
@@ -343,7 +344,7 @@ export function OnboardingWizard({
                 <option value="unknown">{t.notSure}</option>
               </Select>
             </Field>
-            {draft.taxRegime === "modules" ? <p className="text-sm leading-6 text-ink">{t.business.taxRegimeModulesNote}</p> : null}
+            {draft.taxRegime === "modules" ? <p className="text-sm leading-6 text-ink">{modulesNoteOnTaxes(t.business.taxRegimeModulesNote, false)}</p> : null}
             {draft.taxRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{t.business.taxRegimeUnknownNote}</p> : null}
             <Field id="vatRegime" label={t.business.vatRegime} hint={t.business.vatRegimeHint} error={errors["business.vatRegime"]}>
               <Select id="vatRegime" value={draft.vatRegime} aria-invalid={Boolean(errors["business.vatRegime"])} onChange={(event) => update("vatRegime", event.target.value)}>

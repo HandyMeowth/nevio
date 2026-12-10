@@ -116,6 +116,11 @@ export const savingsText: Record<UiLocale, SavingsText> = {
         body: (item) =>
           `${communityName(item)} tiene sus propias deducciones en la Renta: alquiler, nacimiento, guardería, estudios y otras. NEVIO no las aplica en sus estimaciones. Revisa la lista oficial de la Agencia Tributaria en Fuentes.`,
       },
+      "missing-expenses-vat": {
+        title: "IVA de gastos que no aparecen",
+        body: (item, f) =>
+          `No hay ningún movimiento de actividad en: ${(item.missingCategories ?? []).map(f.category).join(", ")}. Si los pagas para tu trabajo y tienes la factura completa, su IVA es deducible en tu Modelo 303.`,
+      },
       "missing-expenses": {
         title: "Gastos que no aparecen",
         body: (item, f) =>
@@ -208,6 +213,11 @@ export const savingsText: Record<UiLocale, SavingsText> = {
         title: "Your community's tax credits",
         body: (item) =>
           `${communityName(item)} has its own income tax credits: rent, birth, nursery, studies and others. NEVIO does not apply them in its estimates. Check the tax agency's official list under Sources.`,
+      },
+      "missing-expenses-vat": {
+        title: "VAT on expenses that do not show up",
+        body: (item, f) =>
+          `There is no business movement in: ${(item.missingCategories ?? []).map(f.category).join(", ")}. If you pay them for your work and hold the full invoice, their VAT is deductible in your Modelo 303.`,
       },
       "missing-expenses": {
         title: "Expenses that do not show up",

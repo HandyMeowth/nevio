@@ -22,6 +22,8 @@ export function fairUseNote(name: string, locale: "es" | "en"): string {
 }
 
 const checked = { es: "7 de diciembre de 2026", en: "7 December 2026" };
+/** TaxDown and Quipu were read again on their own sites on this day; the others keep the earlier check. */
+const checkedTaxdownQuipu = { es: "10 de diciembre de 2026", en: "10 December 2026" };
 
 const nevioCommon = {
   es: {
@@ -49,27 +51,29 @@ export const comparisons: readonly Comparison[] = [
     metaDescription: "NEVIO o TaxDown: una herramienta que calcula y explica tus impuestos, o una gestoría online que presenta por ti. Precio, permanencia y qué incluye.",
     rows: {
       es: (price) => [
-        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Desde 14,95 € al mes los 3 primeros meses con código promocional, luego el precio del plan; permanencia mínima de 3 meses, más IVA" },
+        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Standard 29,90 € al mes más IVA (36,18 € con IVA); Premium 59,90 € más IVA; permanencia mínima de 3 meses" },
         { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Un asesor de TaxDown, como Colaborador Social de la AEAT" },
         { label: "Asesor humano", nevio: "No: NEVIO explica, no asesora", other: "Sí, asesoría fiscal y contable" },
+        { label: "Dónde no está disponible", nevio: "País Vasco y Navarra; los módulos se detectan y se derivan al gestor colaborador", other: "País Vasco, Navarra, Canarias, Ceuta y Melilla, ni para quien tributa por módulos, según su web" },
         { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
         { label: "Ahorros, jubilación y deducciones", nevio: nevioCommon.es.savings, other: "Las revisa tu asesor" },
         { label: "Para quién encaja mejor", nevio: "Si quieres entender y controlar tus cifras, y presentar tú", other: "Si quieres delegarlo todo en una persona" },
       ],
       en: (price) => [
-        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "From 14.95 EUR a month for the first 3 months with a promo code, then the plan price; 3-month minimum term, plus VAT" },
+        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Standard 29.90 EUR a month plus VAT (36.18 EUR with VAT); Premium 59.90 EUR plus VAT; 3-month minimum term" },
         { label: "Who files the returns", nevio: nevioCommon.en.files, other: "A TaxDown adviser, as an AEAT Colaborador Social" },
         { label: "Human adviser", nevio: "No: NEVIO explains, it does not advise", other: "Yes, tax and accounting advice" },
+        { label: "Where it is not available", nevio: "The Basque Country and Navarre; módulos are detected and referred to the partner gestor", other: "The Basque Country, Navarre, the Canary Islands, Ceuta and Melilla, and anyone taxed under módulos, according to its site" },
         { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
         { label: "Savings, retirement and credits", nevio: nevioCommon.en.savings, other: "Reviewed by your adviser" },
         { label: "Best fit", nevio: "If you want to understand and control your figures, and file yourself", other: "If you want to hand everything to a person" },
       ],
     },
     sources: [
-      { label: "TaxDown, gestoría online para autónomos", url: "https://taxdown.es/pl/asesoria-autonomos" },
-      { label: "TaxDown, condiciones del plan de autónomos", url: "https://taxdown.es/influ/somos-biz-autonomos" },
+      { label: "TaxDown, gestoría online para autónomos (precios de los planes)", url: "https://taxdown.es/asesoria-gestoria/mejor-gestoria-online-autonomos" },
+      { label: "Qué es TaxDown (dónde no están disponibles los planes de autónomos)", url: "https://taxdown.es/sobre-taxdown" },
     ],
-    checkedOn: checked,
+    checkedOn: checkedTaxdownQuipu,
   },
   {
     slug: "taxfix",
@@ -111,7 +115,7 @@ export const comparisons: readonly Comparison[] = [
     metaDescription: "NEVIO o Quipu: dos herramientas que preparan tus modelos. Lo que cambia: cada cifra explicada y la búsqueda de lo que te ahorra impuestos.",
     rows: {
       es: (price) => [
-        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Plan Solution 30 € al mes (15 € los 3 primeros meses); Premium 59 € (29,50 € los 3 primeros meses)" },
+        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Starter 17 € al mes (8,50 € los 3 primeros meses), con los modelos 303 y 130; Solution 30 €; Premium 59 €" },
         { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Tú, con los modelos que prepara Quipu" },
         { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
         { label: "Movimientos del banco", nevio: nevioCommon.es.bank, other: "Conexión y conciliación bancaria desde el plan Solution" },
@@ -119,7 +123,7 @@ export const comparisons: readonly Comparison[] = [
         { label: "Para quién encaja mejor", nevio: "Si quieres saber por qué pagas cada euro y dónde puedes pagar menos", other: "Si buscas tesorería, pedidos y albaranes además de impuestos" },
       ],
       en: (price) => [
-        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Solution plan 30 EUR a month (15 EUR for the first 3 months); Premium 59 EUR (29.50 EUR for the first 3 months)" },
+        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Starter 17 EUR a month (8.50 EUR for the first 3 months), with Modelo 303 and 130; Solution 30 EUR; Premium 59 EUR" },
         { label: "Who files the returns", nevio: nevioCommon.en.files, other: "You, with the returns Quipu prepares" },
         { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
         { label: "Bank movements", nevio: nevioCommon.en.bank, other: "Bank connection and reconciliation from the Solution plan" },
@@ -128,7 +132,7 @@ export const comparisons: readonly Comparison[] = [
       ],
     },
     sources: [{ label: "Quipu, plan de precios", url: "https://getquipu.com/es/plan-de-precios" }],
-    checkedOn: checked,
+    checkedOn: checkedTaxdownQuipu,
   },
   {
     slug: "holded",

@@ -19,6 +19,7 @@ import {
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateState } from "@/lib/i18n/messages";
 import { currencyLabel, timezoneLabel } from "@/lib/i18n/names";
+import { modulesNoteOnTaxes } from "@/features/taxes/regime-view";
 import { onboardingText } from "@/lib/i18n/onboarding";
 import { settingsText } from "@/lib/i18n/settings";
 
@@ -225,7 +226,7 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
               <option value="unknown">{o.notSure}</option>
             </Select>
           </Field>
-          {taxRegime === "modules" ? <p className="text-sm leading-6 text-ink">{o.business.taxRegimeModulesNote}</p> : null}
+          {taxRegime === "modules" ? <p className="text-sm leading-6 text-ink">{modulesNoteOnTaxes(o.business.taxRegimeModulesNote, false)}</p> : null}
           {taxRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{o.business.taxRegimeUnknownNote}</p> : null}
           <Field id="vatRegime" label={o.business.vatRegime} hint={o.business.vatRegimeHint} error={state.fieldErrors["business.vatRegime"]}>
             <Select id="vatRegime" value={vatRegime} aria-invalid={Boolean(state.fieldErrors["business.vatRegime"])} onChange={(event) => setVatRegime(event.target.value)}>

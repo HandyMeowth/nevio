@@ -340,7 +340,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           )}
         </header>
         {snapshot.business.taxRegime === "modules" ? (
-          <p className="max-w-2xl text-sm leading-6 text-ink">{modulesNoteOnTaxes(businessCopy.taxRegimeModulesNote, screen.modelo303)}</p>
+          <p className="max-w-2xl text-sm leading-6 text-ink">{modulesNoteOnTaxes(businessCopy.taxRegimeModulesNote, screen.vatCaution)}</p>
         ) : null}
         {vatNote ? <p className="max-w-2xl text-sm leading-6 text-ink">{vatNote}</p> : null}
         {screen.vatCaution && snapshot.business.taxRegime !== "modules" ? (

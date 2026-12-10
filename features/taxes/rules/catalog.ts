@@ -6,6 +6,8 @@ import { modelo303GeneralRegistry } from "@/features/taxes/rules/es/modelo-303-g
 import { retaBracketsRegistry } from "@/features/taxes/rules/es/reta-brackets";
 import { retaNetIncomeRegistry } from "@/features/taxes/rules/es/reta-net-income";
 import { annualReturnRegistry } from "@/features/taxes/rules/es/annual-return";
+import { irpfAllowanceRules2026 } from "@/features/taxes/rules/es/irpf-allowances";
+import { irpfCommunityScaleRules2026 } from "@/features/taxes/rules/es/irpf-community-scales";
 import { irpfStateScaleRegistry } from "@/features/taxes/rules/es/irpf-scales";
 import { savingsScaleRegistry } from "@/features/taxes/rules/es/savings-scale";
 import { retaMultiActivityRefundRegistry } from "@/features/taxes/rules/es/reta-multi-activity-refund";
@@ -49,6 +51,10 @@ const registries = [
   { topic: "income-tax", registry: modelo130LowIncomeRegistry },
   { topic: "income-tax", registry: simplifiedFlatExpensesRegistry },
   { topic: "income-tax", registry: irpfStateScaleRegistry },
+  // The community half of the Renta: fifteen scales and the personal allowances. The page promises that
+  // every figure comes from a rule in this list, and these decide half of everyone's yearly tax.
+  { topic: "income-tax", registry: { rules: irpfCommunityScaleRules2026 } },
+  { topic: "income-tax", registry: { rules: irpfAllowanceRules2026 } },
   { topic: "income-tax", registry: savingsScaleRegistry },
   { topic: "income-tax", registry: professionalWithholdingRegistry },
   { topic: "income-tax", registry: annualReturnRegistry },

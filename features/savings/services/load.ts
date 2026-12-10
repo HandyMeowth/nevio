@@ -37,6 +37,7 @@ export async function loadSavings(
     salaried: Boolean(snapshot.employment?.isCurrent),
     registrationStartDate: snapshot.business?.registrationStartDate ?? null,
     taxRegime: snapshot.business?.taxRegime ?? null,
+    vatRegime: snapshot.business?.vatRegime ?? null,
     businessRows: movements.filter((row) => row.activityScope === "business" && row.currency === "EUR"),
   });
   return { opportunities, hasActivity: Boolean(suggestion && suggestion.counts.used > 0), communityKnown: Boolean(situation?.community) };

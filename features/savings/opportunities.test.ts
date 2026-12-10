@@ -81,6 +81,14 @@ describe("savings opportunities", () => {
       expect(items["missing-expenses"]).toBeDefined();
     }
   });
+
+  it("keeps the VAT side of missing expenses for módulos in the general VAT regime only", () => {
+    expect(byId({ ...base, taxRegime: "modules", vatRegime: "general" })["missing-expenses-vat"]).toBeDefined();
+    for (const vatRegime of ["recargo_equivalencia", "simplificado", "agricultura", "other", "unknown", null] as const) {
+      expect(byId({ ...base, taxRegime: "modules", vatRegime })["missing-expenses-vat"]).toBeUndefined();
+    }
+    expect(byId({ ...base, taxRegime: "direct", vatRegime: "general" })["missing-expenses-vat"]).toBeUndefined();
+  });
 });
 
 describe("family tax credits", () => {
