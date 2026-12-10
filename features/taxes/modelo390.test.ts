@@ -29,4 +29,25 @@ describe("Modelo 390 summary", () => {
     expect(summary.paidMinor).toBe(21_000);
     expect(summary.endOfYearCreditMinor).toBe(0);
   });
+
+  it("keeps EU and non-EU reverse-charge purchases on their own lines", () => {
+    const service = (bookingDate: string, amountMinor: number, vatTreatment: "reverse_eu" | "reverse_non_eu") => ({
+      ...row(bookingDate, amountMinor),
+      vatTreatment,
+    });
+    const byQuarter: Record<Modelo303Quarter, ReturnType<typeof service>[]> = {
+      1: [service("2026-02-10", -10_000, "reverse_eu")],
+      2: [service("2026-05-10", -10_000, "reverse_eu"), service("2026-05-12", -5_000, "reverse_non_eu")],
+      3: [],
+      4: [],
+    };
+    const summary = annualVatSummary(yearOfModelo303({ calculatedOn: "2026-12-31", rowsOf: (quarter) => ({ rows: byQuarter[quarter] }) }));
+    expect(summary.euServices).toEqual({ baseMinor: 20_000, vatMinor: 4_200 });
+    expect(summary.euServicesDeductible).toEqual({ baseMinor: 20_000, vatMinor: 4_200 });
+    expect(summary.otherReverseCharge).toEqual({ baseMinor: 5_000, vatMinor: 1_050 });
+    // The total charged counts both, and the non-EU purchase is deducted with the domestic ones.
+    expect(summary.chargedTotalMinor).toBe(5_250);
+    expect(summary.deductibleVatMinor).toBe(1_050);
+    expect(summary.paidMinor).toBe(0);
+  });
 });

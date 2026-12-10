@@ -6,10 +6,16 @@ export type AnnualVatSummary = {
   quarters: (Modelo303Estimate | null)[];
   /** Taxable bases and VAT charged by rate, summed over the year. */
   charged: { rate: 4 | 10 | 21; baseMinor: number; vatMinor: number }[];
+  /** Services bought from another EU country, self-assessed at 21 % (Modelo 303 boxes 10-11). */
+  euServices: { baseMinor: number; vatMinor: number };
+  /** Other reverse-charge purchases, such as services from outside the EU (Modelo 303 boxes 12-13). */
+  otherReverseCharge: { baseMinor: number; vatMinor: number };
   chargedTotalMinor: number;
-  /** Deductible VAT on current domestic purchases. */
+  /** Deductible VAT on current domestic purchases, the other reverse-charge purchases included. */
   deductibleBaseMinor: number;
   deductibleVatMinor: number;
+  /** Deductible VAT on the services bought from another EU country (Modelo 303 boxes 36-37). */
+  euServicesDeductible: { baseMinor: number; vatMinor: number };
   /** Sum of the quarters' results: positive amounts were paid, negative ones carried forward. */
   paidMinor: number;
   /** The last quarter's result when it is negative: to be refunded or carried to next year. */
@@ -51,9 +57,12 @@ export function annualVatSummary(quarters: (Modelo303Estimate | null)[]): Annual
     year: 2026,
     quarters,
     charged,
+    euServices: { baseMinor: sum("10"), vatMinor: sum("11") },
+    otherReverseCharge: { baseMinor: sum("12"), vatMinor: sum("13") },
     chargedTotalMinor: sum("27"),
     deductibleBaseMinor: sum("28"),
     deductibleVatMinor: sum("29"),
+    euServicesDeductible: { baseMinor: sum("36"), vatMinor: sum("37") },
     paidMinor: quarters.reduce((total, item) => total + Math.max(0, item?.boxes["71"] ?? 0), 0),
     endOfYearCreditMinor: last && last.boxes["71"] < 0 ? -last.boxes["71"] + last.boxes["87"] : (last?.boxes["87"] ?? 0),
   };
