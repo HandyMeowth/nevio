@@ -165,6 +165,12 @@ const spanish: Record<string, string> = {
   "The flat item for hard-to-document expenses reached its yearly cap.":
     "La partida de gastos de difícil justificación ha llegado a su límite anual.",
 
+  "This applies when every activity of the person is under the equivalence surcharge. With another activity in the general regime the Modelo 303 stays.":
+    "Se aplica cuando todas las actividades de la persona están en recargo de equivalencia. Con otra actividad en régimen general, el Modelo 303 se mantiene.",
+  "Goods bought from another EU country are settled with the occasional Modelo 309, and imports and taxable sales of property are settled apart. NEVIO prepares none of these.":
+    "Las compras de bienes a otro país de la UE se liquidan con el Modelo 309, no periódico, y las importaciones y las ventas de inmuebles sujetas se liquidan aparte. NEVIO no prepara ninguna de ellas.",
+  "The validity start is the first fiscal year NEVIO applies this rule. It is not a claim that the legal text began on that day.":
+    "La fecha de inicio de vigencia es el primer ejercicio en que NEVIO aplica esta regla. No afirma que el texto legal empezase a aplicarse ese día.",
   "Public holidays are not handled. Only Saturday and Sunday count as non-working days.":
     "No se tienen en cuenta los días festivos. Solo el sábado y el domingo cuentan como días inhábiles.",
   "The validity start is the first fiscal year this calendar computes. It is not a claim that the legal text began on that day.":

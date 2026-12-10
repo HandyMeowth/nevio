@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filingModelsForRegime, modelo303DeadlineNote, relevantFilingModels } from "@/features/reminders/relevance";
+import { filingModelsForRegime, filingModelsForVatRegime, modelo303DeadlineNote, relevantFilingModels } from "@/features/reminders/relevance";
 import { upcomingDeadlines } from "@/features/taxes/calendar";
 import { ruleCatalog } from "@/features/taxes/rules/catalog";
 import { quarterlyNeedLabel } from "@/features/gestor/partner";
@@ -76,7 +76,7 @@ describe("Modelo 131 on the filing calendar", () => {
       expect(named).toEqual(models);
       expect(named).toContain("303");
     }
-    for (const vat of ["recargo_equivalencia", "simplificado", "agricultura", "other"] as const) {
+    for (const vat of ["simplificado", "agricultura", "other"] as const) {
       expect(modelo303DeadlineNote(vat, "es")).toBe(es);
       expect(modelo303DeadlineNote(vat, "en")).toBe(en);
       expect(filingModelsForRegime(base, "direct")).toEqual(["130", "303"]);
@@ -85,6 +85,35 @@ describe("Modelo 131 on the filing calendar", () => {
     for (const vat of ["general", "unknown", null] as const) {
       expect(modelo303DeadlineNote(vat, "es")).toBeNull();
       expect(modelo303DeadlineNote(vat, "en")).toBeNull();
+    }
+  });
+
+  it("drops the quarterly Modelo 303 only when every activity is under the equivalence surcharge", () => {
+    const base = relevantFilingModels({ businessRows: [], invoices: [] });
+    const today = "2026-12-10";
+    expect(filingModelsForVatRegime(base, ["recargo_equivalencia"], today)).toEqual(["130"]);
+    expect(filingModelsForVatRegime(filingModelsForRegime(base, "modules"), ["recargo_equivalencia"], today)).toEqual(["131"]);
+    expect(upcomingDeadlines(today, filingModelsForVatRegime(base, ["recargo_equivalencia"], today)).some((item) => item.model === "303")).toBe(false);
+    for (const regimes of [[], [null], ["unknown"], ["general"], ["simplificado"], ["agricultura"], ["other"], ["recargo_equivalencia", "general"], ["recargo_equivalencia", null]] as const) {
+      expect(filingModelsForVatRegime(base, regimes, today)).toEqual(["130", "303"]);
+    }
+    // Before the rule's first year there is no rule to lean on: the 303 stays.
+    expect(filingModelsForVatRegime(base, ["recargo_equivalencia"], "2025-12-31")).toEqual(["130", "303"]);
+    expect(filingModelsForVatRegime(["111", "303", "349"], ["recargo_equivalencia"], today)).toEqual(["111", "349"]);
+  });
+
+  it("says why the Modelo 303 is gone under the equivalence surcharge, with the 309 and the source", () => {
+    for (const locale of ["es", "en"] as const) {
+      const note = modelo303DeadlineNote("recargo_equivalencia", locale) ?? "";
+      expect(note).toContain("Modelo 303");
+      expect(note).toContain("Modelo 309");
+      expect(note).toContain("Agencia Tributaria");
+    }
+    const rule = ruleCatalog().find((item) => item.id === "es.vat.recargo-equivalencia.filing");
+    expect(rule?.topic).toBe("vat");
+    expect(rule?.sources.map((source) => source.publisher)).toEqual(["Agencia Tributaria"]);
+    for (const line of rule?.assumptions ?? []) {
+      expect(translateLine(line, "es")).not.toBe(line);
     }
   });
 });
