@@ -10,6 +10,7 @@ import { newActivityReduction2026 } from "@/features/taxes/rules/es/new-activity
 import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { anRent } from "@/features/taxes/rules/es/regional-credits/an";
 import { ctBirthPerChildMinor, ctRent } from "@/features/taxes/rules/es/regional-credits/ct";
+import { gaRent } from "@/features/taxes/rules/es/regional-credits/ga";
 import { mdBirth, mdRent, mdSelfEmploymentMinor } from "@/features/taxes/rules/es/regional-credits/md";
 import { vcRent } from "@/features/taxes/rules/es/regional-credits/vc";
 import { pensionPlanLimits2026 } from "@/features/taxes/rules/es/pension-plan-limits";
@@ -446,7 +447,7 @@ export const regionalCredits = {
   // 15% up to 1,200 EUR, under 35 (or 65 and over), base up to 25,000 EUR.
   AN: { rentPercent: anRent.percent, rentMaxMinor: anRent.maxMinor, rentMaxAge: anRent.maxAge, rentBaseLimitMinor: anRent.baseLimitMinor },
   // 10% up to 300 EUR per contract, 35 or under, base up to 22,000 EUR.
-  GA: { rentPercent: 10, rentMaxMinor: 30_000, rentMaxAge: 35, rentBaseLimitMinor: 2_200_000 },
+  GA: { rentPercent: gaRent.percent, rentMaxMinor: gaRent.maxMinor, rentMaxAge: gaRent.maxAge, rentBaseLimitMinor: gaRent.baseLimitMinor },
 } as const;
 
 /** The rent credit of Valencia, Andalusia and Galicia, from the 2025 practical manual. */
