@@ -345,7 +345,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
         {screen.vatCaution && snapshot.business.taxRegime !== "modules" ? (
           <p className="max-w-2xl text-sm leading-6 text-ink">{businessCopy.vatRegimeCaution}</p>
         ) : null}
-        {askGestor ? <GestorCard locale={language} /> : null}
+        {askGestor ? <GestorCard locale={language} modules={snapshot.business.taxRegime === "modules"} /> : null}
         {screen.nothingQuarterly ? (
           <p>
             <Link href="/calendar" className="text-sm font-semibold text-navy underline decoration-line underline-offset-4">
@@ -442,7 +442,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
         {/* With the reminders off, the Renta campaign would open unnoticed: offer them here. */}
         {remindersOff ? <ReminderToggle locale={language} on={false} email={context.user.email} /> : null}
         {screen.renta ? <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} /> : null}
-        <GestorCard locale={language} />
+        <GestorCard locale={language} modules={snapshot.business.taxRegime === "modules"} />
       </div>
     </AppShell>
   );

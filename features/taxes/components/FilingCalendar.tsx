@@ -11,6 +11,7 @@ const modelLabels: Record<FilingModel, string> = {
   "111": "Modelo 111",
   "115": "Modelo 115",
   "130": "Modelo 130",
+  "131": "Modelo 131",
   "303": "Modelo 303",
   "349": "Modelo 349",
 };

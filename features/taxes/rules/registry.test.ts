@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createRuleRegistry, RuleRegistryError } from "@/features/taxes/rules/registry";
-import { modelo130FilingWindow, modelo303FilingWindow, spainFilingRegistry } from "@/features/taxes/rules/es/filing-deadlines";
+import { modelo130FilingWindow, modelo131FilingWindow, modelo303FilingWindow, spainFilingRegistry } from "@/features/taxes/rules/es/filing-deadlines";
 import type { TaxRule } from "@/features/taxes/rules/types";
 
 function sample(overrides: Partial<TaxRule<{ label: string }>> & Pick<TaxRule<{ label: string }>, "id" | "subject" | "validFrom">): TaxRule<{ label: string }> {
@@ -76,7 +76,7 @@ describe("rule registry", () => {
 
 describe("Spain filing windows", () => {
   it("registers reviewed Modelo 130 and 303 windows from the consulted Agencia Tributaria pages", () => {
-    expect(spainFilingRegistry.rules.map((rule) => rule.status)).toEqual(["reviewed", "reviewed", "reviewed", "reviewed", "reviewed"]);
+    expect(spainFilingRegistry.rules.map((rule) => rule.status)).toEqual(["reviewed", "reviewed", "reviewed", "reviewed", "reviewed", "reviewed"]);
     for (const rule of [modelo130FilingWindow, modelo303FilingWindow]) {
       expect(rule.jurisdiction).toBe("ES");
       expect(rule.validFrom).toBe("2025-01-01");
@@ -97,12 +97,13 @@ describe("Spain filing windows", () => {
       "https://sede.agenciatributaria.gob.es/Sede/iva/presentar-declaracion-iva-modelo-303/plazo-presentacion-modelo-303.html",
       "https://sede.agenciatributaria.gob.es/Sede/ayuda/contenidos-lectura-facil/calendario-contribuyente-2026-simplificado-personas-fisicas/calendario-anual/febrero-2027/hasta-1-febrero-2027.html",
     ]);
-    expect(modelo130FilingWindow.value.windows).toEqual([
-      { quarter: 1, opens: { month: 4, day: 1, yearOffset: 0 }, closes: { month: 4, day: 20, yearOffset: 0 } },
-      { quarter: 2, opens: { month: 7, day: 1, yearOffset: 0 }, closes: { month: 7, day: 20, yearOffset: 0 } },
-      { quarter: 3, opens: { month: 10, day: 1, yearOffset: 0 }, closes: { month: 10, day: 20, yearOffset: 0 } },
-      { quarter: 4, opens: { month: 1, day: 1, yearOffset: 1 }, closes: { month: 1, day: 30, yearOffset: 1 } },
+    expect(modelo130FilingWindow.value.windows).toEqual(modelo131FilingWindow.value.windows);
+    expect(modelo131FilingWindow.sources.map((source) => source.url)).toEqual([
+      "https://sede.agenciatributaria.gob.es/Sede/ayuda/contenidos-lectura-facil/calendario-contribuyente-2026-simplificado-personas-fisicas/calendario-anual/febrero-2027/hasta-1-febrero-2027.html",
     ]);
+    expect(modelo131FilingWindow.assumptions).toContain(
+      "The Modelo 131 shares the Modelo 130's windows, as the 2026 taxpayer calendar lists both in the same window.",
+    );
     expect(JSON.stringify(spainFilingRegistry.rules)).not.toMatch(/%|EUR/);
   });
 

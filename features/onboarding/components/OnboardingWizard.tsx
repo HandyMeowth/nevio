@@ -362,7 +362,7 @@ export function OnboardingWizard({
             {draft.vatRegime === "other" ? <p className="text-sm leading-6 text-ink">{t.business.vatRegimeOtherNote}</p> : null}
             {draft.vatRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{t.business.vatRegimeCaution}</p> : null}
             {draft.taxRegime === "modules" || draft.vatRegime === "recargo_equivalencia" || draft.vatRegime === "simplificado" || draft.vatRegime === "agricultura" || draft.vatRegime === "other" ? (
-              <GestorCard locale={language} />
+              <GestorCard locale={language} modules={draft.taxRegime === "modules"} />
             ) : null}
             <Field id="businessCurrency" label={t.business.currency} error={errors["business.currency"]}>
               <Select id="businessCurrency" value={draft.businessCurrency} aria-invalid={Boolean(errors["business.currency"])} onChange={(event) => update("businessCurrency", event.target.value)}>

@@ -18,3 +18,11 @@ export function partnerLink(landingUrl: string, need: "quarterly" | "renta" | "b
   url.searchParams.set("utm_campaign", need);
   return url.toString();
 }
+
+/** The quarterly option on the gestor card. The stored value stays "quarterly"; only the label names 131 under módulos. */
+export function quarterlyNeedLabel(locale: "en" | "es", modules: boolean): string {
+  if (locale === "es") {
+    return modules ? "Trimestrales (303 y 131)" : "Trimestrales (303 y 130)";
+  }
+  return modules ? "Quarterly returns (303 and 131)" : "Quarterly returns (303 and 130)";
+}

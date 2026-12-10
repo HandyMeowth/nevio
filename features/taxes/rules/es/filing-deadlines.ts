@@ -1,7 +1,7 @@
 import { createRuleRegistry, type RuleRegistry } from "@/features/taxes/rules/registry";
 import type { RuleSource, TaxRule } from "@/features/taxes/rules/types";
 
-export const filingModels = ["111", "115", "130", "303", "349"] as const;
+export const filingModels = ["111", "115", "130", "131", "303", "349"] as const;
 
 /** The returns every autónomo in estimación directa files. The others depend on what the person does. */
 export const coreFilingModels = ["130", "303"] as const satisfies readonly (typeof filingModels)[number][];
@@ -43,6 +43,7 @@ const windowsByModel = {
   "111": withholdingWindows,
   "115": withholdingWindows,
   "130": quarterlyWindows,
+  "131": quarterlyWindows,
   "303": quarterlyWindows,
   // Quarterly 349: the same days as the quarterly 303.
   "349": quarterlyWindows,
@@ -52,6 +53,10 @@ const assumptions = [
   "Public holidays are not handled. Only Saturday and Sunday count as non-working days.",
   "The validity start is the first fiscal year this calendar computes. It is not a claim that the legal text began on that day.",
 ] as const;
+
+/** The 2026 taxpayer calendar lists the 130 and the 131 in the same window. NEVIO does not prepare the 131. */
+const modelo131SharesWindows =
+  "The Modelo 131 shares the Modelo 130's windows, as the 2026 taxpayer calendar lists both in the same window.";
 
 const calendar2026: RuleSource = {
   title: "2026 calendar, until 1 February 2027",
@@ -80,6 +85,7 @@ const sourcesByModel = {
     },
     calendar2026,
   ],
+  "131": [calendar2026],
   "303": [
     {
       title: "Modelo 303 deadline",
@@ -95,7 +101,7 @@ export function filingSubject(model: FilingModel): string {
   return `modelo-${model}.quarterly-filing-window`;
 }
 
-function filingWindowRule(model: FilingModel): TaxRule<QuarterlyFilingWindowValue> {
+function filingWindowRule(model: FilingModel, extraAssumptions: readonly string[] = []): TaxRule<QuarterlyFilingWindowValue> {
   return {
     id: `es.modelo-${model}.quarterly-filing-window`,
     jurisdiction: "ES",
@@ -111,12 +117,14 @@ function filingWindowRule(model: FilingModel): TaxRule<QuarterlyFilingWindowValu
       officialCalendarFiscalYears: [2026],
     },
     sources: sourcesByModel[model],
-    assumptions,
+    assumptions: extraAssumptions.length > 0 ? [...assumptions, ...extraAssumptions] : assumptions,
     status: "reviewed",
   };
 }
 
 export const modelo130FilingWindow = filingWindowRule("130");
+
+export const modelo131FilingWindow = filingWindowRule("131", [modelo131SharesWindows]);
 
 export const modelo303FilingWindow = filingWindowRule("303");
 
@@ -126,6 +134,6 @@ export const modelo115FilingWindow = filingWindowRule("115");
 
 export const modelo349FilingWindow = filingWindowRule("349");
 
-export const spainFilingRules = [modelo111FilingWindow, modelo115FilingWindow, modelo130FilingWindow, modelo303FilingWindow, modelo349FilingWindow] as const;
+export const spainFilingRules = [modelo111FilingWindow, modelo115FilingWindow, modelo130FilingWindow, modelo131FilingWindow, modelo303FilingWindow, modelo349FilingWindow] as const;
 
 export const spainFilingRegistry: RuleRegistry<QuarterlyFilingWindowValue> = createRuleRegistry(spainFilingRules);

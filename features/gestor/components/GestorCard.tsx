@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { UserCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { requestGestorAction, type GestorRequestState } from "@/features/gestor/services/actions";
-import { gestorPartner, partnerLink } from "@/features/gestor/partner";
+import { gestorPartner, partnerLink, quarterlyNeedLabel } from "@/features/gestor/partner";
 import type { UiLocale } from "@/lib/i18n/locale";
 
 const text = {
@@ -48,8 +48,9 @@ const idle: GestorRequestState = { status: "idle" };
 const green = "inline-flex items-center justify-center rounded-control bg-[#16a34a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#15803d] disabled:opacity-60";
 
 /** The way to a gestor who files for the person. The same in the app and the demo; the demo sends nothing. */
-export function GestorCard({ locale, demo = false }: { locale: UiLocale; demo?: boolean }) {
-  const t = text[locale];
+export function GestorCard({ locale, demo = false, modules = false }: { locale: UiLocale; demo?: boolean; /** Under módulos the quarterly form on the calendar is the 131. The stored choice stays "quarterly". */ modules?: boolean }) {
+  const t = text[locale === "es" ? "es" : "en"];
+  const quarterly = quarterlyNeedLabel(locale === "es" ? "es" : "en", modules);
   const [state, action, pending] = useActionState(requestGestorAction, idle);
   const [demoSent, setDemoSent] = useState(false);
   const done = state.status === "sent" || demoSent;
@@ -69,7 +70,7 @@ export function GestorCard({ locale, demo = false }: { locale: UiLocale; demo?: 
             {(["quarterly", "renta", "both"] as const).map((item) => (
               <label key={item} className="flex items-center gap-2">
                 <input type="radio" name="need" value={item} checked={need === item} onChange={() => setNeed(item)} />
-                {t[item]}
+                {item === "quarterly" ? quarterly : t[item]}
               </label>
             ))}
           </fieldset>
@@ -110,7 +111,7 @@ export function GestorCard({ locale, demo = false }: { locale: UiLocale; demo?: 
             {(["quarterly", "renta", "both"] as const).map((need) => (
               <label key={need} className="flex items-center gap-2">
                 <input type="radio" name="need" value={need} defaultChecked={need === "both"} />
-                {t[need]}
+                {need === "quarterly" ? quarterly : t[need]}
               </label>
             ))}
           </fieldset>

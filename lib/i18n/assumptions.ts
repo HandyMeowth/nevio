@@ -169,6 +169,8 @@ const spanish: Record<string, string> = {
     "No se tienen en cuenta los días festivos. Solo el sábado y el domingo cuentan como días inhábiles.",
   "The validity start is the first fiscal year this calendar computes. It is not a claim that the legal text began on that day.":
     "La fecha de inicio de vigencia es el primer ejercicio que calcula este calendario. No afirma que el texto legal empezase a aplicarse ese día.",
+  "The Modelo 131 shares the Modelo 130's windows, as the 2026 taxpayer calendar lists both in the same window.":
+    "El Modelo 131 comparte los plazos del Modelo 130, tal como el calendario del contribuyente 2026 los lista en la misma ventana.",
   // Rule assumptions shown on /reglas. Every rule of the catalog is covered; a test enforces it.
   "\"No VAT\" covers exempt operations and operations outside Spanish VAT. It is not the 0% rate, which is not offered.":
     "«Sin IVA» cubre las operaciones exentas y las operaciones no sujetas al IVA español. No es el tipo del 0 %, que no se ofrece.",

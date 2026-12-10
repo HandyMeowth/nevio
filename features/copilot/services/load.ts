@@ -6,6 +6,8 @@ import { buildCopilotContext, type CopilotContext } from "@/features/copilot/con
 import { readBusinessInvoiceRows, readYearMovements } from "@/features/finance/services/store";
 import type { AccountSnapshot } from "@/features/profile/account";
 import { todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
+import { filingModelsForRegime } from "@/features/reminders/relevance";
+import { coreFilingModels } from "@/features/taxes/rules/es/filing-deadlines";
 import { suggestModelo130 } from "@/features/taxes/modelo130-suggestion";
 import { estimateModelo303 } from "@/features/taxes/modelo303";
 import { estimateSetAside, setAsidePeriods } from "@/features/taxes/set-aside";
@@ -47,6 +49,6 @@ export async function loadCopilotContext(supabase: SupabaseClient, userId: strin
     setAside,
     modelo303,
     modelo130,
-    deadlines: spain ? upcomingDeadlines(today) : [],
+    deadlines: spain ? upcomingDeadlines(today, filingModelsForRegime(coreFilingModels, snapshot.business?.taxRegime ?? null)) : [],
   });
 }

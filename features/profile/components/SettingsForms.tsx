@@ -244,7 +244,7 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
           {vatRegime === "other" ? <p className="text-sm leading-6 text-ink">{o.business.vatRegimeOtherNote}</p> : null}
           {vatRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{o.business.vatRegimeCaution}</p> : null}
           {taxRegime === "modules" || vatRegime === "recargo_equivalencia" || vatRegime === "simplificado" || vatRegime === "agricultura" || vatRegime === "other" ? (
-            <GestorCard locale={language} />
+            <GestorCard locale={language} modules={taxRegime === "modules"} />
           ) : null}
           <Field id="businessCurrency" label={o.business.currency} error={state.fieldErrors["business.currency"]}>
             <Select id="businessCurrency" value={businessCurrency} onChange={(event) => setBusinessCurrency(event.target.value)}>

@@ -1,3 +1,4 @@
+import type { TaxRegime } from "@/features/profile/account";
 import { coreFilingModels, type FilingModel } from "@/features/taxes/rules/es/filing-deadlines";
 import { euCountries } from "@/features/taxes/modelo349";
 
@@ -21,4 +22,12 @@ export function relevantFilingModels(input: {
     models.push("349");
   }
   return models.sort();
+}
+
+/** Under módulos the quarterly income-tax form on the calendar is the 131. Direct, unknown and null keep the 130. */
+export function filingModelsForRegime(models: readonly FilingModel[], regime: TaxRegime | null | undefined): FilingModel[] {
+  if (regime !== "modules") {
+    return [...models];
+  }
+  return models.map((model) => (model === "130" ? "131" : model));
 }
