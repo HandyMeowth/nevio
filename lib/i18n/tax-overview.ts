@@ -8,6 +8,7 @@ export type TaxOverviewText = {
   dueToday: string;
   overdue: string;
   both: string;
+  vatOnly: string;
   seeCalendar: string;
   m130Name: string;
   m130Sub: string;
@@ -50,6 +51,7 @@ export const taxOverviewText: Record<UiLocale, TaxOverviewText> = {
     dueToday: "due today",
     overdue: "deadline passed",
     both: "Modelo 130 and Modelo 303 together. Two returns, one deadline.",
+    vatOnly: "Modelo 303 for the quarter.",
     seeCalendar: "See the calendar",
     m130Name: "Modelo 130",
     m130Sub: "Income tax payment on account",
@@ -90,6 +92,7 @@ export const taxOverviewText: Record<UiLocale, TaxOverviewText> = {
     dueToday: "vence hoy",
     overdue: "plazo vencido",
     both: "Modelo 130 y Modelo 303 juntos. Dos declaraciones, un mismo plazo.",
+    vatOnly: "El Modelo 303 del trimestre.",
     seeCalendar: "Ver el calendario",
     m130Name: "Modelo 130",
     m130Sub: "Pago a cuenta del IRPF",

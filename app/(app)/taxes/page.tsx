@@ -5,6 +5,7 @@ import { RentaCard } from "@/features/taxes/components/RentaCard";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { defaultModelo130, quarterDueOn, quarterOf } from "@/features/taxes/overview";
+import { taxesScreen } from "@/features/taxes/regime-view";
 import { taxOverviewText } from "@/lib/i18n/tax-overview";
 import { AnnualReturnCard } from "@/features/taxes/components/AnnualReturnCard";
 import { DeductionChecksCard } from "@/features/taxes/components/DeductionChecksCard";
@@ -304,21 +305,23 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           {remindersOff ? <ReminderToggle locale={language} on={false} email={context.user.email} /> : null}
           <GestorCard locale={language} />
         </div>
-      </AppShell>
-    );
-  }
+    </AppShell>
+  );
+}
+
+  const screen = taxesScreen(snapshot.business.taxRegime);
 
   return (
     <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
       <div className="min-w-0 space-y-8">
         <header className="max-w-2xl">
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">Modelo 130</h1>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{screen.modelo130 ? "Modelo 130" : "Modelo 303"}</h1>
           <p className="mt-3 text-lg leading-8 text-muted">
-            {t.intro}
+            {screen.modelo130 ? t.intro : taxesText[language].m303.intro}
           </p>
         </header>
-        {snapshot.business.taxRegime === "modules" ? (
+        {screen.vatOnly ? (
           <>
             <p className="max-w-2xl text-sm leading-6 text-ink">{onboardingText[language].business.taxRegimeModulesNote}</p>
             <GestorCard locale={language} />
@@ -331,12 +334,14 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           quarter={currentQuarter}
           dueOn={quarterDueOn(2026, currentQuarter)}
           calendarHref="/calendar"
-          m130={defaultModelo130(suggestion, currentQuarter, today, annualSituation?.simplifiedModality ?? true)}
+          vatOnly={screen.vatOnly}
+          m130={screen.modelo130 ? defaultModelo130(suggestion, currentQuarter, today, annualSituation?.simplifiedModality ?? true) : null}
           m303={vatQuarter === currentQuarter && creditsText === "" ? vatEstimate : null}
         />
         {vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
           <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
         ) : null}
+        {screen.modelo130 ? (
         <DetailsSection id="detalle-130" title={o.details130} hint={o.detailsHint} defaultOpen={fileError130 !== null}>
           <Modelo130Form
             locale={language}
@@ -357,6 +362,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             }
           />
         </DetailsSection>
+        ) : null}
         <DetailsSection id="detalle-303" title={o.details303} hint={o.detailsHint} defaultOpen={quarterText !== "" || fileError !== null}>
           <Modelo303Card
             quarter={vatQuarter}
@@ -402,10 +408,10 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
         <DetailsSection id="detalle-movimientos" title={o.detailsTotals} hint={o.detailsHint}>
           <BusinessTotalsCard summary={businessTotals} invoices={invoiceSummary} message={businessTotalsMessage ? translateMessage(businessTotalsMessage, language) : null} locale={language} />
         </DetailsSection>
-        {rentaCard}
+        {screen.renta ? rentaCard : null}
         {/* With the reminders off, the Renta campaign would open unnoticed: offer them here. */}
         {remindersOff ? <ReminderToggle locale={language} on={false} email={context.user.email} /> : null}
-        <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} />
+        {screen.renta ? <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} /> : null}
         <GestorCard locale={language} />
       </div>
     </AppShell>

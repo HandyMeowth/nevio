@@ -146,7 +146,12 @@ async function OverviewContent({
             {glanceReady ? (
               <YearGlance locale={snapshot.profile.preferredLanguage} year={glanceYear} today={todayDate} activity={yearActivity} deadlines={deadlines} />
             ) : null}
-            <SetAsideCard estimate={setAside} message={setAsideMessage} locale={snapshot.profile.preferredLanguage} />
+            <SetAsideCard
+              estimate={setAside}
+              message={setAsideMessage}
+              locale={snapshot.profile.preferredLanguage}
+              incomeTax={snapshot.business?.taxRegime !== "modules"}
+            />
             {reviewAskDue(snapshot.profile.onboardingCompletedAt, new Date()) ? <ReviewAsk locale={uiLocale(snapshot.profile.preferredLanguage)} /> : null}
           </>
         }

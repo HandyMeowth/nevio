@@ -78,6 +78,7 @@ export type OverviewText = {
     quarterLabel: (quarter: number) => string;
     sinceLabel: string;
     how: string;
+    modulesReserve: string;
   };
 };
 
@@ -225,6 +226,7 @@ export const overviewText: Record<UiLocale, OverviewText> = {
       quarterLabel: (quarter) => `Quarter ${quarter}`,
       sinceLabel: "Since 1 January",
       how: "How this is worked out",
+      modulesReserve: "Under módulos NEVIO does not estimate your income tax. This reserve is the quarter's VAT only.",
     },
   },
   es: {
@@ -327,6 +329,7 @@ export const overviewText: Record<UiLocale, OverviewText> = {
       quarterLabel: (quarter) => `${quarter}.º trimestre`,
       sinceLabel: "Desde el 1 de enero",
       how: "Cómo se calcula",
+      modulesReserve: "En módulos NEVIO no estima tu IRPF. Esta reserva es solo el IVA del trimestre.",
     },
   },
 };

@@ -6,16 +6,20 @@ import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 import { overviewText } from "@/lib/i18n/overview";
 import type { SetAsideEstimate } from "@/features/taxes/set-aside";
+import { shownReserve } from "@/features/taxes/regime-view";
 
 /** One figure, read at a glance: the total, how it splits, and the long explanation out of the way. */
 export function SetAsideCard({
   estimate,
   message,
   locale,
+  incomeTax = true,
 }: {
   estimate: SetAsideEstimate | null;
   message: string | null;
   locale: string;
+  /** Under módulos the reserve is the quarter's VAT. The income-tax part is not shown. */
+  incomeTax?: boolean;
 }) {
   if (!estimate && !message) {
     return null;
@@ -24,8 +28,17 @@ export function SetAsideCard({
   const t = overviewText[language].setAside;
   const money = (minor: number) => formatMoney(minor, "EUR", language);
   // The share of each part of the bar. A total of zero shows an even, muted bar.
-  const total = estimate ? estimate.vatMinor + estimate.incomeTaxMinor : 0;
+  const total = estimate ? (incomeTax ? estimate.vatMinor + estimate.incomeTaxMinor : estimate.vatMinor) : 0;
   const vatShare = total > 0 && estimate ? Math.round((estimate.vatMinor / total) * 100) : 50;
+  const amount = estimate ? shownReserve(estimate, incomeTax ? null : "modules") : 0;
+  const parts = estimate
+    ? [
+        { key: "vat", label: t.vatLabel, when: t.quarterLabel(estimate.period.quarter), value: estimate.vatMinor, dot: "bg-brand-action" },
+        ...(incomeTax
+          ? [{ key: "tax", label: t.incomeTaxLabel, when: t.sinceLabel, value: estimate.incomeTaxMinor, dot: "bg-accent" }]
+          : []),
+      ]
+    : [];
 
   return (
     <Card className="overflow-hidden p-0">
@@ -39,18 +52,17 @@ export function SetAsideCard({
         ) : null}
         {estimate ? (
           <>
-            <p className="mt-1 text-5xl font-semibold tracking-tight text-navy tabular-nums sm:text-6xl">{money(estimate.totalMinor)}</p>
+            <p className="mt-1 text-5xl font-semibold tracking-tight text-navy tabular-nums sm:text-6xl">{money(amount)}</p>
 
-            <div aria-hidden="true" className="mt-5 flex h-2 overflow-hidden rounded-pill bg-line">
-              <span className="bg-brand-action" style={{ width: `${vatShare}%` }} />
-              <span className="flex-1 bg-accent" />
-            </div>
+            {incomeTax ? (
+              <div aria-hidden="true" className="mt-5 flex h-2 overflow-hidden rounded-pill bg-line">
+                <span className="bg-brand-action" style={{ width: `${vatShare}%` }} />
+                <span className="flex-1 bg-accent" />
+              </div>
+            ) : null}
 
-            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-              {[
-                { key: "vat", label: t.vatLabel, when: t.quarterLabel(estimate.period.quarter), value: estimate.vatMinor, dot: "bg-brand-action" },
-                { key: "tax", label: t.incomeTaxLabel, when: t.sinceLabel, value: estimate.incomeTaxMinor, dot: "bg-accent" },
-              ].map((part) => (
+            <dl className={`grid gap-3 sm:grid-cols-2 ${incomeTax ? "mt-4" : "mt-5"}`}>
+              {parts.map((part) => (
                 <div key={part.key} className="rounded-card border border-line bg-surface p-4">
                   <dt className="flex items-center gap-2 text-sm font-semibold text-navy">
                     <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${part.dot}`} />
@@ -61,6 +73,11 @@ export function SetAsideCard({
                 </div>
               ))}
             </dl>
+            {incomeTax ? null : (
+              <Link href="/taxes" className="mt-4 inline-block text-sm leading-6 text-ink underline decoration-line underline-offset-4">
+                {t.modulesReserve}
+              </Link>
+            )}
           </>
         ) : null}
       </div>
@@ -82,17 +99,20 @@ export function SetAsideCard({
                 )}
                 .
               </p>
+              {incomeTax ? (
+                <p>
+                  {t.incomeTax(
+                    estimate.incomeTaxPercent,
+                    money(estimate.detail.incomeMinor),
+                    money(estimate.detail.expensesMinor),
+                    money(estimate.detail.withholdingsMinor),
+                  )}
+                  .
+                </p>
+              ) : null}
               <p>
-                {t.incomeTax(
-                  estimate.incomeTaxPercent,
-                  money(estimate.detail.incomeMinor),
-                  money(estimate.detail.expensesMinor),
-                  money(estimate.detail.withholdingsMinor),
-                )}
-                .
-              </p>
-              <p>
-                {t.note} {t.leftOut} <span className="font-semibold tabular-nums">{estimate.missingDetails}</span>.
+                {incomeTax ? <>{t.note} </> : null}
+                {t.leftOut} <span className="font-semibold tabular-nums">{estimate.missingDetails}</span>.
               </p>
             </div>
           </details>

@@ -195,7 +195,7 @@ export const onboardingText: Record<UiLocale, OnboardingText> = {
       taxRegimeDirect: "Direct estimation (the usual one)",
       taxRegimeModules: "Módulos (objective estimation)",
       taxRegimeModulesNote:
-        "NEVIO works out the Modelo 130 and the Modelo 303 under direct estimation and the general VAT regime. Under módulos your instalment form is the Modelo 131, which NEVIO does not prepare. You can keep using NEVIO for your invoices, your movements and your receipts, and leave the filings to our gestor.",
+        "NEVIO works out the Modelo 130 and the Modelo 303 under direct estimation and the general VAT regime. Under módulos your instalment form is the Modelo 131, which NEVIO does not prepare. You can keep using NEVIO for your invoices, your movements and your receipts, and leave the filings to our gestor. The VAT below is only right if you are in the general VAT regime.",
       taxRegimeUnknownNote:
         "Check which form you filed last quarter: the 130 is direct estimation, the 131 is módulos. You can change this later in Settings.",
       selectAnswer: "Select an answer",
@@ -296,7 +296,7 @@ export const onboardingText: Record<UiLocale, OnboardingText> = {
       taxRegimeDirect: "Estimación directa (lo más habitual)",
       taxRegimeModules: "Módulos (estimación objetiva)",
       taxRegimeModulesNote:
-        "NEVIO calcula el Modelo 130 y el Modelo 303 en estimación directa y régimen general de IVA. En módulos tu pago fraccionado es el Modelo 131, que NEVIO no prepara. Puedes seguir usando NEVIO para tus facturas, tus movimientos y tus justificantes, y dejar las declaraciones a nuestro gestor.",
+        "NEVIO calcula el Modelo 130 y el Modelo 303 en estimación directa y régimen general de IVA. En módulos tu pago fraccionado es el Modelo 131, que NEVIO no prepara. Puedes seguir usando NEVIO para tus facturas, tus movimientos y tus justificantes, y dejar las declaraciones a nuestro gestor. El IVA de abajo solo es correcto si estás en régimen general de IVA.",
       taxRegimeUnknownNote:
         "Mira qué modelo presentaste el último trimestre: el 130 es estimación directa, el 131 son módulos. Puedes cambiarlo después en Ajustes.",
       selectAnswer: "Elige una respuesta",
