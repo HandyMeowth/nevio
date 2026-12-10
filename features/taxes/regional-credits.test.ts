@@ -4,6 +4,7 @@ import { creditCategories, creditFigure, creditLines, creditsWithFigureMinor, ty
 import { ruleCatalog } from "@/features/taxes/rules/catalog";
 import { regionalCreditRules2026, regionalCredits2026, regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { regionalCreditsAn2026 } from "@/features/taxes/rules/es/regional-credits/an";
+import { regionalCreditsCl2026 } from "@/features/taxes/rules/es/regional-credits/cl";
 import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
 import { regionalCreditsGa2026 } from "@/features/taxes/rules/es/regional-credits/ga";
 import { regionalCreditsMd2026 } from "@/features/taxes/rules/es/regional-credits/md";
@@ -21,6 +22,7 @@ const md = find(regionalCreditsMd2026);
 const an = find(regionalCreditsAn2026);
 const vc = find(regionalCreditsVc2026);
 const ga = find(regionalCreditsGa2026);
+const cl = find(regionalCreditsCl2026);
 
 describe("regional credits, every community's list", () => {
   it("has a well-formed list: unique ids, both languages, an official page for each credit", () => {
@@ -48,7 +50,7 @@ describe("regional credits, every community's list", () => {
   });
 
   it("is in the public catalog, flagged as the 2025 amounts until the 2026 manual is out", () => {
-    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
+    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
       const rule = ruleCatalog().find((item) => item.id === id);
       expect(rule?.topic, id).toBe("income-tax");
       expect(rule?.pendingLegalBasis?.recheckOn, id).toBe("2027-03-31");
@@ -244,5 +246,29 @@ describe("Galicia, the 2025 manual", () => {
     expect(creditFigure(ga("ga.wildfire-aid"), nothing)).toEqual({ status: "check", upToMinor: null });
     expect(creditFigure(ga("ga.energy-works"), nothing)).toEqual({ status: "check", upToMinor: 135_000 });
     expect(creditFigure(ga("ga.donations-research"), nothing)).toEqual({ status: "check", upToMinor: null });
+  });
+});
+
+describe("Castilla y León, the 2025 manual", () => {
+  it("has the seventeen credits of the official page", () => {
+    expect(regionalCreditsCl2026.value.credits).toHaveLength(17);
+  });
+
+  it("works out the rent credit: 20 % up to 459 EUR under 36, base less allowances up to 18,900 EUR", () => {
+    const rent = cl("cl.rent");
+    const young = { ...nothing, age: 35, homeRentMinor: 600_000 };
+    expect(creditFigure(rent, young)).toEqual({ status: "amount", amountMinor: 45_900 });
+    expect(creditFigure(rent, { ...young, homeRentMinor: 200_000 })).toEqual({ status: "amount", amountMinor: 40_000 });
+    expect(creditFigure(rent, { ...young, age: 36 })).toEqual({ status: "excluded", reason: "age" });
+    expect(creditFigure(rent, { ...young, netBaseMinor: 1_890_000 })).toEqual({ status: "amount", amountMinor: 45_900 });
+    expect(creditFigure(rent, { ...young, netBaseMinor: 1_890_001 })).toEqual({ status: "excluded", reason: "net-base" });
+  });
+
+  it("gives ceilings to the rest", () => {
+    expect(creditFigure(cl("cl.birth"), { ...nothing, newborns: 1 })).toEqual({ status: "check", upToMinor: 101_000 });
+    expect(creditFigure(cl("cl.new-build-home"), nothing)).toEqual({ status: "check", upToMinor: 67_800 });
+    expect(creditFigure(cl("cl.electric-car"), nothing)).toEqual({ status: "check", upToMinor: 400_000 });
+    expect(creditFigure(cl("cl.donations-heritage"), nothing)).toEqual({ status: "check", upToMinor: null });
+    expect(regionalCreditsText.es.how(cl("cl.new-build-home").amount, (minor) => `${minor / 100} EUR`)).toContain("7,5 %");
   });
 });
