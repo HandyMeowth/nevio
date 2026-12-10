@@ -1,6 +1,7 @@
-import type { TaxRegime } from "@/features/profile/account";
+import type { TaxRegime, VatRegime } from "@/features/profile/account";
 import { coreFilingModels, type FilingModel } from "@/features/taxes/rules/es/filing-deadlines";
 import { euCountries } from "@/features/taxes/modelo349";
+import type { UiLocale } from "@/lib/i18n/locale";
 
 /**
  * The returns a person has to file, from what NEVIO sees: 130 and 303 always; 111 when the
@@ -30,4 +31,21 @@ export function filingModelsForRegime(models: readonly FilingModel[], regime: Ta
     return [...models];
   }
   return models.map((model) => (model === "130" ? "131" : model));
+}
+
+const modelo303DeadlineCopy = {
+  es: "NEVIO no prepara el Modelo 303 en tu régimen de IVA. Si estás obligado a presentarlo, la fecha es esta.",
+  en: "NEVIO does not prepare the Modelo 303 in your VAT regime. If you have to file it, this is the date.",
+} as const;
+
+/**
+ * One line under the deadline list when NEVIO does not prepare the Modelo 303.
+ * General, unknown and null get none. The date stays on the calendar and in reminders:
+ * filingModelsForRegime is unchanged, so the emailed models stay the same.
+ */
+export function modelo303DeadlineNote(regime: VatRegime | null | undefined, locale: UiLocale): string | null {
+  if (regime !== "recargo_equivalencia" && regime !== "simplificado" && regime !== "agricultura" && regime !== "other") {
+    return null;
+  }
+  return modelo303DeadlineCopy[locale];
 }

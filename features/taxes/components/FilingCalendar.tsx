@@ -74,6 +74,7 @@ export function FilingCalendar({
   sources,
   locale,
   showHeader = true,
+  modelo303Note = null,
 }: {
   selfEmployed: boolean;
   today: string;
@@ -82,6 +83,8 @@ export function FilingCalendar({
   locale: string;
   /** The demo frame already shows the page title. */
   showHeader?: boolean;
+  /** Shown under the dates when NEVIO does not prepare the Modelo 303. The dates stay. */
+  modelo303Note?: string | null;
 }) {
   const language = uiLocale(locale);
   const t = socialText[language].calendar;
@@ -212,6 +215,7 @@ export function FilingCalendar({
               );
             })}
           </ul>
+          {modelo303Note ? <p className="mt-3 text-sm leading-6 text-ink">{modelo303Note}</p> : null}
           <p className="mt-3 text-xs font-medium text-muted">
             {t.ruleVersion} {[...new Set(deadlines.map((deadline) => deadline.ruleVersion))].join(", ")}
           </p>

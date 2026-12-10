@@ -14,6 +14,7 @@ import { resolvePeriod } from "@/features/finance/periods";
 import type { CurrencyTotals } from "@/features/finance/totals";
 import { FinanceStoreError, readBusinessInvoiceRows, readTransactionTotals, readYearMovements } from "@/features/finance/services/store";
 import { todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
+import { modelo303DeadlineNote } from "@/features/reminders/relevance";
 import { readFilingModels } from "@/features/reminders/services/relevance";
 import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
 import { shownReserve, taxesScreen } from "@/features/taxes/regime-view";
@@ -161,7 +162,14 @@ async function OverviewContent({
             />
             {savings ? <SavingsGlance locale={uiLocale(snapshot.profile.preferredLanguage)} opportunities={savings.opportunities} href="/savings" /> : null}
             {glanceReady ? (
-              <YearGlance locale={snapshot.profile.preferredLanguage} year={glanceYear} today={todayDate} activity={yearActivity} deadlines={deadlines} />
+              <YearGlance
+                locale={snapshot.profile.preferredLanguage}
+                year={glanceYear}
+                today={todayDate}
+                activity={yearActivity}
+                deadlines={deadlines}
+                modelo303Note={modelo303DeadlineNote(snapshot.business?.vatRegime, uiLocale(snapshot.profile.preferredLanguage))}
+              />
             ) : null}
             {reviewAskDue(snapshot.profile.onboardingCompletedAt, new Date()) ? <ReviewAsk locale={uiLocale(snapshot.profile.preferredLanguage)} /> : null}
           </>

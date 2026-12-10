@@ -38,6 +38,7 @@ export function YearGlance({
   today,
   activity,
   deadlines,
+  modelo303Note = null,
 }: {
   locale: string;
   year: number;
@@ -45,6 +46,8 @@ export function YearGlance({
   /** The figures in EUR, or null when there is no EUR movement this year. */
   activity: YearActivity | null;
   deadlines: readonly FilingDeadline[];
+  /** Shown under the dates when NEVIO does not prepare the Modelo 303. The dates stay. */
+  modelo303Note?: string | null;
 }) {
   const language = uiLocale(locale);
   const t = glanceText[language];
@@ -178,6 +181,7 @@ export function YearGlance({
                 </li>
               ))}
             </ul>
+            {modelo303Note ? <p className="mt-3 text-sm leading-6 text-ink">{modelo303Note}</p> : null}
             <Link href="/calendar" className="mt-4 inline-flex text-sm font-semibold text-brand-action underline underline-offset-4">
               {t.seeCalendar}
             </Link>

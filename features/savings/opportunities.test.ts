@@ -65,6 +65,22 @@ describe("savings opportunities", () => {
     const items = savingsOpportunities({ ...base, suggestion: null, businessRows: [] });
     expect(items.every((item) => item.savingMinor === null || item.id === "reduced-contribution")).toBe(true);
   });
+
+  it("offers no estimación directa saving to a módulos activity", () => {
+    const recent = { ...base, registrationStartDate: "2026-03-10" };
+    const modules = byId({ ...recent, taxRegime: "modules" });
+    expect(modules["simplified-modality"]).toBeUndefined();
+    expect(modules["new-activity-reduction"]).toBeUndefined();
+    expect(modules["missing-expenses"]).toBeUndefined();
+    expect(modules["pension-plan"]).toBeDefined();
+    expect(modules["reduced-contribution"]).toBeDefined();
+    for (const taxRegime of ["direct", "unknown", null, undefined] as const) {
+      const items = byId({ ...recent, taxRegime });
+      expect(items["simplified-modality"]).toBeDefined();
+      expect(items["new-activity-reduction"]).toBeDefined();
+      expect(items["missing-expenses"]).toBeDefined();
+    }
+  });
 });
 
 describe("family tax credits", () => {

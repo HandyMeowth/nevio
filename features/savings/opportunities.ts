@@ -1,3 +1,4 @@
+import type { TaxRegime } from "@/features/profile/account";
 import { deductibleContributionMinor, monthlyContributionMinor } from "@/features/retirement/estimate";
 import { retaFromMovements } from "@/features/social-security/overview";
 import { estimateAnnualIrpf } from "@/features/taxes/annual-estimate";
@@ -64,6 +65,11 @@ export type SavingsInput = {
   homeRentMinor?: number;
   /** Business movements of the year, with their bank label and signed amount in cents. */
   businessRows: readonly { category: string; amountMinor: number; bookingDate: string }[];
+  /**
+   * The activity's income-tax method. Direct, unknown and null keep every opportunity.
+   * Modules drops the ones that only exist inside estimación directa.
+   */
+  taxRegime?: TaxRegime | null;
 };
 
 /** Expense labels most autónomos have and that are deductible when they serve the activity. */
@@ -250,7 +256,27 @@ export function savingsOpportunities(input: SavingsInput): Opportunity[] {
   }
 
   out.push(...familyOpportunities(input, year));
-  return out;
+  return forTaxRegime(out, input.taxRegime);
+}
+
+/**
+ * Under módulos, drop the opportunities that presuppose estimación directa. Decided one by one:
+ * the simplified modality exists only inside estimación directa; the 20% reduction (article 32.3)
+ * applies only when the yield is worked out that way; missing expenses are deductible invoices,
+ * which módulos does not use. A pension plan, the reduced quota, the pluriactividad refund and
+ * the state and regional credits stay: none of them requires estimación directa.
+ */
+const directEstimationOnly: ReadonlySet<OpportunityId> = new Set([
+  "simplified-modality",
+  "new-activity-reduction",
+  "missing-expenses",
+]);
+
+function forTaxRegime(opportunities: Opportunity[], regime: TaxRegime | null | undefined): Opportunity[] {
+  if (regime !== "modules") {
+    return opportunities;
+  }
+  return opportunities.filter((item) => !directEstimationOnly.has(item.id));
 }
 
 const familyCreditsSources: RuleSource[] = [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filingModelsForRegime, relevantFilingModels } from "@/features/reminders/relevance";
+import { filingModelsForRegime, modelo303DeadlineNote, relevantFilingModels } from "@/features/reminders/relevance";
 import { upcomingDeadlines } from "@/features/taxes/calendar";
 import { ruleCatalog } from "@/features/taxes/rules/catalog";
 import { quarterlyNeedLabel } from "@/features/gestor/partner";
@@ -63,5 +63,28 @@ describe("Modelo 131 on the filing calendar", () => {
     expect(glanceText.en.deadline(next?.model ?? "", next?.period.quarter ?? 4, next?.period.fiscalYear ?? 2026)).toContain("Modelo 131");
     expect(quarterlyNeedLabel("es", true)).toBe("Trimestrales (303 y 131)");
     expect(quarterlyNeedLabel("en", true)).toBe("Quarterly returns (303 and 131)");
+  });
+
+  it("keeps every deadline model and notes the Modelo 303 outside the general VAT regime", () => {
+    const base = relevantFilingModels({ businessRows: [], invoices: [] });
+    const today = "2026-12-02";
+    const es = "NEVIO no prepara el Modelo 303 en tu régimen de IVA. Si estás obligado a presentarlo, la fecha es esta.";
+    const en = "NEVIO does not prepare the Modelo 303 in your VAT regime. If you have to file it, this is the date.";
+    for (const regime of ["direct", "unknown", null, "modules"] as const) {
+      const models = filingModelsForRegime(base, regime).slice().sort();
+      const named = [...new Set(upcomingDeadlines(today, models).map((item) => item.model))].sort();
+      expect(named).toEqual(models);
+      expect(named).toContain("303");
+    }
+    for (const vat of ["recargo_equivalencia", "simplificado", "agricultura", "other"] as const) {
+      expect(modelo303DeadlineNote(vat, "es")).toBe(es);
+      expect(modelo303DeadlineNote(vat, "en")).toBe(en);
+      expect(filingModelsForRegime(base, "direct")).toEqual(["130", "303"]);
+      expect(filingModelsForRegime(base, "modules")).toEqual(["131", "303"]);
+    }
+    for (const vat of ["general", "unknown", null] as const) {
+      expect(modelo303DeadlineNote(vat, "es")).toBeNull();
+      expect(modelo303DeadlineNote(vat, "en")).toBeNull();
+    }
   });
 });

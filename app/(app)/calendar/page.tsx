@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { ReminderToggle } from "@/features/reminders/components/ReminderToggle";
 import { PushToggle } from "@/features/push/components/PushToggle";
+import { modelo303DeadlineNote } from "@/features/reminders/relevance";
 import { readFilingModels } from "@/features/reminders/services/relevance";
 import { ReminderStoreError, readReminderChoice } from "@/features/reminders/services/store";
 import { FilingCalendar } from "@/features/taxes/components/FilingCalendar";
@@ -74,6 +75,7 @@ async function CalendarContent() {
         deadlines={upcomingDeadlines(today, models)}
         sources={filingSourceNotes(models)}
         locale={snapshot.profile.preferredLanguage}
+        modelo303Note={modelo303DeadlineNote(snapshot.business?.vatRegime, uiLocale(snapshot.profile.preferredLanguage))}
       />
       {remindersOn === null ? null : (
         <div className="mt-8">
