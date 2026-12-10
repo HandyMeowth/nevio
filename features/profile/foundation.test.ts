@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { completeOnboarding } from "@/features/profile/save";
 import { planOnboardingWrite, onboardingSchema, type OnboardingInput } from "@/features/profile/schema";
 import { assertOwnedIds, deleteOwnedRow, readOwnedRows, updateOwnedRow } from "@/features/profile/ownership";
-import { stepsFor, type OnboardingDraft } from "@/features/onboarding/flow";
+import { draftToPayload, emptyDraft, stepsFor, type OnboardingDraft } from "@/features/onboarding/flow";
 import { dashboardChecklist } from "@/features/profile/account";
 import { authGate, resolvePostAuthPath, safeNextPath } from "@/lib/auth/paths";
 
@@ -35,6 +35,7 @@ function payload(overrides: Partial<OnboardingInput> = {}): OnboardingInput {
       registrationStatus: "registered",
       registrationStartDate: null,
       vatRegistered: "unknown",
+      taxRegime: "direct",
       currency: "EUR",
     },
     ...overrides,
@@ -141,6 +142,51 @@ describe("conditional onboarding profiles", () => {
     const plan = planOnboardingWrite(userA, payload());
     expect(plan.employment).not.toBeNull();
     expect(plan.business).toMatchObject({ vatRegistered: null });
+  });
+
+  it("accepts each income-tax regime and rejects one that was never answered", async () => {
+    for (const taxRegime of ["direct", "modules", "unknown"] as const) {
+      const result = await completeOnboarding(
+        userA,
+        payload({ business: { ...payload().business!, taxRegime } }),
+        { async save() {} },
+      );
+      expect(result.ok).toBe(true);
+    }
+
+    const business = { ...payload().business! };
+    delete (business as { taxRegime?: string }).taxRegime;
+    let called = false;
+    const rejected = await completeOnboarding(userA, payload({ business }), {
+      async save() {
+        called = true;
+      },
+    });
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) {
+      expect(rejected.fieldErrors["business.taxRegime"]).toMatch(/income tax/i);
+    }
+    expect(called).toBe(false);
+  });
+
+  it("round-trips the three regimes through the onboarding payload", () => {
+    for (const taxRegime of ["direct", "modules", "unknown"] as const) {
+      const draft: OnboardingDraft = {
+        ...emptyDraft("Ana Ruiz"),
+        preferredLanguage: "es",
+        acknowledged: true,
+        confirmed: true,
+        salaried: false,
+        selfEmployed: true,
+        activityDescription: "Design practice",
+        registrationStatus: "registered",
+        vatRegistered: "unknown",
+        taxRegime,
+      };
+      const parsed = onboardingSchema.parse(draftToPayload(draft));
+      expect(parsed.business?.taxRegime).toBe(taxRegime);
+      expect(planOnboardingWrite(userA, parsed).business?.taxRegime).toBe(taxRegime);
+    }
   });
 
   it("rejects a situation with no implemented role and no later confirmation", async () => {

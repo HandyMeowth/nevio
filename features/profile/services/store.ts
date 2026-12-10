@@ -43,6 +43,7 @@ const businessRowSchema = z.object({
   registration_start_date: z.string().nullable(),
   registration_end_date: z.string().nullable(),
   vat_registered: z.boolean().nullable(),
+  tax_regime: z.enum(["direct", "modules", "unknown"]).nullish(),
   currency: z.string(),
   is_current: z.boolean(),
 });
@@ -107,6 +108,7 @@ async function replaceBusiness(supabase: SupabaseClient, userId: string, busines
     registration_start_date: business.registrationStartDate,
     registration_end_date: null,
     vat_registered: business.vatRegistered,
+    tax_regime: business.taxRegime,
     currency: business.currency,
     is_current: true,
   });
@@ -231,6 +233,7 @@ function toBusiness(row: z.infer<typeof businessRowSchema>): AccountBusiness {
     registrationStatus: row.registration_status,
     registrationStartDate: row.registration_start_date,
     vatRegistered: row.vat_registered,
+    taxRegime: row.tax_regime ?? null,
     currency: row.currency,
     isCurrent: row.is_current,
   };

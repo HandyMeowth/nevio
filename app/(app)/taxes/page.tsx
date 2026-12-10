@@ -48,6 +48,7 @@ import { readTaxSituation, type StoredTaxSituation } from "@/features/profile/se
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
+import { onboardingText } from "@/lib/i18n/onboarding";
 import { taxesText } from "@/lib/i18n/taxes";
 import { AppLoading } from "@/components/layout/AppLoading";
 
@@ -317,6 +318,12 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             {t.intro}
           </p>
         </header>
+        {snapshot.business.taxRegime === "modules" ? (
+          <>
+            <p className="max-w-2xl text-sm leading-6 text-ink">{onboardingText[language].business.taxRegimeModulesNote}</p>
+            <GestorCard locale={language} />
+          </>
+        ) : null}
         <TaxesOverview
           locale={language}
           today={today}

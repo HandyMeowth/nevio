@@ -10,6 +10,7 @@ import { Field, describedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { completeOnboardingAction } from "@/features/onboarding/services/actions";
 import { draftToPayload, errorsForStep, resumeDraft, stepsFor, type OnboardingDraft } from "@/features/onboarding/flow";
 import {
@@ -334,6 +335,21 @@ export function OnboardingWizard({
                 <option value="unknown">{t.notSure}</option>
               </Select>
             </Field>
+            <Field id="taxRegime" label={t.business.taxRegime} hint={t.business.taxRegimeHint} error={errors["business.taxRegime"]}>
+              <Select id="taxRegime" value={draft.taxRegime} aria-invalid={Boolean(errors["business.taxRegime"])} onChange={(event) => update("taxRegime", event.target.value)}>
+                <option value="">{t.business.selectAnswer}</option>
+                <option value="direct">{t.business.taxRegimeDirect}</option>
+                <option value="modules">{t.business.taxRegimeModules}</option>
+                <option value="unknown">{t.notSure}</option>
+              </Select>
+            </Field>
+            {draft.taxRegime === "modules" ? (
+              <div className="space-y-4">
+                <p className="text-sm leading-6 text-ink">{t.business.taxRegimeModulesNote}</p>
+                <GestorCard locale={language} />
+              </div>
+            ) : null}
+            {draft.taxRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{t.business.taxRegimeUnknownNote}</p> : null}
             <Field id="businessCurrency" label={t.business.currency} error={errors["business.currency"]}>
               <Select id="businessCurrency" value={draft.businessCurrency} aria-invalid={Boolean(errors["business.currency"])} onChange={(event) => update("businessCurrency", event.target.value)}>
                 <option value="">{t.place.selectCurrency}</option>

@@ -69,6 +69,12 @@ export type OnboardingText = {
     startDateHint: string;
     vat: string;
     vatHint: string;
+    taxRegime: string;
+    taxRegimeHint: string;
+    taxRegimeDirect: string;
+    taxRegimeModules: string;
+    taxRegimeModulesNote: string;
+    taxRegimeUnknownNote: string;
     selectAnswer: string;
     currency: string;
   };
@@ -184,6 +190,14 @@ export const onboardingText: Record<UiLocale, OnboardingText> = {
       startDateHint: "The day you registered as self-employed (forms 036 or 037 and the RETA), not the day you started with a client.",
       vat: "VAT registered",
       vatHint: "Whether your activity charges VAT on its invoices. Some activities, such as healthcare, are exempt.",
+      taxRegime: "How is the income tax on your activity worked out?",
+      taxRegimeHint: "If you file Modelo 130 every quarter, it is direct estimation. If you file Modelo 131, it is módulos.",
+      taxRegimeDirect: "Direct estimation (the usual one)",
+      taxRegimeModules: "Módulos (objective estimation)",
+      taxRegimeModulesNote:
+        "NEVIO works out the Modelo 130 and the Modelo 303 under direct estimation and the general VAT regime. Under módulos your instalment form is the Modelo 131, which NEVIO does not prepare. You can keep using NEVIO for your invoices, your movements and your receipts, and leave the filings to our gestor.",
+      taxRegimeUnknownNote:
+        "Check which form you filed last quarter: the 130 is direct estimation, the 131 is módulos. You can change this later in Settings.",
       selectAnswer: "Select an answer",
       currency: "Activity currency",
     },
@@ -277,6 +291,14 @@ export const onboardingText: Record<UiLocale, OnboardingText> = {
       startDateHint: "El día en que te diste de alta como autónoma (modelo 036 o 037 y el RETA), no el día en que empezaste a trabajar con un cliente.",
       vat: "Registrado en IVA",
       vatHint: "Si tu actividad lleva IVA en las facturas. Algunas actividades, como la sanitaria, están exentas.",
+      taxRegime: "¿Cómo calculas el IRPF de tu actividad?",
+      taxRegimeHint: "Si presentas el Modelo 130 cada trimestre, es estimación directa. Si presentas el Modelo 131, son módulos.",
+      taxRegimeDirect: "Estimación directa (lo más habitual)",
+      taxRegimeModules: "Módulos (estimación objetiva)",
+      taxRegimeModulesNote:
+        "NEVIO calcula el Modelo 130 y el Modelo 303 en estimación directa y régimen general de IVA. En módulos tu pago fraccionado es el Modelo 131, que NEVIO no prepara. Puedes seguir usando NEVIO para tus facturas, tus movimientos y tus justificantes, y dejar las declaraciones a nuestro gestor.",
+      taxRegimeUnknownNote:
+        "Mira qué modelo presentaste el último trimestre: el 130 es estimación directa, el 131 son módulos. Puedes cambiarlo después en Ajustes.",
       selectAnswer: "Elige una respuesta",
       currency: "Moneda de la actividad",
     },

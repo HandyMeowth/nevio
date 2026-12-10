@@ -22,6 +22,8 @@ export type AccountEmployment = {
   isCurrent: boolean;
 };
 
+export type TaxRegime = "direct" | "modules" | "unknown";
+
 export type AccountBusiness = {
   id: string;
   userId: string;
@@ -31,6 +33,8 @@ export type AccountBusiness = {
   registrationStatus: RegistrationStatus;
   registrationStartDate: string | null;
   vatRegistered: boolean | null;
+  /** Null means the owner was never asked. */
+  taxRegime: TaxRegime | null;
   currency: string;
   isCurrent: boolean;
 };

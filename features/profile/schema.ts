@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { TaxRegime } from "@/features/profile/account";
 import {
   countryCodes,
   currencyCodes,
@@ -86,6 +87,9 @@ export const businessInputSchema = z.object({
   registrationStartDate: optionalDateSchema,
   vatRegistered: z.enum(["yes", "no", "unknown"], {
     message: "Select whether this activity is VAT registered.",
+  }),
+  taxRegime: z.enum(["direct", "modules", "unknown"], {
+    message: "Select how your income tax is worked out.",
   }),
   currency: currencySchema,
 });
@@ -175,6 +179,7 @@ export type BusinessWrite = {
   registrationStatus: RegistrationStatus;
   registrationStartDate: string | null;
   vatRegistered: boolean | null;
+  taxRegime: TaxRegime;
   currency: CurrencyCode;
 };
 
@@ -231,6 +236,7 @@ export function planSituationWrite(userId: string, jurisdictionCode: CountryCode
           registrationStatus: input.business.registrationStatus,
           registrationStartDate: input.business.registrationStartDate,
           vatRegistered: vatValue(input.business.vatRegistered),
+          taxRegime: input.business.taxRegime,
           currency: input.business.currency,
         }
       : null,

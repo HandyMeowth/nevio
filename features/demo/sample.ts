@@ -155,6 +155,7 @@ export function demoSnapshot(language: "en" | "es"): {
     registrationStatus: "registered";
     registrationStartDate: string;
     vatRegistered: true;
+    taxRegime: "direct";
     currency: string;
     isCurrent: true;
   };
@@ -181,6 +182,7 @@ export function demoSnapshot(language: "en" | "es"): {
       registrationStatus: "registered",
       registrationStartDate: "2026-01-15",
       vatRegistered: true,
+      taxRegime: "direct",
       currency: "EUR",
       isCurrent: true,
     },

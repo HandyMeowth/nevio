@@ -172,7 +172,16 @@ function BooleanValue({
   );
 }
 
-export function TaxSituationForm({ initial, locale }: { initial: TaxSituationInitial; locale: string }) {
+export function TaxSituationForm({
+  initial,
+  locale,
+  showSimplifiedModality = true,
+}: {
+  initial: TaxSituationInitial;
+  locale: string;
+  /** Simplified direct estimation only applies under direct estimation. Módulos hides the question. */
+  showSimplifiedModality?: boolean;
+}) {
   const language = uiLocale(locale);
   const text = settingsText[language].taxSituation;
   const [rawState, action, pending] = useActionState(saveTaxSituationAction, taxSituationIdleState);
@@ -250,29 +259,31 @@ export function TaxSituationForm({ initial, locale }: { initial: TaxSituationIni
         />
       </Field>
 
-      <fieldset>
-        <legend id="modality-question" className="text-sm font-semibold text-navy">
-          {text.modalityQuestion}
-        </legend>
-        <input type="hidden" name="simplifiedModality" value={modality} />
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Choice pressed={modality === "true"} onClick={() => setModality("true")}>
-            {text.yes}
-          </Choice>
-          <Choice pressed={modality === "false"} onClick={() => setModality("false")}>
-            {text.no}
-          </Choice>
-          <Choice pressed={modality === "unknown"} onClick={() => setModality("unknown")}>
-            {text.modalityUnknown}
-          </Choice>
-        </div>
-        <p className="mt-2 text-sm leading-6 text-muted">{text.modalityHint}</p>
-        {state.fieldErrors.simplifiedModality ? (
-          <p className="mt-2 text-sm text-danger" role="alert">
-            {state.fieldErrors.simplifiedModality}
-          </p>
-        ) : null}
-      </fieldset>
+      <input type="hidden" name="simplifiedModality" value={modality} />
+      {showSimplifiedModality ? (
+        <fieldset>
+          <legend id="modality-question" className="text-sm font-semibold text-navy">
+            {text.modalityQuestion}
+          </legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Choice pressed={modality === "true"} onClick={() => setModality("true")}>
+              {text.yes}
+            </Choice>
+            <Choice pressed={modality === "false"} onClick={() => setModality("false")}>
+              {text.no}
+            </Choice>
+            <Choice pressed={modality === "unknown"} onClick={() => setModality("unknown")}>
+              {text.modalityUnknown}
+            </Choice>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted">{text.modalityHint}</p>
+          {state.fieldErrors.simplifiedModality ? (
+            <p className="mt-2 text-sm text-danger" role="alert">
+              {state.fieldErrors.simplifiedModality}
+            </p>
+          ) : null}
+        </fieldset>
+      ) : null}
 
       <ClosedQuestion
         id="disability-question"

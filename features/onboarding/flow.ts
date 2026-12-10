@@ -24,6 +24,7 @@ export type OnboardingDraft = {
   registrationStatus: string;
   registrationStartDate: string;
   vatRegistered: string;
+  taxRegime: string;
   businessCurrency: string;
   confirmed: boolean;
 };
@@ -72,6 +73,7 @@ export function emptyDraft(displayName = ""): OnboardingDraft {
     registrationStatus: "",
     registrationStartDate: "",
     vatRegistered: "",
+    taxRegime: "",
     businessCurrency: "EUR",
     confirmed: false,
   };
@@ -117,6 +119,7 @@ export function draftToPayload(draft: OnboardingDraft): OnboardingInput {
           registrationStatus: draft.registrationStatus as NonNullable<OnboardingInput["business"]>["registrationStatus"],
           registrationStartDate: draft.registrationStartDate,
           vatRegistered: draft.vatRegistered as NonNullable<OnboardingInput["business"]>["vatRegistered"],
+          taxRegime: draft.taxRegime as NonNullable<OnboardingInput["business"]>["taxRegime"],
           currency: draft.businessCurrency as OnboardingInput["currency"],
         }
       : null,
@@ -133,6 +136,7 @@ const stepFields: Record<OnboardingStep, readonly string[]> = {
     "business.activityDescription",
     "business.registrationStatus",
     "business.vatRegistered",
+    "business.taxRegime",
     "business.currency",
     "business.registrationStartDate",
     "business.businessName",

@@ -86,7 +86,11 @@ async function TaxSituationContent() {
             {translateMessage(loadFailed, language)}
           </p>
         ) : (
-          <TaxSituationForm initial={initialValues(situation)} locale={language} />
+          <TaxSituationForm
+            initial={initialValues(situation)}
+            locale={language}
+            showSimplifiedModality={snapshot.business?.taxRegime !== "modules"}
+          />
         )}
       </div>
       <p className="mt-8 text-sm">

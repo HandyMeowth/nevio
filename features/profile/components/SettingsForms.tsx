@@ -6,6 +6,7 @@ import { Field, describedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { saveProfessionalAction, saveProfileAction } from "@/features/onboarding/services/actions";
 import type { AccountSnapshot } from "@/features/profile/account";
 import {
@@ -112,6 +113,7 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
   const [vatRegistered, setVatRegistered] = useState(
     snapshot.business ? (snapshot.business.vatRegistered === true ? "yes" : snapshot.business.vatRegistered === false ? "no" : "unknown") : "",
   );
+  const [taxRegime, setTaxRegime] = useState(snapshot.business?.taxRegime ?? "");
   const [businessCurrency, setBusinessCurrency] = useState(snapshot.business?.currency ?? "");
 
   const payload = {
@@ -128,6 +130,7 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
           registrationStatus,
           registrationStartDate,
           vatRegistered,
+          taxRegime,
           currency: businessCurrency,
         }
       : null,
@@ -212,6 +215,21 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
               <option value="unknown">{o.notSure}</option>
             </Select>
           </Field>
+          <Field id="taxRegime" label={o.business.taxRegime} hint={o.business.taxRegimeHint} error={state.fieldErrors["business.taxRegime"]}>
+            <Select id="taxRegime" value={taxRegime} aria-invalid={Boolean(state.fieldErrors["business.taxRegime"])} onChange={(event) => setTaxRegime(event.target.value)}>
+              <option value="">{o.business.selectAnswer}</option>
+              <option value="direct">{o.business.taxRegimeDirect}</option>
+              <option value="modules">{o.business.taxRegimeModules}</option>
+              <option value="unknown">{o.notSure}</option>
+            </Select>
+          </Field>
+          {taxRegime === "modules" ? (
+            <div className="space-y-4">
+              <p className="text-sm leading-6 text-ink">{o.business.taxRegimeModulesNote}</p>
+              <GestorCard locale={language} />
+            </div>
+          ) : null}
+          {taxRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{o.business.taxRegimeUnknownNote}</p> : null}
           <Field id="businessCurrency" label={o.business.currency} error={state.fieldErrors["business.currency"]}>
             <Select id="businessCurrency" value={businessCurrency} onChange={(event) => setBusinessCurrency(event.target.value)}>
               <option value="">{o.place.selectCurrency}</option>
