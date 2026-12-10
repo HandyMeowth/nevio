@@ -4,6 +4,7 @@ import { creditCategories, creditFigure, creditLines, creditsWithFigureMinor, ty
 import { ruleCatalog } from "@/features/taxes/rules/catalog";
 import { regionalCreditRules2026, regionalCredits2026, regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { regionalCreditsAn2026 } from "@/features/taxes/rules/es/regional-credits/an";
+import { regionalCreditsAr2026 } from "@/features/taxes/rules/es/regional-credits/ar";
 import { regionalCreditsCl2026 } from "@/features/taxes/rules/es/regional-credits/cl";
 import { regionalCreditsCm2026 } from "@/features/taxes/rules/es/regional-credits/cm";
 import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
@@ -27,6 +28,7 @@ const ga = find(regionalCreditsGa2026);
 const cl = find(regionalCreditsCl2026);
 const cm = find(regionalCreditsCm2026);
 const mc = find(regionalCreditsMc2026);
+const ar = find(regionalCreditsAr2026);
 
 describe("regional credits, every community's list", () => {
   it("has a well-formed list: unique ids, both languages, an official page for each credit", () => {
@@ -54,7 +56,7 @@ describe("regional credits, every community's list", () => {
   });
 
   it("is in the public catalog, flagged as the 2025 amounts until the 2026 manual is out", () => {
-    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.cm.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.mc.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
+    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ar.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.cm.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.mc.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
       const rule = ruleCatalog().find((item) => item.id === id);
       expect(rule?.topic, id).toBe("income-tax");
       expect(rule?.pendingLegalBasis?.recheckOn, id).toBe("2027-03-31");
@@ -66,7 +68,7 @@ describe("regional credits, every community's list", () => {
     expect(regionalCreditsOn("CT", "2027-01-01")).toBeNull();
     expect(regionalCreditsOn("CT", "2025-12-31")).toBeNull();
     expect(regionalCreditsOn(null, "2026-12-31")).toBeNull();
-    expect(regionalCreditsOn("AR", "2026-12-31")).toBeNull();
+    expect(regionalCreditsOn("RI", "2026-12-31")).toBeNull();
   });
 });
 
@@ -328,5 +330,22 @@ describe("Región de Murcia, the 2025 manual", () => {
     expect(creditFigure(mc("mc.charging-point"), nothing)).toEqual({ status: "check", upToMinor: 400_000 });
     expect(creditFigure(mc("mc.donations-culture"), nothing)).toEqual({ status: "check", upToMinor: null });
     expect(creditFigure(mc("mc.water-saving"), nothing)).toEqual({ status: "check", upToMinor: 6_000 });
+  });
+});
+
+describe("Aragón, the 2025 manual", () => {
+  it("has the nineteen credits of the official page", () => {
+    expect(regionalCreditsAr2026.value.credits).toHaveLength(19);
+  });
+
+  it("has no credit NEVIO can work out alone, and applies the limits it can see", () => {
+    const facts = { ...nothing, age: 30, homeRentMinor: 900_000, newborns: 1, recentChildren: 1, registeredThisYear: true };
+    expect(creditLines(regionalCreditsAr2026.value, facts, "2026-12-10").every((line) => line.figure.status === "check")).toBe(true);
+    expect(creditFigure(ar("ar.third-child"), { ...nothing, netBaseMinor: 2_100_001 })).toEqual({ status: "excluded", reason: "net-base" });
+    expect(creditFigure(ar("ar.third-child"), { ...nothing, netBaseMinor: 2_100_000 })).toEqual({ status: "check", upToMinor: 50_000 });
+    expect(creditFigure(ar("ar.over-70"), { ...nothing, grossBaseMinor: 2_300_001 })).toEqual({ status: "excluded", reason: "base" });
+    expect(creditFigure(ar("ar.nursery"), { ...nothing, grossBaseMinor: 3_500_000 })).toEqual({ status: "excluded", reason: "base" });
+    expect(creditFigure(ar("ar.rent-after-foreclosure"), nothing)).toEqual({ status: "check", upToMinor: 48_000 });
+    expect(creditFigure(ar("ar.donations"), nothing)).toEqual({ status: "check", upToMinor: null });
   });
 });

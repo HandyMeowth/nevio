@@ -1,6 +1,7 @@
 import type { CommunityId } from "@/features/taxes/communities";
 import type { RegionalCreditsValue } from "@/features/taxes/regional-credits";
 import { regionalCreditsAn2026 } from "@/features/taxes/rules/es/regional-credits/an";
+import { regionalCreditsAr2026 } from "@/features/taxes/rules/es/regional-credits/ar";
 import { regionalCreditsCl2026 } from "@/features/taxes/rules/es/regional-credits/cl";
 import { regionalCreditsCm2026 } from "@/features/taxes/rules/es/regional-credits/cm";
 import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
@@ -13,6 +14,7 @@ import type { TaxRule } from "@/features/taxes/rules/types";
 /** One rule per community, added as each community's manual pages are read. A community not here has no list yet. */
 export const regionalCredits2026: Partial<Record<CommunityId, TaxRule<RegionalCreditsValue>>> = {
   AN: regionalCreditsAn2026,
+  AR: regionalCreditsAr2026,
   CL: regionalCreditsCl2026,
   CM: regionalCreditsCm2026,
   CT: regionalCreditsCt2026,

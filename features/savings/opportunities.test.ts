@@ -102,7 +102,7 @@ describe("family tax credits", () => {
     expect(four?.savingMinor).toBe(180_000);
   });
   it("points to the regional credits when the community is known", () => {
-    expect(savingsOpportunities({ ...base, community: "AR" }).some((entry) => entry.id === "regional-deductions")).toBe(true);
+    expect(savingsOpportunities({ ...base, community: "RI" }).some((entry) => entry.id === "regional-deductions")).toBe(true);
     // Where NEVIO lists every credit of the community, the pointer to the official list is dropped.
     expect(savingsOpportunities({ ...base, community: "CT" }).some((entry) => entry.id === "regional-deductions")).toBe(false);
     expect(savingsOpportunities({ ...base, community: null }).some((entry) => entry.id === "regional-deductions")).toBe(false);
