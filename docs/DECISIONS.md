@@ -376,3 +376,7 @@ Decided 10 December 2026. The annual VAT card (app and demo, same component) now
 ## Beckham Law and ROI guides; moving guides listed last (10 December 2026)
 
 Two English articles, to answer what Xolo keeps for its paid plans, free and honestly: "The Beckham Law and autónomos" says plainly that an ordinary autónomo does not qualify, lists the four routes that accept self-employed income (employment, directorship, ENISA-qualified entrepreneurial activity, highly qualified services to start-ups or R&D above 40%) and the six-month Modelo 149 deadline; "Getting your EU VAT number" walks through Modelo 036 boxes 582 and 584, the three-month answer, the VIES check and the «inversión del sujeto pasivo» mention. Benoit's target stays autónomos already in Spain, so the "moving" family is now listed last on /guias instead of first.
+
+## Invoices to EU business clients: reverse charge mention, EU VAT numbers, VIES check (10 December 2026)
+
+An invoice to a client in another EU member state with a line without VAT now carries «Inversión del sujeto pasivo» in its legal note (added unless the user wrote it; the invoicing rules require it when the client declares the VAT), and both parties' tax numbers are printed as EU VAT numbers (ES prefix for the issuer, EL for Greece). Creating a client in another EU country checks its VAT number with the European Commission's VIES service and says valid, not recognised, or could not be checked; the client is saved in every case.

@@ -6,6 +6,7 @@ import { isUuid } from "@/features/documents/files";
 import { hasPlanAccess } from "@/features/billing/services/access";
 import { computeInvoice, invoiceDateAllowed, invoiceNumberLabel, type InvoiceProblem } from "@/features/invoices/amounts";
 import { invoiceFileName, invoicePdfInput } from "@/features/invoices/document";
+import { checkVies, isIntraEuReverseCharge, isOtherEuCountry, withReverseChargeMention, type ViesResult } from "@/features/invoices/eu";
 import { buildInvoicePdf } from "@/features/invoices/pdf";
 import { readClientForm, readIssuerForm, type PartyField } from "@/features/invoices/schema";
 import { invoiceEmailConfigured, sendInvoiceEmail } from "@/features/invoices/services/email";
@@ -31,7 +32,9 @@ import { formatMoney } from "@/lib/i18n/format";
 import { invoicesText } from "@/lib/i18n/invoices";
 import { uiLocale } from "@/lib/i18n/locale";
 
-export type PartyState = { status: "idle" | "saved" } | { status: "error"; code: PartyField | "duplicate" | "save" };
+export type PartyState =
+  | { status: "idle" | "saved"; vies?: ViesResult }
+  | { status: "error"; code: PartyField | "duplicate" | "save" };
 
 export type InvoiceFormState =
   | { status: "idle" }
@@ -92,6 +95,10 @@ export async function createClientAction(_previous: PartyState, form: FormData):
     throw error;
   }
   revalidatePath("/invoices");
+  // A business in another EU country: its VAT number is checked in VIES. The client is saved either way.
+  if (isOtherEuCountry(read.value.country)) {
+    return { status: "saved", vies: await checkVies(read.value.country, read.value.taxId) };
+  }
   return { status: "saved" };
 }
 
@@ -141,11 +148,6 @@ export async function issueInvoiceAction(_previous: InvoiceFormState, form: Form
   if (!computed.ok) {
     return { status: "error", code: computed.problem, line: computed.line };
   }
-  // A line without VAT has to say why: the user writes the legal mention.
-  if (computed.totals.vat.some((group) => group.treatment === "no_vat") && legalNote.length < 5) {
-    return { status: "error", code: "note" };
-  }
-
   let invoiceId: string;
   try {
     const context = await requireAccount();
@@ -157,7 +159,14 @@ export async function issueInvoiceAction(_previous: InvoiceFormState, form: Form
     if (!client) {
       return { status: "error", code: "client" };
     }
-    invoiceId = await issueInvoice(context.supabase, { client, issuer, issueDate, totals: computed.totals, legalNote });
+    // A line without VAT has to say why. For a business in another EU country, NEVIO writes the reverse charge mention;
+    // otherwise the user writes the legal mention.
+    const treatments = computed.totals.vat.map((group) => group.treatment);
+    const note = isIntraEuReverseCharge(client.country, treatments) ? withReverseChargeMention(legalNote) : legalNote;
+    if (treatments.includes("no_vat") && note.length < 5) {
+      return { status: "error", code: "note" };
+    }
+    invoiceId = await issueInvoice(context.supabase, { client, issuer, issueDate, totals: computed.totals, legalNote: note });
   } catch (error) {
     if (error instanceof InvoiceStoreError) {
       return { status: "error", code: error.reason === "date" ? "order" : error.reason === "client" ? "client" : "save" };
@@ -216,10 +225,12 @@ export async function issueRectifyingAction(_previous: InvoiceFormState, form: F
     if (!computed.ok) {
       return { status: "error", code: computed.problem, line: computed.line };
     }
-    if (computed.totals.vat.some((group) => group.treatment === "no_vat") && legalNote.length < 5) {
+    const treatments = computed.totals.vat.map((group) => group.treatment);
+    const note = isIntraEuReverseCharge(original.client.country, treatments) ? withReverseChargeMention(legalNote) : legalNote;
+    if (treatments.includes("no_vat") && note.length < 5) {
       return { status: "error", code: "note" };
     }
-    invoiceId = await issueRectifyingInvoice(context.supabase, { originalId, issuer, issueDate, reason, totals: computed.totals, legalNote });
+    invoiceId = await issueRectifyingInvoice(context.supabase, { originalId, issuer, issueDate, reason, totals: computed.totals, legalNote: note });
   } catch (error) {
     if (error instanceof InvoiceStoreError) {
       return { status: "error", code: error.reason === "date" ? "order" : error.reason === "client" ? "original" : "save" };

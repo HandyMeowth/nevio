@@ -1,13 +1,14 @@
 import { formatQuantity, groupVat, invoiceNumberLabel } from "@/features/invoices/amounts";
 import type { InvoicePdfInput } from "@/features/invoices/pdf";
+import { isIntraEuReverseCharge, viesNumber } from "@/features/invoices/eu";
 import type { InvoiceRecord } from "@/features/invoices/services/store";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { invoicesText } from "@/lib/i18n/invoices";
 import type { UiLocale } from "@/lib/i18n/locale";
 
-function partyLines(party: InvoiceRecord["issuer"], taxLabel: string): string[] {
+function partyLines(party: InvoiceRecord["issuer"], taxLine: string): string[] {
   const place = `${party.postal_code} ${party.city}${party.country && party.country !== "ES" ? ` (${party.country})` : ""}`;
-  return [party.legal_name, `${taxLabel}: ${party.tax_id}`, party.address, place];
+  return [party.legal_name, taxLine, party.address, place];
 }
 
 /**
@@ -38,14 +39,18 @@ export function invoicePdfInput(invoice: InvoiceRecord, original: InvoiceRecord 
     totals.push({ label: t.withholding(invoice.withholdingPercent), value: money(-invoice.withholdingMinor) });
   }
   totals.push({ label: t.payable, value: money(invoice.payableMinor), strong: true });
+  // To a business in another EU country without Spanish VAT, both EU VAT numbers go on the invoice.
+  const intraEu = isIntraEuReverseCharge(invoice.client.country, invoice.lines.map((line) => line.vatTreatment));
+  const issuerTax = intraEu ? `${t.euVatNumber}: ${viesNumber("ES", invoice.issuer.tax_id)}` : `${t.taxId}: ${invoice.issuer.tax_id}`;
+  const clientTax = intraEu && invoice.client.country ? `${t.euVatNumber}: ${viesNumber(invoice.client.country, invoice.client.tax_id)}` : `${t.taxId}: ${invoice.client.tax_id}`;
   return {
     title: invoice.rectifiesInvoiceId ? t.rectifying : t.invoice,
     header: [`${t.number}: ${invoiceNumberLabel(invoice.series, invoice.number)}`, `${t.date}: ${formatDate(invoice.issueDate, language)}`],
     reference,
     issuerTitle: t.issuer,
-    issuer: partyLines(invoice.issuer, t.taxId),
+    issuer: partyLines(invoice.issuer, issuerTax),
     clientTitle: t.client,
-    client: partyLines(invoice.client, t.taxId),
+    client: partyLines(invoice.client, clientTax),
     columns: [t.description, t.quantity, t.unitPrice, t.vatColumn, t.amount],
     rows: invoice.lines.map((line) => ({
       description: line.description,

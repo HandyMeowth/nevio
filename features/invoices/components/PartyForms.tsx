@@ -22,9 +22,16 @@ function Status({ state, locale }: { state: PartyState; locale: string }) {
   }
   if (state.status === "saved") {
     return (
-      <p className="text-sm text-sage-ink" role="status">
-        {t.saved}
-      </p>
+      <>
+        <p className="text-sm text-sage-ink" role="status">
+          {t.saved}
+        </p>
+        {state.vies ? (
+          <p className={`text-sm ${state.vies === "invalid" ? "text-danger" : "text-muted"}`} role={state.vies === "invalid" ? "alert" : "status"}>
+            {t.vies[state.vies]}
+          </p>
+        ) : null}
+      </>
     );
   }
   return null;

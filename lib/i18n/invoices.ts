@@ -20,6 +20,7 @@ export type InvoicesText = {
   save: string;
   saving: string;
   saved: string;
+  vies: Record<"valid" | "invalid" | "unavailable", string>;
   delete: string;
   partyErrors: Record<Field | "duplicate" | "save", string>;
   totals: {
@@ -120,6 +121,7 @@ export type InvoicesText = {
     issuer: string;
     client: string;
     taxId: string;
+    euVatNumber: string;
     description: string;
     quantity: string;
     unitPrice: string;
@@ -168,6 +170,11 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     save: "Save",
     saving: "Saving…",
     saved: "Saved.",
+    vies: {
+      valid: "EU VAT number checked in VIES: valid. Invoices to this client without VAT will carry the reverse charge mention and both EU VAT numbers.",
+      invalid: "VIES does not recognise this EU VAT number. Check it with your client before invoicing without VAT.",
+      unavailable: "VIES did not answer, so the EU VAT number could not be checked. Try again later on the VIES site.",
+    },
     delete: "Delete",
     partyErrors: {
       legalName: "Write the name, 2 to 120 characters.",
@@ -262,7 +269,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       vat: "VAT",
       withholding: "Income tax withholding (IRPF)",
       legalNote: "Legal mention",
-      legalNoteHint: "Required when a line has no VAT: write why, for example the article of the exemption. Optional otherwise.",
+      legalNoteHint: "Required when a line has no VAT: write why, for example the article of the exemption. For a business client in another EU country, NEVIO adds the reverse charge mention itself. Optional otherwise.",
       preview: "Totals",
       previewPending: "Fill in a line to see the totals.",
       issue: "Issue the invoice",
@@ -308,6 +315,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       issuer: "Issued by",
       client: "Client",
       taxId: "NIF",
+      euVatNumber: "EU VAT number",
       description: "Description",
       quantity: "Quantity",
       unitPrice: "Unit price",
@@ -354,6 +362,11 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
     save: "Guardar",
     saving: "Guardando…",
     saved: "Guardado.",
+    vies: {
+      valid: "NIF-IVA comprobado en VIES: válido. Las facturas sin IVA a este cliente llevarán la mención de inversión del sujeto pasivo y los dos NIF-IVA.",
+      invalid: "VIES no reconoce este NIF-IVA. Compruébalo con tu cliente antes de facturar sin IVA.",
+      unavailable: "VIES no ha respondido y no se ha podido comprobar el NIF-IVA. Vuelve a intentarlo más tarde en la web de VIES.",
+    },
     delete: "Eliminar",
     partyErrors: {
       legalName: "Escribe el nombre, de 2 a 120 caracteres.",
@@ -448,7 +461,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       vat: "IVA",
       withholding: "Retención de IRPF",
       legalNote: "Mención legal",
-      legalNoteHint: "Obligatoria si una línea va sin IVA: indica el motivo, por ejemplo el artículo de la exención. Opcional en los demás casos.",
+      legalNoteHint: "Obligatoria si una línea va sin IVA: indica el motivo, por ejemplo el artículo de la exención. Para un cliente empresa de otro país de la UE, NEVIO añade la mención de inversión del sujeto pasivo. Opcional en los demás casos.",
       preview: "Totales",
       previewPending: "Rellena una línea para ver los totales.",
       issue: "Emitir la factura",
@@ -494,6 +507,7 @@ export const invoicesText: Record<UiLocale, InvoicesText> = {
       issuer: "Emisor",
       client: "Cliente",
       taxId: "NIF",
+      euVatNumber: "NIF-IVA",
       description: "Descripción",
       quantity: "Cantidad",
       unitPrice: "Precio unitario",
