@@ -40,7 +40,7 @@ async function SavingsContent() {
   const language = uiLocale(snapshot.profile.preferredLanguage);
   const t = savingsText[language];
   const today = todayIso(new Date(), snapshot.profile.timezone);
-  const { opportunities, hasActivity, communityKnown, regional } = await loadSavings(context, snapshot, today);
+  const { opportunities, hasActivity, communityKnown, regional, yearEnd } = await loadSavings(context, snapshot, today);
 
   return (
     <AppShell current="savings" pathname="/savings" locale={snapshot.profile.preferredLanguage} banner={t.banner}>
@@ -51,7 +51,7 @@ async function SavingsContent() {
           <p className="mt-3 text-lg leading-8 text-muted">{t.intro}</p>
         </header>
         {snapshot.profile.taxJurisdiction === "ES" ? (
-          <SavingsScreen locale={language} opportunities={opportunities} hasActivity={hasActivity} communityKnown={communityKnown} regional={regional} />
+          <SavingsScreen locale={language} opportunities={opportunities} hasActivity={hasActivity} communityKnown={communityKnown} regional={regional} yearEnd={yearEnd ? { today, base: yearEnd } : null} />
         ) : null}
       </div>
     </AppShell>

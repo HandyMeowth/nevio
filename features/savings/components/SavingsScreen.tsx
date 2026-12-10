@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
 import { ArrowRight, BadgeCheck, CircleHelp, Sparkles } from "lucide-react";
+import { YearEndSimulator } from "@/features/savings/components/YearEndSimulator";
+import type { YearEndBase } from "@/features/savings/year-end";
 import { RegionalCredits } from "@/features/savings/components/RegionalCredits";
 import { possibleSavingsMinor, type Opportunity, type OpportunityStatus } from "@/features/savings/opportunities";
 import type { RegionalCreditsView } from "@/features/savings/regional";
@@ -28,6 +30,7 @@ export function SavingsScreen({
   communityKnown = true,
   hrefs,
   regional = null,
+  yearEnd = null,
 }: {
   locale: UiLocale;
   opportunities: readonly Opportunity[];
@@ -36,6 +39,8 @@ export function SavingsScreen({
   hrefs?: Partial<Record<string, string | null>>;
   /** The community's full list of credits. Null when NEVIO has none for that community. */
   regional?: RegionalCreditsView | null;
+  /** The figures and the day for the "before 31 December" simulator. Null hides it. */
+  yearEnd?: { today: string; base: YearEndBase } | null;
 }) {
   const t = savingsText[locale];
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
@@ -51,6 +56,8 @@ export function SavingsScreen({
         <p className="mt-2 text-5xl font-semibold tracking-tight tabular-nums">{money(total)}</p>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">{hasActivity ? t.totalNote : t.noActivity}</p>
       </section>
+
+      {yearEnd ? <YearEndSimulator locale={locale} today={yearEnd.today} base={yearEnd.base} /> : null}
 
       {sorted.length === 0 ? <p className="text-sm text-muted">{t.none}</p> : null}
 

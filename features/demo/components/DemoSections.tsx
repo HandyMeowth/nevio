@@ -30,6 +30,7 @@ import { librosText } from "@/lib/i18n/libros";
 import { annualVatSummary, yearOfModelo303 } from "@/features/taxes/modelo390";
 import { modelo390Text } from "@/lib/i18n/modelo390";
 import { SavingsScreen } from "@/features/savings/components/SavingsScreen";
+import { yearEndBase } from "@/features/savings/year-end";
 import { savingsOpportunities } from "@/features/savings/opportunities";
 import { regionalCreditsView } from "@/features/savings/regional";
 import { householdOfRecords } from "@/features/taxes/household";
@@ -644,14 +645,14 @@ function demoOpportunities(locale: "es" | "en", today: string) {
     registrationStartDate: account.business.registrationStartDate,
     businessRows: rows,
   };
-  return { opportunities: savingsOpportunities(input), regional: regionalCreditsView(input), hasActivity: Boolean(suggestion && suggestion.counts.used > 0) };
+  return { opportunities: savingsOpportunities(input), regional: regionalCreditsView(input), yearEnd: yearEndBase(input), hasActivity: Boolean(suggestion && suggestion.counts.used > 0) };
 }
 
 /** Ana's possible savings: the same screen as the app, on her year's figures. */
 export function DemoSavings({ locale, today }: Props) {
-  const { opportunities, hasActivity, regional } = demoOpportunities(locale, today);
+  const { opportunities, hasActivity, regional, yearEnd } = demoOpportunities(locale, today);
   const ids = productModules.map((item) => item.id);
-  return <SavingsScreen locale={locale} opportunities={opportunities} hasActivity={hasActivity} hrefs={demoNavHrefs(ids, locale)} regional={regional} />;
+  return <SavingsScreen locale={locale} opportunities={opportunities} hasActivity={hasActivity} hrefs={demoNavHrefs(ids, locale)} regional={regional} yearEnd={yearEnd ? { today, base: yearEnd } : null} />;
 }
 
 /** Ana's retirement planner, for the home page. */
