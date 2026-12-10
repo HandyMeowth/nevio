@@ -4,6 +4,7 @@ import { readReminderChoice } from "@/features/reminders/services/store";
 import { GestorCard } from "@/features/gestor/components/GestorCard";
 import { RentaCard } from "@/features/taxes/components/RentaCard";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
+import { FilingChoiceCard } from "@/features/taxes/components/FilingChoiceCard";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { defaultModelo130, quarterDueOn, quarterOf } from "@/features/taxes/overview";
 import { modulesNoteOnTaxes, taxesScreen } from "@/features/taxes/regime-view";
@@ -366,6 +367,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             m303={screen.modelo303 && vatQuarter === currentQuarter && creditsText === "" ? vatEstimate : null}
           />
         )}
+        <FilingChoiceCard locale={language} settingsHref="/settings" />
         {screen.vatChecks && vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
           <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
         ) : null}

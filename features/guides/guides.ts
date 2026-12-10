@@ -743,7 +743,7 @@ export function importGuide(locale: UiLocale): Guide {
       slug: "presentar-modelo-303-con-fichero",
       title: "How to file Modelo 303 and Modelo 130 with the NEVIO file",
       description: "Step by step: download the file in NEVIO, import it on the tax agency's Sede, validate it and file it yourself.",
-      checkedOn: "2026-12-07",
+      checkedOn: "2026-12-10",
       intro:
         "NEVIO prepares the file of your Modelo 303 and your Modelo 130 in the official format. You import it on the tax agency's Sede, check it and file it with your certificate or Cl@ve. NEVIO files nothing for you.",
       sections: [
@@ -752,6 +752,7 @@ export function importGuide(locale: UiLocale): Guide {
           paragraphs: [
             "You need an electronic certificate, the electronic DNI or Cl@ve.",
             "In NEVIO, open Taxes, choose the quarter and download the file for the AEAT. Check the boxes on screen first. There is one file per model: the Modelo 303 file and the Modelo 130 file are filed separately.",
+            "The Sede accepts a quarter only once it has ended: the fourth quarter from 1 January.",
           ],
         },
         {
@@ -772,7 +773,7 @@ export function importGuide(locale: UiLocale): Guide {
             '1. Open "Modelo 130. Ejercicio 2026. Presentación y servicio de ayuda Pre 130" and identify yourself, then press "Aceptar".',
             '2. The Sede offers to import record books. You do not need them: press "Cerrar".',
             '3. Press "Importar" and choose the Modelo 130 file from NEVIO. Anything already typed in the form is replaced.',
-            '4. Press "Validar declaración". Use "Ir al Error" to fix errors. Warnings do not stop you from filing.',
+            '4. Press "Validar declaración". Use "Ir al Error" to fix errors. Warnings do not stop you from filing. A "Campo actualizado" line only means the Sede wrote the sign of a box itself.',
             '5. Press "Formalizar Ingreso / Devolución" and choose how to pay: direct debit with your IBAN, payment now with the NRC, or acknowledgement of debt.',
             '6. Press "Firmar y enviar", tick "Conforme" and press "Firmar y enviar" again.',
           ],
@@ -797,7 +798,7 @@ export function importGuide(locale: UiLocale): Guide {
     slug: "presentar-modelo-303-con-fichero",
     title: "Cómo presentar el Modelo 303 y el Modelo 130 con el fichero de NEVIO",
     description: "Paso a paso: descarga el fichero en NEVIO, impórtalo en la Sede de la Agencia Tributaria, valídalo y preséntalo tú mismo.",
-    checkedOn: "2026-12-07",
+    checkedOn: "2026-12-10",
     intro:
       "NEVIO prepara el fichero de tu Modelo 303 y de tu Modelo 130 en el formato oficial. Tú lo importas en la Sede de la Agencia Tributaria, lo revisas y lo presentas con tu certificado o con Cl@ve. NEVIO no presenta nada por ti.",
     sections: [
@@ -806,6 +807,7 @@ export function importGuide(locale: UiLocale): Guide {
         paragraphs: [
           "Necesitas un certificado electrónico, el DNI electrónico o Cl@ve.",
           "En NEVIO, abre Impuestos, elige el trimestre y descarga el fichero para la AEAT. Revisa antes las casillas en pantalla. Hay un fichero por modelo: el del Modelo 303 y el del Modelo 130 se presentan por separado.",
+          "La Sede solo acepta un trimestre cuando ha terminado: el cuarto trimestre, a partir del 1 de enero.",
         ],
       },
       {
@@ -826,7 +828,7 @@ export function importGuide(locale: UiLocale): Guide {
           '1. Entra en "Modelo 130. Ejercicio 2026. Presentación y servicio de ayuda Pre 130", identifícate y pulsa "Aceptar".',
           '2. La Sede te ofrece importar libros registro. No los necesitas: pulsa "Cerrar".',
           '3. Pulsa "Importar" y elige el fichero del Modelo 130 de NEVIO. Lo que hubiera escrito en el formulario se sustituye.',
-          '4. Pulsa "Validar declaración". Con "Ir al Error" corriges los errores. Los avisos no impiden presentar.',
+          '4. Pulsa "Validar declaración". Con "Ir al Error" corriges los errores. Los avisos no impiden presentar. Una línea "Campo actualizado" solo indica que la Sede ha puesto ella misma el signo de una casilla.',
           '5. Pulsa "Formalizar Ingreso / Devolución" y elige cómo pagar: domiciliación con tu IBAN, pago en el momento con el NRC o reconocimiento de deuda.',
           '6. Pulsa "Firmar y enviar", marca "Conforme" y vuelve a pulsar "Firmar y enviar".',
         ],

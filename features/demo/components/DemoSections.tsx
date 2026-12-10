@@ -86,6 +86,7 @@ import { copilotText } from "@/lib/i18n/copilot";
 import { documentsText } from "@/lib/i18n/documents";
 import { demoText } from "@/lib/i18n/demo";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { FilingChoiceCard } from "@/features/taxes/components/FilingChoiceCard";
 import { invoicesText } from "@/lib/i18n/invoices";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { transactionsText } from "@/lib/i18n/transactions";
@@ -277,6 +278,7 @@ export function DemoTaxes({ locale, today }: Props) {
         m130={defaultModelo130(suggestion, quarter, today, demoTaxSituation.simplifiedModality)}
         m303={vat && vat.ok ? vat.estimate : null}
       />
+      <FilingChoiceCard locale={locale} settingsHref={`${demoBase(locale)}/ajustes`} />
       {checks && checks.expenses > 0 && period && isModelo303Quarter(quarter) ? (
         <DeductionChecksCard checks={checks} period={period} quarter={quarter} locale={locale} />
       ) : null}
