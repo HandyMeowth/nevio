@@ -6,6 +6,7 @@ import { regionalCreditRules2026, regionalCredits2026, regionalCreditsOn } from 
 import { regionalCreditsAn2026 } from "@/features/taxes/rules/es/regional-credits/an";
 import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
 import { regionalCreditsMd2026 } from "@/features/taxes/rules/es/regional-credits/md";
+import { regionalCreditsVc2026 } from "@/features/taxes/rules/es/regional-credits/vc";
 import { regionalCreditsText } from "@/lib/i18n/regional-credits";
 
 const nothing: CreditFacts = { age: null, homeRentMinor: 0, newborns: 0, recentChildren: 0, registeredThisYear: false, netBaseMinor: null, grossBaseMinor: null };
@@ -17,6 +18,7 @@ const find = (rule: typeof regionalCreditsCt2026) => (id: string) => {
 const ct = find(regionalCreditsCt2026);
 const md = find(regionalCreditsMd2026);
 const an = find(regionalCreditsAn2026);
+const vc = find(regionalCreditsVc2026);
 
 describe("regional credits, every community's list", () => {
   it("has a well-formed list: unique ids, both languages, an official page for each credit", () => {
@@ -44,7 +46,7 @@ describe("regional credits, every community's list", () => {
   });
 
   it("is in the public catalog, flagged as the 2025 amounts until the 2026 manual is out", () => {
-    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.md.2026"]) {
+    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
       const rule = ruleCatalog().find((item) => item.id === id);
       expect(rule?.topic, id).toBe("income-tax");
       expect(rule?.pendingLegalBasis?.recheckOn, id).toBe("2027-03-31");
@@ -181,5 +183,40 @@ describe("Andalucía, the 2025 manual", () => {
     expect(creditFigure(an("an.home-purchase"), nothing)).toEqual({ status: "check", upToMinor: 54_240 });
     expect(creditFigure(an("an.legal-defence"), nothing)).toEqual({ status: "check", upToMinor: 20_000 });
     expect(creditFigure(an("an.sport"), nothing)).toEqual({ status: "check", upToMinor: 10_000 });
+  });
+});
+
+describe("Comunitat Valenciana, the 2025 manual", () => {
+  it("has the thirty-nine credits of the official page", () => {
+    expect(regionalCreditsVc2026.value.credits).toHaveLength(39);
+  });
+
+  it("works out the rent credit at any age, with the higher rate at 35 or under", () => {
+    const rent = vc("vc.rent");
+    const paid = { ...nothing, homeRentMinor: 600_000 };
+    expect(creditFigure(rent, { ...paid, age: 50 })).toEqual({ status: "amount", amountMinor: 80_000 });
+    expect(creditFigure(rent, { ...paid, age: 50, homeRentMinor: 300_000 })).toEqual({ status: "amount", amountMinor: 60_000 });
+    expect(creditFigure(rent, { ...paid, age: 35 })).toEqual({ status: "amount", amountMinor: 95_000 });
+    expect(creditFigure(rent, { ...paid, age: 35, homeRentMinor: 300_000 })).toEqual({ status: "amount", amountMinor: 75_000 });
+    // Without the age NEVIO keeps the general rate: the lower figure, never one the person may not reach.
+    expect(creditFigure(rent, paid)).toEqual({ status: "amount", amountMinor: 80_000 });
+  });
+
+  it("turns a figure into a ceiling between 27,000 and 30,000 EUR of base, and rules it out above", () => {
+    const rent = vc("vc.rent");
+    const paid = { ...nothing, age: 50, homeRentMinor: 600_000 };
+    expect(creditFigure(rent, { ...paid, grossBaseMinor: 2_700_000 })).toEqual({ status: "amount", amountMinor: 80_000 });
+    expect(creditFigure(rent, { ...paid, grossBaseMinor: 2_700_001 })).toEqual({ status: "check", upToMinor: 80_000 });
+    expect(creditFigure(rent, { ...paid, grossBaseMinor: 3_000_001 })).toEqual({ status: "excluded", reason: "base" });
+    expect(creditFigure(vc("vc.large-family"), { ...nothing, grossBaseMinor: 3_400_000 })).toEqual({ status: "check", upToMinor: 33_000 });
+    expect(creditFigure(vc("vc.culture-pass"), { ...nothing, grossBaseMinor: 5_000_000 })).toEqual({ status: "excluded", reason: "base" });
+    expect(creditFigure(vc("vc.health"), { ...nothing, grossBaseMinor: 5_900_000 })).toEqual({ status: "check", upToMinor: 40_000 });
+  });
+
+  it("rules out the first-home credit past 35 and leaves the gifts in words", () => {
+    expect(creditFigure(vc("vc.first-home-young"), { ...nothing, age: 36 })).toEqual({ status: "excluded", reason: "age" });
+    expect(creditFigure(vc("vc.donations-language"), nothing)).toEqual({ status: "check", upToMinor: null });
+    expect(creditFigure(vc("vc.music"), nothing)).toEqual({ status: "check", upToMinor: 15_000 });
+    expect(creditFigure(vc("vc.birth"), { ...nothing, recentChildren: 1 })).toEqual({ status: "check", upToMinor: 60_000 });
   });
 });

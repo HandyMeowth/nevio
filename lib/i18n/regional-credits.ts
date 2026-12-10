@@ -61,6 +61,7 @@ export const regionalCreditsText: Record<UiLocale, RegionalCreditsText> = {
       if (amount.maxMinor !== undefined) parts.push(`hasta ${money(amount.maxMinor)} al año`);
       if (amount.quotaLimitPercent !== undefined) parts.push(`con el límite del ${percentEs(amount.quotaLimitPercent)} % de tu cuota autonómica`);
       if (amount.minRentSharePercent !== undefined) parts.push(`si el alquiler supera el ${percentEs(amount.minRentSharePercent)} % de tu base`);
+      if (amount.young) parts.push(`o ${percentEs(amount.young.percent)} % y hasta ${money(amount.young.maxMinor)} con ${amount.young.maxAge} años o menos`);
       return `${parts.join(", ")}.`;
     },
     source: "Página oficial",
@@ -106,6 +107,7 @@ export const regionalCreditsText: Record<UiLocale, RegionalCreditsText> = {
       if (amount.maxMinor !== undefined) parts.push(`up to ${money(amount.maxMinor)} a year`);
       if (amount.quotaLimitPercent !== undefined) parts.push(`capped at ${amount.quotaLimitPercent}% of the community's tax`);
       if (amount.minRentSharePercent !== undefined) parts.push(`if the rent is more than ${amount.minRentSharePercent}% of your base`);
+      if (amount.young) parts.push(`or ${amount.young.percent}% and up to ${money(amount.young.maxMinor)} at ${amount.young.maxAge} or under`);
       return `${parts.join(", ")}.`;
     },
     source: "Official page",

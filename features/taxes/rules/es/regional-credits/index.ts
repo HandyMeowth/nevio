@@ -3,6 +3,7 @@ import type { RegionalCreditsValue } from "@/features/taxes/regional-credits";
 import { regionalCreditsAn2026 } from "@/features/taxes/rules/es/regional-credits/an";
 import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
 import { regionalCreditsMd2026 } from "@/features/taxes/rules/es/regional-credits/md";
+import { regionalCreditsVc2026 } from "@/features/taxes/rules/es/regional-credits/vc";
 import type { TaxRule } from "@/features/taxes/rules/types";
 
 /** One rule per community, added as each community's manual pages are read. A community not here has no list yet. */
@@ -10,6 +11,7 @@ export const regionalCredits2026: Partial<Record<CommunityId, TaxRule<RegionalCr
   AN: regionalCreditsAn2026,
   CT: regionalCreditsCt2026,
   MD: regionalCreditsMd2026,
+  VC: regionalCreditsVc2026,
 };
 
 export const regionalCreditRules2026: readonly TaxRule<RegionalCreditsValue>[] = Object.values(regionalCredits2026);

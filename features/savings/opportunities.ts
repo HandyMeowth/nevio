@@ -11,6 +11,7 @@ import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { anRent } from "@/features/taxes/rules/es/regional-credits/an";
 import { ctBirthPerChildMinor, ctRent } from "@/features/taxes/rules/es/regional-credits/ct";
 import { mdBirth, mdRent, mdSelfEmploymentMinor } from "@/features/taxes/rules/es/regional-credits/md";
+import { vcRent } from "@/features/taxes/rules/es/regional-credits/vc";
 import { pensionPlanLimits2026 } from "@/features/taxes/rules/es/pension-plan-limits";
 import { retaMultiActivityRefund2026 } from "@/features/taxes/rules/es/reta-multi-activity-refund";
 import { retaReducedContribution2026 } from "@/features/taxes/rules/es/reta-reduced-contribution";
@@ -434,13 +435,13 @@ export const regionalCredits = {
   },
   // 20% up to 800 EUR, 25% up to 950 EUR at 35 or under. Full below 27,000 EUR of base, nothing above 30,000.
   VC: {
-    rentPercent: 20,
-    rentMaxMinor: 80_000,
-    youngRentPercent: 25,
-    youngRentMaxMinor: 95_000,
-    rentMaxAge: 35,
-    rentTaperFromMinor: 2_700_000,
-    rentBaseLimitMinor: 3_000_000,
+    rentPercent: vcRent.percent,
+    rentMaxMinor: vcRent.maxMinor,
+    youngRentPercent: vcRent.youngPercent,
+    youngRentMaxMinor: vcRent.youngMaxMinor,
+    rentMaxAge: vcRent.maxAge,
+    rentTaperFromMinor: vcRent.taperFromMinor,
+    rentBaseLimitMinor: vcRent.baseLimitMinor,
   },
   // 15% up to 1,200 EUR, under 35 (or 65 and over), base up to 25,000 EUR.
   AN: { rentPercent: anRent.percent, rentMaxMinor: anRent.maxMinor, rentMaxAge: anRent.maxAge, rentBaseLimitMinor: anRent.baseLimitMinor },

@@ -34,6 +34,8 @@ export type CreditAmount =
       quotaLimitPercent?: number;
       /** The rent has to be more than this share of the base. */
       minRentSharePercent?: number;
+      /** A higher rate and ceiling up to an age. Without the age NEVIO keeps the general ones. */
+      young?: { maxAge: number; percent: number; maxMinor: number };
     }
   | { kind: "full"; of: CreditText; maxMinor?: number }
   | { kind: "formula"; text: CreditText };
@@ -55,6 +57,8 @@ export type RegionalCredit = {
   netBaseLimitMinor?: number;
   /** General base plus savings base, on a single return. */
   baseLimitMinor?: number;
+  /** From this base the credit shrinks until it is nothing at the limit. In between, NEVIO shows a ceiling to check. */
+  taperFromMinor?: number;
   /** The page of the Agencia Tributaria's manual, under the community's folder. */
   page: string;
 };
@@ -111,6 +115,12 @@ function ceiling(amount: Extract<CreditAmount, { kind: "percent" }>): number | n
 
 /** One credit against what NEVIO knows. It never guesses a figure the person has to bring. */
 export function creditFigure(credit: RegionalCredit, facts: CreditFacts): CreditFigure {
+  const figure = wholeFigure(credit, facts);
+  const tapered = credit.taperFromMinor !== undefined && facts.grossBaseMinor !== null && facts.grossBaseMinor > credit.taperFromMinor;
+  return tapered && figure.status === "amount" ? { status: "check", upToMinor: figure.amountMinor } : figure;
+}
+
+function wholeFigure(credit: RegionalCredit, facts: CreditFacts): CreditFigure {
   if (credit.ageIsOnlyRoute && credit.maxAge !== undefined && facts.age !== null && facts.age > credit.maxAge) {
     return { status: "excluded", reason: "age" };
   }
@@ -142,8 +152,10 @@ export function creditFigure(credit: RegionalCredit, facts: CreditFacts): Credit
       if (amount.minRentSharePercent !== undefined && facts.grossBaseMinor !== null && facts.homeRentMinor * 100 <= facts.grossBaseMinor * amount.minRentSharePercent) {
         return { status: "excluded", reason: "rent-share" };
       }
-      const worked = percentOf(facts.homeRentMinor, amount.percent);
-      const capped = top === null ? worked : Math.min(top, worked);
+      const young = amount.young && facts.age !== null && facts.age <= amount.young.maxAge ? amount.young : null;
+      const worked = percentOf(facts.homeRentMinor, young ? young.percent : amount.percent);
+      const cap = young ? young.maxMinor : top;
+      const capped = cap === null ? worked : Math.min(cap, worked);
       return ageOk ? { status: "amount", amountMinor: capped } : { status: "check", upToMinor: capped };
     }
     return { status: "check", upToMinor: top };
