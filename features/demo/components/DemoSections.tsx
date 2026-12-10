@@ -78,6 +78,7 @@ import { FilingCalendar } from "@/features/taxes/components/FilingCalendar";
 import { Modelo130Form } from "@/features/taxes/components/Modelo130Form";
 import { Modelo303Card } from "@/features/taxes/components/Modelo303Card";
 import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
+import { MoneyShortcuts } from "@/features/dashboard/components/MoneyShortcuts";
 import { SavingsGlance } from "@/features/savings/components/SavingsGlance";
 import { deductionChecks } from "@/features/taxes/deduction-checks";
 import { estimateModelo303, isModelo303Quarter, modelo303Period } from "@/features/taxes/modelo303";
@@ -88,6 +89,8 @@ import { copilotText } from "@/lib/i18n/copilot";
 import { documentsText } from "@/lib/i18n/documents";
 import { demoText } from "@/lib/i18n/demo";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { MissingInvoicesCard } from "@/features/documents/components/MissingInvoicesCard";
+import { missingInvoices } from "@/features/documents/missing-invoices";
 import { HaciendaViewCard } from "@/features/taxes/components/HaciendaViewCard";
 import { haciendaView } from "@/features/taxes/hacienda-view";
 import { FilingChoiceCard } from "@/features/taxes/components/FilingChoiceCard";
@@ -450,6 +453,7 @@ export function DemoOverview({ locale, today }: Props) {
             <DemoQuickActions locale={locale} today={today} />
             <SetAsideCard estimate={setAside} message={null} locale={locale} />
             <SavingsGlance locale={locale} opportunities={demoOpportunities(locale, today).opportunities} href={demoNavHrefs(["savings"], locale).savings ?? "/demo"} />
+            <MoneyShortcuts locale={locale} today={today} hrefs={{ savings: `${demoBase(locale)}/ahorros`, documents: `${demoBase(locale)}/justificantes`, taxes: `${demoBase(locale)}/impuestos` }} />
             <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today, demoModels(today))} />
             {reviewAskDue(demoSnapshot(locale).profile.onboardingCompletedAt, new Date(`${today}T12:00:00Z`)) ? <ReviewAsk locale={locale} /> : null}
           </>
@@ -466,6 +470,10 @@ export function DemoDocuments({ locale, today }: Props) {
     <section className="space-y-4">
       <div className="max-w-2xl md:hidden">
         <PhotoCapture locale={locale} today={today} demo />
+      </div>
+      <div className="max-w-2xl">
+        {/* Ana attached her rent invoices; the software ones are still to find. */}
+        <MissingInvoicesCard locale={locale} demo missing={missingInvoices(business(demoMovements(today)).filter((row) => row.category === "telecom_software"))} />
       </div>
       <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>
       <DocumentCards

@@ -16,6 +16,7 @@ import { requestLocale } from "@/lib/i18n/request";
 import { guidePathExists } from "@/features/guides/guides";
 import { articles } from "@/features/guides/articles";
 import { NewsHighlights } from "@/features/news/components/NewsHighlights";
+import { MoneyFinders } from "@/components/marketing/MoneyFinders";
 import { PanelShowcase } from "@/components/marketing/PanelShowcase";
 import { VideoTabs } from "@/components/marketing/VideoTabs";
 import { InstallBadges } from "@/features/mobile/components/InstallBadges";
@@ -152,6 +153,8 @@ async function HomeContent() {
             />
           </div>
         </section>
+
+        <MoneyFinders locale={ui} />
 
         <section id="video" aria-labelledby="video-heading" className="mt-12 scroll-mt-6">
           <p className="inline-flex rounded-pill bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-action">{t.videosEyebrow}</p>

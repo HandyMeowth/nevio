@@ -18,6 +18,7 @@ import { modelo303DeadlineNote } from "@/features/reminders/relevance";
 import { readFilingModels } from "@/features/reminders/services/relevance";
 import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
 import { shownReserve, taxesScreen } from "@/features/taxes/regime-view";
+import { MoneyShortcuts } from "@/features/dashboard/components/MoneyShortcuts";
 import { SavingsGlance } from "@/features/savings/components/SavingsGlance";
 import { loadSavings } from "@/features/savings/services/load";
 import { estimateSetAside, setAsidePeriods, type SetAsideEstimate } from "@/features/taxes/set-aside";
@@ -161,6 +162,7 @@ async function OverviewContent({
               vatCaution={screen.vatCaution}
             />
             {savings ? <SavingsGlance locale={uiLocale(snapshot.profile.preferredLanguage)} opportunities={savings.opportunities} href="/savings" /> : null}
+            {savings ? <MoneyShortcuts locale={uiLocale(snapshot.profile.preferredLanguage)} today={todayDate} hrefs={{ savings: "/savings", documents: "/documents", taxes: "/taxes" }} /> : null}
             {glanceReady ? (
               <YearGlance
                 locale={snapshot.profile.preferredLanguage}

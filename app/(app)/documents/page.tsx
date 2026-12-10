@@ -18,6 +18,7 @@ import {
   listDocuments,
   listRecentTransactionLabels,
   readDocumentCoverage,
+  listUndocumentedExpenses,
   readReadingConsent,
   readTransactionLabel,
   type DocumentCoverage,
@@ -27,6 +28,8 @@ import {
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { todayIso } from "@/features/taxes/calendar";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { MissingInvoicesCard } from "@/features/documents/components/MissingInvoicesCard";
+import { missingInvoices, type UndocumentedExpense } from "@/features/documents/missing-invoices";
 import { documentsText } from "@/lib/i18n/documents";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import { uiLocale, type UiLocale } from "@/lib/i18n/locale";
@@ -86,18 +89,20 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
   let recent: TransactionLabel[] = [];
   let target: TransactionLabel | null = null;
   let coverage: DocumentCoverage | null = null;
+  let undocumented: UndocumentedExpense[] = [];
   let readingConsent = false;
   const readingConfigured = (process.env.OPENAI_API_KEY ?? "").trim() !== "";
   const r = readingText[language];
   const year = Number(todayIso(new Date(), snapshot.profile.timezone).slice(0, 4));
   try {
     let consentAt: string | null;
-    [documents, recent, target, coverage, consentAt] = await Promise.all([
+    [documents, recent, target, coverage, consentAt, undocumented] = await Promise.all([
       listDocuments(context.supabase, context.user.id),
       listRecentTransactionLabels(context.supabase, context.user.id),
       isUuid(requested) ? readTransactionLabel(context.supabase, context.user.id, requested) : Promise.resolve(null),
       readDocumentCoverage(context.supabase, context.user.id, year),
       readReadingConsent(context.supabase, context.user.id),
+      listUndocumentedExpenses(context.supabase, context.user.id, year),
     ]);
     readingConsent = consentAt !== null;
   } catch (error) {
@@ -140,6 +145,11 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
               />
             </Card>
 
+            {coverage && coverage.business > 0 ? (
+              <div className="max-w-2xl">
+                <MissingInvoicesCard locale={language} missing={missingInvoices(undocumented)} />
+              </div>
+            ) : null}
             {coverage && coverage.business > 0 ? (
               <Card className="max-w-2xl space-y-3 p-5">
                 <h2 className="text-xl font-semibold text-navy">{t.coverageTitle(coverage.year)}</h2>

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import type { UndocumentedExpense } from "@/features/documents/missing-invoices";
 import { decimalToMinor } from "@/features/finance/money";
 import { documentTypes, type DocumentType } from "@/features/documents/files";
 
@@ -312,4 +313,54 @@ export async function recordDocumentRead(supabase: SupabaseClient): Promise<numb
     throw new DocumentStoreError("read");
   }
   return count.data < 1 ? null : count.data;
+}
+
+/** Business payments of a year with no document attached, newest first. For the list of invoices still to find. */
+export async function listUndocumentedExpenses(supabase: SupabaseClient, userId: string, year: number): Promise<UndocumentedExpense[]> {
+  const attached = new Set<string>();
+  for (let start = 0; ; start += 1000) {
+    const page = await supabase.from("documents").select("transaction_id").eq("user_id", userId).not("transaction_id", "is", null).order("id", { ascending: true }).range(start, start + 999);
+    const rows = z.array(z.object({ transaction_id: z.string().uuid() })).safeParse(page.data ?? []);
+    if (page.error || !rows.success) {
+      throw new DocumentStoreError("read");
+    }
+    for (const row of rows.data) {
+      attached.add(row.transaction_id);
+    }
+    if (rows.data.length < 1000) {
+      break;
+    }
+  }
+  const shape = z.array(
+    z.object({ id: z.string().uuid(), booking_date: z.string(), amount: z.string(), original_description: z.string(), category: z.string(), vat_treatment: z.string().nullable() }),
+  );
+  const out: UndocumentedExpense[] = [];
+  for (let start = 0; ; start += 1000) {
+    const page = await supabase
+      .from("transactions")
+      .select("id, booking_date, amount::text, original_description, category, vat_treatment")
+      .eq("user_id", userId)
+      .eq("activity_scope", "business")
+      .eq("currency", "EUR")
+      .lt("amount", 0)
+      .gte("booking_date", `${year}-01-01`)
+      .lte("booking_date", `${year}-12-31`)
+      .order("booking_date", { ascending: false })
+      .order("id", { ascending: true })
+      .range(start, start + 999);
+    const rows = shape.safeParse(page.data ?? []);
+    if (page.error || !rows.success) {
+      throw new DocumentStoreError("read");
+    }
+    for (const row of rows.data) {
+      const amountMinor = decimalToMinor(row.amount);
+      if (!attached.has(row.id) && amountMinor !== null) {
+        out.push({ description: row.original_description, bookingDate: row.booking_date, amountMinor, category: row.category, vatTreatment: row.vat_treatment });
+      }
+    }
+    if (rows.data.length < 1000) {
+      break;
+    }
+  }
+  return out;
 }
