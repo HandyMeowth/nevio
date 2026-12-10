@@ -392,3 +392,7 @@ Benoit's "light gestor mode": no gestor accounts and no shared access, a ZIP the
 ## Overview made more visual (10 December 2026)
 
 Benoit's line: NEVIO takes the autónomo up to filing, visually and simply, then they file themselves (guided) or through a gestor. On the overview (app and demo alike): the amount to set aside comes first; a new "Lo que podrías pagar de menos" card shows the year's possible saving and its three largest items with one green button to Savings (the same opportunities, now read by a shared loader); the monthly chart shows income and expenses as paired bars with a legend, tooltips and a screen-reader list; the year's figures sit two per row on a phone.
+
+## Modelo 303 file: page DID (10 December 2026)
+
+First real test on the AEAT's own Modelo 303 2026 simulator (OPEN form): a NEVIO file without page DID was rejected ("FRECH", "E060010 Contenido incorrecto en 'Pagina DID'"). The file now always ends with page DID of layout DR303e26v101, blank (no account, SEPA mark "0"), so the user chooses direct debit or refund on the form. Re-tested on the simulator with a test NIF and made-up figures: the file imports and fills the form; the only error left is "E010072 Declarante no identificado", expected with a test NIF, plus information notices (30100, INF024, 31190). A test with Benoit's own NIF is still to do before publishing the import guide.

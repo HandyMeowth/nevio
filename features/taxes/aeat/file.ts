@@ -158,7 +158,24 @@ export function buildModelo303File(input: Modelo303FileInput): string {
     },
     byBox: input.boxes,
   });
-  return envelope("303", input.year, period, input.developer, `${page1}${page3}`);
+  return envelope("303", input.year, period, input.developer, `${page1}${page3}${modelo303PageDid()}`);
+}
+
+/** Length of page DID of layout DR303e26v101, its two tags included. */
+export const modelo303PageDidLength = 823;
+
+/**
+ * Page DID of layout DR303e26v101: the bank account for a direct debit or a refund. The AEAT form
+ * expects the page even when it is empty, and rejects a file without it (error E060010). NEVIO
+ * never asks for an account: every field is blank and the SEPA mark is "0" (empty), so the user
+ * chooses how to pay or be refunded on the AEAT form.
+ */
+export function modelo303PageDid(): string {
+  const page = `<T303DID00>${" ".repeat(11 + 34 + 70 + 35 + 30 + 2)}0${" ".repeat(617)}</T303DID00>`;
+  if (page.length !== modelo303PageDidLength) {
+    throw new Error("AEAT file: page DID does not have the length of its layout.");
+  }
+  return page;
 }
 
 export type Modelo130FileInput = {

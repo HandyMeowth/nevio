@@ -91,8 +91,13 @@ describe("buildModelo303File", () => {
   const page1 = file.slice(328, 328 + 1581);
   const page3 = file.slice(328 + 1581, 328 + 1581 + 1017);
 
-  it("wraps the two pages in the header and the closing tag of the layout", () => {
-    expect(file.length).toBe(328 + 1581 + 1017 + 18);
+  it("wraps the three pages in the header and the closing tag of the layout", () => {
+    expect(file.length).toBe(328 + 1581 + 1017 + 823 + 18);
+    const did = file.slice(328 + 1581 + 1017, 328 + 1581 + 1017 + 823);
+    expect(did.startsWith("<T303DID00>")).toBe(true);
+    expect(did.endsWith("</T303DID00>")).toBe(true);
+    // SEPA mark "0" (empty) at position 194 of the page: no account is given.
+    expect(did.charAt(193)).toBe("0");
     expect(file.startsWith("<T303020264T0000><AUX>")).toBe(true);
     expect(at(file, 93, 4)).toBe("0001");
     expect(at(file, 101, 9)).toBe("Y5818456E");
