@@ -4,6 +4,7 @@ import {
   aeatFileBytes,
   aeatText,
   buildModelo130File,
+  modelo130DeclarationType,
   buildModelo303File,
   buildPage,
   isPersonalTaxId,
@@ -194,7 +195,7 @@ describe("buildModelo130File", () => {
     expect(at(page, 432, 1)).toBe(" ");
   });
 
-  it("files a negative result as a negative return, with the sign in the signed boxes", () => {
+  it("files a negative result as a result to deduct (B), with the sign in the signed boxes", () => {
     const negative = buildModelo130File({
       year: 2026,
       quarter: 4,
@@ -204,8 +205,14 @@ describe("buildModelo130File", () => {
       boxes: { "01": 100_000, "02": 250_000, "03": -150_000, "07": -5_000, "14": -5_000, "17": -5_000, "19": -5_000 },
       developer: { version: "0001", taxId: "" },
     }).slice(328, 928);
-    expect(at(negative, 13, 1)).toBe("N");
+    expect(at(negative, 13, 1)).toBe("B");
     expect(at(negative, 143, 17)).toBe("N0000000000150000");
     expect(at(negative, 415, 17)).toBe("N0000000000005000");
+  });
+
+  it("files a zero result as N", () => {
+    expect(modelo130DeclarationType(0)).toBe("N");
+    expect(modelo130DeclarationType(1)).toBe("I");
+    expect(modelo130DeclarationType(-1)).toBe("B");
   });
 });

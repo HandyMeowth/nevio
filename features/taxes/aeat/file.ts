@@ -189,9 +189,13 @@ export type Modelo130FileInput = {
   developer: { version: string; taxId: string };
 };
 
-/** I: amount to pay. N: negative or zero return. */
-export function modelo130DeclarationType(resultMinor: number): "I" | "N" {
-  return resultMinor > 0 ? "I" : "N";
+/**
+ * Note 1 of layout DR130e15v12. I: amount to pay. N: zero result. B: negative result, to deduct
+ * in the next quarters. The AEAT form rejects N with a negative result (error 3921).
+ */
+export function modelo130DeclarationType(resultMinor: number): "I" | "N" | "B" {
+  if (resultMinor > 0) return "I";
+  return resultMinor < 0 ? "B" : "N";
 }
 
 /**
