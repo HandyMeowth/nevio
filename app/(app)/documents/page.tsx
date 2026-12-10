@@ -28,6 +28,8 @@ import {
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { todayIso } from "@/features/taxes/calendar";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
+import { isGmailNotice } from "@/features/mail/match";
+import { readMailbox, readMailConfig } from "@/features/mail/services/google";
 import { MissingInvoicesCard } from "@/features/documents/components/MissingInvoicesCard";
 import { missingInvoices, type UndocumentedExpense } from "@/features/documents/missing-invoices";
 import { documentsText } from "@/lib/i18n/documents";
@@ -42,7 +44,7 @@ export const metadata: Metadata = {
   title: "Documents",
 };
 
-type DocumentsSearchParams = Promise<{ transaction?: string | string[]; compartido?: string | string[] }>;
+type DocumentsSearchParams = Promise<{ transaction?: string | string[]; compartido?: string | string[]; gmail?: string | string[] }>;
 
 export default function DocumentsPage({ searchParams }: { searchParams: DocumentsSearchParams }) {
   return (
@@ -90,6 +92,8 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
   let target: TransactionLabel | null = null;
   let coverage: DocumentCoverage | null = null;
   let undocumented: UndocumentedExpense[] = [];
+  const gmailParam = Array.isArray(params.gmail) ? (params.gmail[0] ?? "") : (params.gmail ?? "");
+  const mailbox = readMailConfig() ? { email: (await readMailbox(context.supabase, context.user.id))?.email ?? null, notice: isGmailNotice(gmailParam) ? gmailParam : null } : null;
   let readingConsent = false;
   const readingConfigured = (process.env.OPENAI_API_KEY ?? "").trim() !== "";
   const r = readingText[language];
@@ -147,7 +151,7 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
 
             {coverage && coverage.business > 0 ? (
               <div className="max-w-2xl">
-                <MissingInvoicesCard locale={language} missing={missingInvoices(undocumented)} />
+                <MissingInvoicesCard locale={language} missing={missingInvoices(undocumented)} gmail={mailbox} />
               </div>
             ) : null}
             {coverage && coverage.business > 0 ? (

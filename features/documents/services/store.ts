@@ -355,7 +355,7 @@ export async function listUndocumentedExpenses(supabase: SupabaseClient, userId:
     for (const row of rows.data) {
       const amountMinor = decimalToMinor(row.amount);
       if (!attached.has(row.id) && amountMinor !== null) {
-        out.push({ description: row.original_description, bookingDate: row.booking_date, amountMinor, category: row.category, vatTreatment: row.vat_treatment });
+        out.push({ id: row.id, description: row.original_description, bookingDate: row.booking_date, amountMinor, category: row.category, vatTreatment: row.vat_treatment });
       }
     }
     if (rows.data.length < 1000) {

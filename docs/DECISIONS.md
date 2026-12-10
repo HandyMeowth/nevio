@@ -417,3 +417,9 @@ Benoit's brief after the market audit: stand out by making life simpler and by m
 - Invoices you are missing (Documents): business payments of the year with no document attached, grouped by supplier, with the VAT inside them and a written request email per supplier (a mailto with no recipient; the user sends it). This is the first step of the "invoice hunter". Reading a mailbox to fetch the invoices is not built: it needs a decision between Gmail access (Google's restricted-scope review) and a forwarding address (an inbound mail domain).
 
 The home page has a "NEVIO busca dinero por ti" section with the four, the list of everything NEVIO does names them, and the overview links to each one.
+
+## Invoice hunter: Gmail, read only (10 December 2026)
+
+Benoit chose the direct Gmail connection over a forwarding address. From "Facturas que te faltan" in Documents the user connects Gmail (Google OAuth, scope gmail.readonly), presses "Buscar mis facturas", and NEVIO searches, per supplier, the emails with a PDF around the year, pairs each payment with the PDF closest in date (7 days before to 12 after, one PDF per payment) and proposes the pairs. A PDF is saved in Documents, attached to its payment, only when the user confirms it. Nothing else from the mailbox is stored; the refresh token is kept sealed (AES-256-GCM, key in MAIL_TOKEN_KEY) in `mail_connections`, and "Desconectar" revokes it at Google and deletes the row.
+
+Hidden everywhere, demo included, until GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and MAIL_TOKEN_KEY are set. Matching is by supplier and date, not by amount: reading each PDF's total would send every candidate to the model. Open: gmail.readonly is a restricted scope, so opening this to clients needs Google's verification and a yearly security assessment; until then only test users added by hand on the Google consent screen can connect, and their access lapses after seven days. Not gated to the NEVIO plan yet: Benoit to decide.

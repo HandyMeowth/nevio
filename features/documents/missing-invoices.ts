@@ -2,6 +2,8 @@ import type { UiLocale } from "@/lib/i18n/locale";
 
 /** A business payment of the year with no document attached. */
 export type UndocumentedExpense = {
+  /** The movement, when it comes from the account. The demo has none. */
+  id?: string;
   description: string;
   bookingDate: string;
   /** Signed, in cents: a payment is negative. */

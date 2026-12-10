@@ -1,5 +1,7 @@
 import { FileSearch, Mail } from "lucide-react";
 import { buttonClassName } from "@/components/ui/button";
+import { GmailHunt } from "@/features/mail/components/GmailHunt";
+import type { GmailNotice } from "@/features/mail/match";
 import { invoiceRequest, type MissingInvoices } from "@/features/documents/missing-invoices";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -30,7 +32,18 @@ const text = {
 } as const;
 
 /** The invoice hunt: what is missing, what it is worth, and a written request per supplier. Same card in the app and the demo. */
-export function MissingInvoicesCard({ locale, missing, demo = false }: { locale: UiLocale; missing: MissingInvoices; demo?: boolean }) {
+export function MissingInvoicesCard({
+  locale,
+  missing,
+  demo = false,
+  gmail = null,
+}: {
+  locale: UiLocale;
+  missing: MissingInvoices;
+  demo?: boolean;
+  /** Null hides the Gmail search: it is not configured. Otherwise the connected address, or null inside. */
+  gmail?: { email: string | null; notice?: GmailNotice | null } | null;
+}) {
   const t = text[locale];
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
   const fmt = { money, date: (iso: string) => formatDate(iso, locale) };
@@ -54,6 +67,8 @@ export function MissingInvoicesCard({ locale, missing, demo = false }: { locale:
           </div>
         ) : null}
       </div>
+
+      {gmail && (missing.count > 0 || gmail.email) ? <GmailHunt locale={locale} email={gmail.email} notice={gmail.notice ?? null} demo={demo} /> : null}
 
       {shown.length > 0 ? (
         <ul className="divide-y divide-line border-t border-line">

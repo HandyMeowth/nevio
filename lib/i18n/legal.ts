@@ -84,6 +84,15 @@ export const legalText: Record<UiLocale, LegalText> = {
         ],
       },
       {
+        title: "Gmail, if you connect it",
+        paragraphs: [
+          "Connecting Gmail is optional and off until you do it. NEVIO asks Google for read access only: it cannot send, change or delete anything in your mailbox.",
+          "When you press the search button, NEVIO searches your mailbox for emails with a PDF attached that name the suppliers of your business payments with no invoice, and shows you the sender, the subject, the date and the file name of what it finds. A PDF is copied into your NEVIO documents only when you confirm it. Nothing else from your mailbox is stored.",
+          "The access is kept encrypted. You can disconnect Gmail at any time from Documents, which withdraws the access at Google and deletes it from NEVIO.",
+          "NEVIO's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. Your Gmail data is not used for advertising, is not transferred to anyone else and is not used to train AI models.",
+        ],
+      },
+      {
         title: "Who processes your data for NEVIO",
         items: [
           `Supabase: database, sign-in and file storage${owner.dataRegion.trim() ? `, in ${owner.dataRegion.trim()}` : ""}.`,
@@ -91,6 +100,7 @@ export const legalText: Record<UiLocale, LegalText> = {
           "Resend: account emails, such as confirmation and password reset, the invoices you choose to send by email, with the address you send them to, and the filing reminders if you turn them on.",
           "Stripe: subscription payments for the NEVIO plan, if you subscribe. Card details stay with Stripe.",
           "OpenAI: only when NEVIO AI or document reading is on, as described above.",
+          "Google: only if you connect Gmail, to search it for your invoices, as described above.",
         ],
         paragraphs: ["Some of these providers are based in the United States or may process data there. Your data is not sold and is not shared with anyone else."],
       },
@@ -261,6 +271,15 @@ export const legalText: Record<UiLocale, LegalText> = {
         ],
       },
       {
+        title: "Gmail, si lo conectas",
+        paragraphs: [
+          "Conectar Gmail es opcional y está desactivado hasta que lo hagas. NEVIO pide a Google un acceso de solo lectura: no puede enviar, cambiar ni borrar nada en tu buzón.",
+          "Cuando pulsas el botón de búsqueda, NEVIO busca en tu buzón los correos con un PDF adjunto que nombran a los proveedores de tus pagos de actividad sin factura, y te muestra el remitente, el asunto, la fecha y el nombre del archivo de lo que encuentra. Un PDF solo se copia a tus documentos de NEVIO cuando lo confirmas. No se guarda nada más de tu buzón.",
+          "El acceso se guarda cifrado. Puedes desconectar Gmail cuando quieras desde Documentos: se retira el acceso en Google y se borra de NEVIO.",
+          "El uso que NEVIO hace de la información recibida de las API de Google cumple la Política de datos de usuario de los servicios de API de Google, incluidos los requisitos de uso limitado. Tus datos de Gmail no se usan para publicidad, no se transfieren a nadie más y no se usan para entrenar modelos de IA.",
+        ],
+      },
+      {
         title: "Quién trata tus datos por cuenta de NEVIO",
         items: [
           `Supabase: base de datos, inicio de sesión y almacenamiento de archivos${owner.dataRegion.trim() ? `, en ${owner.dataRegion.trim()}` : ""}.`,
@@ -268,6 +287,7 @@ export const legalText: Record<UiLocale, LegalText> = {
           "Resend: correos de la cuenta, como la confirmación y el cambio de contraseña, las facturas que decides enviar por email, con la dirección a la que las envías, y los recordatorios de plazos si los activas.",
           "Stripe: los pagos de la suscripción al plan NEVIO, si te suscribes. Los datos de la tarjeta se quedan en Stripe.",
           "OpenAI: solo cuando NEVIO AI o la lectura de documentos están activados, como se describe arriba.",
+          "Google: solo si conectas Gmail, para buscar en él tus facturas, como se describe arriba.",
         ],
         paragraphs: ["Algunos de estos proveedores tienen sede en Estados Unidos o pueden tratar datos allí. Tus datos no se venden ni se comparten con nadie más."],
       },

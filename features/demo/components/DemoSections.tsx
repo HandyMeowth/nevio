@@ -89,6 +89,7 @@ import { copilotText } from "@/lib/i18n/copilot";
 import { documentsText } from "@/lib/i18n/documents";
 import { demoText } from "@/lib/i18n/demo";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { readMailConfig } from "@/features/mail/services/google";
 import { MissingInvoicesCard } from "@/features/documents/components/MissingInvoicesCard";
 import { missingInvoices } from "@/features/documents/missing-invoices";
 import { HaciendaViewCard } from "@/features/taxes/components/HaciendaViewCard";
@@ -473,7 +474,7 @@ export function DemoDocuments({ locale, today }: Props) {
       </div>
       <div className="max-w-2xl">
         {/* Ana attached her rent invoices; the software ones are still to find. */}
-        <MissingInvoicesCard locale={locale} demo missing={missingInvoices(business(demoMovements(today)).filter((row) => row.category === "telecom_software"))} />
+        <MissingInvoicesCard locale={locale} demo gmail={readMailConfig() ? { email: null } : null} missing={missingInvoices(business(demoMovements(today)).filter((row) => row.category === "telecom_software"))} />
       </div>
       <h2 className="text-xl font-semibold text-navy">{t.listTitle}</h2>
       <DocumentCards
