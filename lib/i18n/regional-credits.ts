@@ -51,7 +51,7 @@ export const regionalCreditsText: Record<UiLocale, RegionalCreditsText> = {
         return `${money(amount.amountMinor)}.`;
       }
       if (amount.kind === "full") {
-        return `El importe de ${amount.of.es}.`;
+        return amount.maxMinor !== undefined ? `El importe de ${amount.of.es}, hasta ${money(amount.maxMinor)} al año.` : `El importe de ${amount.of.es}.`;
       }
       if (amount.kind === "formula") {
         return `${amount.text.es}.`;
@@ -96,7 +96,7 @@ export const regionalCreditsText: Record<UiLocale, RegionalCreditsText> = {
         return `${money(amount.amountMinor)}.`;
       }
       if (amount.kind === "full") {
-        return `The amount of ${amount.of.en}.`;
+        return amount.maxMinor !== undefined ? `The amount of ${amount.of.en}, up to ${money(amount.maxMinor)} a year.` : `The amount of ${amount.of.en}.`;
       }
       if (amount.kind === "formula") {
         return `${amount.text.en}.`;

@@ -35,7 +35,7 @@ export type CreditAmount =
       /** The rent has to be more than this share of the base. */
       minRentSharePercent?: number;
     }
-  | { kind: "full"; of: CreditText }
+  | { kind: "full"; of: CreditText; maxMinor?: number }
   | { kind: "formula"; text: CreditText };
 
 export type RegionalCredit = {
@@ -147,6 +147,9 @@ export function creditFigure(credit: RegionalCredit, facts: CreditFacts): Credit
       return ageOk ? { status: "amount", amountMinor: capped } : { status: "check", upToMinor: capped };
     }
     return { status: "check", upToMinor: top };
+  }
+  if (amount.kind === "full") {
+    return { status: "check", upToMinor: amount.maxMinor ?? null };
   }
   return { status: "check", upToMinor: null };
 }

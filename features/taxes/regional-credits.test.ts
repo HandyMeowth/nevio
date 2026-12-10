@@ -3,6 +3,7 @@ import { communities } from "@/features/taxes/communities";
 import { creditCategories, creditFigure, creditLines, creditsWithFigureMinor, type CreditFacts } from "@/features/taxes/regional-credits";
 import { ruleCatalog } from "@/features/taxes/rules/catalog";
 import { regionalCreditRules2026, regionalCredits2026, regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
+import { regionalCreditsAn2026 } from "@/features/taxes/rules/es/regional-credits/an";
 import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
 import { regionalCreditsMd2026 } from "@/features/taxes/rules/es/regional-credits/md";
 import { regionalCreditsText } from "@/lib/i18n/regional-credits";
@@ -15,6 +16,7 @@ const find = (rule: typeof regionalCreditsCt2026) => (id: string) => {
 };
 const ct = find(regionalCreditsCt2026);
 const md = find(regionalCreditsMd2026);
+const an = find(regionalCreditsAn2026);
 
 describe("regional credits, every community's list", () => {
   it("has a well-formed list: unique ids, both languages, an official page for each credit", () => {
@@ -42,7 +44,7 @@ describe("regional credits, every community's list", () => {
   });
 
   it("is in the public catalog, flagged as the 2025 amounts until the 2026 manual is out", () => {
-    for (const id of ["es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.md.2026"]) {
+    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.md.2026"]) {
       const rule = ruleCatalog().find((item) => item.id === id);
       expect(rule?.topic, id).toBe("income-tax");
       expect(rule?.pendingLegalBasis?.recheckOn, id).toBe("2027-03-31");
@@ -152,5 +154,32 @@ describe("Comunidad de Madrid, the 2025 manual", () => {
     expect(creditFigure(md("md.donations"), facts)).toEqual({ status: "check", upToMinor: null });
     expect(creditFigure(md("md.large-family"), facts)).toEqual({ status: "check", upToMinor: null });
     expect(creditFigure(md("md.foster-elderly"), { ...facts, grossBaseMinor: 2_700_000 })).toEqual({ status: "excluded", reason: "base" });
+  });
+});
+
+describe("Andalucía, the 2025 manual", () => {
+  it("has the seventeen credits of the official page", () => {
+    expect(regionalCreditsAn2026.value.credits).toHaveLength(17);
+  });
+
+  it("works out the rent credit: 15 % up to 1,200 EUR under 35, base up to 25,000 EUR, other routes left to check", () => {
+    const rent = an("an.rent");
+    const young = { ...nothing, age: 34, homeRentMinor: 600_000 };
+    expect(creditFigure(rent, young)).toEqual({ status: "amount", amountMinor: 90_000 });
+    expect(creditFigure(rent, { ...young, homeRentMinor: 1_200_000 })).toEqual({ status: "amount", amountMinor: 120_000 });
+    // From 35 the page still opens it to people over 65, victims and people with a disability.
+    expect(creditFigure(rent, { ...young, age: 35 })).toEqual({ status: "check", upToMinor: 90_000 });
+    expect(creditFigure(rent, { ...young, grossBaseMinor: 2_500_000 })).toEqual({ status: "amount", amountMinor: 90_000 });
+    expect(creditFigure(rent, { ...young, grossBaseMinor: 2_500_001 })).toEqual({ status: "excluded", reason: "base" });
+  });
+
+  it("applies the two income limits and gives a ceiling to the rest", () => {
+    expect(creditFigure(an("an.birth"), { ...nothing, newborns: 1 })).toEqual({ status: "check", upToMinor: 20_000 });
+    expect(creditFigure(an("an.large-family"), { ...nothing, grossBaseMinor: 2_600_000 })).toEqual({ status: "excluded", reason: "base" });
+    expect(creditFigure(an("an.education"), { ...nothing, grossBaseMinor: 2_600_000 })).toEqual({ status: "check", upToMinor: 15_000 });
+    expect(creditFigure(an("an.education"), { ...nothing, grossBaseMinor: 8_000_001 })).toEqual({ status: "excluded", reason: "base" });
+    expect(creditFigure(an("an.home-purchase"), nothing)).toEqual({ status: "check", upToMinor: 54_240 });
+    expect(creditFigure(an("an.legal-defence"), nothing)).toEqual({ status: "check", upToMinor: 20_000 });
+    expect(creditFigure(an("an.sport"), nothing)).toEqual({ status: "check", upToMinor: 10_000 });
   });
 });
