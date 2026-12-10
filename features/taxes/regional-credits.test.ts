@@ -5,6 +5,7 @@ import { ruleCatalog } from "@/features/taxes/rules/catalog";
 import { regionalCreditRules2026, regionalCredits2026, regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { regionalCreditsAn2026 } from "@/features/taxes/rules/es/regional-credits/an";
 import { regionalCreditsCl2026 } from "@/features/taxes/rules/es/regional-credits/cl";
+import { regionalCreditsCm2026 } from "@/features/taxes/rules/es/regional-credits/cm";
 import { regionalCreditsCt2026 } from "@/features/taxes/rules/es/regional-credits/ct";
 import { regionalCreditsGa2026 } from "@/features/taxes/rules/es/regional-credits/ga";
 import { regionalCreditsMd2026 } from "@/features/taxes/rules/es/regional-credits/md";
@@ -23,6 +24,7 @@ const an = find(regionalCreditsAn2026);
 const vc = find(regionalCreditsVc2026);
 const ga = find(regionalCreditsGa2026);
 const cl = find(regionalCreditsCl2026);
+const cm = find(regionalCreditsCm2026);
 
 describe("regional credits, every community's list", () => {
   it("has a well-formed list: unique ids, both languages, an official page for each credit", () => {
@@ -50,7 +52,7 @@ describe("regional credits, every community's list", () => {
   });
 
   it("is in the public catalog, flagged as the 2025 amounts until the 2026 manual is out", () => {
-    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
+    for (const id of ["es.irpf.regional-credits.an.2026", "es.irpf.regional-credits.cl.2026", "es.irpf.regional-credits.cm.2026", "es.irpf.regional-credits.ct.2026", "es.irpf.regional-credits.ga.2026", "es.irpf.regional-credits.md.2026", "es.irpf.regional-credits.vc.2026"]) {
       const rule = ruleCatalog().find((item) => item.id === id);
       expect(rule?.topic, id).toBe("income-tax");
       expect(rule?.pendingLegalBasis?.recheckOn, id).toBe("2027-03-31");
@@ -270,5 +272,32 @@ describe("Castilla y León, the 2025 manual", () => {
     expect(creditFigure(cl("cl.electric-car"), nothing)).toEqual({ status: "check", upToMinor: 400_000 });
     expect(creditFigure(cl("cl.donations-heritage"), nothing)).toEqual({ status: "check", upToMinor: null });
     expect(regionalCreditsText.es.how(cl("cl.new-build-home").amount, (minor) => `${minor / 100} EUR`)).toContain("7,5 %");
+  });
+});
+
+describe("Castilla-La Mancha, the 2025 manual", () => {
+  it("has the twenty-seven credits of the official page", () => {
+    expect(regionalCreditsCm2026.value.credits).toHaveLength(27);
+  });
+
+  it("works out the rent credit under 36 and is careful with a limit read on a base NEVIO does not hold", () => {
+    const rent = cm("cm.rent-young");
+    const young = { ...nothing, age: 35, homeRentMinor: 600_000 };
+    expect(creditFigure(rent, young)).toEqual({ status: "amount", amountMinor: 50_000 });
+    expect(creditFigure(rent, { ...young, homeRentMinor: 200_000 })).toEqual({ status: "amount", amountMinor: 30_000 });
+    expect(creditFigure(rent, { ...young, age: 36 })).toEqual({ status: "excluded", reason: "age" });
+    // Plain base over 12,500 EUR but base less the whole allowance under it: children could bring it under. To check.
+    expect(creditFigure(rent, { ...young, grossBaseMinor: 1_600_000, netBaseMinor: 1_000_000 })).toEqual({ status: "check", upToMinor: 50_000 });
+    expect(creditFigure(rent, { ...young, grossBaseMinor: 2_000_000, netBaseMinor: 1_300_000 })).toEqual({ status: "excluded", reason: "net-base" });
+    expect(creditFigure(rent, { ...young, grossBaseMinor: 1_200_000, netBaseMinor: 600_000 })).toEqual({ status: "amount", amountMinor: 50_000 });
+  });
+
+  it("applies the 27,000 EUR limit and gives ceilings to the rest", () => {
+    expect(creditFigure(cm("cm.nursery"), { ...nothing, grossBaseMinor: 2_700_001 })).toEqual({ status: "excluded", reason: "base" });
+    expect(creditFigure(cm("cm.nursery"), nothing)).toEqual({ status: "check", upToMinor: 50_000 });
+    expect(creditFigure(cm("cm.birth"), { ...nothing, newborns: 1 })).toEqual({ status: "check", upToMinor: 10_000 });
+    expect(creditFigure(cm("cm.move"), { ...nothing, grossBaseMinor: 2_294_600 })).toEqual({ status: "excluded", reason: "base" });
+    expect(creditFigure(cm("cm.rural-residence"), nothing)).toEqual({ status: "check", upToMinor: null });
+    expect(creditFigure(cm("cm.mortgage-interest-young"), { ...nothing, age: 40 })).toEqual({ status: "excluded", reason: "age" });
   });
 });
