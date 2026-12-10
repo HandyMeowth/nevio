@@ -93,6 +93,7 @@ const spanish: Record<string, string> = {
   "Select a registration status.": "Elige una situación de alta.",
   "Select whether this activity is VAT registered.": "Indica si esta actividad está registrada en IVA.",
   "Select how your income tax is worked out.": "Indica cómo se calcula el IRPF de tu actividad.",
+  "Select which VAT regime you are in.": "Indica en qué régimen de IVA estás.",
   "Select salaried work, self-employment, or confirm that you will configure this later.":
     "Elige trabajo por cuenta ajena, por cuenta propia, o confirma que lo configurarás más adelante.",
   "Add the employment details, or turn off salaried work.": "Añade los datos del empleo o desmarca el trabajo por cuenta ajena.",

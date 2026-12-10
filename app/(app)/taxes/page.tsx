@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ReminderToggle } from "@/features/reminders/components/ReminderToggle";
 import { readReminderChoice } from "@/features/reminders/services/store";
 import { GestorCard } from "@/features/gestor/components/GestorCard";
@@ -5,7 +6,7 @@ import { RentaCard } from "@/features/taxes/components/RentaCard";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
 import { defaultModelo130, quarterDueOn, quarterOf } from "@/features/taxes/overview";
-import { taxesScreen } from "@/features/taxes/regime-view";
+import { modulesNoteOnTaxes, taxesScreen } from "@/features/taxes/regime-view";
 import { taxOverviewText } from "@/lib/i18n/tax-overview";
 import { AnnualReturnCard } from "@/features/taxes/components/AnnualReturnCard";
 import { DeductionChecksCard } from "@/features/taxes/components/DeductionChecksCard";
@@ -309,36 +310,63 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
   );
 }
 
-  const screen = taxesScreen(snapshot.business.taxRegime);
+  const screen = taxesScreen(snapshot.business.taxRegime, snapshot.business.vatRegime);
+  const businessCopy = onboardingText[language].business;
+  const vatNote =
+    snapshot.business.vatRegime === "recargo_equivalencia"
+      ? businessCopy.vatRegimeRecargoNote
+      : snapshot.business.vatRegime === "simplificado"
+        ? businessCopy.vatRegimeSimplificadoNote
+        : snapshot.business.vatRegime === "agricultura"
+          ? businessCopy.vatRegimeAgriculturaNote
+          : snapshot.business.vatRegime === "other"
+            ? businessCopy.vatRegimeOtherNote
+            : null;
+  const askGestor = snapshot.business.taxRegime === "modules" || vatNote !== null;
 
   return (
     <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
       <div className="min-w-0 space-y-8">
         <header className="max-w-2xl">
           <p className="text-sm font-medium text-muted">{t.eyebrow}</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{screen.modelo130 ? "Modelo 130" : "Modelo 303"}</h1>
-          <p className="mt-3 text-lg leading-8 text-muted">
-            {screen.modelo130 ? t.intro : taxesText[language].m303.intro}
-          </p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">
+            {screen.nothingQuarterly ? (language === "es" ? "Tus impuestos" : "Your taxes") : screen.modelo130 ? "Modelo 130" : "Modelo 303"}
+          </h1>
+          {screen.nothingQuarterly ? null : (
+            <p className="mt-3 text-lg leading-8 text-muted">
+              {screen.modelo130 ? t.intro : taxesText[language].m303.intro}
+            </p>
+          )}
         </header>
-        {screen.vatOnly ? (
-          <>
-            <p className="max-w-2xl text-sm leading-6 text-ink">{onboardingText[language].business.taxRegimeModulesNote}</p>
-            <GestorCard locale={language} />
-          </>
+        {snapshot.business.taxRegime === "modules" ? (
+          <p className="max-w-2xl text-sm leading-6 text-ink">{modulesNoteOnTaxes(businessCopy.taxRegimeModulesNote, screen.modelo303)}</p>
         ) : null}
-        <TaxesOverview
-          locale={language}
-          today={today}
-          year={2026}
-          quarter={currentQuarter}
-          dueOn={quarterDueOn(2026, currentQuarter)}
-          calendarHref="/calendar"
-          vatOnly={screen.vatOnly}
-          m130={screen.modelo130 ? defaultModelo130(suggestion, currentQuarter, today, annualSituation?.simplifiedModality ?? true) : null}
-          m303={vatQuarter === currentQuarter && creditsText === "" ? vatEstimate : null}
-        />
-        {vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
+        {vatNote ? <p className="max-w-2xl text-sm leading-6 text-ink">{vatNote}</p> : null}
+        {screen.vatCaution && snapshot.business.taxRegime !== "modules" ? (
+          <p className="max-w-2xl text-sm leading-6 text-ink">{businessCopy.vatRegimeCaution}</p>
+        ) : null}
+        {askGestor ? <GestorCard locale={language} /> : null}
+        {screen.nothingQuarterly ? (
+          <p>
+            <Link href="/calendar" className="text-sm font-semibold text-navy underline decoration-line underline-offset-4">
+              {o.seeCalendar}
+            </Link>
+          </p>
+        ) : (
+          <TaxesOverview
+            locale={language}
+            today={today}
+            year={2026}
+            quarter={currentQuarter}
+            dueOn={quarterDueOn(2026, currentQuarter)}
+            calendarHref="/calendar"
+            vatOnly={screen.vatOnly}
+            incomeTaxOnly={screen.incomeTaxOnly}
+            m130={screen.modelo130 ? defaultModelo130(suggestion, currentQuarter, today, annualSituation?.simplifiedModality ?? true) : null}
+            m303={screen.modelo303 && vatQuarter === currentQuarter && creditsText === "" ? vatEstimate : null}
+          />
+        )}
+        {screen.vatChecks && vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
           <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
         ) : null}
         {screen.modelo130 ? (
@@ -363,6 +391,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
           />
         </DetailsSection>
         ) : null}
+        {screen.modelo303 ? (
         <DetailsSection id="detalle-303" title={o.details303} hint={o.detailsHint} defaultOpen={quarterText !== "" || fileError !== null}>
           <Modelo303Card
             quarter={vatQuarter}
@@ -375,6 +404,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             fileError={fileError}
           />
         </DetailsSection>
+        ) : null}
         {withholdings ? (
           <DetailsSection id="detalle-retenciones" title={withholdingsText[language].section} hint={o.detailsHint}>
             <WithholdingsCard locale={language} quarter={shownQuarter} result={withholdings} />
@@ -395,7 +425,7 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             )}
           />
         </DetailsSection>
-        {vatYear ? (
+        {screen.modelo390 && vatYear ? (
           <DetailsSection id="detalle-390" title={modelo390Text[language].section} hint={o.detailsHint}>
             <Modelo390Card locale={language} summary={annualVatSummary(vatYear)} />
           </DetailsSection>

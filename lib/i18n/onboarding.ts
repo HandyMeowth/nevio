@@ -75,6 +75,19 @@ export type OnboardingText = {
     taxRegimeModules: string;
     taxRegimeModulesNote: string;
     taxRegimeUnknownNote: string;
+    vatRegime: string;
+    vatRegimeHint: string;
+    vatRegimeGeneral: string;
+    vatRegimeRecargo: string;
+    vatRegimeSimplificado: string;
+    vatRegimeAgricultura: string;
+    vatRegimeOther: string;
+    vatRegimeUnknown: string;
+    vatRegimeRecargoNote: string;
+    vatRegimeSimplificadoNote: string;
+    vatRegimeAgriculturaNote: string;
+    vatRegimeOtherNote: string;
+    vatRegimeCaution: string;
     selectAnswer: string;
     currency: string;
   };
@@ -198,6 +211,23 @@ export const onboardingText: Record<UiLocale, OnboardingText> = {
         "NEVIO works out the Modelo 130 and the Modelo 303 under direct estimation and the general VAT regime. Under módulos your instalment form is the Modelo 131, which NEVIO does not prepare. You can keep using NEVIO for your invoices, your movements and your receipts, and leave the filings to our gestor. The VAT below is only right if you are in the general VAT regime.",
       taxRegimeUnknownNote:
         "Check which form you filed last quarter: the 130 is direct estimation, the 131 is módulos. You can change this later in Settings.",
+      vatRegime: "Which VAT regime are you in?",
+      vatRegimeHint: "If you charge VAT on your invoices and file Modelo 303 every quarter, it is the general regime.",
+      vatRegimeGeneral: "General regime (the usual one)",
+      vatRegimeRecargo: "Equivalence surcharge",
+      vatRegimeSimplificado: "Simplified regime",
+      vatRegimeAgricultura: "Farming, livestock and fishing (REAGP)",
+      vatRegimeOther: "Another special regime",
+      vatRegimeUnknown: "I don't know",
+      vatRegimeRecargoNote:
+        "NEVIO does not prepare the Modelo 303 under the equivalence surcharge. You can keep using NEVIO for your invoices, your movements and your receipts.",
+      vatRegimeSimplificadoNote:
+        "NEVIO does not prepare the Modelo 303 under the simplified regime. You can keep using NEVIO for your invoices, your movements and your receipts.",
+      vatRegimeAgriculturaNote:
+        "NEVIO does not prepare the Modelo 303 for farming, livestock and fishing. You can keep using NEVIO for your invoices, your movements and your receipts.",
+      vatRegimeOtherNote:
+        "NEVIO does not prepare the Modelo 303 under this special regime. You can keep using NEVIO for your invoices, your movements and your receipts.",
+      vatRegimeCaution: "The Modelo 303 is only right in the general VAT regime.",
       selectAnswer: "Select an answer",
       currency: "Activity currency",
     },
@@ -299,6 +329,23 @@ export const onboardingText: Record<UiLocale, OnboardingText> = {
         "NEVIO calcula el Modelo 130 y el Modelo 303 en estimación directa y régimen general de IVA. En módulos tu pago fraccionado es el Modelo 131, que NEVIO no prepara. Puedes seguir usando NEVIO para tus facturas, tus movimientos y tus justificantes, y dejar las declaraciones a nuestro gestor. El IVA de abajo solo es correcto si estás en régimen general de IVA.",
       taxRegimeUnknownNote:
         "Mira qué modelo presentaste el último trimestre: el 130 es estimación directa, el 131 son módulos. Puedes cambiarlo después en Ajustes.",
+      vatRegime: "¿En qué régimen de IVA estás?",
+      vatRegimeHint: "Si repercutes IVA en tus facturas y presentas el Modelo 303 cada trimestre, es el régimen general.",
+      vatRegimeGeneral: "Régimen general (lo más habitual)",
+      vatRegimeRecargo: "Recargo de equivalencia",
+      vatRegimeSimplificado: "Régimen simplificado",
+      vatRegimeAgricultura: "Agricultura, ganadería y pesca (REAGP)",
+      vatRegimeOther: "Otro régimen especial",
+      vatRegimeUnknown: "No lo sé",
+      vatRegimeRecargoNote:
+        "NEVIO no prepara el Modelo 303 en recargo de equivalencia. Puedes seguir usando NEVIO para tus facturas, tus movimientos y tus justificantes.",
+      vatRegimeSimplificadoNote:
+        "NEVIO no prepara el Modelo 303 en régimen simplificado. Puedes seguir usando NEVIO para tus facturas, tus movimientos y tus justificantes.",
+      vatRegimeAgriculturaNote:
+        "NEVIO no prepara el Modelo 303 en agricultura, ganadería y pesca. Puedes seguir usando NEVIO para tus facturas, tus movimientos y tus justificantes.",
+      vatRegimeOtherNote:
+        "NEVIO no prepara el Modelo 303 en este régimen especial. Puedes seguir usando NEVIO para tus facturas, tus movimientos y tus justificantes.",
+      vatRegimeCaution: "El Modelo 303 solo es correcto en régimen general de IVA.",
       selectAnswer: "Elige una respuesta",
       currency: "Moneda de la actividad",
     },

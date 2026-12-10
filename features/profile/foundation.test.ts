@@ -36,6 +36,7 @@ function payload(overrides: Partial<OnboardingInput> = {}): OnboardingInput {
       registrationStartDate: null,
       vatRegistered: "unknown",
       taxRegime: "direct",
+      vatRegime: "general",
       currency: "EUR",
     },
     ...overrides,
@@ -182,10 +183,57 @@ describe("conditional onboarding profiles", () => {
         registrationStatus: "registered",
         vatRegistered: "unknown",
         taxRegime,
+        vatRegime: "general",
       };
       const parsed = onboardingSchema.parse(draftToPayload(draft));
       expect(parsed.business?.taxRegime).toBe(taxRegime);
       expect(planOnboardingWrite(userA, parsed).business?.taxRegime).toBe(taxRegime);
+    }
+  });
+
+  it("accepts each VAT regime and rejects one that was never answered", async () => {
+    for (const vatRegime of ["general", "recargo_equivalencia", "simplificado", "agricultura", "other", "unknown"] as const) {
+      const result = await completeOnboarding(
+        userA,
+        payload({ business: { ...payload().business!, vatRegime } }),
+        { async save() {} },
+      );
+      expect(result.ok).toBe(true);
+    }
+
+    const business = { ...payload().business! };
+    delete (business as { vatRegime?: string }).vatRegime;
+    let called = false;
+    const rejected = await completeOnboarding(userA, payload({ business }), {
+      async save() {
+        called = true;
+      },
+    });
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) {
+      expect(rejected.fieldErrors["business.vatRegime"]).toMatch(/VAT regime/i);
+    }
+    expect(called).toBe(false);
+  });
+
+  it("round-trips each VAT regime through the onboarding payload", () => {
+    for (const vatRegime of ["general", "recargo_equivalencia", "simplificado", "agricultura", "other", "unknown"] as const) {
+      const draft: OnboardingDraft = {
+        ...emptyDraft("Ana Ruiz"),
+        preferredLanguage: "es",
+        acknowledged: true,
+        confirmed: true,
+        salaried: false,
+        selfEmployed: true,
+        activityDescription: "Design practice",
+        registrationStatus: "registered",
+        vatRegistered: "unknown",
+        taxRegime: "direct",
+        vatRegime,
+      };
+      const parsed = onboardingSchema.parse(draftToPayload(draft));
+      expect(parsed.business?.vatRegime).toBe(vatRegime);
+      expect(planOnboardingWrite(userA, parsed).business?.vatRegime).toBe(vatRegime);
     }
   });
 

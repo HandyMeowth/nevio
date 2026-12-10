@@ -1,24 +1,63 @@
-import type { TaxRegime } from "@/features/profile/account";
+import type { TaxRegime, VatRegime } from "@/features/profile/account";
+
+const vatCaveat = {
+  en: "The VAT below is only right if you are in the general VAT regime.",
+  es: "El IVA de abajo solo es correcto si estás en régimen general de IVA.",
+};
+
+/** Regimes where NEVIO's Modelo 303 is not the return it prepares. Null, unknown and general keep it. */
+export function keepsGeneralVat(regime: VatRegime | null | undefined): boolean {
+  return regime == null || regime === "general" || regime === "unknown";
+}
 
 /**
  * What the taxes screen and the overview reserve show for one activity.
- * Under módulos the instalment is the Modelo 131 and the net income is not
- * receipts minus expenses, so those income-tax figures stay off the screen.
- * The calculations themselves are unchanged.
+ * Under módulos the instalment is the Modelo 131. Outside the general VAT regime
+ * the Modelo 303 is not the return NEVIO prepares. The calculations stay as they are.
  */
-export function taxesScreen(regime: TaxRegime | null | undefined): {
-  modelo130: boolean;
-  renta: boolean;
-  vatOnly: boolean;
-} {
-  const modules = regime === "modules";
-  return { modelo130: !modules, renta: !modules, vatOnly: modules };
+export function taxesScreen(tax: TaxRegime | null | undefined, vat: VatRegime | null | undefined = null) {
+  const modules = tax === "modules";
+  const modelo303 = keepsGeneralVat(vat);
+  return {
+    modelo130: !modules,
+    renta: !modules,
+    modelo303,
+    vatChecks: modelo303,
+    modelo390: modelo303,
+    vatOnly: modules && modelo303,
+    incomeTaxOnly: !modules && !modelo303,
+    nothingQuarterly: modules && !modelo303,
+    /** Null and unknown still show the 303, with a line that it is only right in the general regime. */
+    vatCaution: modelo303 && (vat === null || vat === "unknown"),
+    incomeTaxReserve: !modules,
+    vatReserve: modelo303,
+  };
 }
 
-/** The amount the overview asks the person to set aside. Under módulos that is the quarter's VAT. */
+/** The amount the overview asks the person to set aside. Null when neither part applies. */
 export function shownReserve(
-  estimate: { vatMinor: number; totalMinor: number },
-  regime: TaxRegime | null | undefined,
-): number {
-  return regime === "modules" ? estimate.vatMinor : estimate.totalMinor;
+  estimate: { vatMinor: number; incomeTaxMinor: number; totalMinor: number },
+  tax: TaxRegime | null | undefined,
+  vat: VatRegime | null | undefined = null,
+): number | null {
+  const income = tax === "modules" ? 0 : estimate.incomeTaxMinor;
+  const valueAdded = keepsGeneralVat(vat) ? estimate.vatMinor : 0;
+  if (tax === "modules" && !keepsGeneralVat(vat)) {
+    return null;
+  }
+  if (tax === "modules") {
+    return valueAdded;
+  }
+  if (!keepsGeneralVat(vat)) {
+    return income;
+  }
+  return estimate.totalMinor;
+}
+
+/** The módulos note mentions the VAT below. Drop that sentence when the 303 is not on the page. */
+export function modulesNoteOnTaxes(note: string, showVatLine: boolean): string {
+  if (showVatLine) {
+    return note;
+  }
+  return note.replace(` ${vatCaveat.en}`, "").replace(` ${vatCaveat.es}`, "");
 }

@@ -18,6 +18,8 @@ type Props = {
   m303: Modelo303Estimate | null;
   /** Income tax under módulos is not this estimate. The header and the cards then show the Modelo 303 alone. */
   vatOnly?: boolean;
+  /** Outside the general VAT regime the Modelo 303 is not this estimate. The header then shows the Modelo 130 alone. */
+  incomeTaxOnly?: boolean;
 };
 
 function daysBetween(from: string, to: string): number {
@@ -47,11 +49,11 @@ function Bar({ label, amount, width, tone }: { label: string; amount: string; wi
  * The top of the taxes page, the same in the app and the demo: what the quarter will cost, by when,
  * and where each amount comes from. The forms and every box stay below, folded.
  */
-export function TaxesOverview({ locale, today, year, quarter, dueOn, calendarHref, m130, m303, vatOnly = false }: Props) {
+export function TaxesOverview({ locale, today, year, quarter, dueOn, calendarHref, m130, m303, vatOnly = false, incomeTaxOnly = false }: Props) {
   const t = taxOverviewText[locale];
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
   const pay130 = !vatOnly && m130 && m130.box19Meaning === "to-pay" ? m130.amountMinor : 0;
-  const pay303 = m303 && m303.boxes["71"] > 0 ? m303.boxes["71"] : 0;
+  const pay303 = !incomeTaxOnly && m303 && m303.boxes["71"] > 0 ? m303.boxes["71"] : 0;
   const days = dueOn ? daysBetween(today, dueOn) : null;
   const countdown = days === null ? null : days > 0 ? t.inDays(days) : days === 0 ? t.dueToday : t.overdue;
 
@@ -72,7 +74,7 @@ export function TaxesOverview({ locale, today, year, quarter, dueOn, calendarHre
             <p className="text-sm font-medium text-white/70">{t.title(quarter, year)}</p>
             <p className="mt-1 text-sm font-semibold uppercase tracking-wide text-white/60">{t.totalLabel}</p>
             <p className="mt-1 text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">{money(pay130 + pay303)}</p>
-            <p className="mt-3 max-w-md text-sm leading-6 text-white/75">{vatOnly ? t.vatOnly : t.both}</p>
+            <p className="mt-3 max-w-md text-sm leading-6 text-white/75">{incomeTaxOnly ? t.incomeTaxOnly : vatOnly ? t.vatOnly : t.both}</p>
           </div>
           {dueOn ? (
             <div className="rounded-card bg-white/10 p-4 ring-1 ring-white/15 @2xl:min-w-60">
@@ -147,6 +149,7 @@ export function TaxesOverview({ locale, today, year, quarter, dueOn, calendarHre
         </article>
         )}
 
+        {incomeTaxOnly ? null : (
         <article className="flex flex-col rounded-card border border-line bg-surface p-5 shadow-card">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -179,6 +182,7 @@ export function TaxesOverview({ locale, today, year, quarter, dueOn, calendarHre
             <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
           </a>
         </article>
+        )}
       </div>
       <p className="text-xs leading-5 text-muted">{t.estimateNote}</p>
     </section>

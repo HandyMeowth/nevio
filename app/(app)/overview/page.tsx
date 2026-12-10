@@ -16,6 +16,7 @@ import { FinanceStoreError, readBusinessInvoiceRows, readTransactionTotals, read
 import { todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
 import { readFilingModels } from "@/features/reminders/services/relevance";
 import { SetAsideCard } from "@/features/taxes/components/SetAsideCard";
+import { shownReserve, taxesScreen } from "@/features/taxes/regime-view";
 import { estimateSetAside, setAsidePeriods, type SetAsideEstimate } from "@/features/taxes/set-aside";
 import { StoreNotice } from "@/features/profile/components/StoreNotice";
 import { isStoreError, loadSnapshot, requireSession } from "@/lib/auth/guard";
@@ -131,6 +132,8 @@ async function OverviewContent({
 
   // The phone card: a failed count hides the line, the rest still shows.
   const pending = await countPendingMovements(context.supabase, context.user.id).catch(() => null);
+  const screen = taxesScreen(snapshot.business?.taxRegime, snapshot.business?.vatRegime);
+  const reserveApplies = setAside !== null && shownReserve(setAside, snapshot.business?.taxRegime ?? null, snapshot.business?.vatRegime ?? null) !== null;
 
   return (
     <AppShell current="overview" pathname="/overview" locale={snapshot.profile.preferredLanguage}>
@@ -147,10 +150,12 @@ async function OverviewContent({
               <YearGlance locale={snapshot.profile.preferredLanguage} year={glanceYear} today={todayDate} activity={yearActivity} deadlines={deadlines} />
             ) : null}
             <SetAsideCard
-              estimate={setAside}
+              estimate={reserveApplies ? setAside : null}
               message={setAsideMessage}
               locale={snapshot.profile.preferredLanguage}
-              incomeTax={snapshot.business?.taxRegime !== "modules"}
+              incomeTax={screen.incomeTaxReserve}
+              vat={screen.vatReserve}
+              vatCaution={screen.vatCaution}
             />
             {reviewAskDue(snapshot.profile.onboardingCompletedAt, new Date()) ? <ReviewAsk locale={uiLocale(snapshot.profile.preferredLanguage)} /> : null}
           </>

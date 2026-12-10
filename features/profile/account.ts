@@ -24,6 +24,8 @@ export type AccountEmployment = {
 
 export type TaxRegime = "direct" | "modules" | "unknown";
 
+export type VatRegime = "general" | "recargo_equivalencia" | "simplificado" | "agricultura" | "other" | "unknown";
+
 export type AccountBusiness = {
   id: string;
   userId: string;
@@ -35,6 +37,8 @@ export type AccountBusiness = {
   vatRegistered: boolean | null;
   /** Null means the owner was never asked. */
   taxRegime: TaxRegime | null;
+  /** Null means the owner was never asked. */
+  vatRegime: VatRegime | null;
   currency: string;
   isCurrent: boolean;
 };

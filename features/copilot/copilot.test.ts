@@ -26,6 +26,7 @@ const snapshot: AccountSnapshot = {
     registrationStartDate: null,
     vatRegistered: true,
     taxRegime: "direct",
+    vatRegime: "general",
     currency: "EUR",
     isCurrent: true,
   },

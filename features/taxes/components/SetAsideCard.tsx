@@ -14,12 +14,18 @@ export function SetAsideCard({
   message,
   locale,
   incomeTax = true,
+  vat = true,
+  vatCaution = false,
 }: {
   estimate: SetAsideEstimate | null;
   message: string | null;
   locale: string;
   /** Under módulos the reserve is the quarter's VAT. The income-tax part is not shown. */
   incomeTax?: boolean;
+  /** Outside the general VAT regime the reserve drops the VAT part. */
+  vat?: boolean;
+  /** Null and unknown still show the VAT, with a line that the 303 is only right in the general regime. */
+  vatCaution?: boolean;
 }) {
   if (!estimate && !message) {
     return null;
@@ -27,13 +33,15 @@ export function SetAsideCard({
   const language = uiLocale(locale);
   const t = overviewText[language].setAside;
   const money = (minor: number) => formatMoney(minor, "EUR", language);
+  const amount = estimate ? shownReserve(estimate, incomeTax ? null : "modules", vat ? null : "recargo_equivalencia") : null;
   // The share of each part of the bar. A total of zero shows an even, muted bar.
-  const total = estimate ? (incomeTax ? estimate.vatMinor + estimate.incomeTaxMinor : estimate.vatMinor) : 0;
-  const vatShare = total > 0 && estimate ? Math.round((estimate.vatMinor / total) * 100) : 50;
-  const amount = estimate ? shownReserve(estimate, incomeTax ? null : "modules") : 0;
+  const total = estimate ? (vat ? estimate.vatMinor : 0) + (incomeTax ? estimate.incomeTaxMinor : 0) : 0;
+  const vatShare = total > 0 && estimate && vat ? Math.round((estimate.vatMinor / total) * 100) : 50;
   const parts = estimate
     ? [
-        { key: "vat", label: t.vatLabel, when: t.quarterLabel(estimate.period.quarter), value: estimate.vatMinor, dot: "bg-brand-action" },
+        ...(vat
+          ? [{ key: "vat", label: t.vatLabel, when: t.quarterLabel(estimate.period.quarter), value: estimate.vatMinor, dot: "bg-brand-action" }]
+          : []),
         ...(incomeTax
           ? [{ key: "tax", label: t.incomeTaxLabel, when: t.sinceLabel, value: estimate.incomeTaxMinor, dot: "bg-accent" }]
           : []),
@@ -50,11 +58,11 @@ export function SetAsideCard({
             {translateMessage(message, language)}
           </p>
         ) : null}
-        {estimate ? (
+        {estimate && amount !== null ? (
           <>
             <p className="mt-1 text-5xl font-semibold tracking-tight text-navy tabular-nums sm:text-6xl">{money(amount)}</p>
 
-            {incomeTax ? (
+            {incomeTax && vat ? (
               <div aria-hidden="true" className="mt-5 flex h-2 overflow-hidden rounded-pill bg-line">
                 <span className="bg-brand-action" style={{ width: `${vatShare}%` }} />
                 <span className="flex-1 bg-accent" />
@@ -78,6 +86,7 @@ export function SetAsideCard({
                 {t.modulesReserve}
               </Link>
             )}
+            {vat && vatCaution ? <p className="mt-4 text-sm leading-6 text-ink">{t.vatCaution}</p> : null}
           </>
         ) : null}
       </div>
@@ -89,16 +98,18 @@ export function SetAsideCard({
               {t.how}
             </summary>
             <div className="mt-3 space-y-2 text-sm leading-6 text-muted">
-              <p>
-                {t.vat(
-                  estimate.period.quarter,
-                  formatDate(estimate.period.quarterFrom, language),
-                  formatDate(estimate.period.quarterTo, language),
-                  money(estimate.detail.vatChargedMinor),
-                  money(estimate.detail.vatPaidMinor),
-                )}
-                .
-              </p>
+              {vat ? (
+                <p>
+                  {t.vat(
+                    estimate.period.quarter,
+                    formatDate(estimate.period.quarterFrom, language),
+                    formatDate(estimate.period.quarterTo, language),
+                    money(estimate.detail.vatChargedMinor),
+                    money(estimate.detail.vatPaidMinor),
+                  )}
+                  .
+                </p>
+              ) : null}
               {incomeTax ? (
                 <p>
                   {t.incomeTax(

@@ -114,6 +114,7 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
     snapshot.business ? (snapshot.business.vatRegistered === true ? "yes" : snapshot.business.vatRegistered === false ? "no" : "unknown") : "",
   );
   const [taxRegime, setTaxRegime] = useState(snapshot.business?.taxRegime ?? "");
+  const [vatRegime, setVatRegime] = useState(snapshot.business?.vatRegime ?? "");
   const [businessCurrency, setBusinessCurrency] = useState(snapshot.business?.currency ?? "");
 
   const payload = {
@@ -131,6 +132,7 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
           registrationStartDate,
           vatRegistered,
           taxRegime,
+          vatRegime,
           currency: businessCurrency,
         }
       : null,
@@ -223,13 +225,27 @@ export function ProfessionalSettingsForm({ snapshot, locale }: { snapshot: Accou
               <option value="unknown">{o.notSure}</option>
             </Select>
           </Field>
-          {taxRegime === "modules" ? (
-            <div className="space-y-4">
-              <p className="text-sm leading-6 text-ink">{o.business.taxRegimeModulesNote}</p>
-              <GestorCard locale={language} />
-            </div>
-          ) : null}
+          {taxRegime === "modules" ? <p className="text-sm leading-6 text-ink">{o.business.taxRegimeModulesNote}</p> : null}
           {taxRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{o.business.taxRegimeUnknownNote}</p> : null}
+          <Field id="vatRegime" label={o.business.vatRegime} hint={o.business.vatRegimeHint} error={state.fieldErrors["business.vatRegime"]}>
+            <Select id="vatRegime" value={vatRegime} aria-invalid={Boolean(state.fieldErrors["business.vatRegime"])} onChange={(event) => setVatRegime(event.target.value)}>
+              <option value="">{o.business.selectAnswer}</option>
+              <option value="general">{o.business.vatRegimeGeneral}</option>
+              <option value="recargo_equivalencia">{o.business.vatRegimeRecargo}</option>
+              <option value="simplificado">{o.business.vatRegimeSimplificado}</option>
+              <option value="agricultura">{o.business.vatRegimeAgricultura}</option>
+              <option value="other">{o.business.vatRegimeOther}</option>
+              <option value="unknown">{o.business.vatRegimeUnknown}</option>
+            </Select>
+          </Field>
+          {vatRegime === "recargo_equivalencia" ? <p className="text-sm leading-6 text-ink">{o.business.vatRegimeRecargoNote}</p> : null}
+          {vatRegime === "simplificado" ? <p className="text-sm leading-6 text-ink">{o.business.vatRegimeSimplificadoNote}</p> : null}
+          {vatRegime === "agricultura" ? <p className="text-sm leading-6 text-ink">{o.business.vatRegimeAgriculturaNote}</p> : null}
+          {vatRegime === "other" ? <p className="text-sm leading-6 text-ink">{o.business.vatRegimeOtherNote}</p> : null}
+          {vatRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{o.business.vatRegimeCaution}</p> : null}
+          {taxRegime === "modules" || vatRegime === "recargo_equivalencia" || vatRegime === "simplificado" || vatRegime === "agricultura" || vatRegime === "other" ? (
+            <GestorCard locale={language} />
+          ) : null}
           <Field id="businessCurrency" label={o.business.currency} error={state.fieldErrors["business.currency"]}>
             <Select id="businessCurrency" value={businessCurrency} onChange={(event) => setBusinessCurrency(event.target.value)}>
               <option value="">{o.place.selectCurrency}</option>

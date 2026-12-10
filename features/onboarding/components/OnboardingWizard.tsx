@@ -343,13 +343,27 @@ export function OnboardingWizard({
                 <option value="unknown">{t.notSure}</option>
               </Select>
             </Field>
-            {draft.taxRegime === "modules" ? (
-              <div className="space-y-4">
-                <p className="text-sm leading-6 text-ink">{t.business.taxRegimeModulesNote}</p>
-                <GestorCard locale={language} />
-              </div>
-            ) : null}
+            {draft.taxRegime === "modules" ? <p className="text-sm leading-6 text-ink">{t.business.taxRegimeModulesNote}</p> : null}
             {draft.taxRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{t.business.taxRegimeUnknownNote}</p> : null}
+            <Field id="vatRegime" label={t.business.vatRegime} hint={t.business.vatRegimeHint} error={errors["business.vatRegime"]}>
+              <Select id="vatRegime" value={draft.vatRegime} aria-invalid={Boolean(errors["business.vatRegime"])} onChange={(event) => update("vatRegime", event.target.value)}>
+                <option value="">{t.business.selectAnswer}</option>
+                <option value="general">{t.business.vatRegimeGeneral}</option>
+                <option value="recargo_equivalencia">{t.business.vatRegimeRecargo}</option>
+                <option value="simplificado">{t.business.vatRegimeSimplificado}</option>
+                <option value="agricultura">{t.business.vatRegimeAgricultura}</option>
+                <option value="other">{t.business.vatRegimeOther}</option>
+                <option value="unknown">{t.business.vatRegimeUnknown}</option>
+              </Select>
+            </Field>
+            {draft.vatRegime === "recargo_equivalencia" ? <p className="text-sm leading-6 text-ink">{t.business.vatRegimeRecargoNote}</p> : null}
+            {draft.vatRegime === "simplificado" ? <p className="text-sm leading-6 text-ink">{t.business.vatRegimeSimplificadoNote}</p> : null}
+            {draft.vatRegime === "agricultura" ? <p className="text-sm leading-6 text-ink">{t.business.vatRegimeAgriculturaNote}</p> : null}
+            {draft.vatRegime === "other" ? <p className="text-sm leading-6 text-ink">{t.business.vatRegimeOtherNote}</p> : null}
+            {draft.vatRegime === "unknown" ? <p className="text-sm leading-6 text-muted">{t.business.vatRegimeCaution}</p> : null}
+            {draft.taxRegime === "modules" || draft.vatRegime === "recargo_equivalencia" || draft.vatRegime === "simplificado" || draft.vatRegime === "agricultura" || draft.vatRegime === "other" ? (
+              <GestorCard locale={language} />
+            ) : null}
             <Field id="businessCurrency" label={t.business.currency} error={errors["business.currency"]}>
               <Select id="businessCurrency" value={draft.businessCurrency} aria-invalid={Boolean(errors["business.currency"])} onChange={(event) => update("businessCurrency", event.target.value)}>
                 <option value="">{t.place.selectCurrency}</option>

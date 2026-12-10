@@ -79,6 +79,7 @@ export type OverviewText = {
     sinceLabel: string;
     how: string;
     modulesReserve: string;
+    vatCaution: string;
   };
 };
 
@@ -227,6 +228,7 @@ export const overviewText: Record<UiLocale, OverviewText> = {
       sinceLabel: "Since 1 January",
       how: "How this is worked out",
       modulesReserve: "Under módulos NEVIO does not estimate your income tax. This reserve is the quarter's VAT only.",
+      vatCaution: "The Modelo 303 is only right in the general VAT regime.",
     },
   },
   es: {
@@ -330,6 +332,7 @@ export const overviewText: Record<UiLocale, OverviewText> = {
       sinceLabel: "Desde el 1 de enero",
       how: "Cómo se calcula",
       modulesReserve: "En módulos NEVIO no estima tu IRPF. Esta reserva es solo el IVA del trimestre.",
+      vatCaution: "El Modelo 303 solo es correcto en régimen general de IVA.",
     },
   },
 };
