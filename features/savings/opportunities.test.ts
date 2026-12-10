@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { possibleSavingsMinor, savingsOpportunities, type SavingsInput } from "@/features/savings/opportunities";
+import { regionalCreditsView, savingsWithRegionalList } from "@/features/savings/regional";
 
 const suggestion = {
   incomeMinor: 3_000_000,
@@ -135,5 +136,26 @@ describe("regional credits", () => {
   it("caps Catalonia's rent credit at 500 EUR", () => {
     const item = savingsOpportunities({ ...base, community: "CT", taxpayerBirthYear: 1995, homeRentMinor: 1_200_000 }).find((entry) => entry.id === "regional-rent");
     expect(item?.savingMinor).toBe(50_000);
+  });
+});
+
+describe("one place for each regional credit", () => {
+  const input: SavingsInput = { ...base, suggestion: null, community: "MD", taxpayerBirthYear: 1995, registrationStartDate: "2026-02-01", homeRentMinor: 900_000 };
+  it("leaves the single cards out when the community's full list is on the screen, and counts the list's amounts once", () => {
+    const cards = savingsOpportunities(input);
+    expect(cards.some((item) => item.id === "regional-self-employment")).toBe(true);
+    expect(cards.some((item) => item.id === "regional-rent")).toBe(true);
+    const regional = regionalCreditsView(input);
+    const merged = savingsWithRegionalList(cards, regional);
+    expect(merged.opportunities.some((item) => item.id.startsWith("regional-"))).toBe(false);
+    expect(merged.opportunities).toHaveLength(cards.filter((item) => !item.id.startsWith("regional-")).length);
+    // Madrid: 1.031 EUR for the young person who registers, and the rent credit at its ceiling of 1.237,20 EUR.
+    expect(merged.regionalMinor).toBe(103_100 + 123_720);
+  });
+  it("keeps the cards when there is no list for the year", () => {
+    const cards = savingsOpportunities(input);
+    const merged = savingsWithRegionalList(cards, null);
+    expect(merged.opportunities).toEqual(cards);
+    expect(merged.regionalMinor).toBe(0);
   });
 });

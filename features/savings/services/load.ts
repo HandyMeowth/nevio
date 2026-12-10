@@ -4,7 +4,7 @@ import { readYearMovements } from "@/features/finance/services/store";
 import { readAnnualEntries } from "@/features/profile/services/annual-entries-store";
 import { readTaxSituation } from "@/features/profile/services/tax-situation-store";
 import { savingsOpportunities, type Opportunity, type SavingsInput } from "@/features/savings/opportunities";
-import { regionalCreditsView, type RegionalCreditsView } from "@/features/savings/regional";
+import { regionalCreditsView, savingsWithRegionalList, type RegionalCreditsView } from "@/features/savings/regional";
 import { yearEndBase, type YearEndBase } from "@/features/savings/year-end";
 import { householdOfRecords } from "@/features/taxes/household";
 import { readYearSuggestion } from "@/features/taxes/services/year-suggestion";
@@ -16,7 +16,7 @@ export async function loadSavings(
   context: SessionContext,
   snapshot: AccountSnapshot,
   today: string,
-): Promise<{ opportunities: Opportunity[]; hasActivity: boolean; communityKnown: boolean; regional: RegionalCreditsView | null; yearEnd: YearEndBase | null }> {
+): Promise<{ opportunities: Opportunity[]; regionalMinor: number; hasActivity: boolean; communityKnown: boolean; regional: RegionalCreditsView | null; yearEnd: YearEndBase | null }> {
   const year = Number(today.slice(0, 4));
   const [suggestion, situation, entries, movements] = await Promise.all([
     readYearSuggestion(context),
@@ -42,12 +42,14 @@ export async function loadSavings(
     vatRegime: snapshot.business?.vatRegime ?? null,
     businessRows: movements.filter((row) => row.activityScope === "business" && row.currency === "EUR"),
   };
-  const opportunities = savingsOpportunities(input);
+  const regional = regionalCreditsView(input);
+  const { opportunities, regionalMinor } = savingsWithRegionalList(savingsOpportunities(input), regional);
   return {
     opportunities,
+    regionalMinor,
     hasActivity: Boolean(suggestion && suggestion.counts.used > 0),
     communityKnown: Boolean(situation?.community),
-    regional: regionalCreditsView(input),
+    regional,
     yearEnd: yearEndBase(input),
   };
 }

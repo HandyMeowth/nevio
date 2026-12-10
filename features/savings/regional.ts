@@ -1,6 +1,6 @@
-import type { SavingsInput } from "@/features/savings/opportunities";
+import type { Opportunity, OpportunityId, SavingsInput } from "@/features/savings/opportunities";
 import { estimateAnnualIrpf } from "@/features/taxes/annual-estimate";
-import { creditLines, type CreditFacts, type CreditLine } from "@/features/taxes/regional-credits";
+import { creditLines, creditsWithFigureMinor, type CreditFacts, type CreditLine } from "@/features/taxes/regional-credits";
 import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import type { PendingLegalBasis } from "@/features/taxes/rules/types";
 
@@ -11,6 +11,21 @@ export type RegionalCreditsView = {
   lines: CreditLine[];
   pending: PendingLegalBasis | null;
 };
+
+/** The cards for single regional credits, from before NEVIO listed every credit of every community. */
+const cardsTheListReplaces: ReadonlySet<OpportunityId> = new Set(["regional-rent", "regional-self-employment", "regional-birth"]);
+
+/**
+ * One place for each regional credit. With the community's full list on the screen, the cards for the same
+ * credits are left out, and the amounts the list works out are counted once, through `regionalMinor`.
+ * Without a list (a year whose credits are not in yet) the cards stay as they are.
+ */
+export function savingsWithRegionalList(opportunities: readonly Opportunity[], regional: RegionalCreditsView | null): { opportunities: Opportunity[]; regionalMinor: number } {
+  if (!regional) {
+    return { opportunities: [...opportunities], regionalMinor: 0 };
+  }
+  return { opportunities: opportunities.filter((item) => !cardsTheListReplaces.has(item.id)), regionalMinor: creditsWithFigureMinor(regional.lines) };
+}
 
 type Input = Pick<SavingsInput, "today" | "suggestion" | "community" | "simplifiedModality" | "household" | "employmentNetMinor" | "members" | "taxpayerBirthYear" | "homeRentMinor" | "registrationStartDate">;
 

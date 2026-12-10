@@ -10,15 +10,16 @@ import { savingsText } from "@/lib/i18n/savings";
 /**
  * The overview's "pay less" card: the possible saving of the year and its largest items, one button
  * to the Savings screen. Hidden when there is nothing left to use. The same card in the app and the demo.
+ * `regionalMinor` is what the community's list of credits works out: it is in the total, its lines are on the Savings screen.
  */
-export function SavingsGlance({ locale, opportunities, href }: { locale: UiLocale; opportunities: readonly Opportunity[]; href: string }) {
+export function SavingsGlance({ locale, opportunities, regionalMinor = 0, href }: { locale: UiLocale; opportunities: readonly Opportunity[]; regionalMinor?: number; href: string }) {
   const t = savingsText[locale];
   const open = opportunities.filter((item) => item.status !== "applied");
-  if (open.length === 0) {
+  if (open.length === 0 && regionalMinor === 0) {
     return null;
   }
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
-  const total = possibleSavingsMinor(opportunities);
+  const total = possibleSavingsMinor(opportunities) + regionalMinor;
   const top = [...open].sort((a, b) => (b.savingMinor ?? -1) - (a.savingMinor ?? -1)).slice(0, 3);
   const rest = open.length - top.length;
   return (

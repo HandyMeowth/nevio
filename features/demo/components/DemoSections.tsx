@@ -32,7 +32,7 @@ import { modelo390Text } from "@/lib/i18n/modelo390";
 import { SavingsScreen } from "@/features/savings/components/SavingsScreen";
 import { yearEndBase } from "@/features/savings/year-end";
 import { savingsOpportunities } from "@/features/savings/opportunities";
-import { regionalCreditsView } from "@/features/savings/regional";
+import { regionalCreditsView, savingsWithRegionalList } from "@/features/savings/regional";
 import { householdOfRecords } from "@/features/taxes/household";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
 import { ReviewAsk } from "@/features/reviews/components/ReviewAsk";
@@ -453,7 +453,7 @@ export function DemoOverview({ locale, today }: Props) {
           <>
             <DemoQuickActions locale={locale} today={today} />
             <SetAsideCard estimate={setAside} message={null} locale={locale} />
-            <SavingsGlance locale={locale} opportunities={demoOpportunities(locale, today).opportunities} href={demoNavHrefs(["savings"], locale).savings ?? "/demo"} />
+            <SavingsGlance locale={locale} {...demoGlance(locale, today)} href={demoNavHrefs(["savings"], locale).savings ?? "/demo"} />
             <MoneyShortcuts locale={locale} today={today} hrefs={{ savings: `${demoBase(locale)}/ahorros`, documents: `${demoBase(locale)}/justificantes`, taxes: `${demoBase(locale)}/impuestos` }} />
             <YearGlance locale={locale} year={2026} today={today} activity={activity} deadlines={upcomingDeadlines(today, demoModels(today))} />
             {reviewAskDue(demoSnapshot(locale).profile.onboardingCompletedAt, new Date(`${today}T12:00:00Z`)) ? <ReviewAsk locale={locale} /> : null}
@@ -666,7 +666,14 @@ function demoOpportunities(locale: "es" | "en", today: string) {
     registrationStartDate: account.business.registrationStartDate,
     businessRows: rows,
   };
-  return { opportunities: savingsOpportunities(input), regional: regionalCreditsView(input), yearEnd: yearEndBase(input), hasActivity: Boolean(suggestion && suggestion.counts.used > 0) };
+  const regional = regionalCreditsView(input);
+  return { ...savingsWithRegionalList(savingsOpportunities(input), regional), regional, yearEnd: yearEndBase(input), hasActivity: Boolean(suggestion && suggestion.counts.used > 0) };
+}
+
+/** What the overview card needs of Ana's savings. */
+function demoGlance(locale: UiLocale, today: string) {
+  const { opportunities, regionalMinor } = demoOpportunities(locale, today);
+  return { opportunities, regionalMinor };
 }
 
 /** Ana's possible savings: the same screen as the app, on her year's figures. */

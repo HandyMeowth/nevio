@@ -161,7 +161,7 @@ async function OverviewContent({
               vat={screen.vatReserve}
               vatCaution={screen.vatCaution}
             />
-            {savings ? <SavingsGlance locale={uiLocale(snapshot.profile.preferredLanguage)} opportunities={savings.opportunities} href="/savings" /> : null}
+            {savings ? <SavingsGlance locale={uiLocale(snapshot.profile.preferredLanguage)} opportunities={savings.opportunities} regionalMinor={savings.regionalMinor} href="/savings" /> : null}
             {savings ? <MoneyShortcuts locale={uiLocale(snapshot.profile.preferredLanguage)} today={todayDate} hrefs={{ savings: "/savings", documents: "/documents", taxes: "/taxes" }} /> : null}
             {glanceReady ? (
               <YearGlance

@@ -7,6 +7,7 @@ import type { YearEndBase } from "@/features/savings/year-end";
 import { RegionalCredits } from "@/features/savings/components/RegionalCredits";
 import { possibleSavingsMinor, type Opportunity, type OpportunityStatus } from "@/features/savings/opportunities";
 import type { RegionalCreditsView } from "@/features/savings/regional";
+import { creditsWithFigureMinor } from "@/features/taxes/regional-credits";
 import { formatDate, formatMoney } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { savingsText } from "@/lib/i18n/savings";
@@ -46,7 +47,8 @@ export function SavingsScreen({
   const t = savingsText[locale];
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
   const fmt = { money, date: (iso: string) => formatDate(iso, locale), category: (id: string) => transactionsText[locale].categories[id] ?? id };
-  const total = possibleSavingsMinor(opportunities);
+  // The community's list counts its worked-out credits once: the cards for the same credits are not in `opportunities`.
+  const total = possibleSavingsMinor(opportunities) + (regional ? creditsWithFigureMinor(regional.lines) : 0);
   const order: OpportunityStatus[] = ["possible", "check", "applied"];
   const sorted = [...opportunities].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || (b.savingMinor ?? 0) - (a.savingMinor ?? 0));
 
