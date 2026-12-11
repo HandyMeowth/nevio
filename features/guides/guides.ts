@@ -285,6 +285,103 @@ export function guides(locale: UiLocale): Guide[] {
       },
     },
     {
+      slug: "plazos-enero-2027-autonomos",
+      checkedOn: "2026-12-11",
+      title: es ? "Plazos de enero de 2027 para autónomos" : "January 2027 filing dates for autónomos",
+      description: es
+        ? "El cuarto trimestre de 2026 y los resúmenes anuales: qué modelos se presentan hasta el 20 de enero y cuáles hasta el 1 de febrero de 2027, y qué preparar en diciembre."
+        : "The fourth quarter of 2026 and the annual summaries: which returns are due by 20 January and which by 1 February 2027, and what to prepare in December.",
+      intro: es
+        ? "Enero es el mes más cargado del año para un autónomo: el cuarto trimestre de 2026 y los resúmenes anuales se presentan en pocas semanas. Hay dos fechas."
+        : "January is the busiest month of the year for an autónomo: the fourth quarter of 2026 and the annual summaries are due within a few weeks. Two dates matter.",
+      sections: [
+        {
+          heading: es ? "Hasta el 20 de enero de 2027" : "Until 20 January 2027",
+          paragraphs: [
+            es
+              ? "Modelo 111, si en el cuarto trimestre retuviste IRPF a profesionales o a empleados. Modelo 115, si alquilas un local para tu actividad y retuviste al arrendador. Si no es tu caso, no presentas ninguno de los dos."
+              : "Modelo 111, if you withheld income tax from professionals or employees in the fourth quarter. Modelo 115, if you rent business premises and withheld tax from the landlord. If neither applies to you, you file neither.",
+          ],
+        },
+        {
+          heading: es ? "Hasta el 1 de febrero de 2027" : "Until 1 February 2027",
+          paragraphs: [
+            es
+              ? "Modelo 303, el IVA del cuarto trimestre, y Modelo 130, el pago fraccionado del IRPF, si estás en estimación directa. Modelo 390, el resumen anual del IVA de 2026. Modelo 349, si en el trimestre facturaste a empresas de otros países de la Unión Europea."
+              : "Modelo 303, the VAT of the fourth quarter, and Modelo 130, the income tax instalment, if you are in estimación directa. Modelo 390, the annual VAT summary of 2026. Modelo 349, if you invoiced businesses in other EU countries in the quarter.",
+            es
+              ? "Si durante 2026 presentaste el Modelo 111 o el 115, también su resumen anual: Modelo 190 y Modelo 180."
+              : "If you filed Modelo 111 or 115 during 2026, their annual summaries too: Modelo 190 and Modelo 180.",
+            es
+              ? "El plazo habitual termina el 30 de enero, y el 31 para los resúmenes 190 y 180. En 2027 esos días son sábado y domingo, así que todo pasa al lunes 1 de febrero."
+              : "The usual deadline is 30 January, and 31 January for the 190 and 180 summaries. In 2027 those days are a Saturday and a Sunday, so everything moves to Monday 1 February.",
+          ],
+        },
+        {
+          heading: es ? "Qué preparar en diciembre" : "What to prepare in December",
+          paragraphs: [
+            es
+              ? "Comprueba que cada movimiento de tu actividad del año tiene su IVA indicado y cada gasto su factura. Reúne las facturas que emitiste en el cuarto trimestre y guarda los recibos de la cuota de autónomos: son un gasto deducible."
+              : "Check that every business movement of the year has its VAT stated and every expense its invoice. Gather the invoices you issued in the fourth quarter, and keep the receipts of the Social Security contribution: they are a deductible expense.",
+          ],
+        },
+        {
+          heading: es ? "Cómo ayuda NEVIO" : "How NEVIO helps",
+          paragraphs: [
+            es
+              ? "NEVIO muestra solo los modelos que presentas, te avisa 15 y 3 días antes de cada plazo, calcula tus modelos 303, 130 y 390 con la regla detrás de cada casilla y prepara los ficheros para importarlos en la Sede."
+              : "NEVIO lists only the returns you file, reminds you 15 and 3 days before each deadline, works out your Modelos 303, 130 and 390 with the rule behind each box, and prepares the files to import on the Sede.",
+          ],
+        },
+      ],
+      limits: es
+        ? [
+            "La Agencia Tributaria aún no ha publicado su calendario de 2027. Publica ya el 1 de febrero de 2027 para el Modelo 303; las demás fechas aplican los plazos generales y el paso al siguiente día hábil.",
+            "Con domiciliación bancaria, el plazo termina unos días antes: compruébalo en el calendario de la Agencia Tributaria.",
+            "Las grandes empresas y quienes declaran cada mes siguen otras fechas. País Vasco, Navarra y Canarias tienen sus propias reglas.",
+            "No es asesoramiento fiscal.",
+          ]
+        : [
+            "The tax agency has not published its 2027 calendar yet. It already gives 1 February 2027 for Modelo 303; the other dates apply the general windows and the move to the next working day.",
+            "With direct debit, the deadlines end a few days earlier: check the tax agency's calendar.",
+            "Large companies and monthly filers follow other dates. The Basque Country, Navarre and the Canary Islands have their own rules.",
+            "This is not tax advice.",
+          ],
+      sources: [
+        {
+          title: es ? "Calendario 2026: hasta el 1 de febrero de 2027 (Modelo 303)" : "2026 calendar: until 1 February 2027 (Modelo 303)",
+          publisher: "Agencia Tributaria",
+          url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/contenidos-lectura-facil/calendario-contribuyente-2026-simplificado-personas-fisicas/calendario-anual/febrero-2027/hasta-1-febrero-2027.html",
+          consultedOn: "2026-12-11",
+        },
+        {
+          title: es ? "Pagos fraccionados: plazos de declaración e ingreso (Modelo 130)" : "Payments on account: filing windows (Modelo 130)",
+          publisher: "Agencia Tributaria",
+          url: "https://sede.agenciatributaria.gob.es/Sede/irpf/retenciones-ingresos-cuenta-pagos-fraccionados/pagos-fraccionados/plazos-declaracion-ingreso.html",
+          consultedOn: "2026-12-11",
+        },
+        {
+          title: es ? "Calendario del contribuyente: hasta el 20 de enero (modelos 111 y 115 del cuarto trimestre)" : "Taxpayer calendar: until 20 January (fourth quarter Modelos 111 and 115)",
+          publisher: "Agencia Tributaria",
+          url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2026/calendario-anual/enero/hasta-20-enero.html",
+          consultedOn: "2026-12-11",
+        },
+        {
+          title: es ? "Calendario del contribuyente: hasta el 30 de enero (modelos 130, 303, 349 y 390)" : "Taxpayer calendar: until 30 January (Modelos 130, 303, 349 and 390)",
+          publisher: "Agencia Tributaria",
+          url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2026/calendario-anual/enero/hasta-30-enero.html",
+          consultedOn: "2026-12-11",
+        },
+        {
+          title: es ? "Calendario del contribuyente: resúmenes anuales 180 y 190" : "Taxpayer calendar: annual summaries 180 and 190",
+          publisher: "Agencia Tributaria",
+          url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2026/calendario-anual/febrero/hasta-2-febrero.html",
+          consultedOn: "2026-12-11",
+        },
+      ],
+      tool: { href: "/calculadoras/modelo-303", label: es ? "Estimar mi Modelo 303" : "Estimate my Modelo 303" },
+    },
+    {
       slug: "iva-deducible-autonomos-limites",
       checkedOn: checks.version,
       title: es

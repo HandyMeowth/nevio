@@ -4,7 +4,7 @@ export const january2027TaxDeadlinesAutonomos: Article = {
   slug: "january-2027-tax-deadlines-autonomos",
   category: "filing",
   language: "en",
-  checkedOn: "2026-12-07",
+  checkedOn: "2026-12-11",
   title: "January 2027 tax deadlines for autónomos in Spain",
   description:
     "The fourth quarter of 2026 and the annual summaries: which returns are due on 20 January and which on 1 February 2027, and what to prepare in December.",
@@ -21,7 +21,8 @@ export const january2027TaxDeadlinesAutonomos: Article = {
       heading: "Until 1 February 2027",
       paragraphs: [
         "Modelo 303, the VAT of the fourth quarter, and Modelo 130, the income tax instalment, if you are in estimación directa. Modelo 390, the annual VAT summary of 2026. Modelo 349, if you invoiced businesses in other EU countries in the quarter.",
-        "The usual deadline is 30 January. In 2027 it falls on a Saturday, so it moves to Monday 1 February.",
+        "If you filed Modelo 111 or 115 during 2026, their annual summaries too: Modelo 190 and Modelo 180.",
+        "The usual deadline is 30 January, and 31 January for the 190 and 180 summaries. In 2027 those days are a Saturday and a Sunday, so everything moves to Monday 1 February.",
       ],
     },
     {
@@ -53,6 +54,12 @@ export const january2027TaxDeadlinesAutonomos: Article = {
       publisher: "Agencia Tributaria",
       url: "https://sede.agenciatributaria.gob.es/static_files/Sede/Calendario_Contribuyente/Anyos_anteriores/Calendario_del_contribuyente_2025_es_es.pdf",
       consultedOn: "2026-12-07",
+    },
+    {
+      title: "Taxpayer calendar: annual summaries 180 and 190",
+      publisher: "Agencia Tributaria",
+      url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2026/calendario-anual/febrero/hasta-2-febrero.html",
+      consultedOn: "2026-12-11",
     },
   ],
   tool: { href: "/calculadoras/modelo-303", label: "Estimate your Modelo 303" },
