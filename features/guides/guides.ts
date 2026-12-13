@@ -382,6 +382,153 @@ export function guides(locale: UiLocale): Guide[] {
       tool: { href: "/calculadoras/modelo-303", label: es ? "Estimar mi Modelo 303" : "Estimate my Modelo 303" },
     },
     {
+      slug: "baja-maternidad-paternidad-autonomos",
+      checkedOn: "2026-12-13",
+      title: es ? "Baja por maternidad y paternidad para autónomos: cuánto se cobra y qué pasa con la cuota" : "Maternity and paternity leave for autónomos: what you are paid and what happens to your contribution",
+      description: es
+        ? "La prestación por nacimiento y cuidado de menor para autónomos: 19 semanas, el 100 % de tu base reguladora, la cuota bonificada durante el descanso y cómo tributa."
+        : "The birth and childcare benefit for autónomos: 19 weeks, 100% of your regulatory base, the contribution discounted during the leave, and how it is taxed.",
+      intro: es
+        ? "Un autónomo tiene el mismo permiso que un asalariado cuando nace o llega un hijo. Se llama prestación por nacimiento y cuidado de menor, es igual para los dos progenitores y la paga la Seguridad Social. Lo que cambia es cómo se calcula el importe: depende de la base por la que cotizas, no de lo que facturas."
+        : "An autónomo has the same leave as an employee when a child is born or arrives. It is called the birth and childcare benefit (prestación por nacimiento y cuidado de menor), it is the same for both parents, and Social Security pays it. What changes is how the amount is worked out: it depends on the base you contribute on, not on what you invoice.",
+      sections: [
+        {
+          heading: es ? "Cuánto dura" : "How long it lasts",
+          paragraphs: [
+            es
+              ? "19 semanas para cada progenitor, por nacimientos, adopciones, guardas o acogimientos desde el 31 de julio de 2025. No se pueden ceder al otro progenitor."
+              : "19 weeks for each parent, for births, adoptions and foster placements since 31 July 2025. They cannot be transferred to the other parent.",
+            es
+              ? "6 semanas son obligatorias: seguidas, a jornada completa y justo después del nacimiento o de la resolución de adopción o acogimiento. Otras 11 se usan dentro de los primeros 12 meses, por semanas sueltas o acumuladas. Las 2 últimas son flexibles y se pueden usar hasta que el menor cumpla 8 años."
+              : "6 weeks are compulsory: in a row, full time and straight after the birth or the adoption or fostering decision. Another 11 are used within the first 12 months, as single weeks or together. The last 2 are flexible and can be used until the child turns 8.",
+            es
+              ? "En una familia monoparental son 32 semanas: 28 en los primeros 12 meses y 4 flexibles hasta los 8 años."
+              : "A single-parent family has 32 weeks: 28 in the first 12 months and 4 flexible ones until the child turns 8.",
+          ],
+        },
+        {
+          heading: es ? "Cuánto se cobra" : "What you are paid",
+          paragraphs: [
+            es
+              ? "El 100 % de tu base reguladora, cada día del descanso. En el régimen de autónomos, la base reguladora diaria es la suma de tus bases de cotización de los seis meses anteriores al mes previo al nacimiento, dividida entre 180."
+              : "100% of your regulatory base, for each day of the leave. In the self-employed scheme, the daily regulatory base is the sum of your contribution bases of the six months before the month preceding the birth, divided by 180.",
+            es
+              ? `Un ejemplo: con una base de ${euros(100_000)} al mes en esos seis meses, sale ${euros(3_333)} al día. Las 19 semanas son 133 días: unos ${euros(443_333)} en total.`
+              : `An example: with a base of ${euros(100_000)} a month over those six months, it comes to ${euros(3_333)} a day. The 19 weeks are 133 days: about ${euros(443_333)} in all.`,
+            es
+              ? "Por eso la base que eliges importa: cobras según lo que has cotizado en esos seis meses, aunque factures mucho más. Subir la base a última hora apenas cambia el resultado, porque cuentan los seis meses completos."
+              : "That is why the base you choose matters: you are paid according to what you contributed in those six months, even if you invoice far more. Raising the base at the last minute barely changes the result, because the six full months count.",
+          ],
+        },
+        {
+          heading: es ? "Quién tiene derecho" : "Who is entitled",
+          paragraphs: [
+            es
+              ? "Hay que estar de alta como autónomo, o en una situación asimilada, y al corriente en el pago de las cuotas. Si debes alguna, la Seguridad Social te invita a pagarla antes de abonarte la prestación."
+              : "You have to be registered as an autónomo, or in an equivalent situation, and up to date with your contributions. If you owe any, Social Security invites you to pay them before it pays the benefit.",
+            es
+              ? "La cotización mínima depende de tu edad. Con menos de 21 años no se pide ninguna. De 21 a 25 años: 90 días cotizados en los 7 años anteriores, o 180 días en toda tu vida laboral. Con 26 años o más: 180 días en los 7 años anteriores, o 360 días en toda tu vida laboral."
+              : "The minimum contribution period depends on your age. Under 21, none is required. From 21 to 25: 90 days of contributions in the previous 7 years, or 180 days over your whole working life. At 26 or over: 180 days in the previous 7 years, or 360 days over your whole working life.",
+          ],
+        },
+        {
+          heading: es ? "Qué pasa con la cuota de autónomos" : "What happens to your contribution",
+          paragraphs: [
+            es
+              ? "Sigues de alta durante el descanso, pero la cuota está bonificada: el 100 % de la cuota por contingencias comunes, sin contar la parte de incapacidad temporal, calculada sobre tu base media de los 12 meses anteriores. En la práctica dejas de pagar casi toda la cuota mientras dura el descanso."
+              : "You stay registered during the leave, but the contribution is discounted: 100% of the contribution for common contingencies, leaving out the temporary-incapacity part, worked out on your average base of the previous 12 months. In practice you stop paying nearly all of the contribution while the leave lasts.",
+            es
+              ? "Hay una segunda bonificación para las autónomas que se dan de baja por nacimiento, adopción o acogimiento y vuelven a la actividad en los dos años siguientes: el 80 % de la cuota por contingencias comunes durante 24 meses."
+              : "There is a second discount for self-employed women who deregister because of a birth, adoption or foster placement and come back to their activity within the next two years: 80% of the contribution for common contingencies for 24 months.",
+          ],
+        },
+        {
+          heading: es ? "Trabajar a media jornada" : "Working half time",
+          paragraphs: [
+            es
+              ? "Las 6 semanas obligatorias son siempre a jornada completa. En las demás, un autónomo puede combinar el descanso con su actividad, pero solo de una forma: reduciendo la actividad al 50 %."
+              : "The 6 compulsory weeks are always full time. In the others, an autónomo can combine the leave with the activity, but in one way only: cutting the activity to 50%.",
+          ],
+        },
+        {
+          heading: es ? "Cómo tributa" : "How it is taxed",
+          paragraphs: [
+            es
+              ? "La prestación por maternidad o paternidad de la Seguridad Social está exenta del IRPF, hasta el máximo que paga la Seguridad Social. No es un ingreso de tu actividad: no entra en tu Modelo 130 ni lleva IVA."
+              : "The Social Security maternity or paternity benefit is exempt from income tax, up to the maximum Social Security pays. It is not income of your activity: it does not go into your Modelo 130 and carries no VAT.",
+            es
+              ? "Tus obligaciones con Hacienda siguen: mientras estés de alta en el censo, los modelos trimestrales se presentan aunque ese trimestre no hayas facturado. Y la cuota que la bonificación te ahorra no la has pagado, así que no es un gasto deducible."
+              : "Your duties with the tax agency go on: while you are on the census, the quarterly returns are filed even if you invoiced nothing that quarter. And the contribution the discount saves you was not paid, so it is not a deductible expense.",
+          ],
+        },
+        {
+          heading: es ? "Cómo se pide" : "How to apply",
+          paragraphs: [
+            es
+              ? "Se solicita al Instituto Nacional de la Seguridad Social: en línea en el portal Tu Seguridad Social, con certificado digital o Cl@ve, por correo o en un centro de atención con cita previa. El portal permite simular el importe y la duración antes de pedirla."
+              : "You apply to the National Social Security Institute (INSS): online on the Tu Seguridad Social portal, with a digital certificate or Cl@ve, by post, or at an office by appointment. The portal lets you simulate the amount and the length before you apply.",
+            es
+              ? "Hacen falta la solicitud, el documento de identidad de los progenitores, el informe de maternidad del servicio público de salud y el libro de familia o la inscripción en el Registro Civil. En una adopción o un acogimiento, la resolución que lo acuerda."
+              : "You need the application, the parents' identity documents, the maternity report of the public health service and the family book or the entry in the Civil Register. For an adoption or a foster placement, the decision that grants it.",
+          ],
+        },
+        {
+          heading: es ? "Cómo ayuda NEVIO" : "How NEVIO helps",
+          paragraphs: [
+            es
+              ? "NEVIO sigue tu cuota de autónomos mes a mes, así que ves la base por la que cotizas antes de que cuenten los seis meses. Durante el descanso te sigue avisando de cada plazo trimestral y calcula tus modelos con lo que hayas facturado, aunque sea cero."
+              : "NEVIO follows your contribution month by month, so you see the base you contribute on before the six months start to count. During the leave it keeps reminding you of each quarterly deadline and works out your returns with what you invoiced, even if that is nothing.",
+          ],
+        },
+      ],
+      limits: es
+        ? [
+            "El permiso se amplía por parto, adopción o acogimiento múltiple, por discapacidad del menor y por parto prematuro u hospitalización: pregunta a la Seguridad Social por tu caso.",
+            "Si cumples todo salvo la cotización mínima, existe un subsidio no contributivo, más corto y de importe fijo.",
+            "Para nacimientos desde el 2 de agosto de 2024 y anteriores al 31 de julio de 2025, las semanas flexibles se piden aparte.",
+            "La bonificación de la cuota tiene sus propias condiciones: compruébalas con la Seguridad Social antes de contar con ella.",
+            "Los autónomos del mar y los del sistema agrario siguen reglas propias. Algunas comunidades autónomas añaden ayudas por nacimiento.",
+            "No es asesoramiento fiscal ni laboral.",
+          ]
+        : [
+            "The leave is longer for multiple births, adoptions or placements, for a child with a disability, and for a premature birth or a hospital stay: ask Social Security about your case.",
+            "If you meet everything except the minimum contribution period, there is a non-contributory allowance, shorter and of a fixed amount.",
+            "For births from 2 August 2024 and before 31 July 2025, the flexible weeks are requested separately.",
+            "The contribution discount has its own conditions: check them with Social Security before you count on it.",
+            "Self-employed seafarers and those in the farming scheme follow their own rules. Some autonomous communities add birth aid of their own.",
+            "This is not tax or employment advice.",
+          ],
+      sources: [
+        {
+          title: es ? "Prestación por nacimiento y cuidado de menor: requisitos, base reguladora y cuantía" : "Birth and childcare benefit: requirements, regulatory base and amount",
+          publisher: "Seguridad Social",
+          url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/6b96a085-4dc0-47af-b2cb-97e00716791e?changeLanguage=es",
+          consultedOn: "2026-12-13",
+        },
+        {
+          title: es ? "Cómo pedir la prestación por nacimiento y cuidado de menor (reparto de las 19 semanas)" : "How to apply for the birth and childcare benefit (how the 19 weeks are split)",
+          publisher: "Revista de la Seguridad Social",
+          url: "https://revista.seg-social.es/en/-/c%C3%B3mo-pedir-la-prestaci%C3%B3n-por-nacimiento-y-cuidado-de-menor",
+          consultedOn: "2026-12-13",
+        },
+        {
+          title: es
+            ? "Reducciones y bonificaciones a la cotización: artículos 38 y 38 bis de la LETA (documento 142496)"
+            : "Reductions and discounts on contributions: articles 38 and 38 bis of the LETA (document 142496)",
+          publisher: "Seguridad Social",
+          url: "https://www.seg-social.es/descarga/es/142496",
+          consultedOn: "2026-12-13",
+        },
+        {
+          title: es ? "Retribuciones por maternidad o paternidad exentas del IRPF (artículo 7.h de la Ley del IRPF)" : "Maternity or paternity pay exempt from income tax (article 7.h of the income tax law)",
+          publisher: "Agencia Tributaria",
+          url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-especifico-personas-discapacidad/irpf-2024/no-tributan-impuesto-sobre-renta-fisicas/retribuciones-maternidad-paternidad.html",
+          consultedOn: "2026-12-13",
+        },
+      ],
+      tool: { href: "/calculadoras/cuota-autonomos", label: es ? "Calcular mi cuota de autónomos" : "Work out my contribution" },
+    },
+    {
       slug: "iva-deducible-autonomos-limites",
       checkedOn: checks.version,
       title: es
