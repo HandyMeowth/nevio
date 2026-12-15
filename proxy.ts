@@ -1,12 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authGate } from "@/lib/auth/paths";
-import { localeCookie, visitorLocale } from "@/lib/i18n/locale-choice";
+import { isUiLocale, localeCookie, visitorLocale } from "@/lib/i18n/locale-choice";
 import { refreshSession } from "@/lib/supabase/proxy";
 
 /**
  * The demo is static, one copy per language: Spanish under /demo, English under /demo/en. It holds
  * no account data, so it skips the session check. A visitor who chose English, or whose browser
  * asks for it, lands on the English copy; one who explicitly chose Spanish lands on the Spanish one.
+ * Arriving on the English copy by a link counts as choosing English: without it, a reader whose
+ * browser is in Spanish would get the landing, the prices and the sign-up in Spanish from there.
  */
 function demoRoute(request: NextRequest): NextResponse | null {
   const { pathname } = request.nextUrl;
@@ -27,7 +29,17 @@ function demoRoute(request: NextRequest): NextResponse | null {
     url.pathname = target;
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (english && !isUiLocale(cookie)) {
+    response.cookies.set(localeCookie, "en", {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+      httpOnly: true,
+      secure: request.nextUrl.protocol === "https:",
+    });
+  }
+  return response;
 }
 
 export async function proxy(request: NextRequest) {
