@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, describedBy } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { FounderOffer } from "@/features/billing/components/FounderOffer";
 import type { FounderPlaces } from "@/features/billing/founder";
 import { openPortalAction, startCheckoutAction, type BillingState } from "@/features/billing/services/actions";
@@ -11,16 +13,40 @@ import { uiLocale } from "@/lib/i18n/locale";
 
 const idle: BillingState = { status: "idle" };
 
-function CheckoutButton({ locale, interval, label }: { locale: string; interval: "month" | "year"; label: string }) {
+function CheckoutForm({ locale }: { locale: string }) {
   const t = billingText[uiLocale(locale)].settings;
   const [state, action, pending] = useActionState(startCheckoutAction, idle);
+  const [chosen, setChosen] = useState<"month" | "year" | null>(null);
+  const readerError = state.status === "error" && state.code === "reader" ? t.errors.reader : undefined;
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    setChosen(submitter instanceof HTMLButtonElement && submitter.value === "year" ? "year" : "month");
+  }
+
   return (
-    <form action={action} className="space-y-1">
-      <input type="hidden" name="interval" value={interval} />
-      <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
-        {pending ? t.working : label}
-      </Button>
-      {state.status === "error" ? (
+    <form action={action} onSubmit={onSubmit} className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button type="submit" name="interval" value="month" className="w-full sm:w-auto" disabled={pending}>
+          {pending && chosen === "month" ? t.working : t.subscribeMonthly}
+        </Button>
+        <Button type="submit" name="interval" value="year" className="w-full sm:w-auto" disabled={pending}>
+          {pending && chosen === "year" ? t.working : t.subscribeYearly}
+        </Button>
+      </div>
+      <Field id="reader-code" label={t.code} error={readerError}>
+        <Input
+          id="reader-code"
+          name="code"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={40}
+          aria-invalid={Boolean(readerError)}
+          aria-describedby={describedBy("reader-code", undefined, readerError)}
+          className="sm:max-w-xs"
+        />
+      </Field>
+      {state.status === "error" && state.code !== "reader" ? (
         <p className="text-sm text-danger" role="alert">
           {t.errors[state.code]}
         </p>
@@ -90,15 +116,8 @@ export function BillingCard({
                 <FounderOffer locale={uiLocale(locale)} places={founder} />
               </div>
             ) : null}
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              {manage ? (
-                <ManageButton locale={locale} />
-              ) : (
-                <>
-                  <CheckoutButton locale={locale} interval="month" label={t.subscribeMonthly} />
-                  <CheckoutButton locale={locale} interval="year" label={t.subscribeYearly} />
-                </>
-              )}
+            <div className="mt-5">
+              {manage ? <ManageButton locale={locale} /> : <CheckoutForm locale={locale} />}
             </div>
           </>
         )}

@@ -27,10 +27,11 @@ export type BillingText = {
     note: (monthly: string, yearly: string) => string;
     subscribeMonthly: string;
     subscribeYearly: string;
+    code: string;
     manage: string;
     working: string;
     loadFailed: string;
-    errors: { unavailable: string; save: string };
+    errors: { unavailable: string; save: string; reader: string };
   };
 };
 
@@ -62,12 +63,14 @@ export const billingText: Record<UiLocale, BillingText> = {
       note: (monthly, yearly) => `${monthly} a month or ${yearly} a year, before VAT. No commitment.`,
       subscribeMonthly: "Subscribe monthly",
       subscribeYearly: "Subscribe yearly",
+      code: "Have a code?",
       manage: "Manage subscription",
       working: "Opening…",
       loadFailed: "The plan could not be read.",
       errors: {
         unavailable: "Billing is not available right now.",
         save: "The subscription could not be opened. Try again.",
+        reader: "This code is unknown or has expired.",
       },
     },
   },
@@ -98,12 +101,14 @@ export const billingText: Record<UiLocale, BillingText> = {
       note: (monthly, yearly) => `${monthly} al mes o ${yearly} al año, sin IVA. Sin permanencia.`,
       subscribeMonthly: "Suscribirme al mes",
       subscribeYearly: "Suscribirme al año",
+      code: "¿Tienes un código?",
       manage: "Gestionar la suscripción",
       working: "Abriendo…",
       loadFailed: "No se ha podido leer el plan.",
       errors: {
         unavailable: "El pago no está disponible ahora mismo.",
         save: "No se ha podido abrir la suscripción. Inténtalo de nuevo.",
+        reader: "Este código no existe o ha caducado.",
       },
     },
   },

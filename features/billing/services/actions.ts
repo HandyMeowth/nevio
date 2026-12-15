@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { canManageSubscription } from "@/features/billing/plan";
+import { readerOfferFor } from "@/features/billing/reader-offer";
 import { founderPromotionCodeId, readFounderPlaces } from "@/features/billing/services/founder";
 import { createStripeClient, stripeAutomaticTax, stripePriceId } from "@/features/billing/services/stripe";
 import { BillingStoreError, readSubscription, type SubscriptionRecord } from "@/features/billing/services/store";
@@ -13,7 +14,7 @@ import { viaMetadata } from "@/lib/referral";
 import { readVia } from "@/lib/referral-server";
 import { siteUrl } from "@/lib/site";
 
-export type BillingState = { status: "idle" } | { status: "error"; code: "unavailable" | "save" };
+export type BillingState = { status: "idle" } | { status: "error"; code: "unavailable" | "save" | "reader" };
 
 /**
  * Why Stripe refused, for the server log: the kind of error, its code and the HTTP status.
@@ -93,10 +94,19 @@ export async function startCheckoutAction(_previous: BillingState, form: FormDat
     return { status: "error", code: "unavailable" };
   }
 
+  const typedCode = form.get("code");
+  const readerCode = typeof typedCode === "string" ? typedCode : "";
+  const offer = readerOfferFor(readerCode, new Date());
+  // A typed code that does not match starts no Checkout. A blank field is optional.
+  if (readerCode.trim() !== "" && offer === null) {
+    return { status: "error", code: "reader" };
+  }
+
   // While places are left, the Fundador code is applied for the person: nothing to type.
   const founderCode = (await readFounderPlaces()) ? founderPromotionCodeId() : null;
 
   const via = await readVia();
+  const metadata = { user_id: ready.context.user.id, ...viaMetadata(via), ...(offer ? { reader_offer: offer.code } : {}) };
   let url: string | null;
   try {
     const stripe = createStripeClient();
@@ -108,8 +118,11 @@ export async function startCheckoutAction(_previous: BillingState, form: FormDat
       line_items: [{ price, quantity: 1 }],
       success_url: `${siteUrl}/settings?billing=success`,
       cancel_url: `${siteUrl}/settings?billing=cancel`,
-      metadata: { user_id: ready.context.user.id, ...viaMetadata(via) },
-      subscription_data: { metadata: { user_id: ready.context.user.id, ...viaMetadata(via) } },
+      metadata,
+      subscription_data: {
+        ...(offer ? { trial_period_days: offer.trialDays } : {}),
+        metadata,
+      },
       // The shape of this integration, as set by the Stripe implementation plan: hosted Checkout, on the web.
       ui_mode: "hosted_page",
       origin_context: "web",
