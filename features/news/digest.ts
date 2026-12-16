@@ -99,6 +99,30 @@ export function regionalIssueCredit(region: CommunityId, issueDay: string): Regi
   };
 }
 
+export type RegionContactProperties = { region_title: string; region_text: string; region_url: string };
+
+/**
+ * The regional block of one issue, as three HTML fragments Resend stores on the contact.
+ * An address with no community, or a community with no credit that day, gets three empty strings:
+ * the issue template prints the fragments and nothing else, so the block disappears.
+ */
+export function regionContactProperties(region: CommunityId | null, locale: UiLocale, issueDay: string): RegionContactProperties {
+  const credit = region ? regionalIssueCredit(region, issueDay) : null;
+  if (!credit) {
+    return { region_title: "", region_text: "", region_url: "" };
+  }
+  const es = locale === "es";
+  const c = emailColors;
+  const f = emailFont;
+  const e = escapeEmailHtml;
+  const url = e(credit.sourceUrl);
+  return {
+    region_title: `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(communityLabel(locale))}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;border:1px solid ${c.line};border-radius:14px;border-collapse:separate"><tr><td style="padding:16px 18px"><p style="margin:0 0 8px;font-family:${f};font-size:16px;line-height:22px;font-weight:700;color:${c.navy}">${e(credit.title[locale])}</p>`,
+    region_text: `<p style="margin:0 0 12px;font-family:${f};font-size:14px;line-height:22px;color:${c.navy}">${e(credit.who[locale])}</p>`,
+    region_url: `<a href="${url}" style="font-family:${f};font-size:13px;font-weight:700;color:${c.purple};text-decoration:none">${e(es ? "Fuente" : "Source")}: ${url}</a></td></tr></table>`,
+  };
+}
+
 function communityLabel(locale: UiLocale): string {
   return locale === "es" ? "En tu comunidad" : "In your community";
 }
@@ -212,14 +236,13 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
  * source link, a box for the deadlines, the guides as links, and one NEVIO line at the bottom.
  * Resend fills in the unsubscribe link.
  */
-export function digestHtml(digest: WeeklyDigest, locale: UiLocale, region?: CommunityId | null): string {
-  const { subject, text } = digestEmail(digest, locale, region);
+export function digestHtml(digest: WeeklyDigest, locale: UiLocale): string {
+  const { subject, text } = digestEmail(digest, locale);
   const es = locale === "es";
   const c = emailColors;
   const f = emailFont;
   const e = escapeEmailHtml;
   const date = (value: string) => formatDate(value, locale);
-  const credit = region ? regionalIssueCredit(region, digest.issueDay) : null;
   const intro = text.split("\n\n").slice(0, 2).map((line) => `<p style="margin:0 0 14px;font-family:${f};font-size:15px;line-height:24px;color:${c.navy}">${e(line)}</p>`).join("");
   const changes =
     digest.changes.length === 0
@@ -234,14 +257,8 @@ export function digestHtml(digest: WeeklyDigest, locale: UiLocale, region?: Comm
 </td></tr></table>`,
           )
           .join("");
-  const regional = credit
-    ? `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(communityLabel(locale))}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;border:1px solid ${c.line};border-radius:14px;border-collapse:separate"><tr><td style="padding:16px 18px">
-<p style="margin:0 0 8px;font-family:${f};font-size:16px;line-height:22px;font-weight:700;color:${c.navy}">${e(credit.title[locale])}</p>
-<p style="margin:0 0 12px;font-family:${f};font-size:14px;line-height:22px;color:${c.navy}">${e(credit.who[locale])}</p>
-<a href="${e(credit.sourceUrl)}" style="font-family:${f};font-size:13px;font-weight:700;color:${c.purple};text-decoration:none">${e(es ? "Fuente" : "Source")}: ${e(credit.sourceUrl)}</a>
-</td></tr></table>`
-    : "";
+  // Fragments only. Empty contact properties leave this block with no text, box or heading.
+  const regional = "<!-- regional -->{{{contact.region_title}}}{{{contact.region_text}}}{{{contact.region_url}}}<!-- /regional -->";
   const deadlines =
     digest.deadlines.length === 0
       ? ""

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { digestEmail, digestHtml, mergeDeadlineLines, monthlyDigest, nextConfirmationDeadlines, previousMonth, regionalIssueCredit, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { digestEmail, digestHtml, mergeDeadlineLines, monthlyDigest, nextConfirmationDeadlines, previousMonth, regionContactProperties, regionalIssueCredit, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
 import { addCalendarDays } from "@/features/taxes/rules/dates";
 import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { siteUrl } from "@/lib/site";
@@ -100,14 +100,36 @@ describe("weekly digest", () => {
     expect(es.text).toContain(credit?.title.es);
     expect(es.text).toContain(credit?.who.es);
     expect(es.text).toContain(credit?.sourceUrl);
-    const html = digestHtml(digest, "en", "CT");
-    expect(html).toContain("In your community");
-    expect(html).toContain(credit?.title.en);
-    expect(html).toContain(credit?.sourceUrl);
+    const html = digestHtml(digest, "en");
+    expect(html).toContain("{{{contact.region_title}}}");
+    expect(html).toContain("{{{contact.region_text}}}");
+    expect(html).toContain("{{{contact.region_url}}}");
+    expect(html).not.toContain(credit?.title.en);
+    const cleared = html.replaceAll("{{{contact.region_title}}}", "").replaceAll("{{{contact.region_text}}}", "").replaceAll("{{{contact.region_url}}}", "");
+    const block = /<!-- regional -->([\s\S]*?)<!-- \/regional -->/.exec(cleared)?.[1] ?? "";
+    expect(block.replace(/<[^>]*>/g, "").trim()).toBe("");
     expect(digestEmail(digest, "es").text).not.toContain("En tu comunidad");
     expect(digestEmail(digest, "es", null).text).not.toContain("En tu comunidad");
-    expect(digestHtml(digest, "es")).not.toContain("En tu comunidad");
     expect(digestEmail(weeklyDigest("2027-01-05"), "es", "CT").text).not.toContain("En tu comunidad");
+  });
+
+  it("fills the contact properties with the week's credit, and leaves them empty without a region", () => {
+    const day = "2026-01-06";
+    const credit = regionalIssueCredit("CT", day);
+    expect(credit).not.toBeNull();
+    const es = regionContactProperties("CT", "es", day);
+    expect(es.region_title).toContain("En tu comunidad");
+    expect(es.region_title).toContain(credit?.title.es);
+    expect(es.region_text).toContain(credit?.who.es);
+    expect(es.region_url).toContain(credit?.sourceUrl);
+    expect(es.region_url).toContain("Fuente");
+    const en = regionContactProperties("CT", "en", day);
+    expect(en.region_title).toContain("In your community");
+    expect(en.region_title).toContain(credit?.title.en);
+    expect(en.region_text).toContain(credit?.who.en);
+    expect(en.region_url).toContain("Source");
+    expect(regionContactProperties(null, "es", day)).toEqual({ region_title: "", region_text: "", region_url: "" });
+    expect(regionContactProperties("CT", "es", "2027-01-05")).toEqual({ region_title: "", region_text: "", region_url: "" });
   });
 });
 

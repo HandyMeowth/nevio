@@ -1,16 +1,21 @@
 import { cronRequestAllowed } from "@/features/account/access";
-import { digestEmail, digestHtml, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { digestEmail, digestHtml, regionContactProperties, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { listNewsletterSubscribers } from "@/features/news/subscribers";
 import { todayIso } from "@/features/taxes/calendar";
 import { weekdayIndex } from "@/features/taxes/rules/dates";
-import { listNewsletterSegments, newsletterConfigured, sendNewsletterIssue } from "@/lib/email/newsletter";
+import { ensureNewsletterRegionProperties, newsletterConfigured, newsletterSegment, sendNewsletterIssue, updateNewsletterContactProperties } from "@/lib/email/newsletter";
 import { readCronSecret } from "@/lib/env/parse";
+import type { UiLocale } from "@/lib/i18n/locale";
 
 const privateHeaders = { "Cache-Control": "no-store" };
 
+/** Resend allows this route to run long enough to update every contact, four calls a second, then send. */
+export const maxDuration = 300;
+
 /**
- * The weekly newsletter, on Tuesday morning in Madrid: one issue per remembered segment, in that
- * segment's language, with the community block when the segment has a region. A week with nothing
- * new and no deadline inside 21 days is not sent. The two language-wide segments are not used.
+ * The weekly newsletter, on Tuesday morning in Madrid. Each subscriber's contact properties receive
+ * that week's community credit, or empty strings when they gave no region. One issue then goes to
+ * each language segment. A week with nothing new and no deadline inside 21 days is not sent.
  * Resend adds the unsubscribe link.
  */
 export async function GET(request: Request) {
@@ -24,15 +29,26 @@ export async function GET(request: Request) {
   if (!newsletterConfigured() || weekdayIndex(today) !== 2 || !weeklyDigestSends(digest)) {
     return Response.json({ sent: 0, skipped: true }, { headers: privateHeaders });
   }
-  const listed = await listNewsletterSegments();
-  if (!listed.ok) {
-    return Response.json({ error: "segments" }, { status: 500, headers: privateHeaders });
+  const subscribers = await listNewsletterSubscribers();
+  if (!subscribers.ok) {
+    return Response.json({ error: "subscribers" }, { status: 500, headers: privateHeaders });
   }
-  const results: Record<string, string | null> = {};
-  for (const segment of listed.segments) {
-    const issue = digestEmail(digest, segment.locale, segment.region);
-    const html = digestHtml(digest, segment.locale, segment.region);
-    results[segment.key] = await sendNewsletterIssue(segment.segmentId, issue.subject, html);
+  const ready = await ensureNewsletterRegionProperties();
+  if (!ready) {
+    return Response.json({ error: "properties" }, { status: 500, headers: privateHeaders });
+  }
+  for (const row of subscribers.rows) {
+    await updateNewsletterContactProperties(row.email, regionContactProperties(row.region, row.locale, digest.issueDay));
+  }
+  const results: Partial<Record<UiLocale, string | null>> = {};
+  for (const locale of ["es", "en"] as const) {
+    const segment = newsletterSegment(locale);
+    if (!segment) {
+      results[locale] = null;
+      continue;
+    }
+    const issue = digestEmail(digest, locale);
+    results[locale] = await sendNewsletterIssue(segment, issue.subject, digestHtml(digest, locale));
   }
   console.info(JSON.stringify({ week: digest.issueDay, sent: Object.values(results).filter(Boolean).length }));
   return Response.json({ week: digest.issueDay, results }, { headers: privateHeaders });
