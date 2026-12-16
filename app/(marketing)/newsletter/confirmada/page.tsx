@@ -7,37 +7,56 @@ import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { buttonClassName } from "@/components/ui/button";
-import { todayIso, upcomingDeadlines } from "@/features/taxes/calendar";
+import { nextConfirmationDeadlines, type DigestDeadline } from "@/features/news/digest";
+import { todayIso } from "@/features/taxes/calendar";
 import { formatDate } from "@/lib/i18n/format";
+import type { UiLocale } from "@/lib/i18n/locale";
 import { newsText } from "@/lib/i18n/news";
 import { requestLocale } from "@/lib/i18n/request";
 
-export const metadata: Metadata = {
-  title: "Newsletter confirmada",
-  robots: { index: false, follow: false },
-};
+type SearchParams = Promise<{ l?: string | string[] }>;
 
-export default function Page() {
+function localeFromLink(value: string | string[] | undefined): UiLocale | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return raw === "es" || raw === "en" ? raw : null;
+}
+
+/** The language of the signed confirmation link. A direct visit, with no `l`, keeps the site language. */
+async function pageLocale(searchParams: SearchParams): Promise<UiLocale> {
+  const fromLink = localeFromLink((await searchParams).l);
+  return fromLink ?? (await requestLocale());
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const locale = await pageLocale(searchParams);
+  return {
+    title: newsText[locale].confirmedTitle,
+    robots: { index: false, follow: false },
+  };
+}
+
+export default function Page({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense fallback={null}>
-      <Content />
+      <Content searchParams={searchParams} />
     </Suspense>
   );
 }
 
-function deadlineLine(item: ReturnType<typeof upcomingDeadlines>[number], locale: "es" | "en"): string {
+function deadlineLine(item: DigestDeadline, locale: UiLocale): string {
   const from = formatDate(item.opensOn, locale);
   const due = formatDate(item.dueOn, locale);
+  const models = locale === "es" ? item.models : item.models.replaceAll(" y ", " and ");
   return locale === "es"
-    ? `Modelo ${item.model}, ${item.period.quarter}.º trimestre de ${item.period.fiscalYear}: del ${from} al ${due}`
-    : `Modelo ${item.model}, Q${item.period.quarter} ${item.period.fiscalYear}: ${from} to ${due}`;
+    ? `Modelo ${models}, ${item.quarter}.º trimestre de ${item.fiscalYear}: del ${from} al ${due}`
+    : `Modelo ${models}, Q${item.quarter} ${item.fiscalYear}: ${from} to ${due}`;
 }
 
-async function Content() {
-  const locale = await requestLocale();
+async function Content({ searchParams }: { searchParams: SearchParams }) {
+  const locale = await pageLocale(searchParams);
   const t = newsText[locale];
   await connection();
-  const deadlines = upcomingDeadlines(todayIso(new Date(), "Europe/Madrid"));
+  const deadlines = nextConfirmationDeadlines(todayIso(new Date(), "Europe/Madrid"));
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">
       <DocumentLocale locale={locale} title={`${t.confirmedTitle} · NEVIO`} />
@@ -59,7 +78,7 @@ async function Content() {
           ) : (
             <ul className="mt-3 space-y-2">
               {deadlines.map((item) => (
-                <li key={`${item.model}-${item.period.fiscalYear}-${item.period.quarter}`} className="rounded-card border border-line bg-surface px-4 py-3 text-sm leading-6 text-navy">
+                <li key={`${item.models}-${item.fiscalYear}-${item.quarter}-${item.dueOn}`} className="rounded-card border border-line bg-surface px-4 py-3 text-sm leading-6 text-navy">
                   {deadlineLine(item, locale)}
                 </li>
               ))}

@@ -1,13 +1,16 @@
 import { articles } from "@/features/guides/articles";
-import { deadlinesForYear } from "@/features/taxes/calendar";
+import { deadlinesForYear, upcomingDeadlines } from "@/features/taxes/calendar";
+import type { CommunityId } from "@/features/taxes/communities";
+import type { CreditText } from "@/features/taxes/regional-credits";
 import { ruleChanges, type RuleChange } from "@/features/taxes/rules/changes";
 import { addCalendarDays } from "@/features/taxes/rules/dates";
+import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { emailColors, emailFont, emailFrame, escapeEmailHtml } from "@/lib/email/layout";
 import { formatDate } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { siteUrl } from "@/lib/site";
 
-type DigestDeadline = { models: string; quarter: number; fiscalYear: number; opensOn: string; dueOn: string };
+export type DigestDeadline = { models: string; quarter: number; fiscalYear: number; opensOn: string; dueOn: string };
 type DigestGuide = { title: string; url: string };
 
 export type MonthlyDigest = {
@@ -28,20 +31,76 @@ export type WeeklyDigest = {
   deadlines: DigestDeadline[];
 };
 
+type DeadlineRow = {
+  model: string;
+  period: { fiscalYear: number; quarter: number };
+  opensOn: string;
+  dueOn: string;
+};
+
+/** One row per quarter and due date. Modelo 130 and 303 share a line when those dates match. */
+export function mergeDeadlineLines(deadlines: readonly DeadlineRow[]): DigestDeadline[] {
+  const windows = new Map<string, DigestDeadline>();
+  for (const deadline of deadlines) {
+    const key = `${deadline.period.fiscalYear}-${deadline.period.quarter}-${deadline.dueOn}`;
+    const known = windows.get(key);
+    windows.set(
+      key,
+      known
+        ? { ...known, models: `${known.models} y ${deadline.model}` }
+        : { models: deadline.model, quarter: deadline.period.quarter, fiscalYear: deadline.period.fiscalYear, opensOn: deadline.opensOn, dueOn: deadline.dueOn },
+    );
+  }
+  return [...windows.values()].sort((left, right) => left.dueOn.localeCompare(right.dueOn) || left.quarter - right.quarter);
+}
+
+/** The next filing dates for the confirmation page: merged like the email, and only `count` of them. */
+export function nextConfirmationDeadlines(today: string, count = 2): DigestDeadline[] {
+  return mergeDeadlineLines(upcomingDeadlines(today)).slice(0, count);
+}
+
 /** Filing windows that close within `withinDays` of the issue day, one row per quarter. */
 function closingDeadlines(issueDay: string, withinDays: number): DigestDeadline[] {
   const year = Number(issueDay.slice(0, 4));
   const until = addCalendarDays(issueDay, withinDays);
-  const windows = new Map<string, DigestDeadline>();
-  for (const deadline of [...deadlinesForYear(year - 1), ...deadlinesForYear(year)]) {
-    if (deadline.dueOn < issueDay || deadline.dueOn > until) {
-      continue;
-    }
-    const key = `${deadline.period.fiscalYear}-${deadline.period.quarter}-${deadline.dueOn}`;
-    const known = windows.get(key);
-    windows.set(key, known ? { ...known, models: `${known.models} y ${deadline.model}` } : { models: deadline.model, quarter: deadline.period.quarter, fiscalYear: deadline.period.fiscalYear, opensOn: deadline.opensOn, dueOn: deadline.dueOn });
+  const open = [...deadlinesForYear(year - 1), ...deadlinesForYear(year)].filter((deadline) => deadline.dueOn >= issueDay && deadline.dueOn <= until);
+  return mergeDeadlineLines(open);
+}
+
+/** ISO week number of a YYYY-MM-DD day. Week 1 is the week of the year's first Thursday. */
+function isoWeekNumber(iso: string): number {
+  const [year, month, day] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const weekday = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - weekday);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const dayOfYear = Math.floor((date.getTime() - yearStart.getTime()) / 86_400_000) + 1;
+  return Math.ceil(dayOfYear / 7);
+}
+
+export type RegionalIssueCredit = { id: string; title: CreditText; who: CreditText; sourceUrl: string };
+
+/**
+ * The community credit for this issue: the list in `regional-credits`, advanced one step per ISO week.
+ * Null when NEVIO has no list for that community on that day.
+ */
+export function regionalIssueCredit(region: CommunityId, issueDay: string): RegionalIssueCredit | null {
+  const rule = regionalCreditsOn(region, issueDay);
+  const credits = rule?.value.credits;
+  if (!rule || !credits || credits.length === 0) {
+    return null;
   }
-  return [...windows.values()].sort((left, right) => left.dueOn.localeCompare(right.dueOn));
+  const credit = credits[(isoWeekNumber(issueDay) - 1) % credits.length];
+  return {
+    id: credit.id,
+    title: credit.title,
+    who: credit.who,
+    sourceUrl: `${rule.value.folderUrl}/${credit.page}.html`,
+  };
+}
+
+function communityLabel(locale: UiLocale): string {
+  return locale === "es" ? "En tu comunidad" : "In your community";
 }
 
 function guidesChecked(matches: (checkedOn: string) => boolean): DigestGuide[] {
@@ -104,11 +163,12 @@ function nevioLine(): string {
   return `NEVIO · ${siteUrl}`;
 }
 
-/** Subject and plain text of an issue. The HTML is the same text in the brand frame. */
-export function digestEmail(digest: WeeklyDigest, locale: UiLocale): { subject: string; text: string } {
+/** Subject and plain text of an issue. The HTML is the same text in the brand frame. A region adds one community credit. */
+export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: CommunityId | null): { subject: string; text: string } {
   const date = (value: string) => formatDate(value, locale);
   const weekOf = date(digest.issueDay);
   const es = locale === "es";
+  const credit = region ? regionalIssueCredit(region, digest.issueDay) : null;
   const blocks: string[] = [];
   blocks.push(es ? "Hola,\n\nEsto es lo que cambió esta semana para los autónomos en España." : "Hello,\n\nThis is what changed this week for the self-employed in Spain.");
   if (digest.changes.length === 0) {
@@ -116,6 +176,9 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale): { subject: 
   }
   for (const change of digest.changes) {
     blocks.push(`${change.title[locale]}\n${change.body[locale]}\n${es ? "Fuente" : "Source"}: ${change.source.url}`);
+  }
+  if (credit) {
+    blocks.push(`${communityLabel(locale)}\n${credit.title[locale]}\n${credit.who[locale]}\n${es ? "Fuente" : "Source"}: ${credit.sourceUrl}`);
   }
   if (digest.deadlines.length > 0) {
     blocks.push(
@@ -149,13 +212,14 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale): { subject: 
  * source link, a box for the deadlines, the guides as links, and one NEVIO line at the bottom.
  * Resend fills in the unsubscribe link.
  */
-export function digestHtml(digest: WeeklyDigest, locale: UiLocale): string {
-  const { subject, text } = digestEmail(digest, locale);
+export function digestHtml(digest: WeeklyDigest, locale: UiLocale, region?: CommunityId | null): string {
+  const { subject, text } = digestEmail(digest, locale, region);
   const es = locale === "es";
   const c = emailColors;
   const f = emailFont;
   const e = escapeEmailHtml;
   const date = (value: string) => formatDate(value, locale);
+  const credit = region ? regionalIssueCredit(region, digest.issueDay) : null;
   const intro = text.split("\n\n").slice(0, 2).map((line) => `<p style="margin:0 0 14px;font-family:${f};font-size:15px;line-height:24px;color:${c.navy}">${e(line)}</p>`).join("");
   const changes =
     digest.changes.length === 0
@@ -170,6 +234,14 @@ export function digestHtml(digest: WeeklyDigest, locale: UiLocale): string {
 </td></tr></table>`,
           )
           .join("");
+  const regional = credit
+    ? `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(communityLabel(locale))}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;border:1px solid ${c.line};border-radius:14px;border-collapse:separate"><tr><td style="padding:16px 18px">
+<p style="margin:0 0 8px;font-family:${f};font-size:16px;line-height:22px;font-weight:700;color:${c.navy}">${e(credit.title[locale])}</p>
+<p style="margin:0 0 12px;font-family:${f};font-size:14px;line-height:22px;color:${c.navy}">${e(credit.who[locale])}</p>
+<a href="${e(credit.sourceUrl)}" style="font-family:${f};font-size:13px;font-weight:700;color:${c.purple};text-decoration:none">${e(es ? "Fuente" : "Source")}: ${e(credit.sourceUrl)}</a>
+</td></tr></table>`
+    : "";
   const deadlines =
     digest.deadlines.length === 0
       ? ""
@@ -190,7 +262,7 @@ ${digest.guides.map((guide) => `<p style="margin:0 0 8px;font-family:${f};font-s
   const closing = `<p style="margin:0 0 10px;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}"><a href="${siteUrl}" style="color:${c.navy};font-weight:700;text-decoration:none">NEVIO</a> · <a href="${siteUrl}" style="color:${c.purple};font-weight:700">${e(siteUrl)}</a></p><p style="margin:0;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}">${e(
     es ? "Recibes este correo porque te suscribiste en nevio.stackedge.ai. NEVIO no es un asesor fiscal." : "You get this email because you subscribed on nevio.stackedge.ai. NEVIO is not a tax adviser.",
   )} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">${e(es ? "Darme de baja" : "Unsubscribe")}</a></p>`;
-  return emailFrame(`${intro}${changes}${deadlines}${guides}<div style="height:12px"></div>`, {
+  return emailFrame(`${intro}${changes}${regional}${deadlines}${guides}<div style="height:12px"></div>`, {
     eyebrow: es ? "Newsletter semanal" : "Weekly newsletter",
     title: subject.replace("NEVIO · ", ""),
     locale,

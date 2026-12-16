@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { digestEmail, digestHtml, monthlyDigest, previousMonth, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { digestEmail, digestHtml, mergeDeadlineLines, monthlyDigest, nextConfirmationDeadlines, previousMonth, regionalIssueCredit, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { addCalendarDays } from "@/features/taxes/rules/dates";
+import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { siteUrl } from "@/lib/site";
 
 describe("monthly digest", () => {
@@ -74,5 +76,56 @@ describe("weekly digest", () => {
     expect(weeklyDigestSends(near)).toBe(true);
     expect(weeklyDigestSends(weeklyDigest("2026-12-01"))).toBe(true);
     expect(weeklyDigestSends(weeklyDigest("2026-12-08"))).toBe(true);
+  });
+
+  it("rotates the community credit with the week number and wraps after the list", () => {
+    const start = "2026-01-06";
+    const credits = regionalCreditsOn("CT", start)?.value.credits ?? [];
+    const first = regionalIssueCredit("CT", start);
+    const next = regionalIssueCredit("CT", addCalendarDays(start, 7));
+    const wrapped = regionalIssueCredit("CT", addCalendarDays(start, 7 * credits.length));
+    expect(credits.length).toBeGreaterThan(1);
+    expect(first?.id).toBe(credits[(2 - 1) % credits.length]?.id);
+    expect(next?.id).toBe(credits[first ? (credits.findIndex((credit) => credit.id === first.id) + 1) % credits.length : 0]?.id);
+    expect(wrapped?.id).toBe(first?.id);
+    expect(next?.id).not.toBe(first?.id);
+  });
+
+  it("adds the community credit and its source only when a region is set", () => {
+    const digest = weeklyDigest("2026-01-06");
+    const credit = regionalIssueCredit("CT", digest.issueDay);
+    expect(credit).not.toBeNull();
+    const es = digestEmail(digest, "es", "CT");
+    expect(es.text).toContain("En tu comunidad");
+    expect(es.text).toContain(credit?.title.es);
+    expect(es.text).toContain(credit?.who.es);
+    expect(es.text).toContain(credit?.sourceUrl);
+    const html = digestHtml(digest, "en", "CT");
+    expect(html).toContain("In your community");
+    expect(html).toContain(credit?.title.en);
+    expect(html).toContain(credit?.sourceUrl);
+    expect(digestEmail(digest, "es").text).not.toContain("En tu comunidad");
+    expect(digestEmail(digest, "es", null).text).not.toContain("En tu comunidad");
+    expect(digestHtml(digest, "es")).not.toContain("En tu comunidad");
+    expect(digestEmail(weeklyDigest("2027-01-05"), "es", "CT").text).not.toContain("En tu comunidad");
+  });
+});
+
+describe("confirmation deadlines", () => {
+  it("merges modelo 130 and 303 on one line when the dates match", () => {
+    const lines = mergeDeadlineLines([
+      { model: "130", period: { fiscalYear: 2026, quarter: 4 }, opensOn: "2027-01-01", dueOn: "2027-02-01" },
+      { model: "303", period: { fiscalYear: 2026, quarter: 4 }, opensOn: "2027-01-01", dueOn: "2027-02-01" },
+      { model: "130", period: { fiscalYear: 2027, quarter: 1 }, opensOn: "2027-04-01", dueOn: "2027-04-20" },
+    ]);
+    expect(lines.map((line) => line.models)).toEqual(["130 y 303", "130"]);
+  });
+
+  it("keeps only the next two dates, already merged", () => {
+    const lines = nextConfirmationDeadlines("2026-12-16");
+    expect(lines).toHaveLength(2);
+    expect(lines[0]?.models).toBe("130 y 303");
+    expect(lines[1]?.models).toBe("130 y 303");
+    expect(lines[0]?.dueOn < lines[1]?.dueOn).toBe(true);
   });
 });
