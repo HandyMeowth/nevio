@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ToolCta, ToolPage } from "@/components/marketing/ToolPage";
 import { Modelo303Calculator } from "@/features/calculators/components/Modelo303Calculator";
+import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { todayIso } from "@/features/taxes/calendar";
 import { requestLocale } from "@/lib/i18n/request";
 
@@ -26,7 +27,7 @@ async function Content() {
   // The quarter shown is today's, not the build's.
   await connection();
   return (
-    <ToolPage locale={locale} tool="m303">
+    <ToolPage locale={locale} tool="m303" after={<NewsletterForm locale={locale} />}>
       <Modelo303Calculator locale={locale} today={todayIso(new Date(), "Europe/Madrid")} />
       <ToolCta locale={locale} />
     </ToolPage>

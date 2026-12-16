@@ -23,7 +23,7 @@ export function ToolCta({ locale }: { locale: UiLocale }) {
 }
 
 /** A public page for one calculator: title, the tool, what the figure does not cover. */
-export function ToolPage({ locale, tool, children }: { locale: UiLocale; tool: "reta" | "m130" | "m303" | "setAside" | "renta" | "fairRate" | null; children: ReactNode }) {
+export function ToolPage({ locale, tool, children, after }: { locale: UiLocale; tool: "reta" | "m130" | "m303" | "setAside" | "renta" | "fairRate" | null; children: ReactNode; after?: ReactNode }) {
   const t = calculatorsText[locale];
   const text = tool ? t.tools[tool] : null;
   const title = text?.title ?? t.indexTitle;
@@ -51,6 +51,7 @@ export function ToolPage({ locale, tool, children }: { locale: UiLocale; tool: "
             </ul>
           </section>
         ) : null}
+        {after}
       </main>
       <MarketingFooter locale={locale} />
     </div>

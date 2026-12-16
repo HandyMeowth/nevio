@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppFrame } from "@/components/layout/AppFrame";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { demoNavHrefs } from "@/features/demo/modules";
+import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { demoText } from "@/lib/i18n/demo";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { productModules, type ProductModuleId } from "@/lib/modules";
@@ -79,6 +80,7 @@ export function DemoShell({
               {t.cta}
             </Link>
           </section>
+          <NewsletterForm locale={locale} />
         </div>
       </AppFrame>
     </>

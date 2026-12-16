@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ToolPage } from "@/components/marketing/ToolPage";
 import { RentaCalculator } from "@/features/calculators/components/RentaCalculator";
+import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function Page() {
 async function Content() {
   const locale = await requestLocale();
   return (
-    <ToolPage locale={locale} tool="renta">
+    <ToolPage locale={locale} tool="renta" after={<NewsletterForm locale={locale} />}>
       <RentaCalculator locale={locale} />
     </ToolPage>
   );

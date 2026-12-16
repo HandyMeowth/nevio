@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ToolCta, ToolPage } from "@/components/marketing/ToolPage";
 import { FairRateCalculator } from "@/features/calculators/components/FairRateCalculator";
+import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { todayIso } from "@/features/taxes/calendar";
 import { requestLocale } from "@/lib/i18n/request";
 
@@ -25,7 +26,7 @@ async function Content() {
   const locale = await requestLocale();
   await connection();
   return (
-    <ToolPage locale={locale} tool="fairRate">
+    <ToolPage locale={locale} tool="fairRate" after={<NewsletterForm locale={locale} />}>
       <FairRateCalculator locale={locale} today={todayIso(new Date(), "Europe/Madrid")} />
       <ToolCta locale={locale} />
     </ToolPage>

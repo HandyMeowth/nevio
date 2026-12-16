@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ToolCta, ToolPage } from "@/components/marketing/ToolPage";
 import { estimateRetaPublicAction } from "@/features/calculators/actions";
+import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { MultiActivityNote } from "@/features/social-security/components/MultiActivityNote";
 import { ReducedContributionNote } from "@/features/social-security/components/ReducedContributionNote";
 import { RetaForm } from "@/features/social-security/components/RetaForm";
@@ -25,7 +26,7 @@ export default function Page() {
 async function Content() {
   const locale = await requestLocale();
   return (
-    <ToolPage locale={locale} tool="reta">
+    <ToolPage locale={locale} tool="reta" after={<NewsletterForm locale={locale} />}>
       <RetaForm locale={locale} estimateAction={estimateRetaPublicAction} afterEstimate={<ToolCta locale={locale} />} />
       <ReducedContributionNote locale={locale} onDate="2026-12-31" />
       <MultiActivityNote locale={locale} onDate="2026-12-31" />

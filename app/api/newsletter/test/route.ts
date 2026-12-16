@@ -1,21 +1,21 @@
-import { digestEmail, digestHtml, monthlyDigest } from "@/features/news/digest";
+import { digestEmail, digestHtml, weeklyDigest } from "@/features/news/digest";
 import { todayIso } from "@/features/taxes/calendar";
+import { addCalendarDays, weekdayIndex } from "@/features/taxes/rules/dates";
 import { getSessionContext } from "@/lib/auth/session";
 import { legalOwner } from "@/lib/legal/owner";
 import type { UiLocale } from "@/lib/i18n/locale";
 
 const headers = { "Cache-Control": "no-store" };
 
-/** The first day of next month: the next issue the cron will send. */
+/** The next Tuesday, or today when it already is one: the next issue the cron will send. */
 function nextIssueDay(today: string): string {
-  const [year, month] = today.split("-").map(Number);
-  const next = month === 12 ? { y: year + 1, m: 1 } : { y: year, m: month + 1 };
-  return `${next.y}-${String(next.m).padStart(2, "0")}-01`;
+  const offset = (2 - weekdayIndex(today) + 7) % 7;
+  return addCalendarDays(today, offset);
 }
 
 /**
- * A test copy of the next monthly issue, sent only to the signed-in person's own address, so the
- * layout can be checked in a real inbox before the first of the month. Nothing goes to the list.
+ * A test copy of the next weekly issue, sent only to the signed-in person's own address, so the
+ * layout can be checked in a real inbox. Nothing goes to the list.
  */
 export async function GET(request: Request) {
   const context = await getSessionContext();
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     return Response.json({ error: "email not configured" }, { status: 503, headers });
   }
   const locale: UiLocale = new URL(request.url).searchParams.get("lang") === "en" ? "en" : "es";
-  const digest = monthlyDigest(nextIssueDay(todayIso(new Date(), "Europe/Madrid")));
+  const digest = weeklyDigest(nextIssueDay(todayIso(new Date(), "Europe/Madrid")));
   const issue = digestEmail(digest, locale);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -42,5 +42,5 @@ export async function GET(request: Request) {
     }),
     signal: AbortSignal.timeout(20_000),
   });
-  return Response.json({ sent: response.ok, month: digest.month }, { status: response.ok ? 200 : 502, headers });
+  return Response.json({ sent: response.ok, week: digest.issueDay }, { status: response.ok ? 200 : 502, headers });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
 import { CheckCircle2, Mail } from "lucide-react";
 import { subscribeNewsletterAction, type SubscribeState } from "@/features/news/actions";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -8,9 +8,10 @@ import { newsText } from "@/lib/i18n/news";
 
 const idle: SubscribeState = { status: "idle" };
 
-/** The monthly newsletter sign-up: email, explicit consent, then a confirmation link by email. */
+/** The weekly newsletter sign-up: email, explicit consent, then a confirmation link by email. */
 export function NewsletterForm({ locale, subscribed = false, defaultEmail }: { locale: UiLocale; subscribed?: boolean; defaultEmail?: string }) {
   const t = newsText[locale];
+  const emailId = useId();
   const [state, action, pending] = useActionState(subscribeNewsletterAction, idle);
   const message =
     state.status === "sent" ? t.sent : state.status === "invalid" ? t.invalid : state.status === "consent" ? t.consentMissing : state.status === "unavailable" ? t.unavailable : state.status === "failed" ? t.failed : null;
@@ -37,11 +38,11 @@ export function NewsletterForm({ locale, subscribed = false, defaultEmail }: { l
             <input type="hidden" name="locale" value={locale} />
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <div className="flex flex-col gap-2 sm:flex-row">
-              <label className="sr-only" htmlFor="newsletter-email">
+              <label className="sr-only" htmlFor={emailId}>
                 {t.email}
               </label>
               <input
-                id="newsletter-email"
+                id={emailId}
                 name="email"
                 type="email"
                 required
