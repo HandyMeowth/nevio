@@ -1,7 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import { confirmationQuery } from "@/features/news/token";
+import { isCommunityId } from "@/features/taxes/communities";
+import { confirmationQuery, isNewsletterStartYear, newsletterSource } from "@/features/news/token";
 import { newsletterConfigured } from "@/lib/email/newsletter";
 import { sendEmail } from "@/lib/email/send";
 import { readCronSecret } from "@/lib/env/parse";
@@ -11,7 +12,11 @@ import { siteUrl } from "@/lib/site";
 
 export type SubscribeState = { status: "idle" | "sent" | "invalid" | "consent" | "unavailable" | "failed" };
 
-const emailSchema = z.string().trim().toLowerCase().email().max(254);
+const subscribeSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(254),
+  region: z.string().trim().refine((value) => value === "" || isCommunityId(value)),
+  startYear: z.string().trim().refine((value) => value === "" || isNewsletterStartYear(value)),
+});
 
 /**
  * Double opt-in: this only sends a signed confirmation link. The address reaches the newsletter
@@ -22,8 +27,12 @@ export async function subscribeNewsletterAction(_previous: SubscribeState, form:
   if (String(form.get("website") ?? "") !== "") {
     return { status: "sent" };
   }
-  const email = emailSchema.safeParse(form.get("email"));
-  if (!email.success) {
+  const parsed = subscribeSchema.safeParse({
+    email: form.get("email"),
+    region: String(form.get("region") ?? ""),
+    startYear: String(form.get("startYear") ?? ""),
+  });
+  if (!parsed.success) {
     return { status: "invalid" };
   }
   if (form.get("consent") !== "yes") {
@@ -33,10 +42,12 @@ export async function subscribeNewsletterAction(_previous: SubscribeState, form:
   if (!secret || !newsletterConfigured()) {
     return { status: "unavailable" };
   }
+  const region = isCommunityId(parsed.data.region) ? parsed.data.region : null;
+  const startYear = isNewsletterStartYear(parsed.data.startYear) ? parsed.data.startYear : null;
   const t = newsText[locale];
-  const link = `${siteUrl}/novedades/confirmar?${confirmationQuery(secret, email.data, locale, new Date()).toString()}`;
+  const link = `${siteUrl}/novedades/confirmar?${confirmationQuery(secret, parsed.data.email, locale, new Date(), { region, startYear, source: newsletterSource(String(form.get("source") ?? "")) }).toString()}`;
   const sent = await sendEmail({
-    to: email.data,
+    to: parsed.data.email,
     subject: t.confirmSubject,
     text: t.confirmText,
     action: { label: t.confirmAction, url: link },

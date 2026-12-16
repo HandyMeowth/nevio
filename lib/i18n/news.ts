@@ -34,6 +34,20 @@ export type NewsText = {
   highlightsIntro: string;
   seeAll: string;
   newsTab: string;
+  pageTitle: string;
+  pagePromise: string;
+  regionLabel: string;
+  regionUnset: string;
+  startYearLabel: string;
+  startYearUnset: string;
+  startYearThis: string;
+  startYearLast: string;
+  startYearEarlier: string;
+  confirmedTitle: string;
+  confirmedIntro: string;
+  deadlinesTitle: string;
+  noDeadline: string;
+  calculators: string;
 };
 
 export const newsText: Record<UiLocale, NewsText> = {
@@ -71,6 +85,20 @@ export const newsText: Record<UiLocale, NewsText> = {
     highlightsIntro: "The latest official changes, and what NEVIO did about each one.",
     seeAll: "See all the news",
     newsTab: "News",
+    pageTitle: "The NEVIO newsletter",
+    pagePromise: "Every Tuesday, what changed for the self-employed in Spain, shaped by your region and the year you registered.",
+    regionLabel: "Autonomous community",
+    regionUnset: "Prefer not to say",
+    startYearLabel: "Year you registered as self-employed",
+    startYearUnset: "Prefer not to say",
+    startYearThis: "This year",
+    startYearLast: "Last year",
+    startYearEarlier: "Earlier",
+    confirmedTitle: "You are subscribed",
+    confirmedIntro: "These are the next filing deadlines. The dates come from the official calendar.",
+    deadlinesTitle: "Next deadlines",
+    noDeadline: "There is no deadline ahead.",
+    calculators: "See the calculators",
   },
   es: {
     eyebrow: "Novedades",
@@ -106,5 +134,19 @@ export const newsText: Record<UiLocale, NewsText> = {
     highlightsIntro: "Los últimos cambios oficiales, y lo que hizo NEVIO con cada uno.",
     seeAll: "Ver todas las novedades",
     newsTab: "Novedades",
+    pageTitle: "La newsletter de NEVIO",
+    pagePromise: "Cada martes, lo que cambió para los autónomos en España, según tu comunidad y tu año de alta.",
+    regionLabel: "Comunidad autónoma",
+    regionUnset: "Prefiero no decirlo",
+    startYearLabel: "Año de alta como autónomo",
+    startYearUnset: "Prefiero no decirlo",
+    startYearThis: "Este año",
+    startYearLast: "El año pasado",
+    startYearEarlier: "Antes",
+    confirmedTitle: "Ya estás suscrito",
+    confirmedIntro: "Estos son los próximos plazos. Las fechas salen del calendario oficial.",
+    deadlinesTitle: "Próximos plazos",
+    noDeadline: "No hay un plazo por delante.",
+    calculators: "Ver las calculadoras",
   },
 };

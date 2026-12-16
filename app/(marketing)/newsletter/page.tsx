@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Wordmark } from "@/components/brand/Wordmark";
+import { DocumentLocale } from "@/components/layout/DocumentLocale";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { NewsletterForm } from "@/features/news/components/NewsletterForm";
+import { newsText } from "@/lib/i18n/news";
+import { requestLocale } from "@/lib/i18n/request";
+
+export const metadata: Metadata = {
+  title: "Newsletter semanal para autónomos",
+  description: "Cada martes, lo que cambió para los autónomos en España, según tu comunidad y tu año de alta.",
+  alternates: { canonical: "/newsletter" },
+  robots: { index: true, follow: true },
+};
+
+type SearchParams = Promise<{ suscripcion?: string; utm_source?: string | string[] }>;
+
+export default function Page({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <Suspense fallback={null}>
+      <Content searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Content({ searchParams }: { searchParams: SearchParams }) {
+  const locale = await requestLocale();
+  const t = newsText[locale];
+  const params = await searchParams;
+  const rawSource = Array.isArray(params.utm_source) ? params.utm_source[0] : params.utm_source;
+  const banner = params.suscripcion === "caducada" ? t.expired : params.suscripcion === "error" ? t.confirmFailed : null;
+  return (
+    <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">
+      <DocumentLocale locale={locale} title={`${t.pageTitle} · NEVIO`} />
+      <div className="flex items-center justify-between gap-3">
+        <Wordmark />
+        <LanguageSwitch locale={locale} />
+      </div>
+      <main id="main" lang={locale} className="mt-12 space-y-8">
+        <header>
+          <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.pageTitle}</h1>
+          <p className="mt-3 text-lg leading-8 text-muted">{t.pagePromise}</p>
+        </header>
+        {banner ? (
+          <p role="status" className="rounded-card bg-coral-soft px-4 py-3 text-sm text-coral-ink">
+            {banner}
+          </p>
+        ) : null}
+        <NewsletterForm locale={locale} profile source={rawSource ?? ""} />
+      </main>
+      <MarketingFooter locale={locale} />
+    </div>
+  );
+}

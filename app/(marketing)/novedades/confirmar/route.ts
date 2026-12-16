@@ -1,15 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { saveNewsletterSubscriber } from "@/features/news/subscribers";
 import { readConfirmation } from "@/features/news/token";
 import { addNewsletterContact } from "@/lib/email/newsletter";
 import { readCronSecret } from "@/lib/env/parse";
 
-/** The confirmation link of the newsletter: a valid signature adds the address, then back to the news page. */
+/** The confirmation link: a valid signature adds the address to Resend and to newsletter_subscribers. */
 export async function GET(request: NextRequest) {
-  const back = (result: string) => NextResponse.redirect(new URL(`/novedades?suscripcion=${result}#newsletter`, request.nextUrl.origin));
+  const back = (path: string) => NextResponse.redirect(new URL(path, request.nextUrl.origin));
   const secret = readCronSecret(process.env);
   const confirmed = secret ? readConfirmation(secret, request.nextUrl.searchParams, new Date()) : null;
   if (!confirmed) {
-    return back("caducada");
+    return back("/newsletter?suscripcion=caducada");
   }
-  return back((await addNewsletterContact(confirmed.email, confirmed.locale)) ? "ok" : "error");
+  const listed = await addNewsletterContact(confirmed.email, confirmed.locale);
+  const stored = listed && (await saveNewsletterSubscriber(confirmed));
+  return back(stored ? "/newsletter/confirmada" : "/newsletter?suscripcion=error");
 }
