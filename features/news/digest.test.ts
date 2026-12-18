@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { articles } from "@/features/guides/articles";
-import { digestEmail, digestHtml, mergeDeadlineLines, moneyTipSlugs, monthlyDigest, nextConfirmationDeadlines, previousMonth, regionContactProperties, regionalIssueCredit, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { digestEmail, digestHtml, mergeDeadlineLines, moneyTipSlugs, monthlyDigest, nextConfirmationDeadlines, previousMonth, readSpainNews, regionContactProperties, regionalIssueCredit, spainNewsUrl, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
 import { addCalendarDays } from "@/features/taxes/rules/dates";
 import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { siteUrl } from "@/lib/site";
@@ -99,6 +99,59 @@ describe("weekly digest", () => {
     expect(firstTip.title).toBe(article?.title);
     expect(firstTip.description).toBe(article?.description);
     expect(firstTip.url).toBe(`${siteUrl}/guias/${first}`);
+  });
+
+  it("shows two Magnet headlines as links after the rule changes", async () => {
+    const news = await readSpainNews(async (url) => {
+      expect(url).toBe(spainNewsUrl);
+      return Response.json({
+        items: [
+          { title: "Cuota de autónomos 2026", url: "https://magnet.example/a", source: "Cinco Días", topic: "social-security", publishedAt: "2026-12-14T08:00:00Z" },
+          { title: "Plazo del modelo 303", url: "https://magnet.example/b", source: "AEAT", topic: "vat", publishedAt: "2026-12-15T08:00:00Z" },
+        ],
+      });
+    });
+    const digest = weeklyDigest("2026-12-01", news);
+    const change = digest.changes[0]?.title.en ?? "";
+    const en = digestEmail(digest, "en");
+    expect(en.text.indexOf(change)).toBeLessThan(en.text.indexOf("This week in Spain"));
+    expect(en.text).toContain("Cuota de autónomos 2026: https://magnet.example/a · Cinco Días");
+    expect(en.text).toContain("Plazo del modelo 303: https://magnet.example/b · AEAT");
+    expect(en.text).not.toContain("social-security");
+    expect(en.text).not.toContain("2026-12-14");
+    const html = digestHtml(digest, "en");
+    expect(html.indexOf(change)).toBeLessThan(html.indexOf("This week in Spain"));
+    expect(html).toContain('href="https://magnet.example/a"');
+    expect(html).toContain('href="https://magnet.example/b"');
+    expect(html).toContain("Cuota de autónomos 2026");
+    expect(html).toContain("· Cinco Días");
+    expect(digestEmail(digest, "es").text).toContain("Esta semana en España");
+    expect(digestHtml(digest, "es")).toContain("Esta semana en España");
+  });
+
+  it("leaves the Spain block out when Magnet has no items", async () => {
+    const news = await readSpainNews(async () => Response.json({ items: [] }));
+    expect(news).toEqual([]);
+    const digest = weeklyDigest("2026-12-01", news);
+    expect(digestEmail(digest, "en").text).not.toContain("This week in Spain");
+    expect(digestHtml(digest, "es")).not.toContain("Esta semana en España");
+    expect(digestEmail(weeklyDigest("2026-12-01"), "en").text).not.toContain("This week in Spain");
+  });
+
+  it("still sends when the Magnet feed fails", async () => {
+    const thrown = await readSpainNews(async () => {
+      throw new Error("timeout");
+    });
+    const down = await readSpainNews(async () => new Response("nope", { status: 503 }));
+    const broken = await readSpainNews(async () => Response.json({ nope: true }));
+    expect(thrown).toEqual([]);
+    expect(down).toEqual([]);
+    expect(broken).toEqual([]);
+    const digest = weeklyDigest("2026-06-02", thrown);
+    expect(digest.changes).toEqual([]);
+    expect(weeklyDigestSends(digest)).toBe(true);
+    expect(digestEmail(digest, "en").text).not.toContain("This week in Spain");
+    expect(digestHtml(digest, "es")).not.toContain("Esta semana en España");
   });
 
   it("lists money tip slugs that are published guides", () => {

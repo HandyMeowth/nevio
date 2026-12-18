@@ -1,5 +1,5 @@
 import { cronRequestAllowed } from "@/features/account/access";
-import { digestEmail, digestHtml, regionContactProperties, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { digestEmail, digestHtml, readSpainNews, regionContactProperties, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
 import { listNewsletterSubscribers } from "@/features/news/subscribers";
 import { todayIso } from "@/features/taxes/calendar";
 import { weekdayIndex } from "@/features/taxes/rules/dates";
@@ -16,7 +16,8 @@ export const maxDuration = 300;
  * The weekly newsletter, on Tuesday morning in Madrid. Each subscriber's contact properties receive
  * that week's community credit, or empty strings when they gave no region. One issue then goes to
  * each language segment. The money tip is on every issue, so Tuesday still sends when the week
- * has nothing new and no deadline inside 21 days.
+ * has nothing new and no deadline inside 21 days. Magnet headlines are read just before the
+ * email is built; a timeout, an error or an empty list leaves that block out and the issue still goes.
  * Resend adds the unsubscribe link.
  */
 export async function GET(request: Request) {
@@ -41,6 +42,7 @@ export async function GET(request: Request) {
   for (const row of subscribers.rows) {
     await updateNewsletterContactProperties(row.email, regionContactProperties(row.region, row.locale, digest.issueDay));
   }
+  const issued = { ...digest, news: await readSpainNews() };
   const results: Partial<Record<UiLocale, string | null>> = {};
   for (const locale of ["es", "en"] as const) {
     const segment = newsletterSegment(locale);
@@ -48,8 +50,8 @@ export async function GET(request: Request) {
       results[locale] = null;
       continue;
     }
-    const issue = digestEmail(digest, locale);
-    results[locale] = await sendNewsletterIssue(segment, issue.subject, digestHtml(digest, locale));
+    const issue = digestEmail(issued, locale);
+    results[locale] = await sendNewsletterIssue(segment, issue.subject, digestHtml(issued, locale));
   }
   console.info(JSON.stringify({ week: digest.issueDay, sent: Object.values(results).filter(Boolean).length }));
   return Response.json({ week: digest.issueDay, results }, { headers: privateHeaders });

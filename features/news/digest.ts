@@ -9,6 +9,7 @@ import { emailColors, emailFont, emailFrame, escapeEmailHtml } from "@/lib/email
 import { formatDate } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { siteUrl } from "@/lib/site";
+import { z } from "zod";
 
 export type DigestDeadline = { models: string; quarter: number; fiscalYear: number; opensOn: string; dueOn: string };
 type DigestGuide = { title: string; url: string };
@@ -23,6 +24,12 @@ export type MonthlyDigest = {
 
 export type MoneyTip = { title: string; description: string; url: string };
 
+/** One Magnet headline, title and source kept as published. */
+export type DigestNews = { title: string; url: string; source: string };
+
+/** Yesterday's public Magnet feed for the Tuesday issue. */
+export const spainNewsUrl = "https://magnet.stackedge.ai/api/public/nevio-news";
+
 export type WeeklyDigest = {
   /** The Tuesday the issue goes out, as YYYY-MM-DD. */
   issueDay: string;
@@ -33,6 +40,8 @@ export type WeeklyDigest = {
   deadlines: DigestDeadline[];
   /** One published guide, advanced one step per ISO week. */
   moneyTip: MoneyTip;
+  /** Up to five Magnet headlines. Empty when the feed fails or has nothing. */
+  news: DigestNews[];
 };
 
 type DeadlineRow = {
@@ -180,11 +189,56 @@ export function monthlyDigest(issueDay: string): MonthlyDigest {
   };
 }
 
+const magnetItemSchema = z.object({
+  title: z.string().min(1),
+  url: z.string().url(),
+  source: z.string().min(1),
+});
+
+const magnetFeedSchema = z.object({
+  items: z.array(z.unknown()),
+});
+
+/**
+ * The Magnet headlines for this issue, five at most. A timeout, a bad answer or an empty list
+ * returns nothing: the issue still goes out, without the block.
+ */
+export async function readSpainNews(fetcher: typeof fetch = fetch): Promise<DigestNews[]> {
+  try {
+    const response = await fetcher(spainNewsUrl, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(8_000),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      return [];
+    }
+    const parsed = magnetFeedSchema.safeParse(await response.json());
+    if (!parsed.success) {
+      return [];
+    }
+    const items: DigestNews[] = [];
+    for (const raw of parsed.data.items) {
+      const item = magnetItemSchema.safeParse(raw);
+      if (!item.success) {
+        continue;
+      }
+      items.push({ title: item.data.title, url: item.data.url, source: item.data.source });
+      if (items.length === 5) {
+        break;
+      }
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+
 /**
  * One Tuesday issue: rule changes and guides from the seven days ending on the issue day,
- * filing windows that close in the 75 days after it, and the week's money tip.
+ * filing windows that close in the 75 days after it, the week's money tip, and any Magnet headlines.
  */
-export function weeklyDigest(issueDay: string): WeeklyDigest {
+export function weeklyDigest(issueDay: string, news: readonly DigestNews[] = []): WeeklyDigest {
   const since = addCalendarDays(issueDay, -6);
   const inWeek = (day: string) => day >= since && day <= issueDay;
   return {
@@ -194,6 +248,7 @@ export function weeklyDigest(issueDay: string): WeeklyDigest {
     guides: guidesChecked(inWeek),
     deadlines: closingDeadlines(issueDay, 75),
     moneyTip: moneyTipForIssue(issueDay),
+    news: news.slice(0, 5),
   };
 }
 
@@ -232,6 +287,9 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
   for (const change of digest.changes) {
     blocks.push(`${change.title[locale]}\n${change.body[locale]}\n${es ? "Fuente" : "Source"}: ${change.source.url}`);
   }
+  if (digest.news.length > 0) {
+    blocks.push([es ? "Esta semana en España" : "This week in Spain", ...digest.news.map((item) => `${item.title}: ${item.url} · ${item.source}`)].join("\n"));
+  }
   if (credit) {
     blocks.push(`${communityLabel(locale)}\n${credit.title[locale]}\n${credit.who[locale]}\n${es ? "Fuente" : "Source"}: ${credit.sourceUrl}`);
   }
@@ -267,7 +325,7 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
 
 /**
  * The HTML of an issue, built from the same digest as the text: one card per change with a short
- * source link, a box for the deadlines, the money tip as a card, the guides as links, and one NEVIO line at the bottom.
+ * source link, the Magnet headlines, a box for the deadlines, the money tip as a card, the guides as links, and one NEVIO line at the bottom.
  * Resend fills in the unsubscribe link.
  */
 export function digestHtml(digest: WeeklyDigest, locale: UiLocale): string {
@@ -291,6 +349,12 @@ export function digestHtml(digest: WeeklyDigest, locale: UiLocale): string {
 </td></tr></table>`,
           )
           .join("");
+  const newsLabel = es ? "Esta semana en España" : "This week in Spain";
+  const news =
+    digest.news.length === 0
+      ? ""
+      : `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(newsLabel)}</p>
+${digest.news.map((item) => `<p style="margin:0 0 8px;font-family:${f};font-size:14px;line-height:21px"><a href="${e(item.url)}" style="color:${c.purple};font-weight:600;text-decoration:none">${e(item.title)}</a> · ${e(item.source)}</p>`).join("")}`;
   // Fragments only. Empty contact properties leave this block with no text, box or heading.
   const regional = "<!-- regional -->{{{contact.region_title}}}{{{contact.region_text}}}{{{contact.region_url}}}<!-- /regional -->";
   const deadlines =
@@ -321,7 +385,7 @@ ${digest.guides.map((guide) => `<p style="margin:0 0 8px;font-family:${f};font-s
   const closing = `<p style="margin:0 0 10px;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}"><a href="${siteUrl}" style="color:${c.navy};font-weight:700;text-decoration:none">NEVIO</a> · <a href="${siteUrl}" style="color:${c.purple};font-weight:700">${e(siteUrl)}</a></p><p style="margin:0;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}">${e(
     es ? "Recibes este correo porque te suscribiste en nevio.stackedge.ai. NEVIO no es un asesor fiscal." : "You get this email because you subscribed on nevio.stackedge.ai. NEVIO is not a tax adviser.",
   )} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">${e(es ? "Darme de baja" : "Unsubscribe")}</a></p>`;
-  return emailFrame(`${intro}${changes}${regional}${deadlines}${moneyTip}${guides}<div style="height:12px"></div>`, {
+  return emailFrame(`${intro}${changes}${news}${regional}${deadlines}${moneyTip}${guides}<div style="height:12px"></div>`, {
     eyebrow: es ? "Newsletter semanal" : "Weekly newsletter",
     title: subject.replace("NEVIO · ", ""),
     locale,
