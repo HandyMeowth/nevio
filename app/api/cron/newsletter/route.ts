@@ -15,7 +15,8 @@ export const maxDuration = 300;
 /**
  * The weekly newsletter, on Tuesday morning in Madrid. Each subscriber's contact properties receive
  * that week's community credit, or empty strings when they gave no region. One issue then goes to
- * each language segment. A week with nothing new and no deadline inside 21 days is not sent.
+ * each language segment. The money tip is on every issue, so Tuesday still sends when the week
+ * has nothing new and no deadline inside 21 days.
  * Resend adds the unsubscribe link.
  */
 export async function GET(request: Request) {

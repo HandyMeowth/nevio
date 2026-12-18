@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { digestEmail, digestHtml, mergeDeadlineLines, monthlyDigest, nextConfirmationDeadlines, previousMonth, regionContactProperties, regionalIssueCredit, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { articles } from "@/features/guides/articles";
+import { digestEmail, digestHtml, mergeDeadlineLines, moneyTipSlugs, monthlyDigest, nextConfirmationDeadlines, previousMonth, regionContactProperties, regionalIssueCredit, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
 import { addCalendarDays } from "@/features/taxes/rules/dates";
 import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { siteUrl } from "@/lib/site";
@@ -59,13 +60,52 @@ describe("weekly digest", () => {
     expect(digestEmail(weeklyDigest("2026-06-02"), "es").text).toContain("Esta semana no cambió ninguna");
   });
 
-  it("stays quiet without a change, a guide, or a deadline inside 21 days", () => {
+  it("sends a week with no change and no deadline inside 21 days, because the money tip is there", () => {
     const quiet = weeklyDigest("2026-06-02");
     expect(quiet.changes).toEqual([]);
     expect(quiet.guides).toEqual([]);
     expect(quiet.deadlines.length).toBeGreaterThan(0);
     expect(quiet.deadlines.every((item) => item.dueOn > "2026-06-23")).toBe(true);
-    expect(weeklyDigestSends(quiet)).toBe(false);
+    expect(weeklyDigestSends(quiet)).toBe(true);
+    const es = digestEmail(quiet, "es");
+    const en = digestEmail(quiet, "en");
+    expect(es.text.indexOf("Próximos plazos:")).toBeLessThan(es.text.indexOf("Dinero que quizá no reclamas"));
+    expect(es.text).toContain(quiet.moneyTip.title);
+    expect(es.text).toContain(quiet.moneyTip.description);
+    expect(es.text).toContain(quiet.moneyTip.url);
+    expect(en.text).toContain("Money you may be missing");
+    const html = digestHtml(quiet, "en");
+    expect(html.indexOf("Next deadlines")).toBeLessThan(html.indexOf("Money you may be missing"));
+    expect(html).toContain(`href="${quiet.moneyTip.url}"`);
+    expect(html.indexOf(quiet.moneyTip.title)).toBeLessThan(html.indexOf(quiet.moneyTip.description));
+    expect(digestHtml(quiet, "es")).toContain("Dinero que quizá no reclamas");
+  });
+
+  it("rotates the money tip one guide per week and returns to the first after six", () => {
+    const start = "2026-01-06";
+    const slugOf = (url: string) => url.slice(url.lastIndexOf("/") + 1);
+    const firstTip = weeklyDigest(start).moneyTip;
+    const nextTip = weeklyDigest(addCalendarDays(start, 7)).moneyTip;
+    const wrappedTip = weeklyDigest(addCalendarDays(start, 7 * moneyTipSlugs.length)).moneyTip;
+    const first = slugOf(firstTip.url);
+    const next = slugOf(nextTip.url);
+    const index = moneyTipSlugs.indexOf(first as (typeof moneyTipSlugs)[number]);
+    const article = articles.find((item) => item.slug === first);
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(next).toBe(moneyTipSlugs[(index + 1) % moneyTipSlugs.length]);
+    expect(next).not.toBe(first);
+    expect(slugOf(wrappedTip.url)).toBe(first);
+    expect(wrappedTip).toEqual(firstTip);
+    expect(firstTip.title).toBe(article?.title);
+    expect(firstTip.description).toBe(article?.description);
+    expect(firstTip.url).toBe(`${siteUrl}/guias/${first}`);
+  });
+
+  it("lists money tip slugs that are published guides", () => {
+    expect(moneyTipSlugs).toHaveLength(6);
+    for (const slug of moneyTipSlugs) {
+      expect(articles.some((article) => article.slug === slug)).toBe(true);
+    }
   });
 
   it("sends when a deadline closes within 21 days, and when the week has a change", () => {

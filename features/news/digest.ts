@@ -1,4 +1,4 @@
-import { articles } from "@/features/guides/articles";
+import { articleBySlug, articles } from "@/features/guides/articles";
 import { deadlinesForYear, upcomingDeadlines } from "@/features/taxes/calendar";
 import type { CommunityId } from "@/features/taxes/communities";
 import type { CreditText } from "@/features/taxes/regional-credits";
@@ -21,6 +21,8 @@ export type MonthlyDigest = {
   deadlines: DigestDeadline[];
 };
 
+export type MoneyTip = { title: string; description: string; url: string };
+
 export type WeeklyDigest = {
   /** The Tuesday the issue goes out, as YYYY-MM-DD. */
   issueDay: string;
@@ -29,6 +31,8 @@ export type WeeklyDigest = {
   changes: RuleChange[];
   guides: DigestGuide[];
   deadlines: DigestDeadline[];
+  /** One published guide, advanced one step per ISO week. */
+  moneyTip: MoneyTip;
 };
 
 type DeadlineRow = {
@@ -76,6 +80,29 @@ function isoWeekNumber(iso: string): number {
   const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
   const dayOfYear = Math.floor((date.getTime() - yearStart.getTime()) / 86_400_000) + 1;
   return Math.ceil(dayOfYear / 7);
+}
+
+/**
+ * Guides that name money an autónomo can still claim. One per issue, in this order,
+ * advanced one step per ISO week, the same way as `regionalIssueCredit`.
+ */
+export const moneyTipSlugs = [
+  "new-activity-income-tax-reduction",
+  "reduced-contribution-new-autonomos",
+  "self-employed-contribution-2026-spain",
+  "autonomo-and-employee-at-the-same-time",
+  "deductible-expenses-autonomo-spain-2026",
+  "how-to-pay-less-tax-as-autonomo-in-spain",
+] as const;
+
+/** Title, description and URL of the guide for this issue, read from the published article. */
+export function moneyTipForIssue(issueDay: string): MoneyTip {
+  const slug = moneyTipSlugs[(isoWeekNumber(issueDay) - 1) % moneyTipSlugs.length];
+  const article = articleBySlug(slug);
+  if (!article) {
+    throw new Error(`money tip guide missing: ${slug}`);
+  }
+  return { title: article.title, description: article.description, url: `${siteUrl}/guias/${article.slug}` };
 }
 
 export type RegionalIssueCredit = { id: string; title: CreditText; who: CreditText; sourceUrl: string };
@@ -155,7 +182,7 @@ export function monthlyDigest(issueDay: string): MonthlyDigest {
 
 /**
  * One Tuesday issue: rule changes and guides from the seven days ending on the issue day,
- * and filing windows that close in the 75 days after it.
+ * filing windows that close in the 75 days after it, and the week's money tip.
  */
 export function weeklyDigest(issueDay: string): WeeklyDigest {
   const since = addCalendarDays(issueDay, -6);
@@ -166,11 +193,15 @@ export function weeklyDigest(issueDay: string): WeeklyDigest {
     changes: ruleChanges().filter((change) => inWeek(change.date)),
     guides: guidesChecked(inWeek),
     deadlines: closingDeadlines(issueDay, 75),
+    moneyTip: moneyTipForIssue(issueDay),
   };
 }
 
-/** A week with no change, no guide and no deadline inside 21 days is not sent. */
+/** Sends as soon as the issue has a money tip, so Tuesday goes out even when nothing else changed. */
 export function weeklyDigestSends(digest: WeeklyDigest): boolean {
+  if (digest.moneyTip) {
+    return true;
+  }
   const soon = addCalendarDays(digest.issueDay, 21);
   return digest.changes.length > 0 || digest.guides.length > 0 || digest.deadlines.some((item) => item.dueOn <= soon);
 }
@@ -216,6 +247,9 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
       ].join("\n"),
     );
   }
+  if (digest.moneyTip) {
+    blocks.push([es ? "Dinero que quizá no reclamas" : "Money you may be missing", `${digest.moneyTip.title}: ${digest.moneyTip.url}`, digest.moneyTip.description].join("\n"));
+  }
   if (digest.guides.length > 0) {
     blocks.push([es ? "Guías nuevas o revisadas (en inglés):" : "New or checked guides:", ...digest.guides.map((guide) => `• ${guide.title}: ${guide.url}`)].join("\n"));
   }
@@ -233,7 +267,7 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
 
 /**
  * The HTML of an issue, built from the same digest as the text: one card per change with a short
- * source link, a box for the deadlines, the guides as links, and one NEVIO line at the bottom.
+ * source link, a box for the deadlines, the money tip as a card, the guides as links, and one NEVIO line at the bottom.
  * Resend fills in the unsubscribe link.
  */
 export function digestHtml(digest: WeeklyDigest, locale: UiLocale): string {
@@ -271,6 +305,14 @@ ${digest.deadlines
 </tr></table>`,
   )
   .join("")}`;
+  const moneyLabel = es ? "Dinero que quizá no reclamas" : "Money you may be missing";
+  const moneyTip = digest.moneyTip
+    ? `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(moneyLabel)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;border:1px solid ${c.line};border-radius:14px;border-collapse:separate"><tr><td style="padding:16px 18px">
+<p style="margin:0 0 8px;font-family:${f};font-size:16px;line-height:22px;font-weight:700"><a href="${digest.moneyTip.url}" style="color:${c.purple};text-decoration:none">${e(digest.moneyTip.title)}</a></p>
+<p style="margin:0;font-family:${f};font-size:14px;line-height:22px;color:${c.navy}">${e(digest.moneyTip.description)}</p>
+</td></tr></table>`
+    : "";
   const guides =
     digest.guides.length === 0
       ? ""
@@ -279,7 +321,7 @@ ${digest.guides.map((guide) => `<p style="margin:0 0 8px;font-family:${f};font-s
   const closing = `<p style="margin:0 0 10px;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}"><a href="${siteUrl}" style="color:${c.navy};font-weight:700;text-decoration:none">NEVIO</a> · <a href="${siteUrl}" style="color:${c.purple};font-weight:700">${e(siteUrl)}</a></p><p style="margin:0;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}">${e(
     es ? "Recibes este correo porque te suscribiste en nevio.stackedge.ai. NEVIO no es un asesor fiscal." : "You get this email because you subscribed on nevio.stackedge.ai. NEVIO is not a tax adviser.",
   )} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">${e(es ? "Darme de baja" : "Unsubscribe")}</a></p>`;
-  return emailFrame(`${intro}${changes}${regional}${deadlines}${guides}<div style="height:12px"></div>`, {
+  return emailFrame(`${intro}${changes}${regional}${deadlines}${moneyTip}${guides}<div style="height:12px"></div>`, {
     eyebrow: es ? "Newsletter semanal" : "Weekly newsletter",
     title: subject.replace("NEVIO · ", ""),
     locale,
