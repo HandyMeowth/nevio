@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { UserCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { requestGestorAction, type GestorRequestState } from "@/features/gestor/services/actions";
-import { gestorPartner, partnerLink, quarterlyNeedLabel } from "@/features/gestor/partner";
+import { gestorPartner, partnerLink, partnerMode, quarterlyNeedLabel } from "@/features/gestor/partner";
 import type { UiLocale } from "@/lib/i18n/locale";
 
 const text = {
@@ -24,6 +24,10 @@ const text = {
       `NEVIO prepara tus cifras y el fichero oficial. ${name}, gestoría colaboradora, revisa y presenta por ti, con un ${percent} % de descuento en sus servicios recurrentes durante ${months} meses para clientes de NEVIO.`,
     partnerGo: (name: string) => `Ir a ${name}`,
     partnerShare: "Cuando contrates, comparte tus cifras con un enlace de solo lectura desde Ajustes.",
+    partnerEnglish: "Te atienden también en inglés; el asesoramiento en inglés es por escrito.",
+    partnerConsent: (name: string) => `Acepto que NEVIO envíe a ${name} mi correo y lo que necesito, para que me escriban.`,
+    partnerSend: (name: string) => `Enviar mi solicitud a ${name}`,
+    partnerSent: (name: string) => `Hecho. ${name} te escribirá a tu correo.`,
   },
   en: {
     title: "Would you rather have a gestor file for you?",
@@ -41,6 +45,10 @@ const text = {
       `NEVIO prepares your figures and the official file. ${name}, our partner gestoría, checks and files for you, with ${percent}% off their recurring services for ${months} months for NEVIO customers.`,
     partnerGo: (name: string) => `Go to ${name}`,
     partnerShare: "Once you sign up, share your figures with a read-only link from Settings.",
+    partnerEnglish: "They serve you in English too; advice in English is given in writing.",
+    partnerConsent: (name: string) => `I agree that NEVIO sends ${name} my email and what I need, so they can write to me.`,
+    partnerSend: (name: string) => `Send my request to ${name}`,
+    partnerSent: (name: string) => `Done. ${name} will write to your email.`,
   },
 } as const;
 
@@ -55,8 +63,9 @@ export function GestorCard({ locale, demo = false, modules = false }: { locale: 
   const [demoSent, setDemoSent] = useState(false);
   const done = state.status === "sent" || demoSent;
   const [need, setNeed] = useState<"quarterly" | "renta" | "both">("both");
+  const mode = partnerMode(gestorPartner);
   // With the partner's landing page agreed, the card sends the person there instead of collecting a request.
-  if (gestorPartner.landingUrl) {
+  if (mode === "landing" && gestorPartner.landingUrl) {
     return (
       <Card className="p-5">
         <h2 className="flex items-center gap-2 text-xl font-semibold text-navy">
@@ -82,16 +91,20 @@ export function GestorCard({ locale, demo = false, modules = false }: { locale: 
       </Card>
     );
   }
+  const toPartner = mode === "email";
   return (
     <Card className="p-5">
       <h2 className="flex items-center gap-2 text-xl font-semibold text-navy">
         <UserCheck aria-hidden="true" className="h-5 w-5 text-brand-action" />
         {t.title}
       </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-ink">{t.body}</p>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-ink">
+        {toPartner ? t.partnerBody(gestorPartner.name, gestorPartner.discountPercent, gestorPartner.months) : t.body}
+      </p>
+      {toPartner ? <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{t.partnerEnglish}</p> : null}
       {done ? (
         <p className="mt-4 text-sm font-semibold text-sage-ink" role="status">
-          {demo ? t.demo : t.sent}
+          {demo ? t.demo : toPartner ? t.partnerSent(gestorPartner.name) : t.sent}
         </p>
       ) : (
         <form
@@ -115,8 +128,17 @@ export function GestorCard({ locale, demo = false, modules = false }: { locale: 
               </label>
             ))}
           </fieldset>
+          {toPartner ? (
+            <>
+              <input type="hidden" name="locale" value={locale === "en" ? "en" : "es"} />
+              <label className="flex w-full items-start gap-2 text-sm text-ink">
+                <input type="checkbox" name="consent" required className="mt-1" />
+                {t.partnerConsent(gestorPartner.name)}
+              </label>
+            </>
+          ) : null}
           <button type="submit" disabled={pending} className={green}>
-            {pending ? t.sending : t.send}
+            {pending ? t.sending : toPartner ? t.partnerSend(gestorPartner.name) : t.send}
           </button>
           {state.status === "error" ? (
             <p className="w-full text-sm text-danger" role="alert">

@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email/send";
 import { legalOwner } from "@/lib/legal/owner";
 import { getSessionContext } from "@/lib/auth/session";
 import { createShare, revokeShares } from "@/features/gestor/services/shares";
+import { gestorPartner, partnerMode, partnerRequest } from "@/features/gestor/partner";
 import { siteUrl } from "@/lib/site";
 
 export type GestorRequestState = { status: "idle" | "sent" | "error" };
@@ -26,6 +27,20 @@ export async function requestGestorAction(_previous: GestorRequestState, form: F
   const email = context.user.email?.trim() ?? "";
   if (!email.includes("@")) {
     return { status: "error" };
+  }
+  // With the partner's address set, the request goes to them, and only if the person ticked the box.
+  if (partnerMode(gestorPartner) === "email" && gestorPartner.requestEmail) {
+    if (form.get("consent") !== "on") {
+      return { status: "error" };
+    }
+    const locale = form.get("locale") === "en" ? "en" : "es";
+    const request = partnerRequest({ email, need, locale, discountPercent: gestorPartner.discountPercent, months: gestorPartner.months });
+    const delivered = await sendEmail({ to: gestorPartner.requestEmail, replyTo: email, subject: request.subject, text: request.text });
+    if (delivered) {
+      // A copy for Benoit, to count the requests sent to the partner.
+      await sendEmail({ to: legalOwner.email, subject: `Copia: ${request.subject}`, text: `Enviado a ${gestorPartner.name} (${gestorPartner.requestEmail}).\n\n${request.text}` });
+    }
+    return { status: delivered ? "sent" : "error" };
   }
   const sent = await sendEmail({
     to: legalOwner.email,
