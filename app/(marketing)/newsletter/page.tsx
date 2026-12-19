@@ -10,7 +10,7 @@ import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
   title: "Newsletter semanal para autónomos",
-  description: "Cada martes, lo que cambió para los autónomos en España, según tu comunidad y tu año de alta.",
+  description: "Cada martes, lo que cambió para los autónomos en España, según tu comunidad y tu año de alta, y la vida en España: vivienda, trámites, cultura y ayudas.",
   alternates: { canonical: "/newsletter" },
   robots: { index: true, follow: true },
 };

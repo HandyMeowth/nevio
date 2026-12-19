@@ -42,6 +42,8 @@ export type WeeklyDigest = {
   moneyTip: MoneyTip;
   /** Up to five Magnet headlines. Empty when the feed fails or has nothing. */
   news: DigestNews[];
+  /** One "Living in Spain" article, advanced one step per ISO week. Null when none is published. */
+  livingTip: MoneyTip | null;
 };
 
 type DeadlineRow = {
@@ -111,6 +113,18 @@ export function moneyTipForIssue(issueDay: string): MoneyTip {
   if (!article) {
     throw new Error(`money tip guide missing: ${slug}`);
   }
+  return { title: article.title, description: article.description, url: `${siteUrl}/guias/${article.slug}` };
+}
+
+/**
+ * The "Living in Spain" article of this issue: the published articles of the living category,
+ * in their listed order, advanced one step per ISO week. A new living article joins the rotation
+ * as soon as it is published.
+ */
+export function livingTipForIssue(issueDay: string): MoneyTip | null {
+  const living = articles.filter((article) => article.category === "living");
+  if (living.length === 0) return null;
+  const article = living[(isoWeekNumber(issueDay) - 1) % living.length];
   return { title: article.title, description: article.description, url: `${siteUrl}/guias/${article.slug}` };
 }
 
@@ -248,6 +262,7 @@ export function weeklyDigest(issueDay: string, news: readonly DigestNews[] = [])
     guides: guidesChecked(inWeek),
     deadlines: closingDeadlines(issueDay, 75),
     moneyTip: moneyTipForIssue(issueDay),
+    livingTip: livingTipForIssue(issueDay),
     news: news.slice(0, 5),
   };
 }
@@ -289,6 +304,9 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
   }
   if (digest.news.length > 0) {
     blocks.push([es ? "Esta semana en España" : "This week in Spain", ...digest.news.map((item) => `${item.title}: ${item.url} · ${item.source}`)].join("\n"));
+  }
+  if (digest.livingTip) {
+    blocks.push([es ? "Vivir en España" : "Living in Spain", `${digest.livingTip.title}: ${digest.livingTip.url}`, digest.livingTip.description].join("\n"));
   }
   if (credit) {
     blocks.push(`${communityLabel(locale)}\n${credit.title[locale]}\n${credit.who[locale]}\n${es ? "Fuente" : "Source"}: ${credit.sourceUrl}`);
@@ -369,6 +387,13 @@ ${digest.deadlines
 </tr></table>`,
   )
   .join("")}`;
+  const living = digest.livingTip
+    ? `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(es ? "Vivir en España" : "Living in Spain")}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;border:1px solid ${c.line};border-radius:14px;border-collapse:separate"><tr><td style="padding:16px 18px">
+<p style="margin:0 0 8px;font-family:${f};font-size:16px;line-height:22px;font-weight:700"><a href="${digest.livingTip.url}" style="color:${c.purple};text-decoration:none">${e(digest.livingTip.title)}</a></p>
+<p style="margin:0;font-family:${f};font-size:14px;line-height:22px;color:${c.navy}">${e(digest.livingTip.description)}</p>
+</td></tr></table>`
+    : "";
   const moneyLabel = es ? "Dinero que quizá no reclamas" : "Money you may be missing";
   const moneyTip = digest.moneyTip
     ? `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(moneyLabel)}</p>
@@ -385,7 +410,7 @@ ${digest.guides.map((guide) => `<p style="margin:0 0 8px;font-family:${f};font-s
   const closing = `<p style="margin:0 0 10px;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}"><a href="${siteUrl}" style="color:${c.navy};font-weight:700;text-decoration:none">NEVIO</a> · <a href="${siteUrl}" style="color:${c.purple};font-weight:700">${e(siteUrl)}</a></p><p style="margin:0;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}">${e(
     es ? "Recibes este correo porque te suscribiste en nevio.stackedge.ai. NEVIO no es un asesor fiscal." : "You get this email because you subscribed on nevio.stackedge.ai. NEVIO is not a tax adviser.",
   )} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">${e(es ? "Darme de baja" : "Unsubscribe")}</a></p>`;
-  return emailFrame(`${intro}${changes}${news}${regional}${deadlines}${moneyTip}${guides}<div style="height:12px"></div>`, {
+  return emailFrame(`${intro}${changes}${news}${living}${regional}${deadlines}${moneyTip}${guides}<div style="height:12px"></div>`, {
     eyebrow: es ? "Newsletter semanal" : "Weekly newsletter",
     title: subject.replace("NEVIO · ", ""),
     locale,
