@@ -22,6 +22,10 @@ import { taxRefundSpainEmployees2026 } from "@/features/guides/articles/tax-refu
 import { january2027TaxDeadlinesAutonomos } from "@/features/guides/articles/january-2027-tax-deadlines-autonomos";
 import { verifactuDelayedToOctober2028 } from "@/features/guides/articles/verifactu-delayed-to-october-2028";
 import { whoMustFileModelo130 } from "@/features/guides/articles/who-must-file-modelo-130";
+import { rentingAHomeInSpainRules } from "@/features/guides/articles/renting-a-home-in-spain-rules";
+import { empadronamientoBarcelonaMadridMalaga } from "@/features/guides/articles/empadronamiento-barcelona-madrid-malaga";
+import { freeMuseumDaysBarcelonaMadridMalaga } from "@/features/guides/articles/free-museum-days-barcelona-madrid-malaga";
+import { freeBusinessSupportBarcelonaMadridMalaga } from "@/features/guides/articles/free-business-support-barcelona-madrid-malaga";
 
 export { articleCategories, type Article, type ArticleCategory } from "@/features/guides/articles/types";
 
@@ -30,6 +34,10 @@ export { articleCategories, type Article, type ArticleCategory } from "@/feature
  * and add its path to `indexedPaths` in `lib/site.ts`: a test checks that both lists agree.
  */
 export const articles: readonly Article[] = [
+  rentingAHomeInSpainRules,
+  empadronamientoBarcelonaMadridMalaga,
+  freeBusinessSupportBarcelonaMadridMalaga,
+  freeMuseumDaysBarcelonaMadridMalaga,
   taxRefundSpainEmployees2026,
   january2027TaxDeadlinesAutonomos,
   autonomoInSpainAsAForeigner,
