@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { articles } from "@/features/guides/articles";
-import { digestEmail, digestHtml, mergeDeadlineLines, moneyTipSlugs, monthlyDigest, nextConfirmationDeadlines, previousMonth, readSpainNews, regionContactProperties, regionalIssueCredit, spainNewsUrl, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { digestEmail, digestHtml, livingTipForIssue, mergeDeadlineLines, moneyTipSlugs, monthlyDigest, nextConfirmationDeadlines, previousMonth, readSpainNews, regionContactProperties, regionalIssueCredit, spainNewsUrl, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
 import { addCalendarDays } from "@/features/taxes/rules/dates";
 import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { siteUrl } from "@/lib/site";
@@ -242,5 +242,19 @@ describe("confirmation deadlines", () => {
     expect(lines[0]?.models).toBe("130 y 303");
     expect(lines[1]?.models).toBe("130 y 303");
     expect(lines[0]?.dueOn < lines[1]?.dueOn).toBe(true);
+  });
+
+  it("adds one Living in Spain article per issue, moving to the next one each week", () => {
+    const first = livingTipForIssue("2026-12-22");
+    const second = livingTipForIssue("2026-12-29");
+    expect(first).not.toBeNull();
+    expect(second).not.toBeNull();
+    expect(first?.url).not.toBe(second?.url);
+    expect(first?.url).toMatch(/\/guias\//);
+    const digest = weeklyDigest("2026-12-22");
+    const text = digestEmail(digest, "en").text;
+    expect(text).toContain("Living in Spain");
+    expect(text).toContain(first!.title);
+    expect(digestHtml(digest, "es")).toContain("Vivir en España");
   });
 });
