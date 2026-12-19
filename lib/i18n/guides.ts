@@ -18,7 +18,7 @@ export type GuidesText = {
   articlesIntro: string;
   /** Shown on an article when the reader's language is not English. */
   englishTag: string;
-  categories: Record<"moving" | "start" | "filing" | "saving" | "news", string>;
+  categories: Record<"moving" | "living" | "start" | "filing" | "saving" | "news", string>;
   articleCheckedOn: (date: string) => string;
   search: { label: string; topics: string; read: string; all: string; placeholder: string; clear: string; results: (count: number) => string; empty: string };
 };
@@ -44,6 +44,7 @@ export const guidesText: Record<UiLocale, GuidesText> = {
     englishTag: "In English",
     categories: {
       moving: "Moving to Spain",
+      living: "Living in Spain",
       start: "Getting started",
       filing: "Filing",
       saving: "Paying the right amount",
@@ -81,6 +82,7 @@ export const guidesText: Record<UiLocale, GuidesText> = {
     englishTag: "En inglés",
     categories: {
       moving: "Venir a España",
+      living: "Vivir en España",
       start: "Empezar",
       filing: "Declarar",
       saving: "Pagar lo justo",

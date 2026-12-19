@@ -1,7 +1,7 @@
 import type { Guide } from "@/features/guides/guides";
 
 /** The families an article belongs to, in the order the guides page lists them. */
-export const articleCategories = ["start", "filing", "saving", "news", "moving"] as const;
+export const articleCategories = ["start", "filing", "saving", "news", "living", "moving"] as const;
 export type ArticleCategory = (typeof articleCategories)[number];
 
 /**
