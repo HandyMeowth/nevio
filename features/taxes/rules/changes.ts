@@ -20,12 +20,77 @@ const decree: RuleSource = {
   consultedOn: "2026-12-03",
 };
 
+const pensionDecree: RuleSource = {
+  title: "Pensiones 2027: subida y revalorización (Real Decreto-ley 46/2026, BOE de 16 de diciembre de 2026)",
+  publisher: "La Moncloa",
+  url: "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/inclusion/Paginas/2026/171226-revalorizacion-pensiones.aspx",
+  consultedOn: "2026-12-21",
+};
+
+const calendar2027: RuleSource = {
+  title: "Calendario del contribuyente 2027: hasta el 1 de febrero",
+  publisher: "Agencia Tributaria",
+  url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2027/calendario-anual/febrero/hasta-1-febrero.html",
+  consultedOn: "2026-12-21",
+};
+
 /**
  * What changed in the rules NEVIO uses, newest first. One entry per published change,
  * with its official source and what NEVIO did about it. Nothing is added here without a source.
  */
 export function ruleChanges(): RuleChange[] {
   return [
+    {
+      id: "2026-12-16-mei-2027",
+      date: "2026-12-16",
+      title: {
+        es: "El MEI, parte de la cotización a la Seguridad Social, pasa al 1,00 % en 2027",
+        en: "The MEI, part of the Social Security contribution, becomes 1.00% in 2027",
+      },
+      body: {
+        es: "El Real Decreto-ley 46/2026 sitúa la cotización por el Mecanismo de Equidad Intergeneracional (MEI) en el 1,00 %. En 2026 es del 0,90 %. El Congreso tiene que convalidar el decreto.",
+        en: "Real Decreto-ley 46/2026 sets the contribution for the Intergenerational Equity Mechanism (MEI) at 1.00%. In 2026 it is 0.90%. Congress has to validate the decree.",
+      },
+      effect: {
+        es: "En revisión: NEVIO todavía no lo aplica. Su estimación de la cuota sigue siendo solo para 2026.",
+        en: "Under review: NEVIO does not apply it yet. Its contribution estimate is still for 2026 only.",
+      },
+      source: pensionDecree,
+    },
+    {
+      id: "2026-12-16-pensions-2027",
+      date: "2026-12-16",
+      title: {
+        es: "Las pensiones suben un 3,5 % en 2027 y la máxima llega a 3.481,00 EUR al mes",
+        en: "Pensions rise 3.5% in 2027 and the maximum reaches 3,481.00 EUR a month",
+      },
+      body: {
+        es: "El Real Decreto-ley 46/2026 revaloriza las pensiones un 3,5 % con carácter general desde el 1 de enero de 2027. El límite máximo será de 3.481,00 EUR al mes, 48.734,00 EUR al año. El Congreso tiene que convalidar el decreto.",
+        en: "Real Decreto-ley 46/2026 raises pensions by 3.5% in general from 1 January 2027. The maximum will be 3,481.00 EUR a month, 48,734.00 EUR a year. Congress has to validate the decree.",
+      },
+      effect: {
+        es: "En revisión: NEVIO todavía no lo aplica. Su estimación de la jubilación sigue usando la pensión máxima de 2026.",
+        en: "Under review: NEVIO does not apply it yet. Its retirement estimate still uses the 2026 maximum pension.",
+      },
+      source: pensionDecree,
+    },
+    {
+      id: "2026-12-16-calendar-2027",
+      date: "2026-12-16",
+      title: {
+        es: "La Agencia Tributaria publica el calendario del contribuyente 2027",
+        en: "The Agencia Tributaria publishes the 2027 taxpayer calendar",
+      },
+      body: {
+        es: "Los modelos 130 y 303 del cuarto trimestre de 2026 y el resumen anual de IVA, el modelo 390, se presentan hasta el 1 de febrero de 2027.",
+        en: "The Modelos 130 and 303 for the fourth quarter of 2026 and the annual VAT summary, the Modelo 390, are due by 1 February 2027.",
+      },
+      effect: {
+        es: "Comprobado: NEVIO ya usa el 1 de febrero de 2027 para los modelos 130 y 303 del cuarto trimestre. Las demás fechas de 2027 están en revisión.",
+        en: "Checked: NEVIO already uses 1 February 2027 for the fourth-quarter Modelos 130 and 303. The other 2027 dates are under review.",
+      },
+      source: calendar2027,
+    },
     {
       id: "2026-11-25-verifactu",
       date: "2026-11-25",

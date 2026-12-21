@@ -2,16 +2,18 @@ import { describe, expect, it } from "vitest";
 import { ruleAlertsDue } from "@/features/reminders/rule-alerts";
 import { ruleChanges } from "@/features/taxes/rules/changes";
 
-const all = ruleChanges();
+const today = "2026-12-03";
+// The log grows every week: these cases look at it as it stood on that day.
+const all = ruleChanges().filter((change) => change.date <= today);
 
 describe("ruleAlertsDue", () => {
   it("sends the changes published since the user asked for alerts", () => {
-    const due = ruleAlertsDue({ today: "2026-12-03", alertsOnSince: "2026-11-01T10:00:00Z", alreadySent: [] });
+    const due = ruleAlertsDue({ today, alertsOnSince: "2026-11-01T10:00:00Z", alreadySent: [] });
     expect(due.map((change) => change.id)).toEqual(all.map((change) => change.id));
   });
 
   it("says nothing about what happened before the user asked", () => {
-    expect(ruleAlertsDue({ today: "2026-12-03", alertsOnSince: "2026-12-01T00:00:00Z", alreadySent: [] })).toEqual([]);
+    expect(ruleAlertsDue({ today, alertsOnSince: "2026-12-01T00:00:00Z", alreadySent: [] })).toEqual([]);
   });
 
   it("never repeats a change that already went out", () => {
@@ -19,7 +21,7 @@ describe("ruleAlertsDue", () => {
     if (!first) {
       throw new Error("no change");
     }
-    const due = ruleAlertsDue({ today: "2026-12-03", alertsOnSince: "2026-01-01T00:00:00Z", alreadySent: [first.id] });
+    const due = ruleAlertsDue({ today, alertsOnSince: "2026-01-01T00:00:00Z", alreadySent: [first.id] });
     expect(due.map((change) => change.id)).not.toContain(first.id);
     expect(due).toHaveLength(all.length - 1);
   });
