@@ -22,8 +22,10 @@ export function fairUseNote(name: string, locale: "es" | "en"): string {
 }
 
 const checked = { es: "7 de diciembre de 2026", en: "7 December 2026" };
-/** TaxDown and Quipu were read again on their own sites on this day; the others keep the earlier check. */
+/** Quipu was read again on its own site on this day; the others keep the earlier check. */
 const checkedTaxdownQuipu = { es: "10 de diciembre de 2026", en: "10 December 2026" };
+/** TaxDown and renn were read on their own sites on this day. */
+const checkedTaxdownRenn = { es: "22 de diciembre de 2026", en: "22 December 2026" };
 
 const nevioCommon = {
   es: {
@@ -51,7 +53,7 @@ export const comparisons: readonly Comparison[] = [
     metaDescription: "NEVIO o TaxDown: una herramienta que calcula y explica tus impuestos, o una gestoría online que presenta por ti. Precio, permanencia y qué incluye.",
     rows: {
       es: (price) => [
-        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Standard 29,90 € al mes más IVA (36,18 € con IVA); Premium 59,90 € más IVA; permanencia mínima de 3 meses" },
+        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Standard 29,90 € al mes más IVA (36,18 € con IVA); Premium 59,90 € más IVA (72,48 € con IVA); permanencia mínima de 3 meses" },
         { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Un asesor de TaxDown, como Colaborador Social de la AEAT" },
         { label: "Asesor humano", nevio: "No: NEVIO explica, no asesora", other: "Sí, asesoría fiscal y contable" },
         { label: "Dónde no está disponible", nevio: "País Vasco y Navarra; los módulos se detectan y se derivan al gestor colaborador", other: "País Vasco, Navarra, Canarias, Ceuta y Melilla, ni para quien tributa por módulos, según su web" },
@@ -60,7 +62,7 @@ export const comparisons: readonly Comparison[] = [
         { label: "Para quién encaja mejor", nevio: "Si quieres entender y controlar tus cifras, y presentar tú", other: "Si quieres delegarlo todo en una persona" },
       ],
       en: (price) => [
-        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Standard 29.90 EUR a month plus VAT (36.18 EUR with VAT); Premium 59.90 EUR plus VAT; 3-month minimum term" },
+        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Standard 29.90 EUR a month plus VAT (36.18 EUR with VAT); Premium 59.90 EUR plus VAT (72.48 EUR with VAT); 3-month minimum term" },
         { label: "Who files the returns", nevio: nevioCommon.en.files, other: "A TaxDown adviser, as an AEAT Colaborador Social" },
         { label: "Human adviser", nevio: "No: NEVIO explains, it does not advise", other: "Yes, tax and accounting advice" },
         { label: "Where it is not available", nevio: "The Basque Country and Navarre; módulos are detected and referred to the partner gestor", other: "The Basque Country, Navarre, the Canary Islands, Ceuta and Melilla, and anyone taxed under módulos, according to its site" },
@@ -73,7 +75,43 @@ export const comparisons: readonly Comparison[] = [
       { label: "TaxDown, gestoría online para autónomos (precios de los planes)", url: "https://taxdown.es/asesoria-gestoria/mejor-gestoria-online-autonomos" },
       { label: "Qué es TaxDown (dónde no están disponibles los planes de autónomos)", url: "https://taxdown.es/sobre-taxdown" },
     ],
-    checkedOn: checkedTaxdownQuipu,
+    checkedOn: checkedTaxdownRenn,
+  },
+  {
+    slug: "renn",
+    name: "renn",
+    intro: {
+      es: "renn es una gestoría online con plataforma de facturas y gastos: en sus planes Autopilot, un gestor presenta tus impuestos. NEVIO es una herramienta: calcula, explica cada cifra y te deja el fichero listo para presentar tú.",
+      en: "renn is an online tax firm with an invoicing and expenses platform: on its Autopilot plans, a gestor files your taxes. NEVIO is a tool: it calculates, explains every figure and leaves the file ready for you to file.",
+    },
+    metaDescription: "NEVIO o renn: una herramienta que calcula y explica tus impuestos, o una gestoría online que presenta por ti. Precio, gestor y qué incluye.",
+    rows: {
+      es: (price) => [
+        { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Copilot gratis, sin gestor. Con gestor: Autopilot min 40 € al mes con pago anual o 50 € con pago mensual, con 10 facturas y 10 gastos al mes; Autopilot 50 € o 60 €; Autopilot max 70 € o 80 €; más IVA" },
+        { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Un gestor de renn, en los planes Autopilot" },
+        { label: "Asesor humano", nevio: "No: NEVIO explica, no asesora", other: "Sí, gestor dedicado en los planes Autopilot" },
+        { label: "Si hay un error", nevio: "Cada cifra muestra su regla para que la compruebes antes de presentar", other: "Pagan la multa si el error es suyo, hasta 5.000 € al año en los planes Autopilot" },
+        { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
+        { label: "Ahorros, jubilación y deducciones", nevio: nevioCommon.es.savings, other: "Señala deducciones no aplicadas; ahorro fiscal proactivo desde el plan Autopilot" },
+        { label: "En inglés", nevio: "Sí: la aplicación y las guías", other: "Sí: web y atención en inglés" },
+        { label: "Para quién encaja mejor", nevio: "Si quieres entender y controlar tus cifras, y presentar tú", other: "Si quieres que un gestor lo lleve todo por ti" },
+      ],
+      en: (price) => [
+        { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Copilot free, with no gestor. With a gestor: Autopilot min 40 EUR a month billed yearly or 50 EUR billed monthly, with 10 invoices and 10 expenses a month; Autopilot 50 or 60 EUR; Autopilot max 70 or 80 EUR; plus VAT" },
+        { label: "Who files the returns", nevio: nevioCommon.en.files, other: "A renn gestor, on the Autopilot plans" },
+        { label: "Human adviser", nevio: "No: NEVIO explains, it does not advise", other: "Yes, a dedicated gestor on the Autopilot plans" },
+        { label: "If there is a mistake", nevio: "Every figure shows its rule so you can check it before you file", other: "They pay the fine if the mistake is theirs, up to 5,000 EUR a year on the Autopilot plans" },
+        { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
+        { label: "Savings, retirement and credits", nevio: nevioCommon.en.savings, other: "Flags unclaimed deductions; proactive tax savings from the Autopilot plan" },
+        { label: "In English", nevio: "Yes: the app and the guides", other: "Yes: site and support in English" },
+        { label: "Best fit", nevio: "If you want to understand and control your figures, and file yourself", other: "If you want a gestor to handle everything for you" },
+      ],
+    },
+    sources: [
+      { label: "renn, precios", url: "https://getrenn.com/es/precios" },
+      { label: "renn, gestoría online para autónomos", url: "https://getrenn.com/" },
+    ],
+    checkedOn: checkedTaxdownRenn,
   },
   {
     slug: "taxfix",
