@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { readFounderPlaces } from "@/features/billing/services/founder";
-import { ArrowRight, BarChart3, Camera, Share2, Smartphone, CalendarClock, Calculator, Check, Coins, FileText, PiggyBank, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BarChart3, Camera, Share2, Smartphone, CalendarClock, Calculator, Check, Coins, FileText, PiggyBank, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
@@ -40,6 +40,38 @@ export const metadata: Metadata = {
 };
 
 const tileIcons = [BarChart3, Coins, FileText, Sparkles] as const;
+
+/**
+ * The partner gestoría, shown for trust. Figures from Ayuda T Pymes' own page, read on 24 December 2026:
+ * founded in 2008, more than 20,000 active clients and more than 600 employees.
+ */
+const partnerText = {
+  es: {
+    badge: "En colaboración con Ayuda T Pymes, gestoría con más de 20.000 clientes",
+    title: "¿Lo presentas tú o lo presenta un gestor? Tú eliges",
+    intro: "NEVIO prepara tus cifras y el fichero oficial. Después, decides quién lo presenta.",
+    selfTitle: "Lo presentas tú",
+    selfBody: "Importas el fichero en la Sede de la AEAT, lo revisas y lo firmas, en unos minutos. Con el plan gratuito o el plan NEVIO.",
+    partnerTitle: "Lo presenta Ayuda T Pymes",
+    partnerBody: "Su gestoría revisa tus cifras y presenta por ti, con un 20 % de descuento en sus servicios recurrentes durante un año para clientes de NEVIO. También te atienden en inglés, con el asesoramiento por escrito.",
+    facts: ["Fundada en 2008", "Más de 20.000 clientes activos", "Más de 600 empleados"],
+    factsSource: "Cifras publicadas por Ayuda T Pymes",
+    cta: "Crear mi cuenta",
+  },
+  en: {
+    badge: "In partnership with Ayuda T Pymes, a gestoría with over 20,000 clients",
+    title: "File it yourself or have a gestor file it? You choose",
+    intro: "NEVIO prepares your figures and the official file. Then you decide who files it.",
+    selfTitle: "You file it",
+    selfBody: "You import the file on the AEAT Sede, check it and sign it, in a few minutes. On the free plan or the NEVIO plan.",
+    partnerTitle: "Ayuda T Pymes files it",
+    partnerBody: "Their gestoría checks your figures and files for you, with 20% off their recurring services for a year for NEVIO customers. They serve you in English too, with advice given in writing.",
+    facts: ["Founded in 2008", "Over 20,000 active clients", "Over 600 employees"],
+    factsSource: "Figures published by Ayuda T Pymes",
+    cta: "Create my account",
+  },
+} as const;
+const partnerFactsUrl = "https://ayudatpymes.com/cifras-relevantes/";
 
 // One icon per group of "everything NEVIO does", in the order of the list.
 const groupIcons = [Calculator, Coins, PiggyBank, FileText, CalendarClock, ShieldCheck] as const;
@@ -126,6 +158,10 @@ async function HomeContent() {
               </Link>
             </div>
             <p className="mt-4 text-sm font-medium text-muted">{t.priceLine}</p>
+            <a href="#gestor" className="mt-3 inline-flex items-center gap-2 rounded-pill bg-white/80 px-3 py-1.5 text-sm font-semibold text-navy shadow-sm hover:bg-white">
+              <ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#15803d]" />
+              {partnerText[ui].badge}
+            </a>
             {founder ? (
               <p className="mt-2 inline-flex rounded-pill bg-[#16a34a]/10 px-3 py-1 text-sm font-semibold text-[#15803d]">
                 {ui === "es" ? "Oferta Fundador: −50 % para siempre, 4,95 € al mes. Plazas limitadas." : "Founder offer: 50% off for good, 4.95 EUR a month. Limited places."}
@@ -320,6 +356,43 @@ async function HomeContent() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="gestor" aria-labelledby="gestor-heading" className="mt-16 scroll-mt-6">
+          <h2 id="gestor-heading" className="text-3xl font-bold tracking-tight text-navy">
+            {partnerText[ui].title}
+          </h2>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{partnerText[ui].intro}</p>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <div className="rounded-3xl border border-line bg-surface p-6 shadow-card">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand-action">
+                <FileText aria-hidden="true" strokeWidth={2.25} className="h-5 w-5" />
+              </span>
+              <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{partnerText[ui].selfTitle}</h3>
+              <p className="mt-2 text-sm leading-6 text-ink">{partnerText[ui].selfBody}</p>
+            </div>
+            <div className="rounded-3xl border border-[#16a34a]/30 bg-[#16a34a]/5 p-6 shadow-card">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#16a34a]/10 text-[#15803d]">
+                <UserCheck aria-hidden="true" strokeWidth={2.25} className="h-5 w-5" />
+              </span>
+              <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{partnerText[ui].partnerTitle}</h3>
+              <p className="mt-2 text-sm leading-6 text-ink">{partnerText[ui].partnerBody}</p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {partnerText[ui].facts.map((fact) => (
+                  <li key={fact} className="inline-flex items-center gap-1.5 rounded-pill bg-white px-3 py-1 text-xs font-semibold text-navy">
+                    <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#15803d]" />
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+              <a href={partnerFactsUrl} target="_blank" rel="noopener" className="mt-3 inline-block text-xs text-muted underline underline-offset-2">
+                {partnerText[ui].factsSource}
+              </a>
+            </div>
+          </div>
+          <Link href="/sign-up" className={buttonClassName("primary", "mt-6 h-12 px-7 text-base bg-[#16a34a]! text-white! hover:bg-[#15803d]!")}>
+            {partnerText[ui].cta}
+          </Link>
         </section>
 
         <section aria-labelledby="compare-heading" className="mt-16">
