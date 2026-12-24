@@ -2,13 +2,13 @@
  * The partner gestoría that files for NEVIO's customers. Agreed in writing with Ayuda T on
  * 8 December 2026: 20% off their recurring services for one year, through a landing page of theirs.
  * Until their landing page is live, a request the person agrees to send goes to `requestEmail`, an address
- * Ayuda T gives for NEVIO's customers (asked on 18 December 2026). With neither set, the card keeps
+ * Ayuda T gave for NEVIO's customers on 22 December 2026. With neither set, the card keeps
  * collecting requests for Benoit. They serve in English too, with written advice only (Dana, 18 December 2026).
  */
 export const gestorPartner = {
   name: "Ayuda T",
   landingUrl: null as string | null,
-  requestEmail: null as string | null,
+  requestEmail: "nevio@ayudatpymes.net" as string | null,
   discountPercent: 20,
   months: 12,
 } as const;
