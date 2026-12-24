@@ -29,13 +29,13 @@ const checkedTaxdownRenn = { es: "22 de diciembre de 2026", en: "22 December 202
 
 const nevioCommon = {
   es: {
-    files: "Tú, con el fichero oficial que prepara NEVIO; o Ayuda T, gestoría colaboradora, con un 20 % de descuento",
+    files: "Tú, con el fichero oficial que prepara NEVIO; o Ayuda T Pymes, gestoría colaboradora, con un 20 % de descuento",
     rules: "Sí, casilla por casilla y con el historial de cada regla",
     bank: "Conexión con tu banco (PSD2) o fichero CSV",
     savings: "Pantallas propias: ahorros, jubilación, deducciones de tu comunidad",
   },
   en: {
-    files: "You, with the official file NEVIO prepares; or Ayuda T, our partner gestoría, at 20% off",
+    files: "You, with the official file NEVIO prepares; or Ayuda T Pymes, our partner gestoría, at 20% off",
     rules: "Yes, box by box, with each rule's history",
     bank: "Connection to your bank (PSD2) or a CSV file",
     savings: "Screens of their own: savings, retirement, regional credits",
@@ -55,7 +55,7 @@ export const comparisons: readonly Comparison[] = [
       es: (price) => [
         { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Standard 29,90 € al mes más IVA (36,18 € con IVA); Premium 59,90 € más IVA (72,48 € con IVA); permanencia mínima de 3 meses" },
         { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Un asesor de TaxDown, como Colaborador Social de la AEAT" },
-        { label: "Asesor humano", nevio: "NEVIO explica, no asesora; Ayuda T, gestoría colaboradora, sí, con un 20 % de descuento", other: "Sí, asesoría fiscal y contable" },
+        { label: "Asesor humano", nevio: "NEVIO explica, no asesora; Ayuda T Pymes, gestoría colaboradora, sí, con un 20 % de descuento", other: "Sí, asesoría fiscal y contable" },
         { label: "Dónde no está disponible", nevio: "País Vasco y Navarra; los módulos se detectan y se derivan al gestor colaborador", other: "País Vasco, Navarra, Canarias, Ceuta y Melilla, ni para quien tributa por módulos, según su web" },
         { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
         { label: "Ahorros, jubilación y deducciones", nevio: nevioCommon.es.savings, other: "Las revisa tu asesor" },
@@ -64,7 +64,7 @@ export const comparisons: readonly Comparison[] = [
       en: (price) => [
         { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Standard 29.90 EUR a month plus VAT (36.18 EUR with VAT); Premium 59.90 EUR plus VAT (72.48 EUR with VAT); 3-month minimum term" },
         { label: "Who files the returns", nevio: nevioCommon.en.files, other: "A TaxDown adviser, as an AEAT Colaborador Social" },
-        { label: "Human adviser", nevio: "NEVIO explains, it does not advise; Ayuda T, our partner gestoría, does, at 20% off", other: "Yes, tax and accounting advice" },
+        { label: "Human adviser", nevio: "NEVIO explains, it does not advise; Ayuda T Pymes, our partner gestoría, does, at 20% off", other: "Yes, tax and accounting advice" },
         { label: "Where it is not available", nevio: "The Basque Country and Navarre; módulos are detected and referred to the partner gestor", other: "The Basque Country, Navarre, the Canary Islands, Ceuta and Melilla, and anyone taxed under módulos, according to its site" },
         { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
         { label: "Savings, retirement and credits", nevio: nevioCommon.en.savings, other: "Reviewed by your adviser" },
@@ -89,7 +89,7 @@ export const comparisons: readonly Comparison[] = [
       es: (price) => [
         { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Copilot gratis, sin gestor. Con gestor: Autopilot min 40 € al mes con pago anual o 50 € con pago mensual, con 10 facturas y 10 gastos al mes; Autopilot 50 € o 60 €; Autopilot max 70 € o 80 €; más IVA" },
         { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Un gestor de renn, en los planes Autopilot" },
-        { label: "Asesor humano", nevio: "NEVIO explica, no asesora; Ayuda T, gestoría colaboradora, sí, con un 20 % de descuento", other: "Sí, gestor dedicado en los planes Autopilot" },
+        { label: "Asesor humano", nevio: "NEVIO explica, no asesora; Ayuda T Pymes, gestoría colaboradora, sí, con un 20 % de descuento", other: "Sí, gestor dedicado en los planes Autopilot" },
         { label: "Si hay un error", nevio: "Cada cifra muestra su regla para que la compruebes antes de presentar", other: "Pagan la multa si el error es suyo, hasta 5.000 € al año en los planes Autopilot" },
         { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
         { label: "Ahorros, jubilación y deducciones", nevio: nevioCommon.es.savings, other: "Señala deducciones no aplicadas; ahorro fiscal proactivo desde el plan Autopilot" },
@@ -99,7 +99,7 @@ export const comparisons: readonly Comparison[] = [
       en: (price) => [
         { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Copilot free, with no gestor. With a gestor: Autopilot min 40 EUR a month billed yearly or 50 EUR billed monthly, with 10 invoices and 10 expenses a month; Autopilot 50 or 60 EUR; Autopilot max 70 or 80 EUR; plus VAT" },
         { label: "Who files the returns", nevio: nevioCommon.en.files, other: "A renn gestor, on the Autopilot plans" },
-        { label: "Human adviser", nevio: "NEVIO explains, it does not advise; Ayuda T, our partner gestoría, does, at 20% off", other: "Yes, a dedicated gestor on the Autopilot plans" },
+        { label: "Human adviser", nevio: "NEVIO explains, it does not advise; Ayuda T Pymes, our partner gestoría, does, at 20% off", other: "Yes, a dedicated gestor on the Autopilot plans" },
         { label: "If there is a mistake", nevio: "Every figure shows its rule so you can check it before you file", other: "They pay the fine if the mistake is theirs, up to 5,000 EUR a year on the Autopilot plans" },
         { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
         { label: "Savings, retirement and credits", nevio: nevioCommon.en.savings, other: "Flags unclaimed deductions; proactive tax savings from the Autopilot plan" },
@@ -125,14 +125,14 @@ export const comparisons: readonly Comparison[] = [
       es: (price) => [
         { label: "Precio", nevio: `Gratis para empezar; plan NEVIO ${price} al mes sin IVA, sin permanencia`, other: "Pack Autónomos Pro 39,90 € al mes más IVA, sin permanencia; Premium 59,90 € más IVA" },
         { label: "Quién presenta los modelos", nevio: nevioCommon.es.files, other: "Tu asesor de Taxfix" },
-        { label: "Asesor humano", nevio: "NEVIO explica, no asesora; Ayuda T, gestoría colaboradora, sí, con un 20 % de descuento", other: "Sí, asesor fiscal personal" },
+        { label: "Asesor humano", nevio: "NEVIO explica, no asesora; Ayuda T Pymes, gestoría colaboradora, sí, con un 20 % de descuento", other: "Sí, asesor fiscal personal" },
         { label: "Cada cifra con su regla oficial", nevio: nevioCommon.es.rules, other: "No lo indican en su web" },
         { label: "Para quién encaja mejor", nevio: "Si quieres controlar tus cifras por menos de un tercio del precio", other: "Si quieres un asesor que lo haga por ti" },
       ],
       en: (price) => [
         { label: "Price", nevio: `Free to start; NEVIO plan ${price} a month before VAT, no minimum term`, other: "Pack Autónomos Pro 39.90 EUR a month plus VAT, no minimum term; Premium 59.90 EUR plus VAT" },
         { label: "Who files the returns", nevio: nevioCommon.en.files, other: "Your Taxfix adviser" },
-        { label: "Human adviser", nevio: "NEVIO explains, it does not advise; Ayuda T, our partner gestoría, does, at 20% off", other: "Yes, a personal tax adviser" },
+        { label: "Human adviser", nevio: "NEVIO explains, it does not advise; Ayuda T Pymes, our partner gestoría, does, at 20% off", other: "Yes, a personal tax adviser" },
         { label: "Every figure with its official rule", nevio: nevioCommon.en.rules, other: "Not stated on their site" },
         { label: "Best fit", nevio: "If you want to control your figures for under a third of the price", other: "If you want an adviser to do it for you" },
       ],

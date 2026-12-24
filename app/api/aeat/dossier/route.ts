@@ -8,7 +8,7 @@ import { issuedVatLines } from "@/features/invoices/tax-rows";
 import { ProfileStoreError, readAccountSnapshot } from "@/features/profile/services/store";
 import { isPersonalTaxId } from "@/features/taxes/aeat/file";
 import { buildLibrosRegistro } from "@/features/taxes/aeat/libros-registro";
-import { todayIso } from "@/features/taxes/calendar";
+import { deadlinesForYear, todayIso } from "@/features/taxes/calendar";
 import { buildDossier, dossierFileName } from "@/features/taxes/dossier";
 import { modelo303Period, modelo303Quarters } from "@/features/taxes/modelo303";
 import { modelo349Summary } from "@/features/taxes/modelo349";
@@ -125,7 +125,8 @@ export async function POST(request: Request) {
       })),
     );
 
-    const zip = buildDossier({ year, quarter: q, generatedOn: today, books, estimate303: year303[q - 1], summary349, invoices });
+    const dueOn = deadlinesForYear(year, ["303"]).find((deadline) => deadline.period.quarter === q)?.dueOn ?? null;
+    const zip = buildDossier({ year, quarter: q, generatedOn: today, books, estimate303: year303[q - 1], summary349, invoices, dueOn });
     const fileName = dossierFileName(year, q);
     return new Response(zip.buffer as ArrayBuffer, {
       headers: {

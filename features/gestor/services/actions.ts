@@ -4,7 +4,7 @@ import { sendEmail } from "@/lib/email/send";
 import { legalOwner } from "@/lib/legal/owner";
 import { getSessionContext } from "@/lib/auth/session";
 import { createShare, revokeShares } from "@/features/gestor/services/shares";
-import { gestorPartner, partnerMode, partnerRequest } from "@/features/gestor/partner";
+import { gestorPartner, partnerMode, partnerRequest, partnerRequestCopy } from "@/features/gestor/partner";
 import { siteUrl } from "@/lib/site";
 
 export type GestorRequestState = { status: "idle" | "sent" | "error" };
@@ -39,6 +39,9 @@ export async function requestGestorAction(_previous: GestorRequestState, form: F
     if (delivered) {
       // A copy for Benoit, to count the requests sent to the partner.
       await sendEmail({ to: legalOwner.email, subject: `Copia: ${request.subject}`, text: `Enviado a ${gestorPartner.name} (${gestorPartner.requestEmail}).\n\n${request.text}` });
+      // The person's own copy: what happens next, and how to file if they don't go ahead.
+      const copy = partnerRequestCopy({ partnerName: gestorPartner.name, need, locale, discountPercent: gestorPartner.discountPercent, months: gestorPartner.months, appUrl: siteUrl });
+      await sendEmail({ to: email, subject: copy.subject, text: copy.text });
     }
     return { status: delivered ? "sent" : "error" };
   }

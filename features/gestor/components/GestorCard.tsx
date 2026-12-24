@@ -27,7 +27,8 @@ const text = {
     partnerEnglish: "Te atienden también en inglés; el asesoramiento en inglés es por escrito.",
     partnerConsent: (name: string) => `Acepto que NEVIO envíe a ${name} mi correo y lo que necesito, para que me escriban.`,
     partnerSend: (name: string) => `Enviar mi solicitud a ${name}`,
-    partnerSent: (name: string) => `Hecho. ${name} te escribirá a tu correo.`,
+    partnerSent: (name: string) => `Hecho. ${name} te escribirá a tu correo. Te hemos enviado una copia de la solicitud.`,
+    partnerNext: "Si contratas, dales acceso de solo lectura a tus cifras desde Ajustes. Si al final no sigues con ellos, no cambia nada: presentas tú con el fichero o envías el dossier a tu gestor, en «Tres maneras de presentar».",
   },
   en: {
     title: "Would you rather have a gestor file for you?",
@@ -48,7 +49,8 @@ const text = {
     partnerEnglish: "They serve you in English too; advice in English is given in writing.",
     partnerConsent: (name: string) => `I agree that NEVIO sends ${name} my email and what I need, so they can write to me.`,
     partnerSend: (name: string) => `Send my request to ${name}`,
-    partnerSent: (name: string) => `Done. ${name} will write to your email.`,
+    partnerSent: (name: string) => `Done. ${name} will write to your email. We have sent you a copy of the request.`,
+    partnerNext: "If you sign up, give them read-only access to your figures from Settings. If you decide not to go ahead, nothing changes: you file yourself with the file or send the dossier to your gestor, under \u201cThree ways to file\u201d.",
   },
 } as const;
 
@@ -67,7 +69,7 @@ export function GestorCard({ locale, demo = false, modules = false }: { locale: 
   // With the partner's landing page agreed, the card sends the person there instead of collecting a request.
   if (mode === "landing" && gestorPartner.landingUrl) {
     return (
-      <Card className="p-5">
+      <Card id="gestor" className="scroll-mt-6 p-5">
         <h2 className="flex items-center gap-2 text-xl font-semibold text-navy">
           <UserCheck aria-hidden="true" className="h-5 w-5 text-brand-action" />
           {t.title}
@@ -93,7 +95,7 @@ export function GestorCard({ locale, demo = false, modules = false }: { locale: 
   }
   const toPartner = mode === "email";
   return (
-    <Card className="p-5">
+    <Card id="gestor" className="scroll-mt-6 p-5">
       <h2 className="flex items-center gap-2 text-xl font-semibold text-navy">
         <UserCheck aria-hidden="true" className="h-5 w-5 text-brand-action" />
         {t.title}
@@ -103,9 +105,10 @@ export function GestorCard({ locale, demo = false, modules = false }: { locale: 
       </p>
       {toPartner ? <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{t.partnerEnglish}</p> : null}
       {done ? (
-        <p className="mt-4 text-sm font-semibold text-sage-ink" role="status">
-          {demo ? t.demo : toPartner ? t.partnerSent(gestorPartner.name) : t.sent}
-        </p>
+        <div className="mt-4 space-y-1" role="status">
+          <p className="text-sm font-semibold text-sage-ink">{demo ? t.demo : toPartner ? t.partnerSent(gestorPartner.name) : t.sent}</p>
+          {toPartner && !demo ? <p className="max-w-2xl text-sm leading-6 text-muted">{t.partnerNext}</p> : null}
+        </div>
       ) : (
         <form
           action={demo ? undefined : action}

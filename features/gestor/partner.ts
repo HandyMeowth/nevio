@@ -1,12 +1,12 @@
 /**
- * The partner gestoría that files for NEVIO's customers. Agreed in writing with Ayuda T on
+ * The partner gestoría that files for NEVIO's customers. Agreed in writing with Ayuda T Pymes on
  * 8 December 2026: 20% off their recurring services for one year, through a landing page of theirs.
  * Until their landing page is live, a request the person agrees to send goes to `requestEmail`, an address
- * Ayuda T gave for NEVIO's customers on 22 December 2026. With neither set, the card keeps
+ * Ayuda T Pymes gave for NEVIO's customers on 22 December 2026. With neither set, the card keeps
  * collecting requests for Benoit. They serve in English too, with written advice only (Dana, 18 December 2026).
  */
 export const gestorPartner = {
-  name: "Ayuda T",
+  name: "Ayuda T Pymes",
   landingUrl: null as string | null,
   requestEmail: "nevio@ayudatpymes.net" as string | null,
   discountPercent: 20,
@@ -34,7 +34,7 @@ export function partnerRequest(input: { email: string; need: GestorNeed; locale:
     text: [
       "Hola,",
       "",
-      "Una persona usuaria de NEVIO quiere que Ayuda T presente por ella. Ha aceptado que os enviemos estos datos.",
+      "Una persona usuaria de NEVIO quiere que Ayuda T Pymes presente por ella. Ha aceptado que os enviemos estos datos.",
       "",
       `Qué necesita: ${needLabels[input.need]}`,
       `Su correo: ${input.email}`,
@@ -61,4 +61,51 @@ export function quarterlyNeedLabel(locale: "en" | "es", modules: boolean): strin
     return modules ? "Trimestrales (303 y 131)" : "Trimestrales (303 y 130)";
   }
   return modules ? "Quarterly returns (303 and 131)" : "Quarterly returns (303 and 130)";
+}
+
+/**
+ * The person's own copy of the request: what was sent, what happens next, and how to file without the
+ * partner. In the language they use NEVIO in.
+ */
+export function partnerRequestCopy(input: { partnerName: string; need: GestorNeed; locale: "es" | "en"; discountPercent: number; months: number; appUrl: string }): { subject: string; text: string } {
+  const taxes = `${input.appUrl}/taxes`;
+  if (input.locale === "en") {
+    const need = { quarterly: "Quarterly returns (303 and 130)", renta: "The Renta", both: "Quarterly returns and the Renta" }[input.need];
+    return {
+      subject: `Your request to ${input.partnerName}`,
+      text: [
+        "Hello,",
+        "",
+        `Your request has gone to ${input.partnerName}, NEVIO's partner gestoría. We sent them only your email, what you need (${need}) and your language.`,
+        "",
+        "What happens next:",
+        `1. ${input.partnerName} writes to you at this address with their offer: ${input.discountPercent}% off their recurring services for ${input.months} months.`,
+        "2. If you sign up, give them read-only access to your figures from Settings in NEVIO.",
+        "",
+        "If you decide not to go ahead, nothing changes in NEVIO. You can still:",
+        `- file yourself: download the official file on Taxes and import it on the AEAT Sede (${taxes});`,
+        "- or send your own gestor the quarter's dossier (record books, Modelo 303 boxes, Modelo 349 and invoices), from the same page.",
+        "",
+        "NEVIO",
+      ].join("\n"),
+    };
+  }
+  return {
+    subject: `Tu solicitud a ${input.partnerName}`,
+    text: [
+      "Hola,",
+      "",
+      `Tu solicitud ha llegado a ${input.partnerName}, la gestoría colaboradora de NEVIO. Solo les hemos enviado tu correo, lo que necesitas (${needLabels[input.need]}) y tu idioma.`,
+      "",
+      "Qué pasa ahora:",
+      `1. ${input.partnerName} te escribe a este correo con su propuesta: un ${input.discountPercent} % de descuento en sus servicios recurrentes durante ${input.months} meses.`,
+      "2. Si contratas, dales acceso de solo lectura a tus cifras desde Ajustes en NEVIO.",
+      "",
+      "Si al final no sigues con ellos, no cambia nada en NEVIO. Puedes:",
+      `- presentar tú: descarga el fichero oficial en Impuestos y lo importas en la Sede de la AEAT (${taxes});`,
+      "- o enviar a tu propio gestor el dossier del trimestre (libros registro, casillas del 303, modelo 349 y facturas), desde la misma página.",
+      "",
+      "NEVIO",
+    ].join("\n"),
+  };
 }
