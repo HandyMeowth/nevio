@@ -4,6 +4,7 @@ import { footerText } from "@/lib/i18n/footer";
 import { legalText } from "@/lib/i18n/legal";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { legalOwner } from "@/lib/legal/owner";
+import { instagramUrl } from "@/lib/site";
 
 const linkClass = "text-muted transition-colors hover:text-navy hover:underline hover:decoration-line hover:underline-offset-4";
 
@@ -52,6 +53,19 @@ export function MarketingFooter({ locale }: { locale: UiLocale }) {
           </Link>
           <p className="mt-3 max-w-xs leading-6 text-muted">{t.tagline}</p>
           <p className="mt-1 text-muted">{t.maker}</p>
+          <a
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 font-medium text-navy hover:underline hover:underline-offset-4"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+            </svg>
+            {locale === "es" ? "NEVIO en Instagram" : "NEVIO on Instagram"}
+          </a>
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>

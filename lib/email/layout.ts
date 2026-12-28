@@ -1,5 +1,5 @@
 import { legalOwner } from "@/lib/legal/owner";
-import { siteUrl } from "@/lib/site";
+import { siteUrl, instagramUrl } from "@/lib/site";
 
 const purple = "#6A3FF2";
 const navy = "#0B0B2B";
@@ -108,7 +108,7 @@ ${
 <tr><td style="padding:0 28px 26px">
 ${options.closing ? `<div style="background:${soft};border-radius:12px;padding:14px 16px;margin:4px 0 20px">${options.closing}</div>` : ""}
 <p style="margin:0;padding-top:16px;border-top:1px solid ${line};font-family:${font};font-size:12px;line-height:18px;color:${muted}">
-NEVIO · A Stackedge product · <a href="${siteUrl}" style="color:${muted}">${siteUrl.replace("https://", "")}</a><br>${escapeHtml(legalOwner.email)}
+NEVIO · A Stackedge product · <a href="${siteUrl}" style="color:${muted}">${siteUrl.replace("https://", "")}</a> · <a href="${instagramUrl}" style="color:${muted}">Instagram</a><br>${escapeHtml(legalOwner.email)}
 </p>
 </td></tr>
 </table>
