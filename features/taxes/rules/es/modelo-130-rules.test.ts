@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { realDecretoLey432026Pending } from "@/features/taxes/rules/es/modelo-130-percentage";
 import {
   modelo130Percentage2026,
   modelo130Percentage2027,
@@ -49,10 +48,9 @@ describe("Modelo 130 percentage rules", () => {
       validFrom: "2027-01-01",
       validTo: null,
       value: { kind: "turnover", standardPercent: 20, reducedPercent: 19, reducedWhenTurnoverBelowMinor: 25_000_000 },
-      pendingLegalBasis: realDecretoLey432026Pending,
     });
-    expect(realDecretoLey432026Pending.recheckOn).toBe("2026-12-28");
-    expect(realDecretoLey432026Pending.reason).toContain("Real Decreto-ley 43/2026");
+    // Real Decreto-ley 43/2026 was validated by Congress on 22 December 2026 (BOE-A-2026-27040).
+    expect(modelo130Percentage2027.pendingLegalBasis).toBeUndefined();
 
     expect(modelo130PercentageRegistry.applicable(modelo130PercentageSubject, "2026-01-01")?.id).toBe(modelo130Percentage2026.id);
     expect(modelo130PercentageRegistry.applicable(modelo130PercentageSubject, "2026-12-31")?.status).toBe("reviewed");
@@ -101,9 +99,8 @@ describe("simplified flat expenses", () => {
       validFrom: "2026-01-01",
       validTo: "2026-12-31",
       value: { percent: 10, yearlyCapMinor: 300_000 },
-      pendingLegalBasis: realDecretoLey432026Pending,
     });
-    expect(simplifiedFlatExpenses2026.pendingLegalBasis).toEqual(modelo130Percentage2027.pendingLegalBasis);
+    expect(simplifiedFlatExpenses2026.pendingLegalBasis).toBeUndefined();
     expect(simplifiedFlatExpensesRegistry.applicable(simplifiedFlatExpensesSubject, "2025-06-01")?.id).toBe(
       simplifiedFlatExpenses2025.id,
     );

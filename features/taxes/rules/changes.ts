@@ -27,6 +27,50 @@ const decree: RuleSource = {
 export function ruleChanges(): RuleChange[] {
   return [
     {
+      id: "2026-12-24-decree-43-validated",
+      date: "2026-12-24",
+      title: {
+        es: "El Congreso convalida el Real Decreto-ley 43/2026",
+        en: "Congress validates Real Decreto-ley 43/2026",
+      },
+      body: {
+        es: "La Diputación Permanente del Congreso convalidó el 22 de diciembre de 2026 el decreto de medidas fiscales para autónomos. Quedan firmes los gastos de difícil justificación al 10 % en 2026, el pago fraccionado al 19 % en 2027, la declaración anual de IVA y el aplazamiento de Veri*Factu a 2028.",
+        en: "On 22 December 2026 the Standing Committee of Congress validated the decree of tax measures for the self-employed. The 10% flat expenses in 2026, the 19% instalment in 2027, the yearly VAT return and the Veri*Factu delay to 2028 are now settled.",
+      },
+      effect: {
+        es: "Aplicado. El 10 % de gastos de difícil justificación del Modelo 130 ya no figura como pendiente de convalidación. El 19 % de 2027 sigue como borrador sin uso: NEVIO solo estima el cuarto trimestre de 2026.",
+        en: "Applied. The 10% flat expenses in the Modelo 130 no longer show as awaiting validation. The 2027 19% stays an unused draft: NEVIO only estimates the fourth quarter of 2026.",
+      },
+      source: {
+        title: "Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, convalidación del Real Decreto-ley 43/2026",
+        publisher: "Boletín Oficial del Estado",
+        url: "https://www.boe.es/boe/dias/2026/12/24/pdfs/BOE-A-2026-27040.pdf",
+        consultedOn: "2026-12-28",
+      },
+    },
+    {
+      id: "2026-12-15-pensions-contributions-2027",
+      date: "2026-12-15",
+      title: {
+        es: "Las pensiones suben un 3,5 % en 2027 y se actualizan las bases de cotización",
+        en: "Pensions rise 3.5% in 2027 and contribution bases are updated",
+      },
+      body: {
+        es: "El Real Decreto-ley 46/2026, convalidado por el Congreso (BOE del 24 de diciembre), sube las pensiones contributivas un 3,5 % y las mínimas en torno al 8,8 %. También actualiza las bases máxima y mínima de cotización, el tipo del MEI y la cotización de solidaridad, e incluye medidas para el Régimen Especial de Trabajadores Autónomos.",
+        en: "Real Decreto-ley 46/2026, validated by Congress (BOE of 24 December), raises contributory pensions by 3.5% and minimum pensions by about 8.8%. It also updates the maximum and minimum contribution bases, the MEI rate and the solidarity contribution, and includes measures for the self-employed scheme (RETA).",
+      },
+      effect: {
+        es: "En revisión: NEVIO todavía no lo aplica.",
+        en: "Under review: NEVIO does not apply it yet.",
+      },
+      source: {
+        title: "Aprobada la revalorización de casi 13 millones de pensiones y prestaciones en 2027",
+        publisher: "Seguridad Social",
+        url: "https://revista.seg-social.es/-/aprobada-la-revalorizacion-de-casi-13-millones-de-pensiones-y-prestaciones-en-2027",
+        consultedOn: "2026-12-28",
+      },
+    },
+    {
       id: "2026-11-25-verifactu",
       date: "2026-11-25",
       title: {

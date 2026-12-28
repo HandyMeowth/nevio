@@ -127,7 +127,7 @@ describe("Modelo 130 estimate", () => {
       "es.modelo-130.low-income-reduction.2026",
       simplifiedFlatExpenses2026.id,
     ]);
-    expect(result.rules[2]?.pendingLegalBasis).toEqual(simplifiedFlatExpenses2026.pendingLegalBasis);
+    expect(result.rules[2]?.pendingLegalBasis).toBeNull();
     expect(result.rules.every((rule) => rule.status === "reviewed")).toBe(true);
     expect(JSON.stringify(result)).not.toContain(modelo130Percentage2027.id);
     expect(JSON.stringify(result)).not.toContain("reducedPercent");

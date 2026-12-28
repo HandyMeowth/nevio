@@ -1,6 +1,5 @@
 import { createRuleRegistry, type RuleRegistry } from "@/features/taxes/rules/registry";
 import type { RuleSource, TaxRule } from "@/features/taxes/rules/types";
-import { realDecretoLey432026Pending } from "@/features/taxes/rules/es/modelo-130-percentage";
 
 export const simplifiedFlatExpensesSubject = "simplified-direct-estimation.flat-expenses";
 
@@ -58,7 +57,6 @@ export const simplifiedFlatExpenses2026: TaxRule<SimplifiedFlatExpensesValue> = 
     "The flat item is not combined with the reduction for economically dependent self-employed workers. This estimate does not apply that reduction.",
   ],
   status: "reviewed",
-  pendingLegalBasis: realDecretoLey432026Pending,
 };
 
 export const simplifiedFlatExpensesRegistry: RuleRegistry<SimplifiedFlatExpensesValue> = createRuleRegistry([
