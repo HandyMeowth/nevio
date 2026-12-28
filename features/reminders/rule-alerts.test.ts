@@ -6,7 +6,7 @@ const all = ruleChanges();
 
 describe("ruleAlertsDue", () => {
   it("sends the changes published since the user asked for alerts", () => {
-    const due = ruleAlertsDue({ today: "2026-12-03", alertsOnSince: "2026-11-01T10:00:00Z", alreadySent: [] });
+    const due = ruleAlertsDue({ today: "2026-12-28", alertsOnSince: "2026-11-01T10:00:00Z", alreadySent: [] });
     expect(due.map((change) => change.id)).toEqual(all.map((change) => change.id));
   });
 
@@ -19,7 +19,7 @@ describe("ruleAlertsDue", () => {
     if (!first) {
       throw new Error("no change");
     }
-    const due = ruleAlertsDue({ today: "2026-12-03", alertsOnSince: "2026-01-01T00:00:00Z", alreadySent: [first.id] });
+    const due = ruleAlertsDue({ today: "2026-12-28", alertsOnSince: "2026-01-01T00:00:00Z", alreadySent: [first.id] });
     expect(due.map((change) => change.id)).not.toContain(first.id);
     expect(due).toHaveLength(all.length - 1);
   });

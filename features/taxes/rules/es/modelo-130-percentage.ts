@@ -1,5 +1,5 @@
 import { createRuleRegistry } from "@/features/taxes/rules/registry";
-import type { PendingLegalBasis, RuleSource, TaxRule } from "@/features/taxes/rules/types";
+import type { RuleSource, TaxRule } from "@/features/taxes/rules/types";
 
 export const modelo130PercentageSubject = "modelo-130.percentage";
 
@@ -24,11 +24,6 @@ const decreeSource: RuleSource = {
   publisher: "Agencia Tributaria",
   url: "https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/noviembre/25/medidas-tributarias-introducidas-real-decreto-432026.html",
   consultedOn,
-};
-
-export const realDecretoLey432026Pending: PendingLegalBasis = {
-  reason: "Real Decreto-ley 43/2026 has to be validated by Congress within thirty days of 25 November 2026.",
-  recheckOn: "2026-12-28",
 };
 
 export type Modelo130SinglePercentage = {
@@ -81,7 +76,6 @@ export const modelo130Percentage2027: TaxRule<Modelo130TurnoverPercentage> = {
     "This draft is stored so it can be re-checked, and no calculation uses it.",
   ],
   status: "draft",
-  pendingLegalBasis: realDecretoLey432026Pending,
 };
 
 export const modelo130PercentageRegistry = createRuleRegistry<Modelo130PercentageValue>([
