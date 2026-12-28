@@ -42,7 +42,7 @@ export function MissingInvoicesCard({
   missing: MissingInvoices;
   demo?: boolean;
   /** Null hides the Gmail search: it is not configured. Otherwise the connected address, or null inside. */
-  gmail?: { email: string | null; notice?: GmailNotice | null } | null;
+  gmail?: { email: string | null; notice?: GmailNotice | null; paid?: boolean } | null;
 }) {
   const t = text[locale];
   const money = (minor: number) => formatMoney(minor, "EUR", locale);
@@ -68,7 +68,7 @@ export function MissingInvoicesCard({
         ) : null}
       </div>
 
-      {gmail && (missing.count > 0 || gmail.email) ? <GmailHunt locale={locale} email={gmail.email} notice={gmail.notice ?? null} demo={demo} /> : null}
+      {gmail && (missing.count > 0 || gmail.email) ? <GmailHunt locale={locale} email={gmail.email} notice={gmail.notice ?? null} paid={gmail.paid ?? true} demo={demo} /> : null}
 
       {shown.length > 0 ? (
         <ul className="divide-y divide-line border-t border-line">

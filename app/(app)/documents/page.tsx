@@ -1,3 +1,4 @@
+import { hasPlanAccess } from "@/features/billing/services/access";
 import { PhotoCapture } from "@/features/mobile/components/PhotoCapture";
 import { isShareError } from "@/features/mobile/photo";
 import { mobileText } from "@/lib/i18n/mobile";
@@ -93,7 +94,7 @@ async function DocumentsContent({ searchParams }: { searchParams: DocumentsSearc
   let coverage: DocumentCoverage | null = null;
   let undocumented: UndocumentedExpense[] = [];
   const gmailParam = Array.isArray(params.gmail) ? (params.gmail[0] ?? "") : (params.gmail ?? "");
-  const mailbox = readMailConfig() ? { email: (await readMailbox(context.supabase, context.user.id))?.email ?? null, notice: isGmailNotice(gmailParam) ? gmailParam : null } : null;
+  const mailbox = readMailConfig() ? { email: (await readMailbox(context.supabase, context.user.id))?.email ?? null, notice: isGmailNotice(gmailParam) ? gmailParam : null, paid: await hasPlanAccess(context.supabase, context.user) } : null;
   let readingConsent = false;
   const readingConfigured = (process.env.OPENAI_API_KEY ?? "").trim() !== "";
   const r = readingText[language];

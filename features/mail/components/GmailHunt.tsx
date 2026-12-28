@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Check, MailSearch, Paperclip } from "lucide-react";
 import { buttonClassName } from "@/components/ui/button";
@@ -24,6 +25,9 @@ const text = {
     attachAll: "Adjuntar todas",
     attached: "Adjuntada",
     failed: "No se pudo adjuntar",
+    planTitle: "Adjuntarlas forma parte del plan NEVIO",
+    planBody: "Buscar es gratis. Con el plan, cada PDF queda guardado junto a su pago, con un clic.",
+    planCta: "Ver el plan NEVIO",
     mailOf: (date: string) => `Correo del ${date}`,
     errors: { off: "La conexión con Gmail no está disponible.", "not-connected": "Gmail ya no está conectado. Vuelve a conectarlo.", read: "No se pudieron leer tus movimientos." },
     notices: { connected: "Gmail conectado. Ya puedes buscar tus facturas.", cancelled: "No se conectó Gmail.", failed: "No se pudo conectar Gmail. Inténtalo de nuevo y acepta el acceso de lectura.", disconnected: "Gmail desconectado.", off: "La conexión con Gmail no está disponible." },
@@ -43,6 +47,9 @@ const text = {
     attachAll: "Attach all",
     attached: "Attached",
     failed: "Could not attach",
+    planTitle: "Attaching them is part of the NEVIO plan",
+    planBody: "Searching is free. With the plan, each PDF is saved next to its payment, in one click.",
+    planCta: "See the NEVIO plan",
     mailOf: (date: string) => `Email of ${date}`,
     errors: { off: "The Gmail connection is not available.", "not-connected": "Gmail is no longer connected. Connect it again.", read: "Your movements could not be read." },
     notices: { connected: "Gmail connected. You can now look for your invoices.", cancelled: "Gmail was not connected.", failed: "Gmail could not be connected. Try again and accept the read access.", disconnected: "Gmail disconnected.", off: "The Gmail connection is not available." },
@@ -53,17 +60,27 @@ const green = "bg-[#16a34a]! text-white! hover:bg-[#15803d]!";
 const keyOf = (proposal: InvoiceProposal) => `${proposal.expense.id}:${proposal.attachment.messageId}:${proposal.attachment.attachmentId}`;
 
 /** The Gmail side of the invoice hunt. `email` null: not connected yet. In the demo nothing is clickable. */
-export function GmailHunt({ locale, email, notice = null, demo = false }: { locale: UiLocale; email: string | null; notice?: GmailNotice | null; demo?: boolean }) {
+export function GmailHunt({ locale, email, notice = null, demo = false, paid = true }: { locale: UiLocale; email: string | null; notice?: GmailNotice | null; demo?: boolean; paid?: boolean }) {
   const t = text[locale];
   const money = (minor: number) => formatMoney(Math.abs(minor), "EUR", locale);
   const [state, setState] = useState<HuntState>({ status: "idle" });
   const [done, setDone] = useState<Record<string, "attached" | "failed" | "busy">>({});
   const [pending, start] = useTransition();
+  const [locked, setLocked] = useState(!paid);
 
   async function attach(proposal: InvoiceProposal) {
     const key = keyOf(proposal);
     setDone((current) => ({ ...current, [key]: "busy" }));
     const result = await attachFoundInvoiceAction({ transactionId: proposal.expense.id, messageId: proposal.attachment.messageId, attachmentId: proposal.attachment.attachmentId, fileName: proposal.attachment.fileName });
+    if (result.status === "error" && result.code === "plan") {
+      setLocked(true);
+      setDone((current) => {
+        const next = { ...current };
+        delete next[key];
+        return next;
+      });
+      return;
+    }
     setDone((current) => ({ ...current, [key]: result.status === "attached" ? "attached" : "failed" }));
   }
 
@@ -110,12 +127,23 @@ export function GmailHunt({ locale, email, notice = null, demo = false }: { loca
         <div className="mt-4" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold text-navy">{proposals.length > 0 ? t.found(proposals.length) : t.none(state.searched)}</p>
-            {open.length > 1 ? (
+            {open.length > 1 && !locked ? (
               <button type="button" onClick={() => open.forEach((proposal) => void attach(proposal))} className={buttonClassName("primary", `h-9 px-4 ${green}`)}>
                 {t.attachAll}
               </button>
             ) : null}
           </div>
+          {locked && proposals.length > 0 ? (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3">
+              <div className="min-w-0 max-w-md">
+                <p className="text-sm font-semibold text-navy">{t.planTitle}</p>
+                <p className="mt-0.5 text-xs leading-5 text-muted">{t.planBody}</p>
+              </div>
+              <Link href="/settings" className={buttonClassName("primary", `h-10 px-4 ${green}`)}>
+                {t.planCta}
+              </Link>
+            </div>
+          ) : null}
           <ul className="mt-2 divide-y divide-line rounded-card border border-line bg-surface">
             {proposals.map((proposal) => {
               const status = done[keyOf(proposal)];
@@ -135,7 +163,7 @@ export function GmailHunt({ locale, email, notice = null, demo = false }: { loca
                       <Check aria-hidden="true" className="h-4 w-4" />
                       {t.attached}
                     </span>
-                  ) : (
+                  ) : locked ? null : (
                     <button type="button" disabled={status === "busy"} onClick={() => void attach(proposal)} className={buttonClassName("primary", `h-9 px-4 ${green}`)}>
                       {status === "failed" ? t.failed : t.attach}
                     </button>

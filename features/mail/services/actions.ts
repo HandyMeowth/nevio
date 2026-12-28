@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { hasPlanAccess } from "@/features/billing/services/access";
 import { checkUpload, isUuid, maxDocumentBytes } from "@/features/documents/files";
 import { supplierName } from "@/features/documents/missing-invoices";
 import { createDocument, DocumentStoreError, listUndocumentedExpenses, readTransactionLabel } from "@/features/documents/services/store";
@@ -52,14 +53,15 @@ export async function huntInvoicesAction(): Promise<HuntState> {
   return { status: "found", proposals: found.flat().sort((a, b) => b.expense.bookingDate.localeCompare(a.expense.bookingDate)), searched: suppliers.length };
 }
 
-export type AttachFoundState = { status: "attached" } | { status: "error"; code: "off" | "not-connected" | "input" | "download" | "too-large" | "type" | "save" };
+export type AttachFoundState = { status: "attached" } | { status: "error"; code: "off" | "not-connected" | "input" | "download" | "too-large" | "type" | "save" | "plan" };
 
-/** Saves one proposed PDF in Documents, attached to its payment. Called once per confirmation. */
+/** Saves one proposed PDF in Documents, attached to its payment. Called once per confirmation. Searching is free; attaching is part of the NEVIO plan (D23). */
 export async function attachFoundInvoiceAction(input: { transactionId: string; messageId: string; attachmentId: string; fileName: string }): Promise<AttachFoundState> {
   const context = await session();
   const config = readMailConfig();
   if (!config) return { status: "error", code: "off" };
   if (!isUuid(input.transactionId)) return { status: "error", code: "input" };
+  if (!(await hasPlanAccess(context.supabase, context.user))) return { status: "error", code: "plan" };
   const mail = await openMailSession(context.supabase, context.user.id, config);
   if (!mail) return { status: "error", code: "not-connected" };
   try {
