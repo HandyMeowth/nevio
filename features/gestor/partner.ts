@@ -11,8 +11,6 @@ export const gestorPartner = {
   requestEmail: "nevio@ayudatpymes.net" as string | null,
   discountPercent: 20,
   months: 12,
-  /** Their logo, sent by Ayuda T Pymes for NEVIO's pages on 28 December 2026. Dark version, transparent background. */
-  logo: { src: "/brand/partners/ayuda-t-pymes.png", width: 360, height: 329 },
 } as const;
 
 export type GestorNeed = "quarterly" | "renta" | "both";
