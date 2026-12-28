@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { gestorPartner } from "@/features/gestor/partner";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -375,9 +376,12 @@ async function HomeContent() {
               <p className="mt-2 text-sm leading-6 text-ink">{partnerText[ui].selfBody}</p>
             </div>
             <div className="rounded-3xl border border-[#16a34a]/30 bg-[#16a34a]/5 p-6 shadow-card">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#16a34a]/10 text-[#15803d]">
-                <UserCheck aria-hidden="true" strokeWidth={2.25} className="h-5 w-5" />
-              </span>
+              <div className="flex items-start justify-between gap-4">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#16a34a]/10 text-[#15803d]">
+                  <UserCheck aria-hidden="true" strokeWidth={2.25} className="h-5 w-5" />
+                </span>
+                <Image src={gestorPartner.logo.src} alt="Ayuda T Pymes" width={gestorPartner.logo.width} height={gestorPartner.logo.height} className="h-14 w-auto opacity-90" />
+              </div>
               <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{partnerText[ui].partnerTitle}</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{partnerText[ui].partnerBody}</p>
               <ul className="mt-4 flex flex-wrap gap-2">

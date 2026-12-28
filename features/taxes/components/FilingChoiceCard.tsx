@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Briefcase, PlayCircle, ShieldCheck, UserCheck } from "lucide-react";
 import { productVideos } from "@/features/marketing/videos";
@@ -62,7 +63,10 @@ export function FilingChoiceCard({ locale, settingsHref }: { locale: UiLocale; s
           </Link>
         </article>
         <article className="flex flex-col rounded-card border border-[#16a34a]/30 bg-[#16a34a]/5 p-4">
-          <ShieldCheck aria-hidden="true" className="h-5 w-5 text-[#15803d]" />
+          <div className="flex items-start justify-between gap-3">
+            <ShieldCheck aria-hidden="true" className="h-5 w-5 text-[#15803d]" />
+            <Image src={gestorPartner.logo.src} alt="Ayuda T Pymes" width={gestorPartner.logo.width} height={gestorPartner.logo.height} className="h-9 w-auto opacity-90" />
+          </div>
           <h3 className="mt-2 font-semibold text-ink">{t.partnerTitle(gestorPartner.name)}</h3>
           <p className="mt-1 text-sm leading-6 text-muted">{t.partnerBody(gestorPartner.name, gestorPartner.discountPercent, gestorPartner.months)}</p>
           <a href="#gestor" className={`mt-auto pt-3 ${linkClass}`}>
