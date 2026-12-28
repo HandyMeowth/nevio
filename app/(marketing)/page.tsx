@@ -57,6 +57,7 @@ const partnerText = {
     facts: ["Fundada en 2008", "Más de 20.000 clientes activos", "Más de 600 empleados"],
     factsSource: "Cifras publicadas por Ayuda T Pymes",
     cta: "Crear mi cuenta",
+    videoTitle: "Tres maneras de presentar, en un minuto",
   },
   en: {
     badge: "In partnership with Ayuda T Pymes, a gestoría with over 20,000 clients",
@@ -69,6 +70,7 @@ const partnerText = {
     facts: ["Founded in 2008", "Over 20,000 active clients", "Over 600 employees"],
     factsSource: "Figures published by Ayuda T Pymes",
     cta: "Create my account",
+    videoTitle: "Three ways to file, in one minute",
   },
 } as const;
 const partnerFactsUrl = "https://ayudatpymes.com/cifras-relevantes/";
@@ -106,6 +108,7 @@ async function HomeContent() {
   const videosJsonLd = [
     videoObject(videos.day, t.videoDayTitle, t.videosIntro, locale),
     videoObject(videos.demo, t.videoDemoTitle, t.videosIntro, locale),
+    videoObject(videos.ways, partnerText[uiLocale(locale)].videoTitle, partnerText[uiLocale(locale)].intro, locale),
   ];
   return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-5 pb-16 pt-6 sm:px-8">
@@ -390,6 +393,14 @@ async function HomeContent() {
               </a>
             </div>
           </div>
+          <figure className="mx-auto mt-8 max-w-3xl">
+            <figcaption className="text-sm font-semibold text-navy">
+              {partnerText[ui].videoTitle} <span className="font-normal text-muted">· {videos.ways.duration}</span>
+            </figcaption>
+            <div className="mt-3 overflow-hidden rounded-3xl border border-line bg-navy shadow-card">
+              <video src={videos.ways.src} poster={videos.ways.poster} controls preload="none" playsInline aria-label={partnerText[ui].videoTitle} className="aspect-video w-full" />
+            </div>
+          </figure>
           <Link href="/sign-up" className={buttonClassName("primary", "mt-6 h-12 px-7 text-base bg-[#16a34a]! text-white! hover:bg-[#15803d]!")}>
             {partnerText[ui].cta}
           </Link>

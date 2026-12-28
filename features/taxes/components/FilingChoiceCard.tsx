@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Briefcase, ShieldCheck, UserCheck } from "lucide-react";
+import { ArrowRight, Briefcase, PlayCircle, ShieldCheck, UserCheck } from "lucide-react";
+import { productVideos } from "@/features/marketing/videos";
 import { gestorPartner } from "@/features/gestor/partner";
 import { importGuidePublished } from "@/features/guides/import-guide-flag";
 import type { UiLocale } from "@/lib/i18n/locale";
@@ -7,6 +8,7 @@ import type { UiLocale } from "@/lib/i18n/locale";
 const text = {
   es: {
     title: "Tres maneras de presentar",
+    video: (duration: string) => `Verlo en vídeo (${duration})`,
     partnerTitle: (name: string) => `Con ${name}, gestoría colaboradora`,
     partnerBody: (name: string, percent: number, months: number) => `${name} revisa tus cifras y presenta por ti, con un ${percent} % de descuento en sus servicios recurrentes durante ${months} meses. También en inglés, con el asesoramiento por escrito.`,
     partnerLink: "Pedir que me escriban",
@@ -20,6 +22,7 @@ const text = {
   },
   en: {
     title: "Three ways to file",
+    video: (duration: string) => `Watch the video (${duration})`,
     partnerTitle: (name: string) => `With ${name}, our partner gestoría`,
     partnerBody: (name: string, percent: number, months: number) => `${name} checks your figures and files for you, with ${percent}% off their recurring services for ${months} months. In English too, with advice given in writing.`,
     partnerLink: "Ask them to write to me",
@@ -41,7 +44,13 @@ export function FilingChoiceCard({ locale, settingsHref }: { locale: UiLocale; s
   const t = text[locale];
   return (
     <section aria-labelledby="filing-choice" className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
-      <h2 id="filing-choice" className="text-lg font-semibold text-ink">{t.title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h2 id="filing-choice" className="text-lg font-semibold text-ink">{t.title}</h2>
+        <a href={productVideos[locale].ways.src} target="_blank" rel="noopener" className={linkClass}>
+          <PlayCircle aria-hidden="true" className="h-4 w-4" />
+          {t.video(productVideos[locale].ways.duration)}
+        </a>
+      </div>
       <div className="mt-4 grid gap-4 md:grid-cols-3">
         <article className="flex flex-col rounded-card border border-line p-4">
           <UserCheck aria-hidden="true" className="h-5 w-5 text-brand-action" />
