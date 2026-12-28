@@ -20,6 +20,13 @@ const decree: RuleSource = {
   consultedOn: "2026-12-03",
 };
 
+const calendar2027: RuleSource = {
+  title: "Calendario del contribuyente 2027: hasta el 1 de febrero",
+  publisher: "Agencia Tributaria",
+  url: "https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2027/calendario-anual/febrero/hasta-1-febrero.html",
+  consultedOn: "2026-12-21",
+};
+
 /**
  * What changed in the rules NEVIO uses, newest first. One entry per published change,
  * with its official source and what NEVIO did about it. Nothing is added here without a source.
@@ -47,6 +54,23 @@ export function ruleChanges(): RuleChange[] {
         url: "https://www.boe.es/boe/dias/2026/12/24/pdfs/BOE-A-2026-27040.pdf",
         consultedOn: "2026-12-28",
       },
+    },
+    {
+      id: "2026-12-16-calendar-2027",
+      date: "2026-12-16",
+      title: {
+        es: "La Agencia Tributaria publica el calendario del contribuyente 2027",
+        en: "The Agencia Tributaria publishes the 2027 taxpayer calendar",
+      },
+      body: {
+        es: "Los modelos 130 y 303 del cuarto trimestre de 2026 y el resumen anual de IVA, el modelo 390, se presentan hasta el 1 de febrero de 2027.",
+        en: "The Modelos 130 and 303 for the fourth quarter of 2026 and the annual VAT summary, the Modelo 390, are due by 1 February 2027.",
+      },
+      effect: {
+        es: "Comprobado: NEVIO ya usa el 1 de febrero de 2027 para los modelos 130 y 303 del cuarto trimestre. Las demás fechas de 2027 están en revisión.",
+        en: "Checked: NEVIO already uses 1 February 2027 for the fourth-quarter Modelos 130 and 303. The other 2027 dates are under review.",
+      },
+      source: calendar2027,
     },
     {
       id: "2026-12-15-pensions-contributions-2027",
