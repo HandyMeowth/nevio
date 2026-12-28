@@ -21,7 +21,7 @@ const text = {
     error: "No se pudo enviar. Vuelve a intentarlo.",
     demo: "En la demo no se envía nada.",
     partnerBody: (name: string, percent: number, months: number) =>
-      `NEVIO prepara tus cifras y el fichero oficial. ${name}, gestoría colaboradora, revisa y presenta por ti, con un ${percent} % de descuento en sus servicios recurrentes durante ${months} meses para clientes de NEVIO.`,
+      `NEVIO prepara tus cifras y el fichero oficial. ${name}, gestoría colaboradora y Colaborador Social de la AEAT, revisa y presenta por ti, con un ${percent} % de descuento en sus servicios recurrentes durante ${months} meses para clientes de NEVIO.`,
     partnerGo: (name: string) => `Ir a ${name}`,
     partnerShare: "Cuando contrates, comparte tus cifras con un enlace de solo lectura desde Ajustes.",
     partnerEnglish: "Te atienden también en inglés; el asesoramiento en inglés es por escrito.",
@@ -43,7 +43,7 @@ const text = {
     error: "It could not be sent. Try again.",
     demo: "In the demo, nothing is sent.",
     partnerBody: (name: string, percent: number, months: number) =>
-      `NEVIO prepares your figures and the official file. ${name}, our partner gestoría, checks and files for you, with ${percent}% off their recurring services for ${months} months for NEVIO customers.`,
+      `NEVIO prepares your figures and the official file. ${name}, our partner gestoría and an AEAT Colaborador Social (authorised to file on behalf of clients), checks and files for you, with ${percent}% off their recurring services for ${months} months for NEVIO customers.`,
     partnerGo: (name: string) => `Go to ${name}`,
     partnerShare: "Once you sign up, share your figures with a read-only link from Settings.",
     partnerEnglish: "They serve you in English too; advice in English is given in writing.",

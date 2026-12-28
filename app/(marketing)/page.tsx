@@ -42,32 +42,33 @@ export const metadata: Metadata = {
 const tileIcons = [BarChart3, Coins, FileText, Sparkles] as const;
 
 /**
- * The partner gestoría, shown for trust. Figures from Ayuda T Pymes' own page, read on 24 December 2026:
+ * The partner gestoría, shown for trust. Colaborador Social status confirmed by them on 28 December 2026.
+ * Figures from Ayuda T Pymes' own page, read on 24 December 2026:
  * founded in 2008, more than 20,000 active clients and more than 600 employees.
  */
 const partnerText = {
   es: {
-    badge: "En colaboración con Ayuda T Pymes, gestoría con más de 20.000 clientes",
+    badge: "En colaboración con Ayuda T Pymes, Colaborador Social de la AEAT",
     title: "¿Lo presentas tú o lo presenta un gestor? Tú eliges",
     intro: "NEVIO prepara tus cifras y el fichero oficial. Después, decides quién lo presenta.",
     selfTitle: "Lo presentas tú",
     selfBody: "Importas el fichero en la Sede de la AEAT, lo revisas y lo firmas, en unos minutos. Con el plan gratuito o el plan NEVIO.",
     partnerTitle: "Lo presenta Ayuda T Pymes",
     partnerBody: "Su gestoría revisa tus cifras y presenta por ti, con un 20 % de descuento en sus servicios recurrentes durante un año para clientes de NEVIO. También te atienden en inglés, con el asesoramiento por escrito.",
-    facts: ["Fundada en 2008", "Más de 20.000 clientes activos", "Más de 600 empleados"],
+    facts: ["Colaborador Social de la AEAT", "Fundada en 2008", "Más de 20.000 clientes activos", "Más de 600 empleados"],
     factsSource: "Cifras publicadas por Ayuda T Pymes",
     cta: "Crear mi cuenta",
     videoTitle: "Tres maneras de presentar, en un minuto",
   },
   en: {
-    badge: "In partnership with Ayuda T Pymes, a gestoría with over 20,000 clients",
+    badge: "In partnership with Ayuda T Pymes, an AEAT Colaborador Social",
     title: "File it yourself or have a gestor file it? You choose",
     intro: "NEVIO prepares your figures and the official file. Then you decide who files it.",
     selfTitle: "You file it",
     selfBody: "You import the file on the AEAT Sede, check it and sign it, in a few minutes. On the free plan or the NEVIO plan.",
     partnerTitle: "Ayuda T Pymes files it",
     partnerBody: "Their gestoría checks your figures and files for you, with 20% off their recurring services for a year for NEVIO customers. They serve you in English too, with advice given in writing.",
-    facts: ["Founded in 2008", "Over 20,000 active clients", "Over 600 employees"],
+    facts: ["AEAT Colaborador Social", "Founded in 2008", "Over 20,000 active clients", "Over 600 employees"],
     factsSource: "Figures published by Ayuda T Pymes",
     cta: "Create my account",
     videoTitle: "Three ways to file, in one minute",

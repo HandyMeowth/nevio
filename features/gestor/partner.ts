@@ -4,6 +4,7 @@
  * Until their landing page is live, a request the person agrees to send goes to `requestEmail`, an address
  * Ayuda T Pymes gave for NEVIO's customers on 22 December 2026. With neither set, the card keeps
  * collecting requests for Benoit. They serve in English too, with written advice only (Dana, 18 December 2026).
+ * They are a Colaborador Social of the AEAT and agreed to NEVIO saying so (Dana, 28 December 2026).
  */
 export const gestorPartner = {
   name: "Ayuda T Pymes",
