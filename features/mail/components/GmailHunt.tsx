@@ -24,6 +24,7 @@ const text = {
     attach: "Adjuntar",
     attachAll: "Adjuntar todas",
     attached: "Adjuntada",
+    attaching: "Adjuntando...",
     failed: "No se pudo adjuntar",
     planTitle: "Adjuntarlas forma parte del plan NEVIO",
     planBody: "Buscar es gratis. Con el plan, cada PDF queda guardado junto a su pago, con un clic.",
@@ -46,6 +47,7 @@ const text = {
     attach: "Attach",
     attachAll: "Attach all",
     attached: "Attached",
+    attaching: "Attaching...",
     failed: "Could not attach",
     planTitle: "Attaching them is part of the NEVIO plan",
     planBody: "Searching is free. With the plan, each PDF is saved next to its payment, in one click.",
@@ -165,7 +167,7 @@ export function GmailHunt({ locale, email, notice = null, demo = false, paid = t
                     </span>
                   ) : locked ? null : (
                     <button type="button" disabled={status === "busy"} onClick={() => void attach(proposal)} className={buttonClassName("primary", `h-9 px-4 ${green}`)}>
-                      {status === "failed" ? t.failed : t.attach}
+                      {status === "failed" ? t.failed : status === "busy" ? t.attaching : t.attach}
                     </button>
                   )}
                 </li>

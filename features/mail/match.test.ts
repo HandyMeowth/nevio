@@ -6,6 +6,13 @@ const pdf = (id: string, date: string): MailAttachment => ({ messageId: id, atta
 const expense = (id: string, bookingDate: string) => ({ id, supplier: "Vercel", bookingDate, amountMinor: -2000 });
 
 describe("proposeInvoices", () => {
+  it("takes one PDF for each email, the invoice before its receipt", () => {
+    const receipt = { ...pdf("m1", "2026-12-02"), attachmentId: "r", fileName: "Receipt-2777.pdf" };
+    const invoice = { ...pdf("m1", "2026-12-02"), attachmentId: "i", fileName: "Invoice-0006.pdf" };
+    const pairs = proposeInvoices([expense("a", "2026-12-02"), expense("b", "2026-12-02")], [receipt, invoice]);
+    expect(pairs.map((p) => p.attachment.fileName)).toEqual(["Invoice-0006.pdf"]);
+  });
+
   it("pairs each payment with the closest PDF, once", () => {
     const pairs = proposeInvoices([expense("nov", "2026-11-26"), expense("oct", "2026-10-26")], [pdf("m1", "2026-10-27"), pdf("m2", "2026-11-26"), pdf("m3", "2026-06-01")]);
     expect(pairs.map((p) => [p.expense.id, p.attachment.messageId])).toEqual([

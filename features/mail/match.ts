@@ -13,9 +13,23 @@ export const matchWindow = { before: 7, after: 12 } as const;
 
 /**
  * Pairs each payment with the PDF of the same supplier closest in date. A PDF is proposed for one
- * payment only. It never decides: every pair is a proposal the user confirms.
+ * payment only, and an email gives one PDF only. It never decides: every pair is a proposal the user confirms.
  */
-export function proposeInvoices(expenses: readonly HuntExpense[], attachments: readonly MailAttachment[]): InvoiceProposal[] {
+/** Payment emails often carry the invoice and its receipt: two PDFs for one payment. The receipt comes second. */
+const isReceipt = (fileName: string) => /^(receipt|recibo|re[cç]u)/i.test(fileName);
+
+/** One PDF for each email: the invoice when there is one, else the first PDF. */
+export function onePdfPerEmail(attachments: readonly MailAttachment[]): MailAttachment[] {
+  const byMessage = new Map<string, MailAttachment>();
+  for (const attachment of attachments) {
+    const kept = byMessage.get(attachment.messageId);
+    if (!kept || (isReceipt(kept.fileName) && !isReceipt(attachment.fileName))) byMessage.set(attachment.messageId, attachment);
+  }
+  return [...byMessage.values()];
+}
+
+export function proposeInvoices(expenses: readonly HuntExpense[], found: readonly MailAttachment[]): InvoiceProposal[] {
+  const attachments = onePdfPerEmail(found);
   const used = new Set<string>();
   const out: InvoiceProposal[] = [];
   for (const expense of [...expenses].sort((a, b) => b.bookingDate.localeCompare(a.bookingDate))) {
