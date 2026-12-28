@@ -106,8 +106,9 @@ export function GestorCard({ locale, demo = false, modules = false }: { locale: 
       {toPartner ? <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{t.partnerEnglish}</p> : null}
       {done ? (
         <div className="mt-4 space-y-1" role="status">
-          <p className="text-sm font-semibold text-sage-ink">{demo ? t.demo : toPartner ? t.partnerSent(gestorPartner.name) : t.sent}</p>
-          {toPartner && !demo ? <p className="max-w-2xl text-sm leading-6 text-muted">{t.partnerNext}</p> : null}
+          <p className="text-sm font-semibold text-sage-ink">{toPartner ? t.partnerSent(gestorPartner.name) : demo ? t.demo : t.sent}</p>
+          {toPartner ? <p className="max-w-2xl text-sm leading-6 text-muted">{t.partnerNext}</p> : null}
+          {toPartner && demo ? <p className="text-xs text-muted">{t.demo}</p> : null}
         </div>
       ) : (
         <form

@@ -87,16 +87,15 @@ export function dossierFileName(year: number, quarter: number): string {
   return `NEVIO-dossier-${year}-${quarter}T.zip`;
 }
 
-export function buildDossier(input: DossierInput): Uint8Array {
+/** The LEEME.txt of the dossier. Also shown in the demo, where nothing can be downloaded. */
+export function dossierReadme(input: Omit<DossierInput, "books" | "invoices"> & { booksFileName: string; invoices: readonly unknown[] }): string {
   const q = `${input.quarter}T`;
-  const entries: { name: string; data: Uint8Array }[] = [];
-
-  const readme = [
+  return [
     `NEVIO · Dossier del ${input.quarter}.º trimestre de ${input.year}`,
     `Preparado por el titular con NEVIO el ${spanishDate(input.generatedOn)}, para su gestor.`,
     "",
     "RESUMEN",
-    ...dossierSummary(input),
+    ...dossierSummary({ estimate303: input.estimate303, summary349: input.summary349, invoices: input.invoices as DossierInput["invoices"], dueOn: input.dueOn }),
     "",
     "QUÉ HACER",
     "1. Revisa los libros registro y las casillas del Modelo 303.",
@@ -105,7 +104,7 @@ export function buildDossier(input: DossierInput): Uint8Array {
     "4. Si una cifra no coincide, avisa al titular: la corrige en NEVIO y te envía un dossier nuevo.",
     "",
     "CONTENIDO",
-    `- ${input.books.fileName}: libros registro de IVA e IRPF en el formato de la Agencia Tributaria, del 1 de enero al final del trimestre.`,
+    `- ${input.booksFileName}: libros registro de IVA e IRPF en el formato de la Agencia Tributaria, del 1 de enero al final del trimestre.`,
     `- modelo-303-${q}.csv: casillas del Modelo 303 del trimestre estimadas por NEVIO.`,
     `- modelo-349-${q}.csv: operaciones intracomunitarias del trimestre por operador (clave S: servicios prestados; clave I: servicios adquiridos).`,
     input.invoices.length > 0 ? `- facturas/: las ${input.invoices.length} facturas emitidas en el trimestre, en PDF.` : "- No hay facturas emitidas con NEVIO en el trimestre.",
@@ -115,6 +114,12 @@ export function buildDossier(input: DossierInput): Uint8Array {
     "Las compensaciones de trimestres anteriores se arrastran desde el primero de 2026 tal como NEVIO los calcula: si se presentaron otras cifras, prevalecen las presentadas.",
     "NEVIO no presenta declaraciones ni asesora. Revisa las cifras antes de presentar.",
   ].join("\r\n");
+}
+
+export function buildDossier(input: DossierInput): Uint8Array {
+  const q = `${input.quarter}T`;
+  const entries: { name: string; data: Uint8Array }[] = [];
+  const readme = dossierReadme({ ...input, booksFileName: input.books.fileName });
   entries.push({ name: "LEEME.txt", data: encoder.encode(bom + readme + "\r\n") });
   entries.push({ name: input.books.fileName, data: input.books.bytes });
 

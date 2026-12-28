@@ -68,7 +68,8 @@ import { estimateModelo130PublicAction, estimateRetaPublicAction } from "@/featu
 import { MultiActivityNote } from "@/features/social-security/components/MultiActivityNote";
 import { ReducedContributionNote } from "@/features/social-security/components/ReducedContributionNote";
 import { RetaForm } from "@/features/social-security/components/RetaForm";
-import { filingSourceNotes, upcomingDeadlines } from "@/features/taxes/calendar";
+import { deadlinesForYear, filingSourceNotes, upcomingDeadlines } from "@/features/taxes/calendar";
+import { dossierReadme } from "@/features/taxes/dossier";
 import { relevantFilingModels } from "@/features/reminders/relevance";
 import { RentaCard } from "@/features/taxes/components/RentaCard";
 import type { StoredTaxSituation } from "@/features/profile/services/tax-situation-store";
@@ -359,6 +360,20 @@ export function DemoTaxes({ locale, today }: Props) {
           locale={locale}
           quarter={quarter}
           demo
+          dossierPreview={
+            isModelo303Quarter(quarter)
+              ? dossierReadme({
+                  year: 2026,
+                  quarter,
+                  generatedOn: today,
+                  booksFileName: `LibrosRegistro-2026-${quarter}T.xlsx`,
+                  estimate303: vat && vat.ok ? vat.estimate : null,
+                  summary349: modelo349Summary([], period ?? modelo303Period(4)),
+                  invoices: demoInvoices(today).filter((invoice) => period && invoice.issuedOn >= period.from && invoice.issuedOn <= period.to),
+                  dueOn: deadlinesForYear(2026, ["303"]).find((deadline) => deadline.period.quarter === quarter)?.dueOn ?? null,
+                })
+              : null
+          }
           summary={(() => {
             const book = receivedRows(
               rows.map((row) => ({ ...row, supplierTaxId: null, supplierInvoiceNumber: null })),

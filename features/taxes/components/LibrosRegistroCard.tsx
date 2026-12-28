@@ -17,12 +17,15 @@ export function LibrosRegistroCard({
   quarter,
   error = null,
   demo = false,
+  dossierPreview = null,
 }: {
   locale: UiLocale;
   summary: LibrosSummary;
   quarter: number;
   error?: LibrosError | null;
   demo?: boolean;
+  /** The dossier's readme with the demo's figures, shown where the demo cannot download. */
+  dossierPreview?: string | null;
 }) {
   const t = librosText[locale];
   const a = aeatText[locale];
@@ -94,6 +97,12 @@ export function LibrosRegistroCard({
         </div>
         <p className="text-sm leading-6 text-muted">{t.dossierHint}</p>
         {demo ? <p className="text-sm text-muted">{t.demo}</p> : null}
+        {demo && dossierPreview ? (
+          <details id="dossier-ejemplo" open className="rounded-card border border-[#16a34a]/30 bg-[#16a34a]/5 p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-navy">{t.dossierExample}</summary>
+            <pre className="mt-3 overflow-x-auto whitespace-pre-wrap text-xs leading-5 text-ink">{dossierPreview}</pre>
+          </details>
+        ) : null}
       </form>
       <p className="mt-4 text-xs leading-5 text-muted">
         {t.sources}{" "}
