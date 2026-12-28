@@ -31,13 +31,13 @@ const nevioCommon = {
   es: {
     files: "Tú, con el fichero oficial que prepara NEVIO; o Ayuda T Pymes, gestoría colaboradora, con un 20 % de descuento",
     rules: "Sí, casilla por casilla y con el historial de cada regla",
-    bank: "Conexión con tu banco (PSD2) o fichero CSV",
+    bank: "Importas el fichero CSV de tu banco",
     savings: "Pantallas propias: ahorros, jubilación, deducciones de tu comunidad",
   },
   en: {
     files: "You, with the official file NEVIO prepares; or Ayuda T Pymes, our partner gestoría, at 20% off",
     rules: "Yes, box by box, with each rule's history",
-    bank: "Connection to your bank (PSD2) or a CSV file",
+    bank: "You import your bank's CSV file",
     savings: "Screens of their own: savings, retirement, regional credits",
   },
 };
