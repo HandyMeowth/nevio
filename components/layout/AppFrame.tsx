@@ -4,6 +4,7 @@ import { InstallApp } from "@/components/layout/InstallApp";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { ModuleNav } from "@/components/layout/ModuleNav";
 import { productModules, type ProductModuleId } from "@/lib/modules";
+import { instagramUrl } from "@/lib/site";
 
 /**
  * The shape of the signed-in screens: the module rail and the page beside it.
@@ -50,6 +51,20 @@ export function AppFrame({
           <ModuleNav modules={productModules.filter((module) => !hidden.includes(module.id))} current={current} labels={labels} laterLabel={laterLabel} interactive={interactive} hrefs={hrefs} prefetchFull={prefetchFull} />
         </nav>
         <InstallApp locale={lang.startsWith("en") ? "en" : "es"} />
+        {/* The same link in the app and in the demo, as in the public footer. */}
+        <a
+          href={instagramUrl}
+          target="_blank"
+          rel="noopener"
+          className="mt-3 hidden min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-white/75 hover:bg-white/10 hover:text-white md:inline-flex"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+          </svg>
+          {lang.startsWith("en") ? "NEVIO on Instagram" : "NEVIO en Instagram"}
+        </a>
         {asideFooter}
       </aside>
       <div className="flex min-w-0 flex-col">
