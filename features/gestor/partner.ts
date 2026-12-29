@@ -12,6 +12,11 @@ export const gestorPartner = {
   requestEmail: "nevio@ayudatpymes.net" as string | null,
   discountPercent: 20,
   months: 12,
+  /**
+   * Their horizontal logo, the file they sent, unchanged (28 December 2026). Their rules: never deform it,
+   * recolour it or add an effect, and send them a preview before publishing any new placement.
+   */
+  logo: { src: "/brand/partners/ayuda-t-pymes.svg", width: 1200, height: 153 },
 } as const;
 
 export type GestorNeed = "quarterly" | "renta" | "both";
