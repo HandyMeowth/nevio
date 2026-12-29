@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { cronRequestAllowed } from "@/features/account/access";
+import { gestorPartner } from "@/features/gestor/partner";
+import { productVideos } from "@/features/marketing/videos";
 import { remindersDueOn, type DueReminder } from "@/features/reminders/reminders";
 import { rentaRemindersDueOn, type RentaReminder } from "@/features/reminders/renta-campaign";
 import { readFilingModels } from "@/features/reminders/services/relevance";
@@ -74,6 +76,9 @@ async function remind(admin: AdminClient, profile: z.infer<typeof profileSchema>
             dueOn: formatDate(reminder.dueOn, language),
             days: reminder.daysBefore,
             calendarUrl: `${siteUrl}/calendar`,
+            partner: gestorPartner.name,
+            partnerPercent: gestorPartner.discountPercent,
+            waysUrl: `${siteUrl}${productVideos[language].ways.src}`,
           }),
           action: { label: t.action, url: `${siteUrl}/taxes` },
         })

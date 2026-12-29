@@ -10,7 +10,8 @@ export type RemindersText = {
   saving: string;
   failed: string;
   subject: (days: number, quarter: number, year: number, models: string) => string;
-  body: (parts: { models: string; quarter: number; year: number; dueOn: string; days: number; calendarUrl: string }) => string;
+  /** `partner` and `waysUrl` name the three ways to file: yourself, the partner gestoría, your own gestor. */
+  body: (parts: { models: string; quarter: number; year: number; dueOn: string; days: number; calendarUrl: string; partner: string; partnerPercent: number; waysUrl: string }) => string;
   action: string;
 };
 
@@ -25,11 +26,12 @@ export const remindersText: Record<UiLocale, RemindersText> = {
     saving: "Saving…",
     failed: "It could not be saved. Try again.",
     subject: (days, quarter, year, models) => `${days} days left to file Q${quarter} ${year} (${models})`,
-    body: ({ models, quarter, year, dueOn, days, calendarUrl }) =>
+    body: ({ models, quarter, year, dueOn, days, calendarUrl, partner, partnerPercent, waysUrl }) =>
       [
         "Hello,",
         `The window to file ${models} for quarter ${quarter} of ${year} closes on ${dueOn}. ${days} days are left.`,
         "In NEVIO you can check your estimate and download the file to import on the AEAT site.",
+        `There are three ways to file: yourself with that file; through ${partner}, our partner gestoría and an AEAT Colaborador Social, at ${partnerPercent}% off for NEVIO customers; or with your own gestor, by sending them the quarter's dossier. A one-minute video shows the three: ${waysUrl}`,
         "NEVIO files nothing for you, and its figures are estimates. Check every box before you file.",
         `To stop these reminders, turn them off here: ${calendarUrl}`,
       ].join("\n\n"),
@@ -45,11 +47,12 @@ export const remindersText: Record<UiLocale, RemindersText> = {
     saving: "Guardando…",
     failed: "No se ha podido guardar. Inténtalo de nuevo.",
     subject: (days, quarter, year, models) => `Quedan ${days} días para presentar el ${quarter}T de ${year} (${models})`,
-    body: ({ models, quarter, year, dueOn, days, calendarUrl }) =>
+    body: ({ models, quarter, year, dueOn, days, calendarUrl, partner, partnerPercent, waysUrl }) =>
       [
         "Hola:",
         `El plazo para presentar ${models} del trimestre ${quarter} de ${year} termina el ${dueOn}. Quedan ${days} días.`,
         "En NEVIO puedes revisar tu estimación y descargar el fichero para importarlo en la Sede de la AEAT.",
+        `Tienes tres maneras de presentar: tú mismo con ese fichero; a través de ${partner}, gestoría colaboradora y Colaborador Social de la AEAT, con un ${partnerPercent} % de descuento para clientes de NEVIO; o con tu propio gestor, enviándole el dossier del trimestre. Un vídeo de un minuto enseña las tres: ${waysUrl}`,
         "NEVIO no presenta nada por ti, y sus cifras son estimaciones. Revisa cada casilla antes de presentar.",
         `Para dejar de recibir estos recordatorios, desactívalos aquí: ${calendarUrl}`,
       ].join("\n\n"),
