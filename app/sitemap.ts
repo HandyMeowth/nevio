@@ -4,7 +4,7 @@ import { listNewsletterIssues } from "@/features/news/issues";
 import { indexedPaths, siteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages: MetadataRoute.Sitemap = indexedPaths.map((path) => ({
+  const pages: MetadataRoute.Sitemap = [...indexedPaths, "/fr"].map((path) => ({
     url: `${siteUrl}${path === "/" ? "" : path}`,
     changeFrequency: "monthly",
     priority: path === "/" ? 1 : 0.8,
