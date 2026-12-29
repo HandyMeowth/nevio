@@ -21,11 +21,12 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const waysVideo = productVideos.en.ways;
+/** The three ways to file, with a French voice and French captions over the English demo (29 December 2026). */
+const waysVideo = { src: "/videos/nevio-tres-maneras-fr.mp4", poster: productVideos.en.ways.poster };
 /** The full demo tour with a French voice and French captions, filmed on the English demo on 29 December 2026. */
 const demoVideo = { src: "/videos/nevio-demo-fr.mp4", poster: productVideos.en.demo.poster };
 const demoCaption = "La démo en français, en deux minutes";
-const waysCaption = "Trois façons de déclarer, en une minute (vidéo en anglais)";
+const waysCaption = "Trois façons de déclarer, en une minute";
 
 export default function FrenchHomePage() {
   return (
