@@ -381,7 +381,9 @@ async function HomeContent() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#16a34a]/10 text-[#15803d]">
                   <UserCheck aria-hidden="true" strokeWidth={2.25} className="h-5 w-5" />
                 </span>
-                <Image src={gestorPartner.logo.src} alt="Ayuda T Pymes" width={gestorPartner.logo.width} height={gestorPartner.logo.height} unoptimized className="h-6 w-auto" />
+                <span className="flex min-w-0 flex-1 justify-end">
+                  <Image src={gestorPartner.logo.src} alt="Ayuda T Pymes" width={gestorPartner.logo.width} height={gestorPartner.logo.height} unoptimized className="h-auto max-h-6 w-auto max-w-full" />
+                </span>
               </div>
               <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{partnerText[ui].partnerTitle}</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{partnerText[ui].partnerBody}</p>

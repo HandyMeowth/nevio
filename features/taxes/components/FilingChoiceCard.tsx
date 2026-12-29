@@ -65,7 +65,10 @@ export function FilingChoiceCard({ locale, settingsHref }: { locale: UiLocale; s
         <article className="flex flex-col rounded-card border border-[#16a34a]/30 bg-[#16a34a]/5 p-4">
           <div className="flex items-center justify-between gap-3">
             <ShieldCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-[#15803d]" />
-            <Image src={gestorPartner.logo.src} alt="Ayuda T Pymes" width={gestorPartner.logo.width} height={gestorPartner.logo.height} unoptimized className="h-5 w-auto" />
+            {/* In a narrow card the logo shrinks in proportion instead of crossing the card's edge. Never stretched. */}
+            <span className="flex min-w-0 flex-1 justify-end">
+              <Image src={gestorPartner.logo.src} alt="Ayuda T Pymes" width={gestorPartner.logo.width} height={gestorPartner.logo.height} unoptimized className="h-auto max-h-5 w-auto max-w-full" />
+            </span>
           </div>
           <h3 className="mt-2 font-semibold text-ink">{t.partnerTitle(gestorPartner.name)}</h3>
           <p className="mt-1 text-sm leading-6 text-muted">{t.partnerBody(gestorPartner.name, gestorPartner.discountPercent, gestorPartner.months)}</p>
