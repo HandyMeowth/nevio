@@ -22,6 +22,9 @@ export const metadata: Metadata = {
 };
 
 const waysVideo = productVideos.en.ways;
+/** The full demo tour with a French voice and French captions, filmed on the English demo on 29 December 2026. */
+const demoVideo = { src: "/videos/nevio-demo-fr.mp4", poster: productVideos.en.demo.poster };
+const demoCaption = "La démo en français, en deux minutes";
 const waysCaption = "Trois façons de déclarer, en une minute (vidéo en anglais)";
 
 export default function FrenchHomePage() {
@@ -73,6 +76,13 @@ function FrenchHomeContent() {
             L&apos;application est en espagnol et en anglais. Les termes fiscaux restent ceux de l&apos;AEAT (modelo 303, modelo 130). Le support, lui, vous répond en français : c&apos;est Benoit, français et autónomo à Barcelone, qui a créé NEVIO.
           </p>
         </section>
+
+        <figure className="mx-auto mt-12 max-w-3xl">
+          <figcaption className="text-sm font-semibold text-navy">{demoCaption}</figcaption>
+          <div className="mt-3 overflow-hidden rounded-3xl border border-line bg-navy shadow-card">
+            <video src={demoVideo.src} poster={demoVideo.poster} controls preload="none" playsInline aria-label={demoCaption} className="aspect-video w-full" />
+          </div>
+        </figure>
 
         <section aria-labelledby="does-heading" className="mt-16">
           <h2 id="does-heading" className="text-3xl font-bold tracking-tight text-navy">
