@@ -258,3 +258,18 @@ describe("confirmation deadlines", () => {
     expect(digestHtml(digest, "es")).toContain("Vivir en España");
   });
 });
+
+describe("an issue that travels", () => {
+  it("carries the page to share and the sign-up for a forwarded reader, in the text and in the HTML", () => {
+    const digest = weeklyDigest("2026-12-29");
+    for (const locale of ["es", "en"] as const) {
+      const { text } = digestEmail(digest, locale);
+      expect(text).toContain("https://nevio.stackedge.ai/newsletter/2026-12-29");
+      expect(text).toContain("https://nevio.stackedge.ai/newsletter?utm_source=forward");
+      expect(text).not.toMatch(/[\u2014\u2013]/);
+      const html = digestHtml(digest, locale);
+      expect(html).toContain('href="https://nevio.stackedge.ai/newsletter/2026-12-29"');
+      expect(html).toContain('href="https://nevio.stackedge.ai/newsletter?utm_source=forward"');
+    }
+  });
+});

@@ -9,6 +9,8 @@ import { articleBySlug, articles } from "@/features/guides/articles";
 import { guideBySlug, guides, type Guide } from "@/features/guides/guides";
 import { formatDate } from "@/lib/i18n/format";
 import { guidesText } from "@/lib/i18n/guides";
+import { NewsletterForm } from "@/features/news/components/NewsletterForm";
+import { newsText } from "@/lib/i18n/news";
 import { requestLocale } from "@/lib/i18n/request";
 
 type Params = Promise<{ slug: string }>;
@@ -90,6 +92,10 @@ async function Content({ params }: { params: Params }) {
             {guide.tool.label}
           </Link>
           <p className="mt-3 text-sm leading-6 text-ink">{t.ctaNote}</p>
+        </section>
+        <section lang={locale} className="space-y-3">
+          <p className="text-base font-semibold leading-7 text-navy">{newsText[locale].guideFormLead}</p>
+          <NewsletterForm locale={locale} source="guias" />
         </section>
         <section>
           <h2 className="text-lg font-semibold text-navy">{t.limitsTitle}</h2>

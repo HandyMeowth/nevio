@@ -1,5 +1,6 @@
 import { cronRequestAllowed } from "@/features/account/access";
 import { digestEmail, digestHtml, readSpainNews, regionContactProperties, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { saveNewsletterIssue } from "@/features/news/issues";
 import { listNewsletterSubscribers } from "@/features/news/subscribers";
 import { todayIso } from "@/features/taxes/calendar";
 import { weekdayIndex } from "@/features/taxes/rules/dates";
@@ -53,6 +54,8 @@ export async function GET(request: Request) {
     const issue = digestEmail(issued, locale);
     results[locale] = await sendNewsletterIssue(segment, issue.subject, digestHtml(issued, locale));
   }
-  console.info(JSON.stringify({ week: digest.issueDay, sent: Object.values(results).filter(Boolean).length }));
+  // The public archive shows what went out, headlines included.
+  const archived = Object.values(results).some(Boolean) ? await saveNewsletterIssue(digest.issueDay, issued.news) : false;
+  console.info(JSON.stringify({ week: digest.issueDay, sent: Object.values(results).filter(Boolean).length, archived }));
   return Response.json({ week: digest.issueDay, results }, { headers: privateHeaders });
 }

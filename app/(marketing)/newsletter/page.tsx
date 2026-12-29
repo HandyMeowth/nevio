@@ -4,6 +4,9 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import Link from "next/link";
+import { listNewsletterIssues } from "@/features/news/issues";
+import { formatDate } from "@/lib/i18n/format";
 import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { newsText } from "@/lib/i18n/news";
 import { requestLocale } from "@/lib/i18n/request";
@@ -30,6 +33,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
   const t = newsText[locale];
   const params = await searchParams;
   const rawSource = Array.isArray(params.utm_source) ? params.utm_source[0] : params.utm_source;
+  const issues = await listNewsletterIssues();
   const banner = params.suscripcion === "caducada" ? t.expired : params.suscripcion === "error" ? t.confirmFailed : null;
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">
@@ -49,6 +53,23 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
           </p>
         ) : null}
         <NewsletterForm locale={locale} profile source={rawSource ?? ""} />
+        {issues.length > 0 ? (
+          <section>
+            <h2 className="text-2xl font-bold tracking-tight text-navy">{t.issuesTitle}</h2>
+            <ul className="mt-4 divide-y divide-line rounded-card border border-line bg-white">
+              {issues.map((issue) => (
+                <li key={issue.issueDay}>
+                  <Link href={`/newsletter/${issue.issueDay}`} className="flex items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-navy hover:text-brand-action">
+                    <span>{t.issueOf(formatDate(issue.issueDay, locale))}</span>
+                    <span aria-hidden="true" className="text-brand-action">
+                      &rarr;
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </main>
       <MarketingFooter locale={locale} />
     </div>

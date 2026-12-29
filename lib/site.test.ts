@@ -1,11 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { indexedPaths, siteUrl } from "@/lib/site";
 
+vi.mock("next/server", () => ({ connection: async () => undefined }));
+vi.mock("@/features/news/issues", () => ({ listNewsletterIssues: async () => [{ issueDay: "2026-12-29", news: [] }] }));
+
 describe("what search engines may see", () => {
-  it("lists the landing, the calculators and the prices", () => {
-    expect(sitemap().map((entry) => entry.url)).toEqual([siteUrl, ...indexedPaths.slice(1).map((path) => `${siteUrl}${path}`)]);
+  it("lists the landing, the calculators, the prices and every newsletter issue", async () => {
+    expect((await sitemap()).map((entry) => entry.url)).toEqual([siteUrl, ...indexedPaths.slice(1).map((path) => `${siteUrl}${path}`), `${siteUrl}/newsletter/2026-12-29`]);
     for (const path of indexedPaths) {
       expect(path === "/" || path === "/demo" || path.startsWith("/demo/") || path.startsWith("/calculadoras") || path === "/precios" || path.startsWith("/nevio-o-") || path === "/verifactu" || path === "/reglas" || path === "/novedades" || path === "/newsletter" || path === "/ayuda" || path === "/guias" || path.startsWith("/guias/")).toBe(true);
     }

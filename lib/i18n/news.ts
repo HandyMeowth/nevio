@@ -48,6 +48,18 @@ export type NewsText = {
   deadlinesTitle: string;
   noDeadline: string;
   calculators: string;
+  issuesTitle: string;
+  issueOf: (date: string) => string;
+  issueEyebrow: string;
+  issueIntro: string;
+  issueNoChange: string;
+  issueNews: string;
+  issueLiving: string;
+  issueMoney: string;
+  issueGuides: string;
+  issueSubscribeTitle: string;
+  allIssues: string;
+  guideFormLead: string;
 };
 
 export const newsText: Record<UiLocale, NewsText> = {
@@ -99,6 +111,18 @@ export const newsText: Record<UiLocale, NewsText> = {
     deadlinesTitle: "Next deadlines",
     noDeadline: "There is no deadline ahead.",
     calculators: "See the calculators",
+    issuesTitle: "Latest issues",
+    issueOf: (date) => `Week of ${date}`,
+    issueEyebrow: "Weekly newsletter",
+    issueIntro: "What changed this week for the self-employed in Spain.",
+    issueNoChange: "None of the rules NEVIO uses changed this week.",
+    issueNews: "This week in Spain",
+    issueLiving: "Living in Spain",
+    issueMoney: "Money you may be missing",
+    issueGuides: "New or checked guides",
+    issueSubscribeTitle: "Get the next one on Tuesday",
+    allIssues: "All issues",
+    guideFormLead: "Rules like these change. One email every Tuesday tells you when they do.",
   },
   es: {
     eyebrow: "Novedades",
@@ -148,5 +172,17 @@ export const newsText: Record<UiLocale, NewsText> = {
     deadlinesTitle: "Próximos plazos",
     noDeadline: "No hay un plazo por delante.",
     calculators: "Ver las calculadoras",
+    issuesTitle: "Últimos números",
+    issueOf: (date) => `Semana del ${date}`,
+    issueEyebrow: "Newsletter semanal",
+    issueIntro: "Lo que cambió esta semana para los autónomos en España.",
+    issueNoChange: "Esta semana no cambió ninguna de las reglas que usa NEVIO.",
+    issueNews: "Esta semana en España",
+    issueLiving: "Vivir en España",
+    issueMoney: "Dinero que quizá no reclamas",
+    issueGuides: "Guías nuevas o revisadas (en inglés)",
+    issueSubscribeTitle: "Recibe el próximo el martes",
+    allIssues: "Todos los números",
+    guideFormLead: "Reglas como estas cambian. Un correo cada martes te avisa cuando ocurre.",
   },
 };

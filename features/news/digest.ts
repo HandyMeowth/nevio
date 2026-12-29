@@ -288,6 +288,20 @@ function nevioLine(): string {
   return `NEVIO · ${siteUrl}`;
 }
 
+/** Where an issue is read on the site, and where a reader who got it forwarded signs up. */
+export function issueUrl(issueDay: string): string {
+  return `${siteUrl}/newsletter/${issueDay}`;
+}
+
+export const forwardSignupUrl = `${siteUrl}/newsletter?utm_source=forward`;
+
+/** One line per issue that lets it travel: the page to share and the sign-up for whoever received it from a friend. */
+function forwardLine(issueDay: string, locale: UiLocale): string {
+  return locale === "es"
+    ? `¿Conoces a otro autónomo? Reenvíale este correo o comparte ${issueUrl(issueDay)}\n¿Te lo han reenviado? Suscríbete: ${forwardSignupUrl}`
+    : `Know another freelancer in Spain? Forward this email or share ${issueUrl(issueDay)}\nWas it forwarded to you? Subscribe: ${forwardSignupUrl}`;
+}
+
 /** Subject and plain text of an issue. The HTML is the same text in the brand frame. A region adds one community credit. */
 export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: CommunityId | null): { subject: string; text: string } {
   const date = (value: string) => formatDate(value, locale);
@@ -329,6 +343,7 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
   if (digest.guides.length > 0) {
     blocks.push([es ? "Guías nuevas o revisadas (en inglés):" : "New or checked guides:", ...digest.guides.map((guide) => `• ${guide.title}: ${guide.url}`)].join("\n"));
   }
+  blocks.push(forwardLine(digest.issueDay, locale));
   blocks.push(nevioLine());
   blocks.push(
     es
@@ -407,10 +422,14 @@ ${digest.deadlines
       ? ""
       : `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(es ? "Guías nuevas (en inglés)" : "New guides")}</p>
 ${digest.guides.map((guide) => `<p style="margin:0 0 8px;font-family:${f};font-size:14px;line-height:21px"><a href="${guide.url}" style="color:${c.purple};font-weight:600;text-decoration:none">${e(guide.title)} &rarr;</a></p>`).join("")}`;
+  const forward = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 16px;background:${c.soft};border-radius:14px;border-collapse:separate"><tr><td style="padding:14px 18px;font-family:${f};font-size:14px;line-height:22px;color:${c.navy}">
+${e(es ? "¿Conoces a otro autónomo? Reenvíale este correo o comparte" : "Know another freelancer in Spain? Forward this email or share")} <a href="${issueUrl(digest.issueDay)}" style="color:${c.purple};font-weight:700;text-decoration:none">${e(es ? "este número" : "this issue")}</a>.<br>
+${e(es ? "¿Te lo han reenviado?" : "Was it forwarded to you?")} <a href="${forwardSignupUrl}" style="color:${c.purple};font-weight:700;text-decoration:none">${e(es ? "Suscríbete aquí" : "Subscribe here")} &rarr;</a>
+</td></tr></table>`;
   const closing = `<p style="margin:0 0 10px;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}"><a href="${siteUrl}" style="color:${c.navy};font-weight:700;text-decoration:none">NEVIO</a> · <a href="${siteUrl}" style="color:${c.purple};font-weight:700">${e(siteUrl)}</a></p><p style="margin:0;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}">${e(
     es ? "Recibes este correo porque te suscribiste en nevio.stackedge.ai. NEVIO no es un asesor fiscal." : "You get this email because you subscribed on nevio.stackedge.ai. NEVIO is not a tax adviser.",
   )} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">${e(es ? "Darme de baja" : "Unsubscribe")}</a></p>`;
-  return emailFrame(`${intro}${changes}${news}${living}${regional}${deadlines}${moneyTip}${guides}<div style="height:12px"></div>`, {
+  return emailFrame(`${intro}${changes}${news}${living}${regional}${deadlines}${moneyTip}${guides}${forward}<div style="height:12px"></div>`, {
     eyebrow: es ? "Newsletter semanal" : "Weekly newsletter",
     title: subject.replace("NEVIO · ", ""),
     locale,
