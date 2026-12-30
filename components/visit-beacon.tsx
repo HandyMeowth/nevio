@@ -2,12 +2,26 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { arrivalSource, countablePath } from "@/features/traffic/visits";
+import { arrivalSource, cleanSource, countablePath } from "@/features/traffic/visits";
 
 /**
  * Where this visit came from. Kept in memory only, for as long as the tab stays on the site:
- * nothing is written to the browser (no cookie, no storage).
+ * nothing is written to the device (no cookie, no storage).
+ *
+ * A full page reload, such as a language switch, starts this script again and would lose it. The
+ * label is therefore also kept as the tab's own name, which the browser holds in memory for that
+ * tab alone and forgets when the tab closes. It is a campaign or site name, never about the person.
  */
+const TAB_PREFIX = "nevio-src:";
+
+function sourceKeptByTab(): string | null {
+  try {
+    return window.name.startsWith(TAB_PREFIX) ? cleanSource(window.name.slice(TAB_PREFIX.length)) : null;
+  } catch {
+    return null;
+  }
+}
+
 let visitSource: string | null = null;
 /** The last page counted, so one page shown is one count. */
 let lastCounted: string | null = null;
@@ -32,8 +46,17 @@ export function VisitBeacon() {
         referrer: document.referrer,
         host: window.location.hostname,
       });
-      visitSource = arrival.source;
+      // Coming from one of our own pages after a reload: keep the source the visit arrived with.
+      const kept = arrival.landing ? null : sourceKeptByTab();
+      visitSource = kept ?? arrival.source;
       landing = arrival.landing;
+      if (arrival.landing) {
+        try {
+          window.name = `${TAB_PREFIX}${arrival.source}`;
+        } catch {
+          // Without it the source is simply lost at the next reload.
+        }
+      }
     }
     const body = JSON.stringify({ path: pathname, source: visitSource, landing });
     try {

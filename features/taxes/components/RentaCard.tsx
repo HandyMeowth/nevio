@@ -618,9 +618,13 @@ function RentaFilingSteps({
 }) {
   const t = rentaFilingText[locale];
   return (
-    <div className="mt-6 rounded-control bg-brand-soft/50 p-4">
-      <h3 className="text-base font-semibold text-navy">{t.title}</h3>
-      <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-ink">
+    <details className="group mt-4 rounded-control border border-line">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-control px-4 py-3 hover:bg-brand-soft/40 [&::-webkit-details-marker]:hidden">
+        <span className="text-sm font-semibold text-navy">{t.title}</span>
+        <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-line px-4 py-4">
+      <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-ink">
         {t.steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
@@ -645,6 +649,7 @@ function RentaFilingSteps({
           {t.guide}
         </Link>
       </p>
-    </div>
+      </div>
+    </details>
   );
 }

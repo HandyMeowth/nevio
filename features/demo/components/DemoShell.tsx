@@ -80,7 +80,8 @@ export function DemoShell({
               {t.cta}
             </Link>
           </section>
-          <NewsletterForm locale={locale} />
+          {/* The home screen already has the form, inside its news block: not twice in a row. */}
+          {current === "overview" ? null : <NewsletterForm locale={locale} />}
         </div>
       </AppFrame>
     </>
