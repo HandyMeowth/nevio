@@ -85,6 +85,14 @@ async function Content({ params }: { params: Params }) {
                 {paragraph}
               </p>
             ))}
+            {section.bars ? <Bars bars={section.bars} /> : null}
+            {section.link ? (
+              <p className="mt-3 text-base leading-7">
+                <Link href={section.link.href} className="font-semibold text-brand-action underline decoration-line underline-offset-4">
+                  {section.link.label}
+                </Link>
+              </p>
+            ) : null}
           </section>
         ))}
         <section className="rounded-card border border-line bg-brand-soft/50 p-5">
@@ -121,5 +129,25 @@ async function Content({ params }: { params: Params }) {
         </section>
       </div>
     </GuideShell>
+  );
+}
+
+/** Counts as horizontal bars: the longest bar is the largest count, and each count is written out. */
+function Bars({ bars }: { bars: readonly { label: string; value: number }[] }) {
+  const max = Math.max(...bars.map((bar) => bar.value), 1);
+  return (
+    <ul className="mt-5 space-y-3 rounded-card border border-line bg-white p-5">
+      {bars.map((bar) => (
+        <li key={bar.label}>
+          <div className="flex items-baseline justify-between gap-4 text-sm leading-6 text-ink">
+            <span>{bar.label}</span>
+            <span className="font-semibold tabular-nums text-navy">{bar.value}</span>
+          </div>
+          <div className="mt-1 h-2 rounded-pill bg-brand-soft" aria-hidden="true">
+            <div className="h-2 rounded-pill bg-brand-action" style={{ width: `${Math.round((bar.value / max) * 100)}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

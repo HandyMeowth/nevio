@@ -18,7 +18,14 @@ export type Guide = {
   /** The day the rules behind the guide were last checked. */
   checkedOn: string;
   intro: string;
-  sections: readonly { heading: string; paragraphs: readonly string[] }[];
+  sections: readonly {
+    heading: string;
+    paragraphs: readonly string[];
+    /** A count per label, drawn as horizontal bars under the paragraphs. Used by studies. */
+    bars?: readonly { label: string; value: number }[];
+    /** One guide that goes further on this section. */
+    link?: { href: string; label: string };
+  }[];
   /** What the guide leaves out, said plainly. */
   limits: readonly string[];
   sources: readonly RuleSource[];
