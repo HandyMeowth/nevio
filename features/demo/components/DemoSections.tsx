@@ -94,6 +94,9 @@ import { readMailConfig } from "@/features/mail/services/google";
 import { MissingInvoicesCard } from "@/features/documents/components/MissingInvoicesCard";
 import { missingInvoices } from "@/features/documents/missing-invoices";
 import { HaciendaViewCard } from "@/features/taxes/components/HaciendaViewCard";
+import { haciendaViewText } from "@/lib/i18n/hacienda-view";
+import { checksText } from "@/lib/i18n/checks";
+import { annualReturnRegistry, annualReturnSubject } from "@/features/taxes/rules/es/annual-return";
 import { haciendaView } from "@/features/taxes/hacienda-view";
 import { FilingChoiceCard } from "@/features/taxes/components/FilingChoiceCard";
 import { invoicesText } from "@/lib/i18n/invoices";
@@ -275,6 +278,13 @@ export function DemoTaxes({ locale, today }: Props) {
   const totals = summarizeBusinessTotals(demoCategoryLines(rows, { businessOnly: true }), unreviewed);
   const invoices = summarizeBusinessInvoices(rows);
   const o = taxOverviewText[locale];
+  const taxView = haciendaView({
+      year: 2026,
+      invoices: demoInvoices(today).map((invoice) => ({ client: invoice.client, clientTaxId: "", issueDate: invoice.issuedOn, baseMinor: invoice.baseMinor, vatMinor: invoice.vatMinor, withholdingMinor: invoice.withholdingMinor, intraEu: false })),
+      ownIncomeMinor: suggestion ? suggestion.incomeMinor : null,
+      ownWithholdingsMinor: null,
+      expensesWithoutDocument: checks?.withoutDocument ?? 0,
+    });
   return (
     <div className="space-y-6">
       <TaxesOverview
@@ -287,19 +297,23 @@ export function DemoTaxes({ locale, today }: Props) {
         m130={defaultModelo130(suggestion, quarter, today, demoTaxSituation.simplifiedModality)}
         m303={vat && vat.ok ? vat.estimate : null}
       />
-      <HaciendaViewCard
-        locale={locale}
-        view={haciendaView({
-          year: 2026,
-          invoices: demoInvoices(today).map((invoice) => ({ client: invoice.client, clientTaxId: "", issueDate: invoice.issuedOn, baseMinor: invoice.baseMinor, vatMinor: invoice.vatMinor, withholdingMinor: invoice.withholdingMinor, intraEu: false })),
-          ownIncomeMinor: suggestion ? suggestion.incomeMinor : null,
-          ownWithholdingsMinor: null,
-          expensesWithoutDocument: checks?.withoutDocument ?? 0,
-        })}
-      />
       <FilingChoiceCard locale={locale} settingsHref={`${demoBase(locale)}/ajustes`} />
+      <DetailsSection
+        id="hacienda" repeatsTitle
+        title={haciendaViewText[locale].title}
+        hint={taxView.checks.length === 0 ? haciendaViewText[locale].allGood : haciendaViewText[locale].toCheck(taxView.checks.length)}
+        defaultOpen={taxView.checks.length > 0}
+      >
+        <HaciendaViewCard locale={locale} view={taxView} />
+      </DetailsSection>
       {checks && checks.expenses > 0 && period && isModelo303Quarter(quarter) ? (
-        <DeductionChecksCard checks={checks} period={period} quarter={quarter} locale={locale} />
+        <DetailsSection
+          id="antes-de-deducir" repeatsTitle
+          title={checksText[locale].title(quarter)}
+          hint={checks.withoutDocument > 0 ? checksText[locale].invoiceTitle(checks.withoutDocument) : o.detailsHint}
+        >
+          <DeductionChecksCard checks={checks} period={period} quarter={quarter} locale={locale} />
+        </DetailsSection>
       ) : null}
       <DetailsSection id="detalle-130" title={o.details130} hint={o.detailsHint}>
       <Modelo130Form
@@ -388,8 +402,14 @@ export function DemoTaxes({ locale, today }: Props) {
         <BusinessTotalsCard summary={totals} invoices={invoices} message={null} locale={locale} />
       </DetailsSection>
       <RentaCard locale={locale} rows={business(demoMovements(today))} issued={{ baseMinor: 0, withholdingMinor: 0, invoices: 0 }} situation={demoTaxSituation} entries={demoAnnualEntries} loadError={null} demo />
-      <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={locale} />
-      <GestorCard locale={locale} demo />
+      {annualReturnRegistry.applicable(annualReturnSubject, today) ? (
+        <DetailsSection id="detalle-renta" repeatsTitle title={o.detailsAnnualReturn(2026)} hint={o.detailsAnnualReturnHint}>
+          <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={locale} />
+        </DetailsSection>
+      ) : null}
+      <DetailsSection id="pedir-gestor" repeatsTitle title={o.detailsGestor}>
+        <GestorCard locale={locale} demo />
+      </DetailsSection>
     </div>
   );
 }

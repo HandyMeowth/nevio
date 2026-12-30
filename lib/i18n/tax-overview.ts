@@ -41,6 +41,10 @@ export type TaxOverviewText = {
   details303: string;
   detailsTotals: string;
   detailsHint: string;
+  /** Folded sections of the Taxes screen: one question per screen, the rest one click away. */
+  detailsAnnualReturn: (year: number) => string;
+  detailsAnnualReturnHint: string;
+  detailsGestor: string;
   estimateNote: string;
 };
 
@@ -86,6 +90,9 @@ export const taxOverviewText: Record<UiLocale, TaxOverviewText> = {
     details303: "Modelo 303 in detail",
     detailsTotals: "Business movements in 2026",
     detailsHint: "Figures, boxes and sources",
+    detailsAnnualReturn: (year) => `Yearly income tax return ${year}`,
+    detailsAnnualReturnHint: "Who must file, the dates and your activity figures",
+    detailsGestor: "Would you rather have a gestor file for you?",
     estimateNote: "Estimates from your own figures. NEVIO files nothing. Check them with your asesor.",
   },
   es: {
@@ -129,6 +136,9 @@ export const taxOverviewText: Record<UiLocale, TaxOverviewText> = {
     details303: "El Modelo 303 en detalle",
     detailsTotals: "Movimientos de actividad en 2026",
     detailsHint: "Cifras, casillas y fuentes",
+    detailsAnnualReturn: (year) => `Declaración de la Renta ${year}`,
+    detailsAnnualReturnHint: "Quién debe presentarla, las fechas y las cifras de tu actividad",
+    detailsGestor: "¿Prefieres que un gestor lo presente por ti?",
     estimateNote: "Estimaciones a partir de tus cifras. NEVIO no presenta nada. Revísalas con tu asesor.",
   },
 };

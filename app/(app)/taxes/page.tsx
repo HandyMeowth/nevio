@@ -6,6 +6,9 @@ import { RentaCard } from "@/features/taxes/components/RentaCard";
 import { TaxesOverview } from "@/features/taxes/components/TaxesOverview";
 import { HaciendaViewCard } from "@/features/taxes/components/HaciendaViewCard";
 import { haciendaView } from "@/features/taxes/hacienda-view";
+import { haciendaViewText } from "@/lib/i18n/hacienda-view";
+import { checksText } from "@/lib/i18n/checks";
+import { annualReturnRegistry, annualReturnSubject } from "@/features/taxes/rules/es/annual-return";
 import { isIntraEuReverseCharge } from "@/features/invoices/eu";
 import { FilingChoiceCard } from "@/features/taxes/components/FilingChoiceCard";
 import { DetailsSection } from "@/features/taxes/components/DetailsSection";
@@ -327,6 +330,22 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             ? businessCopy.vatRegimeOtherNote
             : null;
   const askGestor = snapshot.business.taxRegime === "modules" || vatNote !== null;
+  // What third parties report, next to the user's own figures. Folded when everything matches.
+  const taxView = haciendaView({
+    year: 2026,
+    invoices: issuedInvoices.map((invoice) => ({
+      client: invoice.client.legal_name,
+      clientTaxId: invoice.client.tax_id,
+      issueDate: invoice.issueDate,
+      baseMinor: invoice.baseMinor,
+      vatMinor: invoice.vatMinor,
+      withholdingMinor: invoice.withholdingMinor,
+      intraEu: isIntraEuReverseCharge(invoice.client.country, invoice.lines.map((line) => line.vatTreatment)),
+    })),
+    ownIncomeMinor: suggestion ? suggestion.incomeMinor : null,
+    ownWithholdingsMinor: suggestion ? suggestion.withholdingsMinor : null,
+    expensesWithoutDocument: vatChecks?.withoutDocument ?? 0,
+  });
 
   return (
     <AppShell current="taxes" pathname="/taxes" locale={snapshot.profile.preferredLanguage} banner={banner}>
@@ -370,27 +389,23 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
             m303={screen.modelo303 && vatQuarter === currentQuarter && creditsText === "" ? vatEstimate : null}
           />
         )}
-        <HaciendaViewCard
-          locale={language}
-          view={haciendaView({
-            year: 2026,
-            invoices: issuedInvoices.map((invoice) => ({
-              client: invoice.client.legal_name,
-              clientTaxId: invoice.client.tax_id,
-              issueDate: invoice.issueDate,
-              baseMinor: invoice.baseMinor,
-              vatMinor: invoice.vatMinor,
-              withholdingMinor: invoice.withholdingMinor,
-              intraEu: isIntraEuReverseCharge(invoice.client.country, invoice.lines.map((line) => line.vatTreatment)),
-            })),
-            ownIncomeMinor: suggestion ? suggestion.incomeMinor : null,
-            ownWithholdingsMinor: suggestion ? suggestion.withholdingsMinor : null,
-            expensesWithoutDocument: vatChecks?.withoutDocument ?? 0,
-          })}
-        />
         <FilingChoiceCard locale={language} settingsHref="/settings" />
+        <DetailsSection
+          id="hacienda" repeatsTitle
+          title={haciendaViewText[language].title}
+          hint={taxView.checks.length === 0 ? haciendaViewText[language].allGood : haciendaViewText[language].toCheck(taxView.checks.length)}
+          defaultOpen={taxView.checks.length > 0}
+        >
+          <HaciendaViewCard locale={language} view={taxView} />
+        </DetailsSection>
         {screen.vatChecks && vatChecks && vatChecks.expenses > 0 && vatQuarter !== null && isModelo303Quarter(vatQuarter) ? (
-          <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
+          <DetailsSection
+            id="antes-de-deducir" repeatsTitle
+            title={checksText[language].title(vatQuarter)}
+            hint={vatChecks.withoutDocument > 0 ? checksText[language].invoiceTitle(vatChecks.withoutDocument) : o.detailsHint}
+          >
+            <DeductionChecksCard checks={vatChecks} period={modelo303Period(vatQuarter)} quarter={vatQuarter} locale={language} />
+          </DetailsSection>
         ) : null}
         {screen.modelo130 ? (
         <DetailsSection id="detalle-130" title={o.details130} hint={o.detailsHint} defaultOpen={fileError130 !== null}>
@@ -464,8 +479,15 @@ async function TaxesContent({ searchParams }: { searchParams: TaxesSearchParams 
         {screen.renta ? rentaCard : null}
         {/* With the reminders off, the Renta campaign would open unnoticed: offer them here. */}
         {remindersOff ? <ReminderToggle locale={language} on={false} email={context.user.email} /> : null}
-        {screen.renta ? <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} /> : null}
-        <GestorCard locale={language} modules={snapshot.business.taxRegime === "modules"} />
+        {screen.renta && annualReturnRegistry.applicable(annualReturnSubject, today) ? (
+          <DetailsSection id="detalle-renta" repeatsTitle title={o.detailsAnnualReturn(2026)} hint={o.detailsAnnualReturnHint}>
+            <AnnualReturnCard year={2026} onDate={today} suggestion={suggestion} locale={language} />
+          </DetailsSection>
+        ) : null}
+        {/* The request form of "Three ways to file": its link (#gestor) opens this section. */}
+        <DetailsSection id="pedir-gestor" repeatsTitle title={o.detailsGestor}>
+          <GestorCard locale={language} modules={snapshot.business.taxRegime === "modules"} />
+        </DetailsSection>
       </div>
     </AppShell>
   );

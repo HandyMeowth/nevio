@@ -7,7 +7,7 @@ import { useEffect, useRef, type ReactNode } from "react";
  * A folded section for the long detail of a tax page. A link to `#id` opens it, in every browser,
  * so the summary cards above can point at the figures behind them.
  */
-export function DetailsSection({ id, title, hint, defaultOpen = false, children }: { id: string; title: string; hint?: string; defaultOpen?: boolean; children: ReactNode }) {
+export function DetailsSection({ id, title, hint, defaultOpen = false, repeatsTitle = false, children }: { id: string; title: string; hint?: string; defaultOpen?: boolean; /** The card inside opens with the same title: it is kept for screen readers and not shown twice. */ repeatsTitle?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     // Opens when the link points at the section or at something inside it, such as #aeat-file.
@@ -34,7 +34,7 @@ export function DetailsSection({ id, title, hint, defaultOpen = false, children 
         </span>
         <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
       </summary>
-      <div className="border-t border-line p-3 sm:p-4 [&>*]:shadow-none">{children}</div>
+      <div className={`border-t border-line p-3 sm:p-4 [&>*]:shadow-none${repeatsTitle ? " [&_h2:first-of-type]:sr-only" : ""}`}>{children}</div>
     </details>
   );
 }
