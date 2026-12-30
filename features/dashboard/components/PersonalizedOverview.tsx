@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowRight, BadgePercent, CalendarDays, FileText, HeartPulse, Landmark, Sparkles, Tag } from "lucide-react";
+import { ArrowRight, Tag } from "lucide-react";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NewsHighlights } from "@/features/news/components/NewsHighlights";
@@ -10,8 +10,6 @@ import { formatMoney } from "@/lib/i18n/format";
 import { uiLocale } from "@/lib/i18n/locale";
 import { translateMessage } from "@/lib/i18n/messages";
 import { overviewText } from "@/lib/i18n/overview";
-import { overviewShortcutText } from "@/lib/i18n/overview-shortcuts";
-import { shellText } from "@/lib/i18n/shell";
 
 export function PersonalizedOverview({
   snapshot,
@@ -29,7 +27,7 @@ export function PersonalizedOverview({
   highlight?: ReactNode;
   /** Checklist steps already behind the person: they drop off the list instead of staying open for ever. */
   done?: readonly string[];
-  /** Where the shortcuts lead. The demo passes its own pages; the app uses its routes. */
+  /** Where the links lead. The demo passes its own pages; the app uses its routes. */
   hrefs?: Partial<Record<string, string | null>>;
   /** Prefills the newsletter form with the signed-in address. */
   newsEmail?: string;
@@ -40,18 +38,7 @@ export function PersonalizedOverview({
   const t = overviewText[locale];
   const checklist = t.checklist({ salaried, selfEmployed }).filter((item) => !done?.includes(item.id));
   const money = (minor: number, currency: string) => formatMoney(minor, currency, locale);
-  const s = overviewShortcutText[locale];
-  const shell = shellText[locale];
   const unlabeled = totals.filter((row) => row.uncategorizedMovements > 0);
-  const shortcuts = [
-    { id: "transactions", icon: ArrowLeftRight, tone: "bg-brand-soft text-brand-action" },
-    { id: "invoices", icon: FileText, tone: "bg-sage-soft text-sage-ink" },
-    { id: "taxes", icon: Landmark, tone: "bg-coral-soft text-coral-ink" },
-    { id: "savings", icon: BadgePercent, tone: "bg-sage-soft text-sage-ink" },
-    { id: "social-security", icon: HeartPulse, tone: "bg-brand-soft text-brand-action" },
-    { id: "calendar", icon: CalendarDays, tone: "bg-sage-soft text-sage-ink" },
-    { id: "copilot", icon: Sparkles, tone: "bg-coral-soft text-coral-ink" },
-  ] as const;
 
   return (
     <div className="min-w-0 space-y-8">
@@ -109,34 +96,8 @@ export function PersonalizedOverview({
         </div>
       ) : null}
 
-      <NewsHighlights locale={locale} limit={2} defaultEmail={newsEmail} />
-
-      <section aria-labelledby="shortcuts-heading">
-        <h2 id="shortcuts-heading" className="text-lg font-semibold text-navy">
-          {s.title}
-        </h2>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {shortcuts.map(({ id, icon: Icon, tone }) => (
-            <li key={id}>
-              <Link
-                href={hrefs?.[id] ?? `/${id}`}
-                className="group flex h-full items-start gap-3 rounded-card border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand-action/40"
-              >
-                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-control ${tone}`}>
-                  <Icon aria-hidden="true" className="h-5 w-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1 font-semibold text-navy">
-                    {shell.modules[id]}
-                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand-action" />
-                  </span>
-                  <span className="mt-0.5 block text-sm leading-5 text-muted">{s.hints[id]}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Titles only here: the home screen answers "what do I owe, and when". The full text is one click away. */}
+      <NewsHighlights locale={locale} limit={2} defaultEmail={newsEmail} compact />
 
       {checklist.length > 0 ? (
         <Card className="p-5">
