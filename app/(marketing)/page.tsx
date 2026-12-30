@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { readFounderPlaces } from "@/features/billing/services/founder";
-import { ArrowRight, BarChart3, Camera, Share2, Smartphone, CalendarClock, Calculator, Check, Coins, FileText, PiggyBank, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarClock, Calculator, Check, Coins, FileText, PiggyBank, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { DocumentLocale } from "@/components/layout/DocumentLocale";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
@@ -16,13 +16,11 @@ import { landingText } from "@/lib/i18n/landing";
 import { requestLocale } from "@/lib/i18n/request";
 import { guidePathExists } from "@/features/guides/guides";
 import { articles } from "@/features/guides/articles";
-import { NewsHighlights } from "@/features/news/components/NewsHighlights";
+import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { MoneyFinders } from "@/components/marketing/MoneyFinders";
 import { PanelShowcase } from "@/components/marketing/PanelShowcase";
 import { VideoTabs } from "@/components/marketing/VideoTabs";
-import { InstallBadges } from "@/features/mobile/components/InstallBadges";
-import { appLandingText } from "@/lib/i18n/app-landing";
-import { DemoActivitySummary, DemoQuickActions, DemoMoneySummary, DemoRetaSummary, DemoRetirementSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
+import { DemoActivitySummary, DemoMoneySummary, DemoRetaSummary, DemoRetirementSummary, DemoTaxesSummary } from "@/features/demo/components/DemoSections";
 import { demoDay } from "@/features/demo/sample";
 import { demoBase } from "@/features/demo/modules";
 import { todayIso } from "@/features/taxes/calendar";
@@ -213,47 +211,6 @@ async function HomeContent() {
           </div>
         </section>
 
-        <section id="app" aria-labelledby="app-heading" className="mt-12 scroll-mt-6 overflow-hidden rounded-[2rem] bg-navy px-5 py-10 text-white shadow-card sm:px-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center lg:gap-12">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-pill bg-white/10 px-3 py-1 text-xs font-semibold text-white">
-              <Smartphone aria-hidden="true" className="h-3.5 w-3.5" />
-              {appLandingText[ui].eyebrow}
-            </p>
-            <h2 id="app-heading" className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              {appLandingText[ui].title}
-            </h2>
-            <p className="mt-3 max-w-xl text-lg leading-8 text-white/75">{appLandingText[ui].intro}</p>
-            <ul className="mt-7 space-y-5">
-              {appLandingText[ui].points.map((point, index) => {
-                const Icon = [Camera, Share2, CalendarClock][index] ?? Check;
-                return (
-                  <li key={point.title} className="flex gap-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
-                      <Icon aria-hidden="true" className="h-5 w-5" />
-                    </span>
-                    <span>
-                      <span className="block font-semibold text-white">{point.title}</span>
-                      <span className="block text-sm leading-6 text-white/70">{point.text}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <Link href="/sign-up" className={buttonClassName("primary", "mt-8 h-12 px-7 text-base bg-[#16a34a]! text-white! hover:bg-[#15803d]!")}>
-              {appLandingText[ui].cta}
-            </Link>
-            <InstallBadges locale={ui} />
-          </div>
-          <figure aria-label={appLandingText[ui].phoneLabel} className="mx-auto mt-10 w-full max-w-[20rem] lg:mt-0">
-            <div className="rounded-[2.5rem] border-[10px] border-[#1f1b3a] bg-lavender p-3 shadow-2xl">
-              <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-[#1f1b3a]/30" />
-              {/* A picture of the app: nothing in it opens the camera or a link. */}
-              <div className="pointer-events-none select-none text-ink" inert>
-                <DemoQuickActions locale={ui} today={today} always />
-              </div>
-            </div>
-          </figure>
-        </section>
 
         <section id="demo" aria-labelledby="demo-heading" className="mt-12 scroll-mt-6 rounded-[2rem] border border-line bg-surface p-6 shadow-card sm:p-10">
           <p className="inline-flex rounded-pill bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-action">{t.demoEyebrow}</p>
@@ -287,16 +244,20 @@ async function HomeContent() {
             {t.everythingTitle}
           </h2>
           <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{t.everythingIntro}</p>
-          <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
             {t.everything.map((group, index) => {
               const Icon = groupIcons[index] ?? Sparkles;
               return (
-                <li key={group.title} className="rounded-3xl border border-line bg-surface p-6 shadow-card">
-                  <span aria-hidden="true" className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-soft text-brand-action">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 text-xl font-bold tracking-tight text-navy">{group.title}</h3>
-                  <ul className="mt-3 space-y-2">
+                <li key={group.title} className="rounded-3xl border border-line bg-surface shadow-card">
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-center gap-3 rounded-3xl p-5 hover:bg-brand-soft/40 [&::-webkit-details-marker]:hidden">
+                      <span aria-hidden="true" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand-action">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <h3 className="flex-1 text-lg font-bold tracking-tight text-navy">{group.title}</h3>
+                      <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-action transition-transform group-open:rotate-90" />
+                    </summary>
+                  <ul className="space-y-2 px-5 pb-5">
                     {group.items.map((item) => (
                       <li key={item.text} className="flex gap-2 text-sm leading-6 text-ink">
                         <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-brand-action" />
@@ -311,6 +272,7 @@ async function HomeContent() {
                       </li>
                     ))}
                   </ul>
+                  </details>
                 </li>
               );
             })}
@@ -344,24 +306,6 @@ async function HomeContent() {
           />
         </section>
 
-        <section aria-labelledby="rights-heading" className="mt-16">
-          <h2 id="rights-heading" className="text-3xl font-bold tracking-tight text-navy">
-            {t.rightsTitle}
-          </h2>
-          <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{t.rightsIntro}</p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-            {t.rights.map((right) => (
-              <li key={right.title} className="rounded-3xl border border-line bg-surface p-6 shadow-card">
-                <h3 className="text-xl font-bold tracking-tight text-navy">{right.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{right.text}</p>
-                <Link href={right.href} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-action underline decoration-line underline-offset-4">
-                  {right.link}
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
 
         <section id="gestor" aria-labelledby="gestor-heading" className="mt-16 scroll-mt-6">
           <h2 id="gestor-heading" className="text-3xl font-bold tracking-tight text-navy">
@@ -413,35 +357,6 @@ async function HomeContent() {
           </Link>
         </section>
 
-        <section aria-labelledby="compare-heading" className="mt-16">
-          <h2 id="compare-heading" className="text-3xl font-bold tracking-tight text-navy">
-            {t.compareTitle}
-          </h2>
-          <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">{t.compareIntro}</p>
-          <div className="mt-8 overflow-x-auto rounded-3xl border border-line bg-surface shadow-card">
-            <table className="w-full min-w-[36rem] text-left text-sm">
-              <thead>
-                <tr className="border-b border-line">
-                  <th scope="col" className="p-4 font-semibold text-muted">
-                    <span className="sr-only">{t.compareHead[0]}</span>
-                  </th>
-                  <th scope="col" className="bg-brand-soft/60 p-4 text-base font-bold text-navy">{t.compareHead[1]}</th>
-                  <th scope="col" className="p-4 text-base font-bold text-navy">{t.compareHead[2]}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {t.compareRows.map((row) => (
-                  <tr key={row.label} className="border-b border-line last:border-0">
-                    <th scope="row" className="p-4 font-semibold text-navy">{row.label}</th>
-                    <td className="bg-brand-soft/60 p-4 text-ink">{row.nevio}</td>
-                    <td className="p-4 text-muted">{row.other}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-xs leading-5 text-muted">{t.compareNote}</p>
-        </section>
 
         <section className="mt-16 grid gap-5 md:grid-cols-2">
           <div className="rounded-3xl border border-line bg-surface p-6 shadow-card">
@@ -460,8 +375,10 @@ async function HomeContent() {
           </div>
         </section>
 
+
+        {/* The one way to keep in touch with a visitor who is not ready for an account. */}
         <div className="mt-16">
-          <NewsHighlights locale={ui} />
+          <NewsletterForm locale={ui} />
         </div>
 
         <section aria-labelledby="faq-heading" className="mt-16">
