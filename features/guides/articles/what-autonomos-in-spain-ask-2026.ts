@@ -50,7 +50,7 @@ export const whatAutonomosInSpainAsk2026: Article = {
         "One question in five (30 of 151) is the same one in different clothes: one private lesson a week, a Patreon page, a few sales on Etsy or Vinted, an app that starts to earn, a client who asks for a single invoice. Do I have to register for this?",
         "23 of these 30 questions are written in Spanish. This is not a newcomer's question: it is asked by people who have a job or are studying and start something on the side.",
       ],
-      link: { href: "/guias/autonomo-and-employee-at-the-same-time", label: "Autónomo and employee at the same time" },
+      link: { href: "/guias/do-i-have-to-register-as-autonomo-small-income", label: "Small side income: do I have to register as autónomo?" },
     },
     {
       heading: "Visa questions get the fewest answers",

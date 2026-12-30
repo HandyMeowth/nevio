@@ -18,6 +18,7 @@ import { beckhamLawForAutonomosInSpain } from "@/features/guides/articles/beckha
 import { roiRegistrationAndViesCheckSpain } from "@/features/guides/articles/roi-registration-and-vies-check-spain";
 import { retirementForAutonomosInSpain } from "@/features/guides/articles/retirement-for-autonomos-in-spain";
 import type { Article } from "@/features/guides/articles/types";
+import { doIHaveToRegisterAsAutonomoSmallIncome } from "@/features/guides/articles/do-i-have-to-register-as-autonomo-small-income";
 import { whatAutonomosInSpainAsk2026 } from "@/features/guides/articles/what-autonomos-in-spain-ask-2026";
 import { taxRefundSpainEmployees2026 } from "@/features/guides/articles/tax-refund-spain-employees-2026";
 import { january2027TaxDeadlinesAutonomos } from "@/features/guides/articles/january-2027-tax-deadlines-autonomos";
@@ -36,6 +37,7 @@ export { articleCategories, type Article, type ArticleCategory } from "@/feature
  */
 export const articles: readonly Article[] = [
   whatAutonomosInSpainAsk2026,
+  doIHaveToRegisterAsAutonomoSmallIncome,
   rentingAHomeInSpainRules,
   empadronamientoBarcelonaMadridMalaga,
   freeBusinessSupportBarcelonaMadridMalaga,
