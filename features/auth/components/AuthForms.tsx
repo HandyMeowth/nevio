@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo } from "react";
+import { useActionState, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { currentVisitSource } from "@/components/visit-beacon";
 import { Field, describedBy } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { forgotPasswordAction, resetPasswordAction, signInAction, signUpAction } from "@/features/auth/services/actions";
@@ -78,9 +79,17 @@ export function SignInForm({ next, notice, locale }: { next: string; notice?: st
 export function SignUpForm({ locale }: { locale: string }) {
   const t = authText[uiLocale(locale)].form;
   const [rawState, action, pending] = useActionState(signUpAction, idleAuthState);
+  // Where this visit came from, read when the form is sent: it lives in memory only.
+  const sourceField = useRef<HTMLInputElement>(null);
+  const fillSource = () => {
+    if (sourceField.current) {
+      sourceField.current.value = currentVisitSource() ?? "";
+    }
+  };
   const state = useMemo(() => translateState(rawState, uiLocale(locale)), [rawState, locale]);
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form action={action} onSubmit={fillSource} className="space-y-5" noValidate>
+      <input ref={sourceField} type="hidden" name="source" defaultValue="" />
       <FormMessage state={state} />
       <Field id="displayName" label={t.name} error={state.fieldErrors?.displayName}>
         <Input id="displayName" name="displayName" autoComplete="name" required aria-invalid={Boolean(state.fieldErrors?.displayName)} />

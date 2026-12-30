@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
 import { brandPalette } from "@/lib/brand/tokens";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 import { ReferralCapture } from "@/components/referral-capture";
+import { VisitBeacon } from "@/components/visit-beacon";
 
 // D28: one typeface, Inter, as on stackedge.ai. Headings are tight, not heavy.
 const brandFont = Inter({
@@ -52,6 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <ReferralCapture />
+        <Suspense fallback={null}>
+          <VisitBeacon />
+        </Suspense>
         <a
           id="skip-link"
           href="#main"

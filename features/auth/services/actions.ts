@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import type { ZodError } from "zod";
 import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signUpSchema, type AuthFormState } from "@/features/auth/schema";
 import { issueMap } from "@/features/profile/schema";
+import { recordSiteEvent } from "@/features/traffic/record";
+import { DIRECT_SOURCE, cleanSource } from "@/features/traffic/visits";
 import { readAccountSnapshot } from "@/features/profile/services/store";
 import { ProfileStoreError } from "@/features/profile/services/store";
 import { readSupabasePublicConfig } from "@/lib/env/parse";
@@ -121,6 +123,12 @@ export async function signUpAction(_state: AuthFormState, formData: FormData): P
       status: "error",
       message: "The account could not be created. If email delivery is not configured in Supabase, set that up and try again.",
     };
+  }
+
+  // Counts the new account against the site or campaign the visit came from. No link to the account is kept.
+  // Supabase answers an already registered email with a user that has no identity: that is not a new account.
+  if (data.user && (data.user.identities?.length ?? 0) > 0) {
+    await recordSiteEvent({ kind: "signup", path: "/sign-up", source: cleanSource(formData.get("source")) ?? DIRECT_SOURCE, landing: false });
   }
 
   if (!data.session) {

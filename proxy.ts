@@ -43,6 +43,11 @@ function demoRoute(request: NextRequest): NextResponse | null {
 }
 
 export async function proxy(request: NextRequest) {
+  // The anonymous page count reads no session, so it skips the session check.
+  if (request.nextUrl.pathname === "/api/visit") {
+    return NextResponse.next();
+  }
+
   const demo = demoRoute(request);
   if (demo) {
     return demo;

@@ -55,7 +55,7 @@ export const legalText: Record<UiLocale, LegalText> = {
           "Your bank credentials. NEVIO does not connect to your bank.",
           "Payment card data or images of identity documents.",
           "Your NIF for the AEAT file. You type it for each download, it goes into that file only and is not stored. It is stored only if you save it yourself to create invoices.",
-          "Advertising or analytics data. NEVIO uses only the cookies needed to keep you signed in.",
+          "Advertising data, or analytics data about you. NEVIO counts how many times its public pages are opened and from which site or campaign visitors arrive. These counts carry no cookie, no identifier and no IP address, so they cannot be tied to a person. NEVIO uses only the cookies needed to keep you signed in.",
         ],
       },
       {
@@ -242,7 +242,7 @@ export const legalText: Record<UiLocale, LegalText> = {
           "Tus claves del banco. NEVIO no se conecta a tu banco.",
           "Datos de tarjetas de pago ni imágenes de documentos de identidad.",
           "Tu NIF para el fichero de la AEAT. Lo escribes en cada descarga, solo va en ese fichero y no se guarda. Solo se guarda si lo registras tú para crear facturas.",
-          "Datos de publicidad o de analítica. NEVIO solo usa las cookies necesarias para mantener tu sesión.",
+          "Datos de publicidad ni datos de analítica sobre ti. NEVIO cuenta cuántas veces se abren sus páginas públicas y desde qué sitio o campaña llegan las visitas. Esos recuentos no llevan cookie, identificador ni dirección IP, así que no se pueden asociar a una persona. NEVIO solo usa las cookies necesarias para mantener tu sesión.",
         ],
       },
       {
