@@ -113,8 +113,9 @@ export function TransactionList({ items, locale }: { items: readonly Transaction
                 {formatMoney(item.amountMinor, item.currency, locale)}
               </p>
             </div>
+            {/* Open only when there is something to fill in by hand: a proposal is accepted in one click, and "Edit" stays one click away. */}
             {item.actions ? (
-              <details open={review} className="group sm:w-auto sm:shrink-0">
+              <details open={review && !item.suggestion} className="group sm:w-auto sm:shrink-0">
                 <summary className="ml-13 inline-flex cursor-pointer list-none items-center gap-1 rounded-pill bg-surface px-3 py-1.5 text-xs font-semibold text-brand-action ring-1 ring-line hover:bg-brand-soft sm:ml-0 [&::-webkit-details-marker]:hidden">
                   <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
                   {v.edit}
