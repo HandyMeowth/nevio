@@ -2,6 +2,11 @@
 export const siteUrl = "https://nevio.stackedge.ai";
 /** The public Instagram account (three posts a week, prepared in Magnet). */
 export const instagramUrl = "https://www.instagram.com/nevio.autonomos/";
+/** Instagram accounts of the Thursday city editions. */
+export const cityInstagramUrl = {
+  barcelona: "https://www.instagram.com/nevio_barcelona/",
+  madrid: "https://www.instagram.com/nevio_madrid/",
+} as const;
 
 /**
  * The only pages search engines may index: the landing, the free calculators, the prices, the rules, the guides and the articles.

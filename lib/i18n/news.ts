@@ -85,6 +85,17 @@ export type CityNewsText = {
   confirmText: string;
   confirmTitle: string;
   confirmAction: string;
+  confirmedEyebrow: string;
+  confirmedHeadline: string;
+  confirmedFirstIssue: string;
+  confirmedNextIssue: string;
+  confirmedInbox: string;
+  confirmedGetsTitle: string;
+  confirmedPick: string;
+  confirmedBook: string;
+  confirmedPaperwork: string;
+  confirmedFollow: string;
+  confirmedAlso: string;
 };
 
 export const cityNewsText: Record<"barcelona" | "madrid", CityNewsText> = {
@@ -106,6 +117,17 @@ export const cityNewsText: Record<"barcelona" | "madrid", CityNewsText> = {
       "Hello,\n\nSomeone, probably you, asked to receive NEVIO Barcelona at this address: every Thursday, in English, weekend plans, exhibitions, openings, good deals, language and paperwork.\n\nConfirm with the button below within 3 days.\n\nIf it was not you, ignore this email: nothing is saved.",
     confirmTitle: "One click to confirm",
     confirmAction: "Confirm my subscription",
+    confirmedEyebrow: "NEVIO BARCELONA",
+    confirmedHeadline: "You're in.",
+    confirmedFirstIssue: "Your first issue arrives on Thursday 14 January.",
+    confirmedNextIssue: "Your next issue arrives on Thursday morning.",
+    confirmedInbox: "Add hello@stackedge.ai to your contacts so it lands in your inbox.",
+    confirmedGetsTitle: "Every Thursday you get",
+    confirmedPick: "Three picks for the weekend",
+    confirmedBook: "What to book before it sells out",
+    confirmedPaperwork: "One paperwork tip in plain English",
+    confirmedFollow: "Follow @nevio_barcelona",
+    confirmedAlso: "Also get NEVIO Madrid",
   },
   madrid: {
     formTitle: "NEVIO Madrid",
@@ -125,6 +147,17 @@ export const cityNewsText: Record<"barcelona" | "madrid", CityNewsText> = {
       "Hello,\n\nSomeone, probably you, asked to receive NEVIO Madrid at this address: every Thursday, in English, weekend plans, exhibitions, openings, good deals, language and paperwork.\n\nConfirm with the button below within 3 days.\n\nIf it was not you, ignore this email: nothing is saved.",
     confirmTitle: "One click to confirm",
     confirmAction: "Confirm my subscription",
+    confirmedEyebrow: "NEVIO MADRID",
+    confirmedHeadline: "You're in.",
+    confirmedFirstIssue: "Your first issue arrives on Thursday 14 January.",
+    confirmedNextIssue: "Your next issue arrives on Thursday morning.",
+    confirmedInbox: "Add hello@stackedge.ai to your contacts so it lands in your inbox.",
+    confirmedGetsTitle: "Every Thursday you get",
+    confirmedPick: "Three picks for the weekend",
+    confirmedBook: "What to book before it sells out",
+    confirmedPaperwork: "One paperwork tip in plain English",
+    confirmedFollow: "Follow @nevio_madrid",
+    confirmedAlso: "Also get NEVIO Barcelona",
   },
 };
 
