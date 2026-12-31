@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { articles } from "@/features/guides/articles";
-import { digestEmail, digestHtml, livingTipForIssue, mergeDeadlineLines, moneyTipSlugs, monthlyDigest, nextConfirmationDeadlines, previousMonth, readSpainNews, regionContactProperties, regionalIssueCredit, spainNewsUrl, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
+import { digestEmail, digestHtml, firstTuesdayOfMonth, livingTipForIssue, mergeDeadlineLines, moneyTipSlugs, monthlyDigest, nextConfirmationDeadlines, previousIssueDay, previousMonth, readSpainNews, regionContactProperties, regionalIssueCredit, spainNewsUrl, unsubscribeMarker, weeklyDigest, weeklyDigestSends } from "@/features/news/digest";
 import { addCalendarDays } from "@/features/taxes/rules/dates";
 import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { siteUrl } from "@/lib/site";
@@ -21,20 +21,21 @@ describe("monthly digest", () => {
 });
 
 describe("weekly digest", () => {
-  it("looks back on the seven days ending on the issue day, and the next 75 days of deadlines", () => {
+  it("looks back to the day after the previous first Tuesday, and the next 75 days of deadlines", () => {
+    expect(firstTuesdayOfMonth(2026, 11)).toBe("2026-11-03");
+    expect(previousIssueDay("2026-12-01")).toBe("2026-11-03");
     const digest = weeklyDigest("2026-12-01");
-    expect(digest.since).toBe("2026-11-25");
+    expect(digest.since).toBe("2026-11-04");
     expect(digest.issueDay).toBe("2026-12-01");
     expect(digest.changes.length).toBeGreaterThan(0);
     expect(digest.changes.every((change) => change.date >= digest.since && change.date <= digest.issueDay)).toBe(true);
-    expect(digest.guides).toEqual([]);
     expect(digest.deadlines.some((item) => item.quarter === 4 && item.fiscalYear === 2026)).toBe(true);
     expect(digest.deadlines.every((item) => item.dueOn <= "2027-02-14")).toBe(true);
   });
 
-  it("includes the guides checked in those seven days", () => {
-    const digest = weeklyDigest("2026-12-08");
-    expect(digest.changes).toEqual([]);
+  it("includes the guides checked since the previous issue", () => {
+    const digest = weeklyDigest("2027-01-05");
+    expect(digest.since).toBe("2026-12-02");
     expect(digest.guides.some((guide) => guide.url.endsWith("/guias/verifactu-delayed-to-october-2028"))).toBe(true);
     expect(digest.guides.every((guide) => guide.url.startsWith(`${siteUrl}/guias/`))).toBe(true);
   });
@@ -42,22 +43,34 @@ describe("weekly digest", () => {
   it("writes an issue in both languages, with one NEVIO line and the unsubscribe marker", () => {
     const digest = weeklyDigest("2026-12-01");
     const es = digestEmail(digest, "es");
-    expect(es.subject).toBe("NEVIO · Novedades de la semana del 1 dic 2026");
+    expect(es.subject).toBe("NEVIO · Novedades de diciembre de 2026");
     expect(es.text).not.toContain("Qué hizo NEVIO");
     expect(es.text).toContain(`NEVIO · ${siteUrl}`);
     expect(es.text).toContain(unsubscribeMarker);
+    expect(es.text).toContain("NEVIO Barcelona y NEVIO Madrid, cada jueves, en inglés, para expatriados");
+    expect(es.text).toContain(`${siteUrl}/newsletter`);
     expect(es.text).not.toContain("—");
+    expect(es.text).not.toContain("Esta carta pasa a ser mensual");
     const en = digestEmail(digest, "en");
-    expect(en.subject).toBe("NEVIO · What changed in the week of 1 Dec 2026");
+    expect(en.subject).toBe("NEVIO · What changed in December 2026");
     expect(en.text).not.toContain("What NEVIO did");
+    expect(en.text).toContain("NEVIO Barcelona and NEVIO Madrid, every Thursday, in English, for expats");
     const html = digestHtml(digest, "es");
     expect(html).not.toContain("Qué hizo NEVIO");
-    expect(html).toContain("Newsletter semanal");
+    expect(html).toContain("Newsletter mensual");
     expect(html).toContain(`>${siteUrl}</a>`);
+    expect(html).toContain(`${siteUrl}/newsletter`);
   });
 
   it("says so when nothing changed", () => {
-    expect(digestEmail(weeklyDigest("2026-06-02"), "es").text).toContain("Esta semana no cambió ninguna");
+    expect(digestEmail(weeklyDigest("2026-06-02"), "es").text).toContain("Este mes no cambió ninguna");
+  });
+
+  it("opens the 5 January 2027 issue with the monthly switch, and no other issue", () => {
+    const january = digestEmail(weeklyDigest("2027-01-05"), "es");
+    expect(january.text).toContain("Esta carta pasa a ser mensual, el primer martes del mes.");
+    expect(digestHtml(weeklyDigest("2027-01-05"), "en")).toContain("This letter becomes monthly, on the first Tuesday of the month.");
+    expect(digestEmail(weeklyDigest("2027-02-02"), "en").text).not.toContain("This letter becomes monthly");
   });
 
   it("sends a week with no change and no deadline inside 21 days, because the money tip is there", () => {
@@ -114,28 +127,28 @@ describe("weekly digest", () => {
     const digest = weeklyDigest("2026-12-01", news);
     const change = digest.changes[0]?.title.en ?? "";
     const en = digestEmail(digest, "en");
-    expect(en.text.indexOf(change)).toBeLessThan(en.text.indexOf("This week in Spain"));
+    expect(en.text.indexOf(change)).toBeLessThan(en.text.indexOf("This month in Spain"));
     expect(en.text).toContain("Cuota de autónomos 2026: https://magnet.example/a · Cinco Días");
     expect(en.text).toContain("Plazo del modelo 303: https://magnet.example/b · AEAT");
     expect(en.text).not.toContain("social-security");
     expect(en.text).not.toContain("2026-12-14");
     const html = digestHtml(digest, "en");
-    expect(html.indexOf(change)).toBeLessThan(html.indexOf("This week in Spain"));
+    expect(html.indexOf(change)).toBeLessThan(html.indexOf("This month in Spain"));
     expect(html).toContain('href="https://magnet.example/a"');
     expect(html).toContain('href="https://magnet.example/b"');
     expect(html).toContain("Cuota de autónomos 2026");
     expect(html).toContain("· Cinco Días");
-    expect(digestEmail(digest, "es").text).toContain("Esta semana en España");
-    expect(digestHtml(digest, "es")).toContain("Esta semana en España");
+    expect(digestEmail(digest, "es").text).toContain("Este mes en España");
+    expect(digestHtml(digest, "es")).toContain("Este mes en España");
   });
 
   it("leaves the Spain block out when Magnet has no items", async () => {
     const news = await readSpainNews(async () => Response.json({ items: [] }));
     expect(news).toEqual([]);
     const digest = weeklyDigest("2026-12-01", news);
-    expect(digestEmail(digest, "en").text).not.toContain("This week in Spain");
-    expect(digestHtml(digest, "es")).not.toContain("Esta semana en España");
-    expect(digestEmail(weeklyDigest("2026-12-01"), "en").text).not.toContain("This week in Spain");
+    expect(digestEmail(digest, "en").text).not.toContain("This month in Spain");
+    expect(digestHtml(digest, "es")).not.toContain("Este mes en España");
+    expect(digestEmail(weeklyDigest("2026-12-01"), "en").text).not.toContain("This month in Spain");
   });
 
   it("still sends when the Magnet feed fails", async () => {
@@ -150,8 +163,8 @@ describe("weekly digest", () => {
     const digest = weeklyDigest("2026-06-02", thrown);
     expect(digest.changes).toEqual([]);
     expect(weeklyDigestSends(digest)).toBe(true);
-    expect(digestEmail(digest, "en").text).not.toContain("This week in Spain");
-    expect(digestHtml(digest, "es")).not.toContain("Esta semana en España");
+    expect(digestEmail(digest, "en").text).not.toContain("This month in Spain");
+    expect(digestHtml(digest, "es")).not.toContain("Este mes en España");
   });
 
   it("lists money tip slugs that are published guides", () => {

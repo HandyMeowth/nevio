@@ -3,7 +3,7 @@ import { deadlinesForYear, upcomingDeadlines } from "@/features/taxes/calendar";
 import type { CommunityId } from "@/features/taxes/communities";
 import type { CreditText } from "@/features/taxes/regional-credits";
 import { ruleChanges, type RuleChange } from "@/features/taxes/rules/changes";
-import { addCalendarDays } from "@/features/taxes/rules/dates";
+import { addCalendarDays, weekdayIndex } from "@/features/taxes/rules/dates";
 import { regionalCreditsOn } from "@/features/taxes/rules/es/regional-credits";
 import { emailColors, emailFont, emailFrame, escapeEmailHtml } from "@/lib/email/layout";
 import { formatDate } from "@/lib/i18n/format";
@@ -31,9 +31,9 @@ export type DigestNews = { title: string; url: string; source: string };
 export const spainNewsUrl = "https://magnet.stackedge.ai/api/public/nevio-news";
 
 export type WeeklyDigest = {
-  /** The Tuesday the issue goes out, as YYYY-MM-DD. */
+  /** The first Tuesday of the month, when the issue goes out, as YYYY-MM-DD. */
   issueDay: string;
-  /** First day of the seven days the issue looks back on, inclusive. The issue day is the last. */
+  /** First day after the previous issue, inclusive. The issue day is the last. */
   since: string;
   changes: RuleChange[];
   guides: DigestGuide[];
@@ -188,6 +188,36 @@ export function previousMonth(day: string): string {
   return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
 }
 
+/** The Tuesday that falls on day 1 to 7 of that month. */
+export function firstTuesdayOfMonth(year: number, month: number): string {
+  for (let day = 1; day <= 7; day += 1) {
+    const iso = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    if (weekdayIndex(iso) === 2) {
+      return iso;
+    }
+  }
+  throw new Error("No Tuesday in the first seven days.");
+}
+
+/** The first Tuesday of the month before the issue day. */
+export function previousIssueDay(issueDay: string): string {
+  const year = Number(issueDay.slice(0, 4));
+  const month = Number(issueDay.slice(5, 7));
+  return month === 1 ? firstTuesdayOfMonth(year - 1, 12) : firstTuesdayOfMonth(year, month - 1);
+}
+
+const monthNames: Record<UiLocale, readonly string[]> = {
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+};
+
+/** Month and year of an issue day, for the subject and the archive title. */
+export function issueMonthLabel(issueDay: string, locale: UiLocale): string {
+  const month = monthNames[locale][Number(issueDay.slice(5, 7)) - 1] ?? "";
+  const year = issueDay.slice(0, 4);
+  return locale === "es" ? `${month} de ${year}` : `${month} ${year}`;
+}
+
 /**
  * What an issue holds: the rule changes published in the month, the guides checked in it, and
  * the filing windows that close in the 75 days after the issue day, so a quarter that ends with the month is always there. Nothing is invented: an
@@ -249,17 +279,17 @@ export async function readSpainNews(fetcher: typeof fetch = fetch): Promise<Dige
 }
 
 /**
- * One Tuesday issue: rule changes and guides from the seven days ending on the issue day,
- * filing windows that close in the 75 days after it, the week's money tip, and any Magnet headlines.
+ * One monthly issue: rule changes and guides since the previous issue,
+ * filing windows that close in the 75 days after it, the money tip, and any Magnet headlines.
  */
 export function weeklyDigest(issueDay: string, news: readonly DigestNews[] = []): WeeklyDigest {
-  const since = addCalendarDays(issueDay, -6);
-  const inWeek = (day: string) => day >= since && day <= issueDay;
+  const since = addCalendarDays(previousIssueDay(issueDay), 1);
+  const inPeriod = (day: string) => day >= since && day <= issueDay;
   return {
     issueDay,
     since,
-    changes: ruleChanges().filter((change) => inWeek(change.date)),
-    guides: guidesChecked(inWeek),
+    changes: ruleChanges().filter((change) => inPeriod(change.date)),
+    guides: guidesChecked(inPeriod),
     deadlines: closingDeadlines(issueDay, 75),
     moneyTip: moneyTipForIssue(issueDay),
     livingTip: livingTipForIssue(issueDay),
@@ -267,7 +297,7 @@ export function weeklyDigest(issueDay: string, news: readonly DigestNews[] = [])
   };
 }
 
-/** Sends as soon as the issue has a money tip, so Tuesday goes out even when nothing else changed. */
+/** Sends as soon as the issue has a money tip, so the first Tuesday still goes out when nothing else changed. */
 export function weeklyDigestSends(digest: WeeklyDigest): boolean {
   if (digest.moneyTip) {
     return true;
@@ -280,7 +310,27 @@ export function weeklyDigestSends(digest: WeeklyDigest): boolean {
 export const unsubscribeMarker = "[[unsubscribe]]";
 
 function noChangeLine(locale: UiLocale): string {
-  return locale === "es" ? "Esta semana no cambió ninguna de las reglas que usa NEVIO." : "None of the rules NEVIO uses changed this week.";
+  return locale === "es" ? "Este mes no cambió ninguna de las reglas que usa NEVIO." : "None of the rules NEVIO uses changed this month.";
+}
+
+function monthlySwitchLine(locale: UiLocale): string {
+  return locale === "es" ? "Esta carta pasa a ser mensual, el primer martes del mes." : "This letter becomes monthly, on the first Tuesday of the month.";
+}
+
+function cityNewslettersLine(locale: UiLocale): string {
+  return locale === "es"
+    ? `NEVIO Barcelona y NEVIO Madrid, cada jueves, en inglés, para expatriados: ${siteUrl}/newsletter`
+    : `NEVIO Barcelona and NEVIO Madrid, every Thursday, in English, for expats: ${siteUrl}/newsletter`;
+}
+
+function openingParagraphs(digest: WeeklyDigest, locale: UiLocale): string[] {
+  const es = locale === "es";
+  const lines = [es ? "Hola," : "Hello,"];
+  if (digest.issueDay === "2027-01-05") {
+    lines.push(monthlySwitchLine(locale));
+  }
+  lines.push(es ? "Esto es lo que cambió este mes para los autónomos en España." : "This is what changed this month for the self-employed in Spain.");
+  return lines;
 }
 
 /** The one NEVIO line at the bottom of an issue, with the site link. */
@@ -305,11 +355,11 @@ function forwardLine(issueDay: string, locale: UiLocale): string {
 /** Subject and plain text of an issue. The HTML is the same text in the brand frame. A region adds one community credit. */
 export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: CommunityId | null): { subject: string; text: string } {
   const date = (value: string) => formatDate(value, locale);
-  const weekOf = date(digest.issueDay);
+  const monthOf = issueMonthLabel(digest.issueDay, locale);
   const es = locale === "es";
   const credit = region ? regionalIssueCredit(region, digest.issueDay) : null;
   const blocks: string[] = [];
-  blocks.push(es ? "Hola,\n\nEsto es lo que cambió esta semana para los autónomos en España." : "Hello,\n\nThis is what changed this week for the self-employed in Spain.");
+  blocks.push(openingParagraphs(digest, locale).join("\n\n"));
   if (digest.changes.length === 0) {
     blocks.push(noChangeLine(locale));
   }
@@ -317,7 +367,7 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
     blocks.push(`${change.title[locale]}\n${change.body[locale]}\n${es ? "Fuente" : "Source"}: ${change.source.url}`);
   }
   if (digest.news.length > 0) {
-    blocks.push([es ? "Esta semana en España" : "This week in Spain", ...digest.news.map((item) => `${item.title}: ${item.url} · ${item.source}`)].join("\n"));
+    blocks.push([es ? "Este mes en España" : "This month in Spain", ...digest.news.map((item) => `${item.title}: ${item.url} · ${item.source}`)].join("\n"));
   }
   if (digest.livingTip) {
     blocks.push([es ? "Vivir en España" : "Living in Spain", `${digest.livingTip.title}: ${digest.livingTip.url}`, digest.livingTip.description].join("\n"));
@@ -343,6 +393,7 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
   if (digest.guides.length > 0) {
     blocks.push([es ? "Guías nuevas o revisadas (en inglés):" : "New or checked guides:", ...digest.guides.map((guide) => `• ${guide.title}: ${guide.url}`)].join("\n"));
   }
+  blocks.push(cityNewslettersLine(locale));
   blocks.push(forwardLine(digest.issueDay, locale));
   blocks.push(nevioLine());
   blocks.push(
@@ -351,7 +402,7 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
       : `You get this email because you subscribed on nevio.stackedge.ai. NEVIO is not a tax adviser. ${unsubscribeMarker}`,
   );
   return {
-    subject: es ? `NEVIO · Novedades de la semana del ${weekOf}` : `NEVIO · What changed in the week of ${weekOf}`,
+    subject: es ? `NEVIO · Novedades de ${monthOf}` : `NEVIO · What changed in ${monthOf}`,
     text: blocks.join("\n\n"),
   };
 }
@@ -362,13 +413,13 @@ export function digestEmail(digest: WeeklyDigest, locale: UiLocale, region?: Com
  * Resend fills in the unsubscribe link.
  */
 export function digestHtml(digest: WeeklyDigest, locale: UiLocale): string {
-  const { subject, text } = digestEmail(digest, locale);
+  const { subject } = digestEmail(digest, locale);
   const es = locale === "es";
   const c = emailColors;
   const f = emailFont;
   const e = escapeEmailHtml;
   const date = (value: string) => formatDate(value, locale);
-  const intro = text.split("\n\n").slice(0, 2).map((line) => `<p style="margin:0 0 14px;font-family:${f};font-size:15px;line-height:24px;color:${c.navy}">${e(line)}</p>`).join("");
+  const intro = openingParagraphs(digest, locale).map((line) => `<p style="margin:0 0 14px;font-family:${f};font-size:15px;line-height:24px;color:${c.navy}">${e(line)}</p>`).join("");
   const changes =
     digest.changes.length === 0
       ? `<p style="margin:0 0 18px;font-family:${f};font-size:15px;line-height:24px;color:${c.muted}">${e(noChangeLine(locale))}</p>`
@@ -382,7 +433,7 @@ export function digestHtml(digest: WeeklyDigest, locale: UiLocale): string {
 </td></tr></table>`,
           )
           .join("");
-  const newsLabel = es ? "Esta semana en España" : "This week in Spain";
+  const newsLabel = es ? "Este mes en España" : "This month in Spain";
   const news =
     digest.news.length === 0
       ? ""
@@ -422,6 +473,7 @@ ${digest.deadlines
       ? ""
       : `<p style="margin:18px 0 8px;font-family:${f};font-size:16px;font-weight:700;color:${c.navy}">${e(es ? "Guías nuevas (en inglés)" : "New guides")}</p>
 ${digest.guides.map((guide) => `<p style="margin:0 0 8px;font-family:${f};font-size:14px;line-height:21px"><a href="${guide.url}" style="color:${c.purple};font-weight:600;text-decoration:none">${e(guide.title)} &rarr;</a></p>`).join("")}`;
+  const cities = `<p style="margin:18px 0 14px;font-family:${f};font-size:14px;line-height:22px;color:${c.navy}">${e(locale === "es" ? "NEVIO Barcelona y NEVIO Madrid, cada jueves, en inglés, para expatriados." : "NEVIO Barcelona and NEVIO Madrid, every Thursday, in English, for expats.")} <a href="${siteUrl}/newsletter" style="color:${c.purple};font-weight:700;text-decoration:none">${e(siteUrl)}/newsletter</a></p>`;
   const forward = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 16px;background:${c.soft};border-radius:14px;border-collapse:separate"><tr><td style="padding:14px 18px;font-family:${f};font-size:14px;line-height:22px;color:${c.navy}">
 ${e(es ? "¿Conoces a otro autónomo? Reenvíale este correo o comparte" : "Know another freelancer in Spain? Forward this email or share")} <a href="${issueUrl(digest.issueDay)}" style="color:${c.purple};font-weight:700;text-decoration:none">${e(es ? "este número" : "this issue")}</a>.<br>
 ${e(es ? "¿Te lo han reenviado?" : "Was it forwarded to you?")} <a href="${forwardSignupUrl}" style="color:${c.purple};font-weight:700;text-decoration:none">${e(es ? "Suscríbete aquí" : "Subscribe here")} &rarr;</a>
@@ -429,8 +481,8 @@ ${e(es ? "¿Te lo han reenviado?" : "Was it forwarded to you?")} <a href="${forw
   const closing = `<p style="margin:0 0 10px;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}"><a href="${siteUrl}" style="color:${c.navy};font-weight:700;text-decoration:none">NEVIO</a> · <a href="${siteUrl}" style="color:${c.purple};font-weight:700">${e(siteUrl)}</a></p><p style="margin:0;font-family:${f};font-size:13px;line-height:20px;color:${c.navy}">${e(
     es ? "Recibes este correo porque te suscribiste en nevio.stackedge.ai. NEVIO no es un asesor fiscal." : "You get this email because you subscribed on nevio.stackedge.ai. NEVIO is not a tax adviser.",
   )} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">${e(es ? "Darme de baja" : "Unsubscribe")}</a></p>`;
-  return emailFrame(`${intro}${changes}${news}${living}${regional}${deadlines}${moneyTip}${guides}${forward}<div style="height:12px"></div>`, {
-    eyebrow: es ? "Newsletter semanal" : "Weekly newsletter",
+  return emailFrame(`${intro}${changes}${news}${living}${regional}${deadlines}${moneyTip}${guides}${cities}${forward}<div style="height:12px"></div>`, {
+    eyebrow: es ? "Newsletter mensual" : "Monthly newsletter",
     title: subject.replace("NEVIO · ", ""),
     locale,
     action: { label: es ? "Ver todas las novedades" : "See all the news", url: `${siteUrl}/novedades` },

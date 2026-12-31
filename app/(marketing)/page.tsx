@@ -379,6 +379,14 @@ async function HomeContent() {
         {/* The one way to keep in touch with a visitor who is not ready for an account. */}
         <div className="mt-16">
           <NewsletterForm locale={ui} />
+          <p className="mt-4 text-sm leading-6 text-muted">
+            {ui === "es"
+              ? "NEVIO Fiscal es mensual, el primer martes. NEVIO Barcelona y NEVIO Madrid salen cada jueves, en inglés, para expatriados. "
+              : "NEVIO Fiscal is monthly, on the first Tuesday. NEVIO Barcelona and NEVIO Madrid go out every Thursday, in English, for expats. "}
+            <Link href="/newsletter" className="font-semibold text-brand-action underline decoration-line underline-offset-4">
+              {ui === "es" ? "Ver las newsletters" : "See the newsletters"}
+            </Link>
+          </p>
         </div>
 
         <section aria-labelledby="faq-heading" className="mt-16">

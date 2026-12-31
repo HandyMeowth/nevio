@@ -6,7 +6,6 @@ import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import Link from "next/link";
 import { listNewsletterIssues } from "@/features/news/issues";
-import { formatDate } from "@/lib/i18n/format";
 import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { newsText } from "@/lib/i18n/news";
 import { requestLocale } from "@/lib/i18n/request";
@@ -63,7 +62,7 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
                 {issues.map((issue) => (
                   <li key={issue.issueDay}>
                     <Link href={`/newsletter/${issue.issueDay}`} className="flex items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-navy hover:text-brand-action">
-                      <span>{t.issueOf(formatDate(issue.issueDay, locale))}</span>
+                      <span>{t.issueOf(issue.issueDay)}</span>
                       <span aria-hidden="true" className="text-brand-action">
                         &rarr;
                       </span>

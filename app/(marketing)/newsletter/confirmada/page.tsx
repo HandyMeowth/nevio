@@ -8,17 +8,27 @@ import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { buttonClassName } from "@/components/ui/button";
 import { nextConfirmationDeadlines, type DigestDeadline } from "@/features/news/digest";
+import { isNewsletterCity, type NewsletterCity } from "@/features/news/token";
 import { todayIso } from "@/features/taxes/calendar";
 import { formatDate } from "@/lib/i18n/format";
 import type { UiLocale } from "@/lib/i18n/locale";
-import { newsText } from "@/lib/i18n/news";
+import { cityNewsText, newsText } from "@/lib/i18n/news";
 import { requestLocale } from "@/lib/i18n/request";
 
-type SearchParams = Promise<{ l?: string | string[] }>;
+type SearchParams = Promise<{ l?: string | string[]; edition?: string | string[] }>;
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 function localeFromLink(value: string | string[] | undefined): UiLocale | null {
-  const raw = Array.isArray(value) ? value[0] : value;
+  const raw = firstParam(value);
   return raw === "es" || raw === "en" ? raw : null;
+}
+
+function cityFromLink(value: string | string[] | undefined): NewsletterCity | null {
+  const raw = firstParam(value);
+  return raw && isNewsletterCity(raw) ? raw : null;
 }
 
 /** The language of the signed confirmation link. A direct visit, with no `l`, keeps the site language. */
@@ -28,9 +38,11 @@ async function pageLocale(searchParams: SearchParams): Promise<UiLocale> {
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
-  const locale = await pageLocale(searchParams);
+  const params = await searchParams;
+  const city = cityFromLink(params.edition);
+  const locale = city ? "en" : await pageLocale(searchParams);
   return {
-    title: newsText[locale].confirmedTitle,
+    title: city ? cityNewsText[city].formTitle : newsText[locale].confirmedTitle,
     robots: { index: false, follow: false },
   };
 }
@@ -53,9 +65,29 @@ function deadlineLine(item: DigestDeadline, locale: UiLocale): string {
 }
 
 async function Content({ searchParams }: { searchParams: SearchParams }) {
-  const locale = await pageLocale(searchParams);
+  const params = await searchParams;
+  const city = cityFromLink(params.edition);
+  const locale = city ? "en" : await pageLocale(searchParams);
   const t = newsText[locale];
   await connection();
+  if (city) {
+    const cityText = cityNewsText[city];
+    return (
+      <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">
+        <DocumentLocale locale="en" title={`${cityText.formTitle} · NEVIO`} />
+        <div className="flex items-center justify-between gap-3">
+          <Wordmark />
+          <LanguageSwitch locale="en" />
+        </div>
+        <main id="main" lang="en" className="mt-12 space-y-8">
+          <header>
+            <h1 className="text-4xl font-semibold tracking-tight text-navy">{cityText.confirmed}</h1>
+          </header>
+        </main>
+        <MarketingFooter locale="en" />
+      </div>
+    );
+  }
   const deadlines = nextConfirmationDeadlines(todayIso(new Date(), "Europe/Madrid"));
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-8">

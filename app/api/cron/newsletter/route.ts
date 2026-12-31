@@ -14,12 +14,13 @@ const privateHeaders = { "Cache-Control": "no-store" };
 export const maxDuration = 300;
 
 /**
- * The weekly newsletter, on Tuesday morning in Madrid. Each subscriber's contact properties receive
- * that week's community credit, or empty strings when they gave no region. One issue then goes to
- * each language segment. The money tip is on every issue, so Tuesday still sends when the week
- * has nothing new and no deadline inside 21 days. Magnet headlines are read just before the
- * email is built; a timeout, an error or an empty list leaves that block out and the issue still goes.
- * Resend adds the unsubscribe link.
+ * The monthly newsletter, on the first Tuesday morning in Madrid. The cron stays weekly;
+ * this route sends only when the day is a Tuesday and the day of the month is 7 or less.
+ * Each subscriber's contact properties receive that issue's community credit, or empty strings
+ * when they gave no region. One issue then goes to each language segment. The money tip is on
+ * every issue, so the first Tuesday still sends when the month has nothing new and no deadline
+ * inside 21 days. Magnet headlines are read just before the email is built; a timeout, an error
+ * or an empty list leaves that block out and the issue still goes. Resend adds the unsubscribe link.
  */
 export async function GET(request: Request) {
   const cronSecret = readCronSecret(process.env) ?? "";
@@ -29,7 +30,8 @@ export async function GET(request: Request) {
   }
   const today = todayIso(new Date(), "Europe/Madrid");
   const digest = weeklyDigest(today);
-  if (!newsletterConfigured() || weekdayIndex(today) !== 2 || !weeklyDigestSends(digest)) {
+  const dayOfMonth = Number(today.slice(8, 10));
+  if (!newsletterConfigured() || weekdayIndex(today) !== 2 || dayOfMonth > 7 || !weeklyDigestSends(digest)) {
     return Response.json({ sent: 0, skipped: true }, { headers: privateHeaders });
   }
   const subscribers = await listNewsletterSubscribers();

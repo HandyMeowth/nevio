@@ -17,9 +17,9 @@ export async function GET(request: NextRequest) {
     const listed = list ? await addNewsletterContact(confirmed.email, "en", list.segment) : false;
     const subscribed = listed && list ? await subscribeContactToTopic(confirmed.email, list.topic) : false;
     const stored = subscribed && (await saveCitySubscriber(confirmed.email, confirmed.edition, confirmed.source));
-    return back(stored ? `/newsletter/confirmada?l=en` : "/newsletter?suscripcion=error");
+    return back(stored ? `/newsletter/confirmada?l=en&edition=${confirmed.edition}` : "/newsletter?suscripcion=error");
   }
   const listed = await addNewsletterContact(confirmed.email, confirmed.locale);
   const stored = listed && (await saveNewsletterSubscriber(confirmed));
-  return back(stored ? `/newsletter/confirmada?l=${confirmed.locale}` : "/newsletter?suscripcion=error");
+  return back(stored ? `/newsletter/confirmada?l=${confirmed.locale}&edition=fiscal` : "/newsletter?suscripcion=error");
 }

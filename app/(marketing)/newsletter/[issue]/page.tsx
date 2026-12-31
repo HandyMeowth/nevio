@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const locale = await requestLocale();
   const t = newsText[locale];
   return {
-    title: `${t.issueOf(formatDate(issueDay, locale))} · ${t.pageTitle}`,
+    title: `${t.issueOf(issueDay)} · ${t.pageTitle}`,
     description: t.issueIntro,
     alternates: { canonical: `/newsletter/${issueDay}` },
     robots: { index: true, follow: true },
@@ -39,7 +39,7 @@ const heading = "text-2xl font-bold tracking-tight text-navy";
 const card = "rounded-card border border-line bg-white p-5";
 const link = "font-semibold text-brand-action underline decoration-line underline-offset-4";
 
-/** One Tuesday issue as a public page: the same blocks as the email, without the reader's own region. */
+/** One monthly issue as a public page: the same blocks as the email, without the reader's own region. */
 async function Content({ params }: { params: Params }) {
   const issueDay = (await params).issue;
   const stored = await readNewsletterIssue(issueDay);
@@ -51,7 +51,7 @@ async function Content({ params }: { params: Params }) {
   const es = locale === "es";
   const digest = weeklyDigest(stored.issueDay, stored.news);
   const date = (value: string) => formatDate(value, locale);
-  const title = t.issueOf(date(digest.issueDay));
+  const title = t.issueOf(digest.issueDay);
   return (
     <GuideShell locale={locale} title={title}>
       <div lang={locale} className="space-y-10">
