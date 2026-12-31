@@ -1,7 +1,7 @@
 /** The public address of NEVIO. The owner keeps this domain (docs/DECISIONS.md, D22). */
 export const siteUrl = "https://nevio.stackedge.ai";
 /** The public Instagram account (three posts a week, prepared in Magnet). */
-export const instagramUrl = "https://www.instagram.com/nevio_ai/";
+export const instagramUrl = "https://www.instagram.com/nevio.autonomos/";
 
 /**
  * The only pages search engines may index: the landing, the free calculators, the prices, the rules, the guides and the articles.
