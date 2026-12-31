@@ -110,7 +110,7 @@ export function readConfirmation(secret: string, query: URLSearchParams, now: Da
   if (hasEdition && !isNewsletterEdition(editionRaw)) {
     return null;
   }
-  const edition: NewsletterEdition = hasEdition ? editionRaw : "fiscal";
+  const edition: NewsletterEdition = hasEdition && isNewsletterEdition(editionRaw) ? editionRaw : "fiscal";
   const extended = query.has("r") || query.has("y") || query.has("u") || hasEdition;
   const regionRaw = query.get("r") ?? "";
   const yearRaw = query.get("y") ?? "";

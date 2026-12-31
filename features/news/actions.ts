@@ -66,8 +66,10 @@ export async function subscribeNewsletterAction(_previous: SubscribeState, form:
   if (!secret || !configured) {
     return { status: "unavailable" };
   }
-  const region = !cityEdition && "region" in parsed.data && isCommunityId(parsed.data.region) ? parsed.data.region : null;
-  const startYear = !cityEdition && "startYear" in parsed.data && isNewsletterStartYear(parsed.data.startYear) ? parsed.data.startYear : null;
+  const regionRaw = cityEdition ? "" : String(form.get("region") ?? "");
+  const startYearRaw = cityEdition ? "" : String(form.get("startYear") ?? "");
+  const region = isCommunityId(regionRaw) ? regionRaw : null;
+  const startYear = isNewsletterStartYear(startYearRaw) ? startYearRaw : null;
   const t = cityEdition ? cityNewsText[cityEdition] : newsText[locale];
   const link = `${siteUrl}/novedades/confirmar?${confirmationQuery(secret, parsed.data.email, locale, new Date(), { region, startYear, source: newsletterSource(String(form.get("source") ?? "")), edition }).toString()}`;
   const sent = await sendEmail({
