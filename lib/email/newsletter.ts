@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/site";
 /**
  * The newsletter lives in Resend, one segment per language (`RESEND_NEWSLETTER_SEGMENT_ES` and `_EN`).
  * RESEND_NEWSLETTER_SEGMENT_ES marks the newsletter as open: without it the form stays closed.
- * City editions use `RESEND_NEWSLETTER_SEGMENT_BARCELONA` and `RESEND_NEWSLETTER_SEGMENT_MADRID`.
+ * City editions share `RESEND_NEWSLETTER_SEGMENT_CITIES` and pick a topic (`RESEND_NEWSLETTER_TOPIC_BARCELONA` or `_MADRID`).
  * A regional block is not another segment. It is three contact properties filled before each send.
  * Resend keeps the unsubscribe state and adds the unsubscribe link to every issue.
  */
@@ -15,9 +15,13 @@ export function newsletterSegment(locale: UiLocale): string | null {
   return value ? value : null;
 }
 
-export function citySegment(city: NewsletterCity): string | null {
-  const value = (city === "madrid" ? process.env.RESEND_NEWSLETTER_SEGMENT_MADRID : process.env.RESEND_NEWSLETTER_SEGMENT_BARCELONA)?.trim();
-  return value ? value : null;
+export function cityList(city: NewsletterCity): { segment: string; topic: string } | null {
+  const segment = process.env.RESEND_NEWSLETTER_SEGMENT_CITIES?.trim();
+  const topic = (city === "madrid" ? process.env.RESEND_NEWSLETTER_TOPIC_MADRID : process.env.RESEND_NEWSLETTER_TOPIC_BARCELONA)?.trim();
+  if (!segment || !topic) {
+    return null;
+  }
+  return { segment, topic };
 }
 
 export function newsletterConfigured(): boolean {
@@ -78,6 +82,31 @@ export async function addNewsletterContact(email: string, locale: UiLocale, segm
     }
     logResendFailure("POST /contacts/{email}/segments/{segment_id}", placed.status);
     return false;
+  } catch {
+    return false;
+  }
+}
+
+/** Opts a contact into one Resend topic. */
+export async function subscribeContactToTopic(email: string, topicId: string): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY?.trim();
+  const topic = topicId.trim();
+  if (!key || !topic) {
+    return false;
+  }
+  try {
+    await paceResend();
+    const response = await fetch(`https://api.resend.com/contacts/${encodeURIComponent(email)}/topics`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify([{ id: topic, subscription: "opt_in" }]),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      logResendFailure("PATCH /contacts/{email}/topics", response.status);
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }

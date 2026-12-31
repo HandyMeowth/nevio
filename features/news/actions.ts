@@ -10,7 +10,7 @@ import {
   newsletterSource,
   type NewsletterEdition,
 } from "@/features/news/token";
-import { citySegment, newsletterConfigured } from "@/lib/email/newsletter";
+import { cityList, newsletterConfigured } from "@/lib/email/newsletter";
 import { sendEmail } from "@/lib/email/send";
 import { readCronSecret } from "@/lib/env/parse";
 import { uiLocale } from "@/lib/i18n/locale";
@@ -62,7 +62,7 @@ export async function subscribeNewsletterAction(_previous: SubscribeState, form:
     return { status: "consent" };
   }
   const secret = readCronSecret(process.env);
-  const configured = cityEdition ? Boolean(process.env.RESEND_API_KEY && citySegment(cityEdition)) : newsletterConfigured();
+  const configured = cityEdition ? cityList(cityEdition) !== null : newsletterConfigured();
   if (!secret || !configured) {
     return { status: "unavailable" };
   }

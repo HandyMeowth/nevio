@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { saveCitySubscriber, saveNewsletterSubscriber } from "@/features/news/subscribers";
 import { isNewsletterCity, readConfirmation } from "@/features/news/token";
-import { addNewsletterContact, citySegment } from "@/lib/email/newsletter";
+import { addNewsletterContact, cityList, subscribeContactToTopic } from "@/lib/email/newsletter";
 import { readCronSecret } from "@/lib/env/parse";
 
-/** The confirmation link: a valid signature adds the address to its language or city segment, then to the matching table. */
+/** The confirmation link: a valid signature adds the address to its language segment, or to the city segment and topic, then to the matching table. */
 export async function GET(request: NextRequest) {
   const back = (path: string) => NextResponse.redirect(new URL(path, request.nextUrl.origin));
   const secret = readCronSecret(process.env);
@@ -13,9 +13,10 @@ export async function GET(request: NextRequest) {
     return back("/newsletter?suscripcion=caducada");
   }
   if (isNewsletterCity(confirmed.edition)) {
-    const segment = citySegment(confirmed.edition);
-    const listed = segment ? await addNewsletterContact(confirmed.email, "en", segment) : false;
-    const stored = listed && (await saveCitySubscriber(confirmed.email, confirmed.edition, confirmed.source));
+    const list = cityList(confirmed.edition);
+    const listed = list ? await addNewsletterContact(confirmed.email, "en", list.segment) : false;
+    const subscribed = listed && list ? await subscribeContactToTopic(confirmed.email, list.topic) : false;
+    const stored = subscribed && (await saveCitySubscriber(confirmed.email, confirmed.edition, confirmed.source));
     return back(stored ? `/newsletter/confirmada?l=en` : "/newsletter?suscripcion=error");
   }
   const listed = await addNewsletterContact(confirmed.email, confirmed.locale);
