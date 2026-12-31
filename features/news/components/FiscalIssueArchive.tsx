@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { GuideShell } from "@/components/marketing/GuideShell";
 import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { weeklyDigest } from "@/features/news/digest";
@@ -10,10 +9,11 @@ import { formatDate } from "@/lib/i18n/format";
 import { newsText } from "@/lib/i18n/news";
 import { requestLocale } from "@/lib/i18n/request";
 
-type Params = Promise<{ issue: string }>;
+const heading = "text-2xl font-bold tracking-tight text-navy";
+const card = "rounded-card border border-line bg-white p-5";
+const link = "font-semibold text-brand-action underline decoration-line underline-offset-4";
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const issueDay = (await params).issue;
+export async function fiscalIssueMetadata(issueDay: string): Promise<Metadata> {
   if (!isIssueDay(issueDay)) {
     return {};
   }
@@ -27,21 +27,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default function Page({ params }: { params: Params }) {
-  return (
-    <Suspense fallback={null}>
-      <Content params={params} />
-    </Suspense>
-  );
-}
-
-const heading = "text-2xl font-bold tracking-tight text-navy";
-const card = "rounded-card border border-line bg-white p-5";
-const link = "font-semibold text-brand-action underline decoration-line underline-offset-4";
-
 /** One monthly issue as a public page: the same blocks as the email, without the reader's own region. */
-async function Content({ params }: { params: Params }) {
-  const issueDay = (await params).issue;
+export async function FiscalIssueArchive({ issueDay }: { issueDay: string }) {
   const stored = await readNewsletterIssue(issueDay);
   if (!stored) {
     notFound();

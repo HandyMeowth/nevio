@@ -112,6 +112,33 @@ export async function subscribeContactToTopic(email: string, topicId: string): P
   }
 }
 
+/** Sends one city issue to the shared cities segment, scoped to that city's topic. */
+export async function sendCityIssue(city: NewsletterCity, subject: string, html: string): Promise<string | null> {
+  const key = process.env.RESEND_API_KEY?.trim();
+  const list = cityList(city);
+  if (!key || !list) {
+    return null;
+  }
+  const from = process.env.NEWSLETTER_EMAIL_FROM || process.env.INVOICE_EMAIL_FROM || `NEVIO <${legalOwner.email}>`;
+  try {
+    await paceResend();
+    const response = await fetch("https://api.resend.com/broadcasts", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ segment_id: list.segment, topic_id: list.topic, from, subject, html, send: true }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!response.ok) {
+      logResendFailure("POST /broadcasts", response.status);
+      return null;
+    }
+    const body = (await response.json()) as { id?: unknown };
+    return typeof body.id === "string" ? body.id : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Sends one issue to a language segment, now. Returns the broadcast id, or null when Resend refused it. */
 export async function sendNewsletterIssue(segment: string, subject: string, html: string): Promise<string | null> {
   const key = process.env.RESEND_API_KEY?.trim();

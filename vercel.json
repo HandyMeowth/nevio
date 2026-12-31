@@ -19,6 +19,10 @@
       "schedule": "0 8 * * 2"
     },
     {
+      "path": "/api/cron/city-newsletter",
+      "schedule": "0 6 * * 4"
+    },
+    {
       "path": "/api/cron/traffic-report",
       "schedule": "30 7 * * 1"
     }
