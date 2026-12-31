@@ -16,7 +16,7 @@ export function MarketingHeader({
   createAccount?: string;
   signIn?: string;
   demo?: string;
-  current?: "demo" | "guias" | "novedades";
+  current?: "demo" | "guias" | "novedades" | "newsletter";
   locale: UiLocale;
 }) {
   return (
@@ -39,6 +39,13 @@ export function MarketingHeader({
         >
           <Newspaper aria-hidden="true" className="h-4 w-4 text-brand-action" />
           {locale === "es" ? "Novedades" : "News"}
+        </Link>
+        <Link
+          href="/newsletter"
+          aria-current={current === "newsletter" ? "page" : undefined}
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap ${tab}`}
+        >
+          Newsletters
         </Link>
         <Link
           href="/demo"

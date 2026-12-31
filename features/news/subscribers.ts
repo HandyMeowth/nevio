@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { NewsletterConfirmation } from "@/features/news/token";
+import type { NewsletterCity, NewsletterConfirmation } from "@/features/news/token";
 import { isCommunityId, type CommunityId } from "@/features/taxes/communities";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -51,6 +51,25 @@ export async function saveNewsletterSubscriber(confirmed: NewsletterConfirmation
         confirmed_at: new Date().toISOString(),
       },
       { onConflict: "email" },
+    );
+    return !result.error;
+  } catch {
+    return false;
+  }
+}
+
+/** Writes a confirmed city address. A second confirmation of the same address and city updates the source. */
+export async function saveCitySubscriber(email: string, city: NewsletterCity, source: string): Promise<boolean> {
+  try {
+    const admin = createSupabaseAdminClient();
+    const result = await admin.from("newsletter_city_subscribers").upsert(
+      {
+        email: email.trim().toLowerCase(),
+        city,
+        source,
+        confirmed_at: new Date().toISOString(),
+      },
+      { onConflict: "email,city" },
     );
     return !result.error;
   } catch {

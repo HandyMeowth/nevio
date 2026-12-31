@@ -28,4 +28,22 @@ describe("newsletter sign-up", () => {
     const result = await subscribeNewsletterAction(idle, form({ email: "ana@example.com", locale: "es", region: "MD", startYear: "last-year" }));
     expect(result).toEqual({ status: "consent" });
   });
+
+  it("refuses an unknown edition", async () => {
+    const result = await subscribeNewsletterAction(idle, form({ email: "ana@example.com", consent: "yes", locale: "es", edition: "valencia" }));
+    expect(result).toEqual({ status: "invalid" });
+  });
+
+  it("ignores community and registration year on a city edition", async () => {
+    const result = await subscribeNewsletterAction(
+      idle,
+      form({ email: "ana@example.com", locale: "es", edition: "barcelona", region: "PV", startYear: "2020" }),
+    );
+    expect(result).toEqual({ status: "consent" });
+  });
+
+  it("refuses a missing consent on a city edition before anything is sent", async () => {
+    const result = await subscribeNewsletterAction(idle, form({ email: "ana@example.com", locale: "es", edition: "madrid" }));
+    expect(result).toEqual({ status: "consent" });
+  });
 });

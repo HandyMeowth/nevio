@@ -60,6 +60,72 @@ export type NewsText = {
   issueSubscribeTitle: string;
   allIssues: string;
   guideFormLead: string;
+  fiscalCardTitle: string;
+  fiscalCardBody: string;
+  barcelonaCardTitle: string;
+  barcelonaCardBody: string;
+  madridCardTitle: string;
+  madridCardBody: string;
+};
+
+export type CityNewsText = {
+  formTitle: string;
+  formBody: string;
+  email: string;
+  consent: string;
+  submit: string;
+  sending: string;
+  sent: string;
+  invalid: string;
+  consentMissing: string;
+  unavailable: string;
+  failed: string;
+  confirmed: string;
+  confirmSubject: string;
+  confirmText: string;
+  confirmTitle: string;
+  confirmAction: string;
+};
+
+export const cityNewsText: Record<"barcelona" | "madrid", CityNewsText> = {
+  barcelona: {
+    formTitle: "NEVIO Barcelona",
+    formBody: "Every Thursday, in English: weekend plans, exhibitions, openings, good deals, language and paperwork.",
+    email: "Your email",
+    consent: "I want to receive NEVIO Barcelona. I can leave at any time from any issue.",
+    submit: "Subscribe",
+    sending: "Sending…",
+    sent: "Done. Check your inbox and confirm with the link we just sent. Nothing is saved until you do.",
+    invalid: "This email address does not look right.",
+    consentMissing: "Tick the box to confirm you want it.",
+    unavailable: "The newsletter opens soon. The news below is already up to date.",
+    failed: "The email could not be sent. Try again in a few minutes.",
+    confirmed: "You are subscribed. The next issue arrives on Thursday.",
+    confirmSubject: "Confirm your NEVIO Barcelona subscription",
+    confirmText:
+      "Hello,\n\nSomeone, probably you, asked to receive NEVIO Barcelona at this address: every Thursday, in English, weekend plans, exhibitions, openings, good deals, language and paperwork.\n\nConfirm with the button below within 3 days.\n\nIf it was not you, ignore this email: nothing is saved.",
+    confirmTitle: "One click to confirm",
+    confirmAction: "Confirm my subscription",
+  },
+  madrid: {
+    formTitle: "NEVIO Madrid",
+    formBody: "Every Thursday, in English: weekend plans, exhibitions, openings, good deals, language and paperwork.",
+    email: "Your email",
+    consent: "I want to receive NEVIO Madrid. I can leave at any time from any issue.",
+    submit: "Subscribe",
+    sending: "Sending…",
+    sent: "Done. Check your inbox and confirm with the link we just sent. Nothing is saved until you do.",
+    invalid: "This email address does not look right.",
+    consentMissing: "Tick the box to confirm you want it.",
+    unavailable: "The newsletter opens soon. The news below is already up to date.",
+    failed: "The email could not be sent. Try again in a few minutes.",
+    confirmed: "You are subscribed. The next issue arrives on Thursday.",
+    confirmSubject: "Confirm your NEVIO Madrid subscription",
+    confirmText:
+      "Hello,\n\nSomeone, probably you, asked to receive NEVIO Madrid at this address: every Thursday, in English, weekend plans, exhibitions, openings, good deals, language and paperwork.\n\nConfirm with the button below within 3 days.\n\nIf it was not you, ignore this email: nothing is saved.",
+    confirmTitle: "One click to confirm",
+    confirmAction: "Confirm my subscription",
+  },
 };
 
 export const newsText: Record<UiLocale, NewsText> = {
@@ -97,8 +163,8 @@ export const newsText: Record<UiLocale, NewsText> = {
     highlightsIntro: "The latest official changes, and what NEVIO did about each one.",
     seeAll: "See all the news",
     newsTab: "News",
-    pageTitle: "The NEVIO newsletter",
-    pagePromise: "Every Tuesday, what changed for the self-employed in Spain, shaped by your region and the year you registered, plus life in Spain: housing, settling in, culture and free help for autónomos.",
+    pageTitle: "The NEVIO newsletters",
+    pagePromise: "Three newsletters. NEVIO Fiscal is monthly, on the first Tuesday, in Spanish and English. NEVIO Barcelona and NEVIO Madrid go out every Thursday, in English, for expats.",
     regionLabel: "Autonomous community",
     regionUnset: "Prefer not to say",
     startYearLabel: "Year you registered as self-employed",
@@ -123,6 +189,12 @@ export const newsText: Record<UiLocale, NewsText> = {
     issueSubscribeTitle: "Get the next one on Tuesday",
     allIssues: "All issues",
     guideFormLead: "Rules like these change. One email every Tuesday tells you when they do.",
+    fiscalCardTitle: "NEVIO Fiscal",
+    fiscalCardBody: "Monthly, on the first Tuesday, in Spanish and English. What changed for the self-employed, shaped by your region and the year you registered.",
+    barcelonaCardTitle: "NEVIO Barcelona",
+    barcelonaCardBody: "Every Thursday, in English, for expats: weekend plans, exhibitions, openings, good deals, language and paperwork.",
+    madridCardTitle: "NEVIO Madrid",
+    madridCardBody: "Every Thursday, in English, for expats: weekend plans, exhibitions, openings, good deals, language and paperwork.",
   },
   es: {
     eyebrow: "Novedades",
@@ -158,8 +230,8 @@ export const newsText: Record<UiLocale, NewsText> = {
     highlightsIntro: "Los últimos cambios oficiales, y lo que hizo NEVIO con cada uno.",
     seeAll: "Ver todas las novedades",
     newsTab: "Novedades",
-    pageTitle: "La newsletter de NEVIO",
-    pagePromise: "Cada martes, lo que cambió para los autónomos en España, según tu comunidad y tu año de alta, y la vida en España: vivienda, trámites al llegar, cultura y ayudas gratuitas para autónomos.",
+    pageTitle: "Las newsletters de NEVIO",
+    pagePromise: "Tres newsletters. NEVIO Fiscal es mensual, el primer martes, en español y en inglés. NEVIO Barcelona y NEVIO Madrid salen cada jueves, en inglés, para expatriados.",
     regionLabel: "Comunidad autónoma",
     regionUnset: "Prefiero no decirlo",
     startYearLabel: "Año de alta como autónomo",
@@ -184,5 +256,11 @@ export const newsText: Record<UiLocale, NewsText> = {
     issueSubscribeTitle: "Recibe el próximo el martes",
     allIssues: "Todos los números",
     guideFormLead: "Reglas como estas cambian. Un correo cada martes te avisa cuando ocurre.",
+    fiscalCardTitle: "NEVIO Fiscal",
+    fiscalCardBody: "Mensual, el primer martes, en español y en inglés. Lo que cambió para los autónomos, según tu comunidad y tu año de alta.",
+    barcelonaCardTitle: "NEVIO Barcelona",
+    barcelonaCardBody: "Cada jueves, en inglés, para expatriados: planes del fin de semana, exposiciones, aperturas, buenos planes, idioma y trámites.",
+    madridCardTitle: "NEVIO Madrid",
+    madridCardBody: "Cada jueves, en inglés, para expatriados: planes del fin de semana, exposiciones, aperturas, buenos planes, idioma y trámites.",
   },
 };

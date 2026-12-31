@@ -4,9 +4,9 @@ import { useActionState, useId } from "react";
 import { CheckCircle2, Mail } from "lucide-react";
 import { subscribeNewsletterAction, type SubscribeState } from "@/features/news/actions";
 import { communities } from "@/features/taxes/communities";
-import { newsletterStartYears } from "@/features/news/token";
+import { isNewsletterCity, newsletterStartYears, type NewsletterEdition } from "@/features/news/token";
 import type { UiLocale } from "@/lib/i18n/locale";
-import { newsText } from "@/lib/i18n/news";
+import { cityNewsText, newsText } from "@/lib/i18n/news";
 
 const idle: SubscribeState = { status: "idle" };
 
@@ -17,6 +17,7 @@ export function NewsletterForm({
   defaultEmail,
   profile = false,
   source = "",
+  edition = "fiscal",
 }: {
   locale: UiLocale;
   subscribed?: boolean;
@@ -25,21 +26,26 @@ export function NewsletterForm({
   profile?: boolean;
   /** utm_source from the arrival URL. Empty means a direct visit. */
   source?: string;
+  edition?: NewsletterEdition;
 }) {
-  const t = newsText[locale];
+  const city = isNewsletterCity(edition);
+  const t = city ? cityNewsText[edition] : newsText[locale];
   const emailId = useId();
   const regionId = useId();
   const yearId = useId();
-  const startYearLabel = { "this-year": t.startYearThis, "last-year": t.startYearLast, earlier: t.startYearEarlier } as const;
+  const fiscal = newsText[locale];
+  const startYearLabel = { "this-year": fiscal.startYearThis, "last-year": fiscal.startYearLast, earlier: fiscal.startYearEarlier } as const;
   const fieldClass = "min-h-11 w-full rounded-control border border-white/20 bg-white px-4 text-sm text-navy";
   const [state, action, pending] = useActionState(subscribeNewsletterAction, idle);
+  const dedicated = profile || city;
+  const showProfile = profile && !city;
   const message =
     state.status === "sent" ? t.sent : state.status === "invalid" ? t.invalid : state.status === "consent" ? t.consentMissing : state.status === "unavailable" ? t.unavailable : state.status === "failed" ? t.failed : null;
   return (
     <section className="relative overflow-hidden rounded-[1.75rem] bg-navy p-6 text-white shadow-card sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-brand-action/40 blur-3xl" />
       <div className="relative">
-        {profile ? null : (
+        {dedicated ? null : (
           <>
             <p className="flex items-center gap-2 text-sm font-medium text-white/70">
               <Mail aria-hidden="true" className="h-4 w-4" />
@@ -58,18 +64,19 @@ export function NewsletterForm({
             {message}
           </p>
         ) : (
-          <form action={action} className={profile ? "space-y-3" : "mt-5 space-y-3"}>
-            <input type="hidden" name="locale" value={locale} />
+          <form action={action} className={dedicated ? "space-y-3" : "mt-5 space-y-3"}>
+            <input type="hidden" name="locale" value={city ? "en" : locale} />
             <input type="hidden" name="source" value={source} />
+            <input type="hidden" name="edition" value={edition} />
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-            {profile ? (
+            {showProfile ? (
               <>
                 <div>
                   <label htmlFor={regionId} className="text-sm font-medium text-white/80">
-                    {t.regionLabel}
+                    {fiscal.regionLabel}
                   </label>
                   <select id={regionId} name="region" defaultValue="" className={`${fieldClass} mt-1`}>
-                    <option value="">{t.regionUnset}</option>
+                    <option value="">{fiscal.regionUnset}</option>
                     {communities.map((community) => (
                       <option key={community.id} value={community.id}>
                         {community.name}
@@ -79,10 +86,10 @@ export function NewsletterForm({
                 </div>
                 <div>
                   <label htmlFor={yearId} className="text-sm font-medium text-white/80">
-                    {t.startYearLabel}
+                    {fiscal.startYearLabel}
                   </label>
                   <select id={yearId} name="startYear" defaultValue="" className={`${fieldClass} mt-1`}>
-                    <option value="">{t.startYearUnset}</option>
+                    <option value="">{fiscal.startYearUnset}</option>
                     {newsletterStartYears.map((year) => (
                       <option key={year} value={year}>
                         {startYearLabel[year]}
@@ -92,7 +99,7 @@ export function NewsletterForm({
                 </div>
               </>
             ) : null}
-            <div className={profile ? "" : "flex flex-col gap-2 sm:flex-row"}>
+            <div className={dedicated ? "" : "flex flex-col gap-2 sm:flex-row"}>
               <label className="sr-only" htmlFor={emailId}>
                 {t.email}
               </label>
@@ -104,9 +111,9 @@ export function NewsletterForm({
                 autoComplete="email"
                 defaultValue={defaultEmail}
                 placeholder={t.email}
-                className={profile ? fieldClass : "min-h-11 flex-1 rounded-control border border-white/20 bg-white px-4 text-sm text-navy placeholder:text-muted"}
+                className={dedicated ? fieldClass : "min-h-11 flex-1 rounded-control border border-white/20 bg-white px-4 text-sm text-navy placeholder:text-muted"}
               />
-              {profile ? null : (
+              {dedicated ? null : (
                 <button type="submit" disabled={pending} className="min-h-11 rounded-control bg-[#16a34a] px-5 text-sm font-semibold text-white shadow-card hover:bg-[#15803d] disabled:opacity-60">
                   {pending ? t.sending : t.submit}
                 </button>
@@ -116,7 +123,7 @@ export function NewsletterForm({
               <input type="checkbox" name="consent" value="yes" required className="mt-0.5 h-4 w-4 shrink-0 accent-[#16a34a]" />
               <span>{t.consent}</span>
             </label>
-            {profile ? (
+            {dedicated ? (
               <button type="submit" disabled={pending} className="min-h-12 w-full rounded-control bg-[#16a34a] px-5 text-base font-semibold text-white shadow-[0_6px_16px_rgba(22,163,74,0.35)] hover:bg-[#15803d] disabled:opacity-60">
                 {pending ? t.sending : t.submit}
               </button>

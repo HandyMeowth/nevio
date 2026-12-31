@@ -12,8 +12,8 @@ import { newsText } from "@/lib/i18n/news";
 import { requestLocale } from "@/lib/i18n/request";
 
 export const metadata: Metadata = {
-  title: "Newsletter semanal para autónomos",
-  description: "Cada martes, lo que cambió para los autónomos en España, según tu comunidad y tu año de alta, y la vida en España: vivienda, trámites, cultura y ayudas.",
+  title: "Newsletters NEVIO",
+  description: "NEVIO Fiscal, monthly on the first Tuesday. NEVIO Barcelona and NEVIO Madrid, every Thursday in English for expats.",
   alternates: { canonical: "/newsletter" },
   robots: { index: true, follow: true },
 };
@@ -52,24 +52,38 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
             {banner}
           </p>
         ) : null}
-        <NewsletterForm locale={locale} profile source={rawSource ?? ""} />
-        {issues.length > 0 ? (
-          <section>
-            <h2 className="text-2xl font-bold tracking-tight text-navy">{t.issuesTitle}</h2>
-            <ul className="mt-4 divide-y divide-line rounded-card border border-line bg-white">
-              {issues.map((issue) => (
-                <li key={issue.issueDay}>
-                  <Link href={`/newsletter/${issue.issueDay}`} className="flex items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-navy hover:text-brand-action">
-                    <span>{t.issueOf(formatDate(issue.issueDay, locale))}</span>
-                    <span aria-hidden="true" className="text-brand-action">
-                      &rarr;
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold tracking-tight text-navy">{t.fiscalCardTitle}</h2>
+          <p className="text-base leading-7 text-muted">{t.fiscalCardBody}</p>
+          <NewsletterForm locale={locale} profile edition="fiscal" source={rawSource ?? ""} />
+          {issues.length > 0 ? (
+            <section>
+              <h3 className="text-2xl font-bold tracking-tight text-navy">{t.issuesTitle}</h3>
+              <ul className="mt-4 divide-y divide-line rounded-card border border-line bg-white">
+                {issues.map((issue) => (
+                  <li key={issue.issueDay}>
+                    <Link href={`/newsletter/${issue.issueDay}`} className="flex items-center justify-between gap-3 px-5 py-4 text-base font-semibold text-navy hover:text-brand-action">
+                      <span>{t.issueOf(formatDate(issue.issueDay, locale))}</span>
+                      <span aria-hidden="true" className="text-brand-action">
+                        &rarr;
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </section>
+        <section className="space-y-4" lang="en">
+          <h2 className="text-2xl font-semibold tracking-tight text-navy">{t.barcelonaCardTitle}</h2>
+          <p className="text-base leading-7 text-muted">{t.barcelonaCardBody}</p>
+          <NewsletterForm locale="en" edition="barcelona" source={rawSource ?? ""} />
+        </section>
+        <section className="space-y-4" lang="en">
+          <h2 className="text-2xl font-semibold tracking-tight text-navy">{t.madridCardTitle}</h2>
+          <p className="text-base leading-7 text-muted">{t.madridCardBody}</p>
+          <NewsletterForm locale="en" edition="madrid" source={rawSource ?? ""} />
+        </section>
       </main>
       <MarketingFooter locale={locale} />
     </div>

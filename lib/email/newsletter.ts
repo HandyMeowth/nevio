@@ -1,15 +1,22 @@
 import { legalOwner } from "@/lib/legal/owner";
+import type { NewsletterCity } from "@/features/news/token";
 import type { UiLocale } from "@/lib/i18n/locale";
 import { siteUrl } from "@/lib/site";
 
 /**
  * The newsletter lives in Resend, one segment per language (`RESEND_NEWSLETTER_SEGMENT_ES` and `_EN`).
  * RESEND_NEWSLETTER_SEGMENT_ES marks the newsletter as open: without it the form stays closed.
+ * City editions use `RESEND_NEWSLETTER_SEGMENT_BARCELONA` and `RESEND_NEWSLETTER_SEGMENT_MADRID`.
  * A regional block is not another segment. It is three contact properties filled before each send.
  * Resend keeps the unsubscribe state and adds the unsubscribe link to every issue.
  */
 export function newsletterSegment(locale: UiLocale): string | null {
   const value = (locale === "en" ? process.env.RESEND_NEWSLETTER_SEGMENT_EN : process.env.RESEND_NEWSLETTER_SEGMENT_ES)?.trim();
+  return value ? value : null;
+}
+
+export function citySegment(city: NewsletterCity): string | null {
+  const value = (city === "madrid" ? process.env.RESEND_NEWSLETTER_SEGMENT_MADRID : process.env.RESEND_NEWSLETTER_SEGMENT_BARCELONA)?.trim();
   return value ? value : null;
 }
 
@@ -35,10 +42,10 @@ function logResendFailure(endpoint: string, status: number): void {
   console.error(JSON.stringify({ endpoint, status }));
 }
 
-/** Adds a confirmed address, then puts it on the segment of its language. A 409 on that segment is success. */
-export async function addNewsletterContact(email: string, locale: UiLocale): Promise<boolean> {
+/** Adds a confirmed address, then puts it on the given segment, or on the language segment. A 409 on that segment is success. */
+export async function addNewsletterContact(email: string, locale: UiLocale, segmentId?: string | null): Promise<boolean> {
   const key = process.env.RESEND_API_KEY?.trim();
-  const segment = newsletterSegment(locale) ?? newsletterSegment("es");
+  const segment = (segmentId === undefined ? newsletterSegment(locale) ?? newsletterSegment("es") : segmentId?.trim() || null);
   if (!key || !segment) {
     return false;
   }
