@@ -8,12 +8,14 @@ import { isCityIssueDay } from "@/features/city/issue";
 import { readCityIssue } from "@/features/city/issues";
 import { readCityIssueRow } from "@/features/city/store";
 import { readCityPreviewToken } from "@/features/city/token";
+import { NewsletterForm } from "@/features/news/components/NewsletterForm";
 import { isNewsletterCity } from "@/features/news/token";
 import { readCronSecret } from "@/lib/env/parse";
+import { formatDate } from "@/lib/i18n/format";
 import { cityNewsText } from "@/lib/i18n/news";
 
 type Params = Promise<{ city: string; issue: string }>;
-type SearchParams = Promise<{ token?: string | string[]; test?: string | string[] }>;
+type SearchParams = Promise<{ token?: string | string[]; test?: string | string[]; utm_source?: string | string[] }>;
 
 function first(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
@@ -69,9 +71,25 @@ async function Content({ params, searchParams }: { params: Params; searchParams:
     notFound();
   }
   const t = cityNewsText[city];
+  const source = first(query.utm_source) || "issue";
+  const name = city === "madrid" ? "NEVIO Madrid" : "NEVIO Barcelona";
   return (
     <GuideShell locale="en" title={stored.subject || t.formTitle}>
-      <CityIssueView issue={stored} draft={!sent} previewToken={preview ? token : undefined} testStatus={first(query.test)} />
+      {sent ? (
+        <div lang="en" className="space-y-8">
+          <header>
+            <p className="text-sm font-semibold text-brand-action">{name}</p>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight text-navy">{stored.subject}</h1>
+            <p className="mt-3 text-lg leading-8 text-muted">{formatDate(stored.issueDay, "en")}</p>
+          </header>
+          <NewsletterForm locale="en" edition={city} source={source} />
+          <div className="[&>div>header]:hidden">
+            <CityIssueView issue={stored} draft={false} previewToken={preview ? token : undefined} testStatus={first(query.test)} />
+          </div>
+        </div>
+      ) : (
+        <CityIssueView issue={stored} draft={!sent} previewToken={preview ? token : undefined} testStatus={first(query.test)} />
+      )}
     </GuideShell>
   );
 }

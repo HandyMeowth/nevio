@@ -11,6 +11,8 @@ export type CityFeatured = {
   when: string;
   where: string;
   url: string;
+  instagram?: string;
+  contact?: string;
 };
 
 export type CityPlanAhead = {
@@ -20,6 +22,8 @@ export type CityPlanAhead = {
   when: string;
   where: string;
   url: string;
+  instagram?: string;
+  contact?: string;
 };
 
 export type CityAdmin = {
@@ -67,6 +71,17 @@ function httpUrl() {
     .refine((value) => value.startsWith("https://") || value.startsWith("http://"), { message: "URL" });
 }
 
+function instagramHandle() {
+  return z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9._]{1,30}$/, { message: "Instagram" });
+}
+
+function contactEmail() {
+  return z.email().trim();
+}
+
 function calendarDay() {
   return z
     .string()
@@ -80,6 +95,8 @@ const featuredSchema = z.object({
   when: calendarDay(),
   where: text(),
   url: httpUrl(),
+  instagram: instagramHandle().optional(),
+  contact: contactEmail().optional(),
 });
 
 const planAheadSchema = z.object({
@@ -89,6 +106,8 @@ const planAheadSchema = z.object({
   when: calendarDay(),
   where: text(),
   url: httpUrl(),
+  instagram: instagramHandle().optional(),
+  contact: contactEmail().optional(),
 });
 
 const alsoItemSchema = z.object({

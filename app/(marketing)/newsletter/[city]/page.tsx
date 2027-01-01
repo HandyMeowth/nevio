@@ -13,6 +13,11 @@ import { formatDate } from "@/lib/i18n/format";
 import { cityNewsText } from "@/lib/i18n/news";
 
 type Params = Promise<{ city: string }>;
+type SearchParams = Promise<{ utm_source?: string | string[] }>;
+
+function first(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const slug = (await params).city;
@@ -31,15 +36,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default function Page({ params }: { params: Params }) {
+export default function Page({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
     <Suspense fallback={null}>
-      <Content params={params} />
+      <Content params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function CityHome({ city }: { city: NewsletterCity }) {
+async function CityHome({ city, source }: { city: NewsletterCity; source: string }) {
   await connection();
   const t = cityNewsText[city];
   const issues = await listSentCityIssues(city);
@@ -50,7 +55,7 @@ async function CityHome({ city }: { city: NewsletterCity }) {
           <h1 className="text-4xl font-semibold tracking-tight text-navy">{t.formTitle}</h1>
           <p className="mt-3 text-lg leading-8 text-muted">{t.formBody}</p>
         </header>
-        <NewsletterForm locale="en" edition={city} source="city" />
+        <NewsletterForm locale="en" edition={city} source={source} />
         {issues.length > 0 ? (
           <section>
             <h2 className="text-2xl font-bold tracking-tight text-navy">Past issues</h2>
@@ -75,10 +80,11 @@ async function CityHome({ city }: { city: NewsletterCity }) {
   );
 }
 
-async function Content({ params }: { params: Params }) {
+async function Content({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const slug = (await params).city;
   if (isNewsletterCity(slug)) {
-    return <CityHome city={slug} />;
+    const rawSource = first((await searchParams).utm_source);
+    return <CityHome city={slug} source={rawSource || "city"} />;
   }
   if (isIssueDay(slug)) {
     return <FiscalIssueArchive issueDay={slug} />;
