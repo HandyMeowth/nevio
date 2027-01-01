@@ -93,14 +93,16 @@ export function cityIssueEmail(issue: CityIssue): { subject: string; html: strin
   const city = cityName(valid.city);
   const share = `${siteUrl}/newsletter/${valid.city}/${valid.issueDay}`;
   const subscribe = `${siteUrl}/newsletter/${valid.city}?utm_source=forward`;
+  const submit = `${siteUrl}/newsletter/${valid.city}/submit`;
   const opening = valid.opening.map((line) => paragraph(line)).join("");
   const featured = valid.featured.map(featuredHtml).join("");
   const plan = valid.planAhead.length > 0 ? `${heading("Plan Ahead")}${valid.planAhead.map(planHtml).join("")}` : "";
   const admin = `${heading(valid.admin.title)}${cardOpen()}${paragraph(valid.admin.body, `margin:0 0 8px;font-size:15px;line-height:24px;color:${c.navy}`)}<p style="margin:0;font-family:${font};font-size:15px;line-height:24px"><a href="${escapeEmailHtml(valid.admin.url)}" style="color:${c.purple};font-weight:700">${escapeEmailHtml(valid.admin.url)}</a></p>${cardClose()}`;
   const also = valid.also.length > 0 ? `${heading("Also this week")}${alsoHtml(valid.also)}` : "";
   const forward = `${paragraph(`Know someone in ${city}? Forward this issue or share ${share}`, `margin:20px 0 8px;font-size:14px;line-height:22px;color:${c.navy}`)}${paragraph(`Was it forwarded to you? Subscribe: ${subscribe}`, `margin:0 0 8px;font-size:14px;line-height:22px;color:${c.navy}`)}`;
+  const submitLine = paragraph(`Running an event in ${city}? Submit it: ${submit}`, `margin:0 0 8px;font-size:14px;line-height:22px;color:${c.navy}`);
   const unsubscribe = `<p style="margin:8px 0 0;font-family:${font};font-size:12px;line-height:18px;color:${c.muted}">You get this email because you subscribed to ${escapeEmailHtml(name)}. <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">Unsubscribe</a></p>`;
-  const html = emailFrame(`${opening}${paragraph("Benoit", `margin:0 0 20px;font-size:15px;line-height:24px;font-weight:700;color:${c.navy}`)}${heading("This week")}${featured}${plan}${admin}${also}${forward}${unsubscribe}`, {
+  const html = emailFrame(`${opening}${paragraph("Benoit", `margin:0 0 20px;font-size:15px;line-height:24px;font-weight:700;color:${c.navy}`)}${heading("This week")}${featured}${plan}${admin}${also}${forward}${submitLine}${unsubscribe}`, {
     locale: "en",
     eyebrow: name,
     title: valid.subject,
@@ -119,6 +121,7 @@ export function cityIssueEmail(issue: CityIssue): { subject: string; html: strin
     ...valid.also.flatMap((group) => ["", group.category, ...group.items.map((item) => `${item.label} · ${item.note} · ${item.url}`)]),
     "",
     `Know someone in ${city}? Forward this issue or share ${share}\nWas it forwarded to you? Subscribe: ${subscribe}`,
+    `Running an event in ${city}? Submit it: ${submit}`,
   ].join("\n\n");
   return { subject: valid.subject, html, text };
 }

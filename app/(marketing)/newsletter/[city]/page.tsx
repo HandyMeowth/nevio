@@ -56,6 +56,12 @@ async function CityHome({ city, source }: { city: NewsletterCity; source: string
           <p className="mt-3 text-lg leading-8 text-muted">{t.formBody}</p>
         </header>
         <NewsletterForm locale="en" edition={city} source={source} />
+        <p className="text-base leading-7 text-muted">
+          Running an event?{" "}
+          <Link href={`/newsletter/${city}/submit`} className="font-semibold text-brand-action underline decoration-line underline-offset-4">
+            Submit it
+          </Link>
+        </p>
         {issues.length > 0 ? (
           <section>
             <h2 className="text-2xl font-bold tracking-tight text-navy">Past issues</h2>

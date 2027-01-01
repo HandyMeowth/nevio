@@ -19,6 +19,7 @@ describe("city issue email", () => {
     expect(email.html).toContain(`${siteUrl}/newsletter/barcelona?utm_source=forward`);
     expect(email.html).toContain("Know someone in Barcelona? Forward this issue or share");
     expect(email.html).toContain("Was it forwarded to you? Subscribe:");
+    expect(email.html).toContain(`Running an event in Barcelona? Submit it: ${siteUrl}/newsletter/barcelona/submit`);
     expect(email.html).toContain("Add to calendar");
     expect(email.html).toContain("calendar.google.com/calendar/render");
     expect(email.html).toContain("#16A34A");
@@ -27,6 +28,7 @@ describe("city issue email", () => {
     expect(email.text).toContain("Plan Ahead");
     expect(email.text).toContain(`Know someone in Barcelona? Forward this issue or share ${siteUrl}/newsletter/barcelona/${barcelonaExampleIssue.issueDay}`);
     expect(email.text).toContain(`Was it forwarded to you? Subscribe: ${siteUrl}/newsletter/barcelona?utm_source=forward`);
+    expect(email.text).toContain(`Running an event in Barcelona? Submit it: ${siteUrl}/newsletter/barcelona/submit`);
     expect(email.text).not.toMatch(/[\u2013\u2014]/);
     const openingAt = email.html.indexOf("Benoit");
     const featuredAt = email.html.indexOf("This week");
@@ -34,12 +36,16 @@ describe("city issue email", () => {
     const adminAt = email.html.indexOf(barcelonaExampleIssue.admin.title);
     const alsoAt = email.html.indexOf("Also this week");
     const forwardAt = email.html.indexOf("Forward this issue");
+    const submitAt = email.html.indexOf("Running an event in Barcelona? Submit it:");
+    const unsubscribeAt = email.html.indexOf("Unsubscribe");
     expect(openingAt).toBeGreaterThan(-1);
     expect(featuredAt).toBeGreaterThan(openingAt);
     expect(planAt).toBeGreaterThan(featuredAt);
     expect(adminAt).toBeGreaterThan(planAt);
     expect(alsoAt).toBeGreaterThan(adminAt);
     expect(forwardAt).toBeGreaterThan(alsoAt);
+    expect(submitAt).toBeGreaterThan(forwardAt);
+    expect(unsubscribeAt).toBeGreaterThan(submitAt);
   });
 
   it("refuses an invalid issue", () => {
