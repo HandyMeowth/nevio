@@ -22,10 +22,14 @@ describe("city issue email", () => {
     expect(email.html).toContain(`Running an event in Barcelona? Submit it: ${siteUrl}/newsletter/barcelona/submit`);
     expect(email.html).toContain("Add to calendar");
     expect(email.html).toContain("calendar.google.com/calendar/render");
-    expect(email.html).toContain("#16A34A");
+    expect(email.html).toContain("Sat 9 Jan · Example hall, Barcelona");
+    expect(email.html).toContain("Book by Fri 15 Jan · ");
+    expect(email.html).not.toContain("#16A34A");
     expect(email.html).not.toMatch(/[\u2013\u2014]/);
     expect(email.text).toContain("Benoit");
     expect(email.text).toContain("Plan Ahead");
+    expect(email.text).toContain("Sat 9 Jan · Example hall, Barcelona");
+    expect(email.text).toContain("Book by Fri 15 Jan · Sat 16 Jan · Example office, Barcelona");
     expect(email.text).toContain(`Know someone in Barcelona? Forward this issue or share ${siteUrl}/newsletter/barcelona/${barcelonaExampleIssue.issueDay}`);
     expect(email.text).toContain(`Was it forwarded to you? Subscribe: ${siteUrl}/newsletter/barcelona?utm_source=forward`);
     expect(email.text).toContain(`Running an event in Barcelona? Submit it: ${siteUrl}/newsletter/barcelona/submit`);
@@ -46,6 +50,31 @@ describe("city issue email", () => {
     expect(forwardAt).toBeGreaterThan(alsoAt);
     expect(submitAt).toBeGreaterThan(forwardAt);
     expect(unsubscribeAt).toBeGreaterThan(submitAt);
+  });
+
+  it("renders a cover and a pick image", () => {
+    const issue = {
+      ...barcelonaExampleIssue,
+      cover: { src: "/city/cover.jpg", alt: "Harbour at dusk", credit: "Ajuntament" },
+      featured: barcelonaExampleIssue.featured.map((item, index) =>
+        index === 0 ? { ...item, image: { src: "https://images.example/pick.jpg", alt: "Gallery wall", credit: "" } } : item,
+      ),
+    };
+    const email = cityIssueEmail(issue);
+    expect(email.html).toContain(`${siteUrl}/city/cover.jpg`);
+    expect(email.html).toContain('alt="Harbour at dusk"');
+    expect(email.html).toContain("Photo: Ajuntament");
+    expect(email.html).toContain("https://images.example/pick.jpg");
+    expect(email.html).toContain('alt="Gallery wall"');
+    expect(email.html).toContain("max-width:560px");
+    expect(email.html).toContain("border-radius:12px");
+    expect(email.html.indexOf("Harbour at dusk")).toBeGreaterThan(email.html.indexOf("Benoit"));
+    expect(email.html.indexOf("This week")).toBeGreaterThan(email.html.indexOf("Harbour at dusk"));
+    expect(email.html.indexOf("Gallery wall")).toBeLessThan(email.html.indexOf("Example exhibition card"));
+    expect(email.text).not.toContain("cover.jpg");
+    expect(email.text).not.toContain("pick.jpg");
+    expect(email.text).not.toContain("Photo:");
+    expect(parseCityIssue({ ...issue, cover: { src: "/brand/logo.png", alt: "Nope", credit: "" } })).toBeNull();
   });
 
   it("refuses an invalid issue", () => {

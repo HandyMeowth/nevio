@@ -1,10 +1,20 @@
 import { googleCalendarUrl } from "@/features/city/calendar";
-import { parseCityIssue, type CityAlsoGroup, type CityFeatured, type CityIssue, type CityPlanAhead } from "@/features/city/issue";
+import {
+  parseCityIssue,
+  type CityAlsoGroup,
+  type CityFeatured,
+  type CityImage,
+  type CityIssue,
+  type CityPlanAhead,
+} from "@/features/city/issue";
+import { weekdayIndex } from "@/features/taxes/rules/dates";
 import { emailColors, emailFont, emailFrame, escapeEmailHtml } from "@/lib/email/layout";
 import { siteUrl } from "@/lib/site";
 
 const c = emailColors;
 const font = emailFont;
+const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 function cityName(city: CityIssue["city"]): string {
   return city === "madrid" ? "Madrid" : "Barcelona";
@@ -12,6 +22,19 @@ function cityName(city: CityIssue["city"]): string {
 
 function editionName(city: CityIssue["city"]): string {
   return city === "madrid" ? "NEVIO Madrid" : "NEVIO Barcelona";
+}
+
+function letterDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const month = match ? months[Number(match[2]) - 1] : undefined;
+  if (!match || !month) {
+    return iso;
+  }
+  return `${weekdays[weekdayIndex(iso)]} ${Number(match[3])} ${month}`;
+}
+
+function imageSrc(src: string): string {
+  return src.startsWith("/city/") ? `${siteUrl}${src}` : src;
 }
 
 function greenButton(label: string, url: string): string {
@@ -29,32 +52,40 @@ function paragraph(text: string, style = `margin:0 0 12px;font-size:15px;line-he
   return `<p style="font-family:${font};${style}">${escapeEmailHtml(text)}</p>`;
 }
 
-function cardOpen(): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 14px;border:1px solid ${c.line};border-radius:14px"><tr><td style="padding:16px 16px 14px">`;
+function imageHtml(image: CityImage): string {
+  const photo = `<img src="${escapeEmailHtml(imageSrc(image.src))}" alt="${escapeEmailHtml(image.alt)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:12px">`;
+  const credit = image.credit
+    ? `<p style="margin:6px 0 12px;font-family:${font};font-size:11px;line-height:16px;color:${c.muted}">Photo: ${escapeEmailHtml(image.credit)}</p>`
+    : "";
+  return `${photo}${credit}`;
 }
 
-function cardClose(): string {
-  return `</td></tr></table>`;
+function calendarLink(title: string, when: string, where: string, details: string): string {
+  const calendar = googleCalendarUrl({ title, when, where, details });
+  if (!calendar) {
+    return "";
+  }
+  return `<p style="margin:8px 0 0;font-family:${font};font-size:15px;line-height:24px"><a href="${escapeEmailHtml(calendar)}" style="color:${c.purple};text-decoration:underline">Add to calendar</a></p>`;
 }
 
 function featuredHtml(card: CityFeatured): string {
-  const calendar = googleCalendarUrl({ title: card.title, when: card.when, where: card.where, details: card.body });
-  return `${cardOpen()}
-<p style="margin:0 0 6px;font-family:${font};font-size:12px;font-weight:700;color:${c.purple}">${escapeEmailHtml(card.when)} · ${escapeEmailHtml(card.where)}</p>
-<p style="margin:0 0 8px;font-family:${font};font-size:17px;line-height:24px;font-weight:700;color:${c.navy}"><a href="${escapeEmailHtml(card.url)}" style="color:${c.navy};text-decoration:none">${escapeEmailHtml(card.title)}</a></p>
-${paragraph(card.body, `margin:0 0 8px;font-size:15px;line-height:24px;color:${c.navy}`)}
-${calendar ? greenButton("Add to calendar", calendar) : ""}
-${cardClose()}`;
+  return `<div style="margin:0 0 24px">
+${card.image ? imageHtml(card.image) : ""}
+<p style="margin:0 0 6px;font-family:${font};font-size:18px;line-height:24px;font-weight:700;color:${c.navy}"><a href="${escapeEmailHtml(card.url)}" style="color:${c.navy};text-decoration:none">${escapeEmailHtml(card.title)}</a></p>
+<p style="margin:0 0 8px;font-family:${font};font-size:13px;line-height:20px;color:${c.muted}">${escapeEmailHtml(letterDate(card.when))} · ${escapeEmailHtml(card.where)}</p>
+${paragraph(card.body, `margin:0;font-size:15px;line-height:24px;color:${c.navy}`)}
+${calendarLink(card.title, card.when, card.where, card.body)}
+</div>`;
 }
 
 function planHtml(card: CityPlanAhead): string {
-  const calendar = googleCalendarUrl({ title: card.title, when: card.when, where: card.where, details: card.body });
-  return `${cardOpen()}
-<p style="margin:0 0 6px;font-family:${font};font-size:12px;font-weight:700;color:${c.purple}">Deadline ${escapeEmailHtml(card.deadline)} · ${escapeEmailHtml(card.when)} · ${escapeEmailHtml(card.where)}</p>
-<p style="margin:0 0 8px;font-family:${font};font-size:17px;line-height:24px;font-weight:700;color:${c.navy}"><a href="${escapeEmailHtml(card.url)}" style="color:${c.navy};text-decoration:none">${escapeEmailHtml(card.title)}</a></p>
-${paragraph(card.body, `margin:0 0 8px;font-size:15px;line-height:24px;color:${c.navy}`)}
-${calendar ? greenButton("Add to calendar", calendar) : ""}
-${cardClose()}`;
+  return `<div style="margin:0 0 24px">
+${card.image ? imageHtml(card.image) : ""}
+<p style="margin:0 0 6px;font-family:${font};font-size:18px;line-height:24px;font-weight:700;color:${c.navy}"><a href="${escapeEmailHtml(card.url)}" style="color:${c.navy};text-decoration:none">${escapeEmailHtml(card.title)}</a></p>
+<p style="margin:0 0 8px;font-family:${font};font-size:13px;line-height:20px;color:${c.muted}">Book by ${escapeEmailHtml(letterDate(card.deadline))} · ${escapeEmailHtml(letterDate(card.when))} · ${escapeEmailHtml(card.where)}</p>
+${paragraph(card.body, `margin:0;font-size:15px;line-height:24px;color:${c.navy}`)}
+${calendarLink(card.title, card.when, card.where, card.body)}
+</div>`;
 }
 
 function alsoHtml(groups: CityAlsoGroup[]): string {
@@ -73,12 +104,20 @@ function alsoHtml(groups: CityAlsoGroup[]): string {
 
 function featuredText(card: CityFeatured): string {
   const calendar = googleCalendarUrl({ title: card.title, when: card.when, where: card.where, details: card.body });
-  return [`${card.title}`, `${card.when} · ${card.where}`, card.body, card.url, calendar ? `Add to calendar: ${calendar}` : ""].filter(Boolean).join("\n");
+  return [`${card.title}`, `${letterDate(card.when)} · ${card.where}`, card.body, card.url, calendar ? `Add to calendar: ${calendar}` : ""]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function planText(card: CityPlanAhead): string {
   const calendar = googleCalendarUrl({ title: card.title, when: card.when, where: card.where, details: card.body });
-  return [`${card.title}`, `Deadline ${card.deadline} · ${card.when} · ${card.where}`, card.body, card.url, calendar ? `Add to calendar: ${calendar}` : ""]
+  return [
+    `${card.title}`,
+    `Book by ${letterDate(card.deadline)} · ${letterDate(card.when)} · ${card.where}`,
+    card.body,
+    card.url,
+    calendar ? `Add to calendar: ${calendar}` : "",
+  ]
     .filter(Boolean)
     .join("\n");
 }
@@ -95,18 +134,22 @@ export function cityIssueEmail(issue: CityIssue): { subject: string; html: strin
   const subscribe = `${siteUrl}/newsletter/${valid.city}?utm_source=forward`;
   const submit = `${siteUrl}/newsletter/${valid.city}/submit`;
   const opening = valid.opening.map((line) => paragraph(line)).join("");
+  const cover = valid.cover ? `<div style="margin:0 0 24px">${imageHtml(valid.cover)}</div>` : "";
   const featured = valid.featured.map(featuredHtml).join("");
   const plan = valid.planAhead.length > 0 ? `${heading("Plan Ahead")}${valid.planAhead.map(planHtml).join("")}` : "";
-  const admin = `${heading(valid.admin.title)}${cardOpen()}${paragraph(valid.admin.body, `margin:0 0 8px;font-size:15px;line-height:24px;color:${c.navy}`)}<p style="margin:0;font-family:${font};font-size:15px;line-height:24px"><a href="${escapeEmailHtml(valid.admin.url)}" style="color:${c.purple};font-weight:700">${escapeEmailHtml(valid.admin.url)}</a></p>${cardClose()}`;
+  const admin = `${heading(valid.admin.title)}<div style="margin:0 0 24px">${paragraph(valid.admin.body, `margin:0 0 8px;font-size:15px;line-height:24px;color:${c.navy}`)}<p style="margin:0;font-family:${font};font-size:15px;line-height:24px"><a href="${escapeEmailHtml(valid.admin.url)}" style="color:${c.purple};font-weight:700">${escapeEmailHtml(valid.admin.url)}</a></p></div>`;
   const also = valid.also.length > 0 ? `${heading("Also this week")}${alsoHtml(valid.also)}` : "";
   const forward = `${paragraph(`Know someone in ${city}? Forward this issue or share ${share}`, `margin:20px 0 8px;font-size:14px;line-height:22px;color:${c.navy}`)}${paragraph(`Was it forwarded to you? Subscribe: ${subscribe}`, `margin:0 0 8px;font-size:14px;line-height:22px;color:${c.navy}`)}`;
   const submitLine = paragraph(`Running an event in ${city}? Submit it: ${submit}`, `margin:0 0 8px;font-size:14px;line-height:22px;color:${c.navy}`);
   const unsubscribe = `<p style="margin:8px 0 0;font-family:${font};font-size:12px;line-height:18px;color:${c.muted}">You get this email because you subscribed to ${escapeEmailHtml(name)}. <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">Unsubscribe</a></p>`;
-  const html = emailFrame(`${opening}${paragraph("Benoit", `margin:0 0 20px;font-size:15px;line-height:24px;font-weight:700;color:${c.navy}`)}${heading("This week")}${featured}${plan}${admin}${also}${forward}${submitLine}${unsubscribe}`, {
-    locale: "en",
-    eyebrow: name,
-    title: valid.subject,
-  });
+  const html = emailFrame(
+    `${opening}${paragraph("Benoit", `margin:0 0 20px;font-size:15px;line-height:24px;font-weight:700;color:${c.navy}`)}${cover}${heading("This week")}${featured}${plan}${admin}${also}${forward}${submitLine}${unsubscribe}`,
+    {
+      locale: "en",
+      eyebrow: name,
+      title: valid.subject,
+    },
+  );
   const text = [
     ...valid.opening,
     "Benoit",

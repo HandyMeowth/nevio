@@ -5,6 +5,12 @@ import { isIsoDate, weekdayIndex } from "@/features/taxes/rules/dates";
 const longDash = /[\u2013\u2014]/;
 const isoDay = /^\d{4}-\d{2}-\d{2}$/;
 
+export type CityImage = {
+  src: string;
+  alt: string;
+  credit: string;
+};
+
 export type CityFeatured = {
   title: string;
   body: string;
@@ -13,6 +19,7 @@ export type CityFeatured = {
   url: string;
   instagram?: string;
   contact?: string;
+  image?: CityImage;
 };
 
 export type CityPlanAhead = {
@@ -24,6 +31,7 @@ export type CityPlanAhead = {
   url: string;
   instagram?: string;
   contact?: string;
+  image?: CityImage;
 };
 
 export type CityAdmin = {
@@ -49,6 +57,7 @@ export type CityIssue = {
   issueDay: string;
   subject: string;
   opening: string[];
+  cover?: CityImage;
   featured: CityFeatured[];
   planAhead: CityPlanAhead[];
   admin: CityAdmin;
@@ -89,6 +98,34 @@ function calendarDay() {
     .refine((value) => isoDay.test(value) && isIsoDate(value), { message: "Date" });
 }
 
+function cityImageSrc() {
+  return z
+    .string()
+    .trim()
+    .refine((value) => {
+      if (value.startsWith("/city/") && value.length > "/city/".length && !value.includes("..")) {
+        return true;
+      }
+      if (!value.startsWith("https://")) {
+        return false;
+      }
+      try {
+        return new URL(value).protocol === "https:";
+      } catch {
+        return false;
+      }
+    }, { message: "Image" });
+}
+
+const cityImageSchema = z.object({
+  src: cityImageSrc(),
+  alt: text(),
+  credit: z
+    .string()
+    .trim()
+    .refine((value) => !longDash.test(value), { message: "Long dash" }),
+});
+
 const featuredSchema = z.object({
   title: text(),
   body: text(),
@@ -97,6 +134,7 @@ const featuredSchema = z.object({
   url: httpUrl(),
   instagram: instagramHandle().optional(),
   contact: contactEmail().optional(),
+  image: cityImageSchema.optional(),
 });
 
 const planAheadSchema = z.object({
@@ -108,6 +146,7 @@ const planAheadSchema = z.object({
   url: httpUrl(),
   instagram: instagramHandle().optional(),
   contact: contactEmail().optional(),
+  image: cityImageSchema.optional(),
 });
 
 const alsoItemSchema = z.object({
@@ -122,6 +161,7 @@ export const cityIssueSchema = z
     issueDay: calendarDay().refine((value) => weekdayIndex(value) === 4, { message: "Thursday" }),
     subject: text(),
     opening: z.array(text()).min(1),
+    cover: cityImageSchema.optional(),
     featured: z.array(featuredSchema).length(3),
     planAhead: z.array(planAheadSchema),
     admin: z.object({
