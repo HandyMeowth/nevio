@@ -20,6 +20,8 @@ export type EmailOptions = {
   title?: string;
   /** Language of the small lines NEVIO adds itself. */
   locale?: "es" | "en";
+  /** Footer Instagram link. Defaults to the NEVIO account. */
+  instagramUrl?: string;
 };
 
 function escapeHtml(value: string): string {
@@ -79,6 +81,7 @@ export function emailFrame(innerHtml: string, options: EmailOptions & { action?:
   const en = options.locale === "en";
   const fallback = en ? "If the button does not work, open this link:" : "Si el botón no funciona, abre este enlace:";
   const action = options.action;
+  const footerInstagram = options.instagramUrl ?? instagramUrl;
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head>
 <body style="margin:0;padding:0;background:${paper};font-family:${font}">
@@ -108,7 +111,7 @@ ${
 <tr><td style="padding:0 28px 26px">
 ${options.closing ? `<div style="background:${soft};border-radius:12px;padding:14px 16px;margin:4px 0 20px">${options.closing}</div>` : ""}
 <p style="margin:0;padding-top:16px;border-top:1px solid ${line};font-family:${font};font-size:12px;line-height:18px;color:${muted}">
-NEVIO · A Stackedge product · <a href="${siteUrl}" style="color:${muted}">${siteUrl.replace("https://", "")}</a> · <a href="${instagramUrl}" style="color:${muted}">Instagram</a><br>${escapeHtml(legalOwner.email)}
+NEVIO · A Stackedge product · <a href="${siteUrl}" style="color:${muted}">${siteUrl.replace("https://", "")}</a> · <a href="${escapeHtml(footerInstagram)}" style="color:${muted}">Instagram</a><br>${escapeHtml(legalOwner.email)}
 </p>
 </td></tr>
 </table>

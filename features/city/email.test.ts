@@ -3,7 +3,7 @@ import { cityIssueEmail } from "@/features/city/email";
 import { parseCityIssue } from "@/features/city/issue";
 import { barcelonaExampleIssue } from "@/features/city/issues/barcelona/2027-01-07";
 import { cityIssueCanSend } from "@/features/city/send";
-import { siteUrl } from "@/lib/site";
+import { cityInstagramUrl, instagramUrl, siteUrl } from "@/lib/site";
 
 describe("city issue email", () => {
   it("renders the example issue in the city letter order", () => {
@@ -17,13 +17,20 @@ describe("city issue email", () => {
     expect(email.html).toContain("Also this week");
     expect(email.html).toContain(`${siteUrl}/newsletter/barcelona/${barcelonaExampleIssue.issueDay}`);
     expect(email.html).toContain(`${siteUrl}/newsletter/barcelona?utm_source=forward`);
-    expect(email.html).toContain("Know someone in Barcelona? Forward this issue or share");
-    expect(email.html).toContain("Was it forwarded to you? Subscribe:");
-    expect(email.html).toContain(`Running an event in Barcelona? Submit it: ${siteUrl}/newsletter/barcelona/submit`);
+    expect(email.html).toContain("Know someone in Barcelona? Forward this issue or ");
+    expect(email.html).toContain(">share it</a>.");
+    expect(email.html).toContain("Was it forwarded to you? ");
+    expect(email.html).toContain(">Subscribe here</a>.");
+    expect(email.html).toContain("Running an event in Barcelona? ");
+    expect(email.html).toContain(">Submit it</a>.");
+    expect(email.html).toContain(`href="${siteUrl}/newsletter/barcelona/submit"`);
     expect(email.html).toContain("Add to calendar");
     expect(email.html).toContain("calendar.google.com/calendar/render");
     expect(email.html).toContain("Sat 9 Jan · Example hall, Barcelona");
     expect(email.html).toContain("Book by Fri 15 Jan · ");
+    expect(email.html).toContain("font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase");
+    expect(email.html).toContain(cityInstagramUrl.barcelona);
+    expect(email.html).not.toContain(instagramUrl);
     expect(email.html).not.toContain("#16A34A");
     expect(email.html).not.toMatch(/[\u2013\u2014]/);
     expect(email.text).toContain("Benoit");
@@ -34,22 +41,26 @@ describe("city issue email", () => {
     expect(email.text).toContain(`Was it forwarded to you? Subscribe: ${siteUrl}/newsletter/barcelona?utm_source=forward`);
     expect(email.text).toContain(`Running an event in Barcelona? Submit it: ${siteUrl}/newsletter/barcelona/submit`);
     expect(email.text).not.toMatch(/[\u2013\u2014]/);
-    const openingAt = email.html.indexOf("Benoit");
+    const openingAt = email.html.indexOf(barcelonaExampleIssue.opening[0] ?? "");
     const featuredAt = email.html.indexOf("This week");
     const planAt = email.html.indexOf("Plan Ahead");
     const adminAt = email.html.indexOf(barcelonaExampleIssue.admin.title);
     const alsoAt = email.html.indexOf("Also this week");
+    const signatureAt = email.html.indexOf("Benoit");
     const forwardAt = email.html.indexOf("Forward this issue");
-    const submitAt = email.html.indexOf("Running an event in Barcelona? Submit it:");
+    const submitAt = email.html.indexOf("Running an event in Barcelona?");
     const unsubscribeAt = email.html.indexOf("Unsubscribe");
     expect(openingAt).toBeGreaterThan(-1);
     expect(featuredAt).toBeGreaterThan(openingAt);
     expect(planAt).toBeGreaterThan(featuredAt);
     expect(adminAt).toBeGreaterThan(planAt);
     expect(alsoAt).toBeGreaterThan(adminAt);
-    expect(forwardAt).toBeGreaterThan(alsoAt);
+    expect(signatureAt).toBeGreaterThan(alsoAt);
+    expect(forwardAt).toBeGreaterThan(signatureAt);
     expect(submitAt).toBeGreaterThan(forwardAt);
     expect(unsubscribeAt).toBeGreaterThan(submitAt);
+    expect(email.text.indexOf("Benoit")).toBeGreaterThan(email.text.indexOf("Example class"));
+    expect(email.text.indexOf("Know someone in Barcelona?")).toBeGreaterThan(email.text.indexOf("Benoit"));
   });
 
   it("renders a cover and a pick image", () => {
@@ -68,9 +79,11 @@ describe("city issue email", () => {
     expect(email.html).toContain('alt="Gallery wall"');
     expect(email.html).toContain("max-width:560px");
     expect(email.html).toContain("border-radius:12px");
-    expect(email.html.indexOf("Harbour at dusk")).toBeGreaterThan(email.html.indexOf("Benoit"));
+    expect(email.html).toContain("border-radius:12px;margin:0 0 12px");
+    expect(email.html).toContain("margin:6px 0 12px");
     expect(email.html.indexOf("This week")).toBeGreaterThan(email.html.indexOf("Harbour at dusk"));
     expect(email.html.indexOf("Gallery wall")).toBeLessThan(email.html.indexOf("Example exhibition card"));
+    expect(email.html.indexOf("Benoit")).toBeGreaterThan(email.html.indexOf("Harbour at dusk"));
     expect(email.text).not.toContain("cover.jpg");
     expect(email.text).not.toContain("pick.jpg");
     expect(email.text).not.toContain("Photo:");

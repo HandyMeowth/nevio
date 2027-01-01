@@ -9,7 +9,7 @@ import {
 } from "@/features/city/issue";
 import { weekdayIndex } from "@/features/taxes/rules/dates";
 import { emailColors, emailFont, emailFrame, escapeEmailHtml } from "@/lib/email/layout";
-import { siteUrl } from "@/lib/site";
+import { cityInstagramUrl, siteUrl } from "@/lib/site";
 
 const c = emailColors;
 const font = emailFont;
@@ -48,12 +48,21 @@ function heading(text: string): string {
   return `<p style="margin:28px 0 12px;font-family:${font};font-size:18px;line-height:24px;font-weight:700;color:${c.navy}">${escapeEmailHtml(text)}</p>`;
 }
 
+function categoryLabel(text: string): string {
+  return `<p style="margin:16px 0 8px;font-family:${font};font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:${c.muted}">${escapeEmailHtml(text)}</p>`;
+}
+
 function paragraph(text: string, style = `margin:0 0 12px;font-size:15px;line-height:24px;color:${c.navy}`): string {
   return `<p style="font-family:${font};${style}">${escapeEmailHtml(text)}</p>`;
 }
 
+function htmlParagraph(html: string, style: string): string {
+  return `<p style="font-family:${font};${style}">${html}</p>`;
+}
+
 function imageHtml(image: CityImage): string {
-  const photo = `<img src="${escapeEmailHtml(imageSrc(image.src))}" alt="${escapeEmailHtml(image.alt)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:12px">`;
+  const photoMargin = image.credit ? "0" : "0 0 12px";
+  const photo = `<img src="${escapeEmailHtml(imageSrc(image.src))}" alt="${escapeEmailHtml(image.alt)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:12px;margin:${photoMargin}">`;
   const credit = image.credit
     ? `<p style="margin:6px 0 12px;font-family:${font};font-size:11px;line-height:16px;color:${c.muted}">Photo: ${escapeEmailHtml(image.credit)}</p>`
     : "";
@@ -97,7 +106,7 @@ function alsoHtml(groups: CityAlsoGroup[]): string {
             `<p style="margin:0 0 8px;font-family:${font};font-size:15px;line-height:24px;color:${c.navy}"><a href="${escapeEmailHtml(item.url)}" style="color:${c.purple};font-weight:700">${escapeEmailHtml(item.label)}</a> · ${escapeEmailHtml(item.note)}</p>`,
         )
         .join("");
-      return `${heading(group.category)}${items}`;
+      return `${categoryLabel(group.category)}${items}`;
     })
     .join("");
 }
@@ -139,21 +148,22 @@ export function cityIssueEmail(issue: CityIssue): { subject: string; html: strin
   const plan = valid.planAhead.length > 0 ? `${heading("Plan Ahead")}${valid.planAhead.map(planHtml).join("")}` : "";
   const admin = `${heading(valid.admin.title)}<div style="margin:0 0 24px">${paragraph(valid.admin.body, `margin:0 0 8px;font-size:15px;line-height:24px;color:${c.navy}`)}<p style="margin:0;font-family:${font};font-size:15px;line-height:24px"><a href="${escapeEmailHtml(valid.admin.url)}" style="color:${c.purple};font-weight:700">${escapeEmailHtml(valid.admin.url)}</a></p></div>`;
   const also = valid.also.length > 0 ? `${heading("Also this week")}${alsoHtml(valid.also)}` : "";
-  const forward = `${paragraph(`Know someone in ${city}? Forward this issue or share ${share}`, `margin:20px 0 8px;font-size:14px;line-height:22px;color:${c.navy}`)}${paragraph(`Was it forwarded to you? Subscribe: ${subscribe}`, `margin:0 0 8px;font-size:14px;line-height:22px;color:${c.navy}`)}`;
-  const submitLine = paragraph(`Running an event in ${city}? Submit it: ${submit}`, `margin:0 0 8px;font-size:14px;line-height:22px;color:${c.navy}`);
+  const signature = paragraph("Benoit", `margin:20px 0 8px;font-size:15px;line-height:24px;font-weight:700;color:${c.navy}`);
+  const linkStyle = `color:${c.purple};font-weight:700`;
+  const forward = `${htmlParagraph(`Know someone in ${escapeEmailHtml(city)}? Forward this issue or <a href="${escapeEmailHtml(share)}" style="${linkStyle}">share it</a>.`, `margin:20px 0 8px;font-size:14px;line-height:22px;color:${c.navy}`)}${htmlParagraph(`Was it forwarded to you? <a href="${escapeEmailHtml(subscribe)}" style="${linkStyle}">Subscribe here</a>.`, `margin:0 0 8px;font-size:14px;line-height:22px;color:${c.navy}`)}`;
+  const submitLine = htmlParagraph(`Running an event in ${escapeEmailHtml(city)}? <a href="${escapeEmailHtml(submit)}" style="${linkStyle}">Submit it</a>.`, `margin:0 0 8px;font-size:14px;line-height:22px;color:${c.navy}`);
   const unsubscribe = `<p style="margin:8px 0 0;font-family:${font};font-size:12px;line-height:18px;color:${c.muted}">You get this email because you subscribed to ${escapeEmailHtml(name)}. <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:${c.purple};font-weight:700">Unsubscribe</a></p>`;
   const html = emailFrame(
-    `${opening}${paragraph("Benoit", `margin:0 0 20px;font-size:15px;line-height:24px;font-weight:700;color:${c.navy}`)}${cover}${heading("This week")}${featured}${plan}${admin}${also}${forward}${submitLine}${unsubscribe}`,
+    `${opening}${cover}${heading("This week")}${featured}${plan}${admin}${also}${signature}${forward}${submitLine}${unsubscribe}`,
     {
       locale: "en",
       eyebrow: name,
       title: valid.subject,
+      instagramUrl: cityInstagramUrl[valid.city],
     },
   );
   const text = [
     ...valid.opening,
-    "Benoit",
-    "",
     "This week",
     ...valid.featured.map(featuredText),
     ...(valid.planAhead.length > 0 ? ["", "Plan Ahead", ...valid.planAhead.map(planText)] : []),
@@ -162,6 +172,8 @@ export function cityIssueEmail(issue: CityIssue): { subject: string; html: strin
     valid.admin.body,
     valid.admin.url,
     ...valid.also.flatMap((group) => ["", group.category, ...group.items.map((item) => `${item.label} · ${item.note} · ${item.url}`)]),
+    "",
+    "Benoit",
     "",
     `Know someone in ${city}? Forward this issue or share ${share}\nWas it forwarded to you? Subscribe: ${subscribe}`,
     `Running an event in ${city}? Submit it: ${submit}`,
